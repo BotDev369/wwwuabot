@@ -7,7 +7,8 @@
     "icon": null,
     "sort": 0,
     "inMenu": false,
-    "journal": "account"
+    "journal": "account",
+    "surface": "platform"
   },
   {
     "key": "day",
@@ -16,7 +17,8 @@
     "title": "Мій день",
     "icon": "sun",
     "sort": 10,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "analysis",
@@ -25,7 +27,8 @@
     "title": "Аналіз людей і подій",
     "icon": "flask",
     "sort": 20,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "users",
@@ -34,7 +37,8 @@
     "title": "Гурт",
     "icon": "users",
     "sort": 30,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "account",
@@ -43,7 +47,8 @@
     "title": "Акаунт",
     "icon": "user-solid",
     "sort": 40,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "shops",
@@ -52,7 +57,8 @@
     "title": "Крамниці",
     "icon": "shop",
     "sort": 50,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "favorites",
@@ -61,7 +67,8 @@
     "title": "Обране",
     "icon": "heart",
     "sort": 60,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "trackers",
@@ -70,7 +77,8 @@
     "title": "Трекери",
     "icon": "bar-chart",
     "sort": 70,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "notes",
@@ -79,7 +87,8 @@
     "title": "Нотатки",
     "icon": "text",
     "sort": 80,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "contacts",
@@ -88,7 +97,8 @@
     "title": "Контакти",
     "icon": "contact",
     "sort": 90,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "messages",
@@ -97,7 +107,8 @@
     "title": "Повідомлення",
     "icon": "message-square",
     "sort": 100,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "orders",
@@ -106,7 +117,8 @@
     "title": "Замовлення",
     "icon": "clipboard",
     "sort": 110,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "services",
@@ -115,7 +127,8 @@
     "title": "Сервіси",
     "icon": "layers",
     "sort": 120,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "ads",
@@ -124,7 +137,8 @@
     "title": "Оголошення",
     "icon": "announce",
     "sort": 130,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "games",
@@ -133,7 +147,8 @@
     "title": "Ігри",
     "icon": "game",
     "sort": 140,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "games.play",
@@ -142,7 +157,8 @@
     "title": "Партія",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "research",
@@ -151,7 +167,8 @@
     "title": "Дослідження",
     "icon": "book",
     "sort": 150,
-    "inMenu": true
+    "inMenu": true,
+    "surface": "platform"
   },
   {
     "key": "analysis.variants",
@@ -160,7 +177,8 @@
     "title": "Варіанти головної",
     "icon": null,
     "sort": 10,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.hub.1",
@@ -169,7 +187,8 @@
     "title": "Головна · варіант 1",
     "icon": null,
     "sort": 11,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.hub.2",
@@ -178,7 +197,8 @@
     "title": "Головна · варіант 2",
     "icon": null,
     "sort": 12,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.hub.3",
@@ -187,7 +207,8 @@
     "title": "Головна · варіант 3",
     "icon": null,
     "sort": 13,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.systems",
@@ -196,7 +217,8 @@
     "title": "Про системи аналізу",
     "icon": null,
     "sort": 20,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.tests",
@@ -205,7 +227,8 @@
     "title": "Пройти тестування",
     "icon": null,
     "sort": 30,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.test",
@@ -214,7 +237,8 @@
     "title": "Тест",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.qualities",
@@ -223,7 +247,8 @@
     "title": "Типові якості людей і подій",
     "icon": null,
     "sort": 40,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.people",
@@ -232,7 +257,8 @@
     "title": "Люди і події",
     "icon": null,
     "sort": 50,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.match",
@@ -241,7 +267,8 @@
     "title": "Підбір ролі",
     "icon": null,
     "sort": 60,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.person",
@@ -250,7 +277,8 @@
     "title": "Аналізувати за датою",
     "icon": null,
     "sort": 70,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.person.systems",
@@ -259,7 +287,8 @@
     "title": "Хто читає дату?",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.person.result",
@@ -268,7 +297,8 @@
     "title": "Результат",
     "icon": null,
     "sort": 1,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.event",
@@ -277,7 +307,8 @@
     "title": "Аналізувати подію",
     "icon": null,
     "sort": 80,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.event.systems",
@@ -286,7 +317,8 @@
     "title": "Хто читає дату?",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.event.result",
@@ -295,7 +327,8 @@
     "title": "Результат",
     "icon": null,
     "sort": 1,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.compare",
@@ -304,7 +337,8 @@
     "title": "Співставити",
     "icon": null,
     "sort": 90,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.compare.systems",
@@ -313,7 +347,8 @@
     "title": "Хто читає дату?",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "analysis.compare.result",
@@ -322,7 +357,8 @@
     "title": "Результат співставлення",
     "icon": null,
     "sort": 1,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "scenarios.products",
@@ -331,7 +367,8 @@
     "title": "Товари",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "scenarios.product.new",
@@ -340,7 +377,8 @@
     "title": "Новий товар",
     "icon": null,
     "sort": 0,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "scenarios.product",
@@ -349,7 +387,8 @@
     "title": "Товар",
     "icon": null,
     "sort": 1,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "scenarios.orders",
@@ -358,7 +397,8 @@
     "title": "Замовлення крамниці",
     "icon": null,
     "sort": 10,
-    "inMenu": false
+    "inMenu": false,
+    "surface": "platform"
   },
   {
     "key": "scenarios.order",
@@ -367,6 +407,316 @@
     "title": "Замовлення",
     "icon": null,
     "sort": 0,
+    "inMenu": false,
+    "surface": "platform"
+  },
+  {
+    "key": "admin.home",
+    "surface": "admin",
+    "path": null,
+    "route": "/",
+    "parent": null,
+    "title": "Головна",
+    "icon": "home",
+    "sort": 10,
     "inMenu": false
+  },
+  {
+    "key": "admin.users",
+    "surface": "admin",
+    "path": null,
+    "route": "/users",
+    "parent": null,
+    "title": "Користувачі",
+    "icon": "users",
+    "sort": 20,
+    "inMenu": false
+  },
+  {
+    "key": "admin.messages",
+    "surface": "admin",
+    "path": null,
+    "route": "/messages",
+    "parent": null,
+    "title": "Повідомлення",
+    "icon": "mail",
+    "sort": 30,
+    "inMenu": false
+  },
+  {
+    "key": "admin.analytics",
+    "surface": "admin",
+    "path": null,
+    "route": "/analytics",
+    "parent": null,
+    "title": "Аналітика",
+    "icon": "pulse",
+    "sort": 40,
+    "inMenu": false
+  },
+  {
+    "key": "admin.desk",
+    "surface": "admin",
+    "path": null,
+    "route": "/desk",
+    "parent": null,
+    "title": "Стіл",
+    "icon": "mail",
+    "sort": 50,
+    "inMenu": false
+  },
+  {
+    "key": "admin.monitoring",
+    "surface": "admin",
+    "path": null,
+    "route": "/monitoring",
+    "parent": null,
+    "title": "Моніторинг",
+    "icon": "bar-chart",
+    "sort": 60,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending",
+    "parent": null,
+    "title": "Є-data",
+    "icon": "wallet",
+    "sort": 70,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending.orgs",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending/orgs",
+    "parent": "admin.spending",
+    "title": "Розпорядники",
+    "icon": "wallet",
+    "sort": 10,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending.payments",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending/payments",
+    "parent": "admin.spending",
+    "title": "Сплати",
+    "icon": "wallet",
+    "sort": 20,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending.codes",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending/codes",
+    "parent": "admin.spending",
+    "title": "Коди",
+    "icon": "wallet",
+    "sort": 30,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending.recipients",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending/recipients",
+    "parent": "admin.spending",
+    "title": "Отримувачі",
+    "icon": "wallet",
+    "sort": 40,
+    "inMenu": false
+  },
+  {
+    "key": "admin.spending.sync",
+    "surface": "admin",
+    "path": null,
+    "route": "/spending/sync",
+    "parent": "admin.spending",
+    "title": "Збір",
+    "icon": "wallet",
+    "sort": 50,
+    "inMenu": false
+  },
+  {
+    "key": "admin.style",
+    "surface": "admin",
+    "path": null,
+    "route": "/style",
+    "parent": null,
+    "title": "Стиль",
+    "icon": "palette",
+    "sort": 80,
+    "inMenu": false
+  },
+  {
+    "key": "admin.platform",
+    "surface": "admin",
+    "path": null,
+    "route": "/platform",
+    "parent": null,
+    "title": "Платформа",
+    "icon": "globe",
+    "sort": 90,
+    "inMenu": false
+  },
+  {
+    "key": "admin.bot",
+    "surface": "admin",
+    "path": null,
+    "route": "/bot",
+    "parent": null,
+    "title": "Бот",
+    "icon": "bot",
+    "sort": 100,
+    "inMenu": false
+  },
+  {
+    "key": "admin.bot.settings",
+    "surface": "admin",
+    "path": null,
+    "route": "/bot-settings",
+    "parent": null,
+    "title": "Налаштування бота",
+    "icon": "settings",
+    "sort": 110,
+    "inMenu": false
+  },
+  {
+    "key": "admin.profile",
+    "surface": "admin",
+    "path": null,
+    "route": "/profile",
+    "parent": null,
+    "title": "Профіль",
+    "icon": "user",
+    "sort": 120,
+    "inMenu": false
+  },
+  {
+    "key": "bot.start",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Старт",
+    "icon": "bot",
+    "sort": 10,
+    "inMenu": false,
+    "bot": {
+      "commands": [
+        "/start"
+      ],
+      "views": [
+        "start"
+      ]
+    }
+  },
+  {
+    "key": "bot.about",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Про платформу",
+    "icon": "globe",
+    "sort": 20,
+    "inMenu": false,
+    "bot": {
+      "views": [
+        "about"
+      ]
+    }
+  },
+  {
+    "key": "bot.contacts",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Зв’язок",
+    "icon": "mail",
+    "sort": 30,
+    "inMenu": false,
+    "bot": {
+      "views": [
+        "contacts"
+      ]
+    }
+  },
+  {
+    "key": "bot.reports",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Звіти",
+    "icon": "bar-chart",
+    "sort": 40,
+    "inMenu": false,
+    "bot": {
+      "commands": [
+        "/report",
+        "/reports"
+      ]
+    }
+  },
+  {
+    "key": "bot.admin",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Панель",
+    "icon": "settings",
+    "sort": 50,
+    "inMenu": false,
+    "bot": {
+      "commands": [
+        "/admin"
+      ]
+    }
+  },
+  {
+    "key": "bot.words",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Словник",
+    "icon": "search",
+    "sort": 60,
+    "inMenu": false,
+    "bot": {
+      "commands": [
+        "/words"
+      ]
+    }
+  },
+  {
+    "key": "bot.cart",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Кошик",
+    "icon": "shop",
+    "sort": 70,
+    "inMenu": false,
+    "bot": {
+      "callbacks": [
+        "cart:"
+      ]
+    }
+  },
+  {
+    "key": "bot.scenario",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Сценарій",
+    "icon": "globe",
+    "sort": 80,
+    "inMenu": false,
+    "bot": {
+      "dynamic": "scenario"
+    }
   }
 ]

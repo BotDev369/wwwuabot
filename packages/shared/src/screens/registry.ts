@@ -16,12 +16,33 @@ import type { IconName } from "../components/icon-names";
 import journalLegacy from "./journal-legacy.json";
 import registry from "./registry.json";
 
-/** Один екран реєстру. */
+/** Поверхня, до якої належить місце: веб-платформа, бот чи адмінка. */
+export type ScreenSurface = "platform" | "bot" | "admin";
+
+/**
+ * Як подія бота впізнає своє місце.
+ *
+ * Команда й вид віджета — стабільні ключі коду; `callbacks` — префікси
+ * `callback_data`; `dynamic` — сценарій, який шукається в базі за `lookup` і в
+ * реєстрі бути не може.
+ */
+export interface BotMatcher {
+  commands?: string[];
+  callbacks?: string[];
+  views?: string[];
+  dynamic?: "scenario";
+}
+
+/** Один екран карти: платформа, бот або адмінка. */
 export interface ScreenDef {
   /** Стабільна ідентичність: не змінюється разом із назвою чи адресою. */
   key: string;
+  /** Поверхня: один список місць усіх трьох застосунків. */
+  surface: ScreenSurface;
   /** Шаблон веб-адреси з параметрами (`/trackers/:id`); `null` — група без адреси. */
   path: string | null;
+  /** Маршрут адмінки (лише `surface: "admin"`): шлях react-router. */
+  route?: string | null;
   /** Батьківський екран: звідси будується хлібний шлях. */
   parent: string | null;
   /** Назва: хедер, меню, крохи й журнал читають її звідси. */
@@ -33,6 +54,8 @@ export interface ScreenDef {
   inMenu: boolean;
   /** Група журналу, якщо вона не збігається з коренем адреси. */
   journal?: string;
+  /** Пізнавання подій бота; лише `surface: "bot"`. */
+  bot?: BotMatcher;
 }
 
 /**
@@ -49,14 +72,36 @@ export interface ScreenRow {
   texts: Record<string, string>;
 }
 
-/** Той самий список, що поїде в D1: адреса й назва — в одному рядку. */
-export const SCREENS: readonly ScreenDef[] = (registry as unknown as ScreenDef[]).map((screen) => ({
-  ...screen,
-  path: screen.path ?? null,
-  icon: screen.icon ?? null,
-}));
+/**
+ * Уся карта: місця платформи, бота й адмінки в одному списку.
+ *
+ * `SCREENS` лишається **платформою**: її читають маршрути, меню, seed-міграція
+ * й словник журналу, і ботові ключі там були б зайвими рядками в D1.
+ */
+export const ALL_SCREENS: readonly ScreenDef[] = (registry as unknown as ScreenDef[]).map(
+  (screen) => ({
+    ...screen,
+    path: screen.path ?? null,
+    icon: screen.icon ?? null,
+  }),
+);
 
-const BY_KEY = new Map(SCREENS.map((screen) => [screen.key, screen]));
+/** Той самий список, що поїде в D1: адреса й назва — в одному рядку. */
+export const SCREENS: readonly ScreenDef[] = ALL_SCREENS.filter(
+  (screen) => screen.surface === "platform",
+);
+
+/** Місця бота: команди, види віджета, callback-префікси й сценарій. */
+export const BOT_SCREENS: readonly ScreenDef[] = ALL_SCREENS.filter(
+  (screen) => screen.surface === "bot",
+);
+
+/** Екрани адмінки: маршрут, назва й батько — з того самого реєстру. */
+export const ADMIN_SCREENS: readonly ScreenDef[] = ALL_SCREENS.filter(
+  (screen) => screen.surface === "admin",
+);
+
+const BY_KEY = new Map(ALL_SCREENS.map((screen) => [screen.key, screen]));
 
 /** Екран за ключем; `null` — ключа немає (це помилка реєстру, не екрана). */
 export function screenByKey(key: string): ScreenDef | null {
@@ -213,6 +258,16 @@ export function isPlatformScreenKey(value: unknown): value is string {
 /** Людська назва розділу; невідомий ключ не губиться. */
 export function screenLabel(key: string): string {
   return PLATFORM_SCREENS.find((screen) => screen.key === key)?.label ?? key;
+}
+
+/**
+ * Підпис місця будь-якої поверхні: журнал, карта й аналітика читають одне.
+ *
+ * Для платформи лишається словник журналу (динамічні сторінки й старі ключі), а
+ * бот і адмінка беруть назву з реєстру напряму.
+ */
+export function placeLabel(key: string): string {
+  return BY_KEY.get(key)?.title ?? screenLabel(key);
 }
 
 /**

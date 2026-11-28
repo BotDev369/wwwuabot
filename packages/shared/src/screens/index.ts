@@ -7,11 +7,15 @@
  */
 
 export {
+  ADMIN_SCREENS,
+  ALL_SCREENS,
+  BOT_SCREENS,
   PLATFORM_SCREENS,
   SCREENS,
   SCREEN_RESERVED_SLUGS,
   isPlatformScreenKey,
   matchScreen,
+  placeLabel,
   screenByKey,
   screenChain,
   screenHref,
@@ -20,7 +24,13 @@ export {
   screenPath,
   screenRoot,
 } from "./registry";
-export type { ScreenDef, ScreenMatch, ScreenRow } from "./registry";
+export type {
+  BotMatcher,
+  ScreenDef,
+  ScreenMatch,
+  ScreenRow,
+  ScreenSurface,
+} from "./registry";
 
 export { MENU_GROUPS, MENU_REST_KEY, menuGroupsFromRows } from "./menu";
 export type { MenuGroup, MenuGroupDef } from "./menu";

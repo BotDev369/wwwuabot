@@ -53,7 +53,11 @@ const COPY_TEXTS = `UPDATE platform_screens
 
 /** Той самий текст, що мусить лежати у файлі міграції. */
 export function renderMigration() {
-  const screens = JSON.parse(readFileSync(REGISTRY, "utf8"));
+  // У D1 їде лише платформа: бот і адмінка — місця журналу, а не рядки
+  // `platform_screens`. Один реєстр, але різні споживачі.
+  const screens = JSON.parse(readFileSync(REGISTRY, "utf8")).filter(
+    (screen) => screen.surface === "platform",
+  );
   return [
     "-- Згенеровано з `packages/shared/src/screens/registry.json` — не правити руками.",
     "-- Перегенерувати: `npm run doc:screens`; свіжість стереже `npm run check:screens`.",
