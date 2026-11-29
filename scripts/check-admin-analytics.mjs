@@ -253,6 +253,16 @@ async function audit(page, width) {
   const allUsers = await page.locator(".ana-user-name").allTextContents();
   check(allUsers.includes("Сергій"), `${label}: «усі проєкти» не повернули повну картину`);
 
+  // 1б. У змішаному списку рядок називає простір: без цього «хто що робив» не
+  // відповідає на питання «де», а подія головного проєкту лишається безіменною.
+  await mode(page, "За часом");
+  // Головний проєкт назви не має (ім'я = ключ), тож його рядки підписані `main`.
+  await until(`${label}: проєкт у рядку`, async () => {
+    const names = await page.locator(".ana-event-project").allTextContents();
+    return names.includes("Другий проєкт") && names.includes("main");
+  });
+  await mode(page, "По користувачах");
+
   // 2. «Проєкти»: активність кожного, люди й свіжість останнього місця.
   await mode(page, "Проєкти");
   await until(
@@ -382,7 +392,9 @@ async function main() {
     for (const problem of problems) console.error(`  • ${problem}`);
     process.exit(1);
   }
-  console.log("✓ Аналітика в браузері: фільтр, «Проєкти», чотири рівні й бот — 1280 і 390 px");
+  console.log(
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні й бот — 1280 і 390 px",
+  );
 }
 
 await main();

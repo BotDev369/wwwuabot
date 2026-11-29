@@ -10,6 +10,7 @@ import {
   mergeEvents,
   periodLabel,
   parseAnalyticsView,
+  projectNameOf,
   presetRange,
   presetWindowHours,
   rangeFromInputs,
@@ -212,6 +213,18 @@ describe("помічники аналітики", () => {
 
   it("запис сервера читається дією, а не шляхом", () => {
     expect(actionText("POST /api/messages/send", "request")).toBe("Надіслав повідомлення");
+  });
+
+  it("проєкт події називається словами, а NULL — головним", () => {
+    const projects = [
+      { tenantId: 1, key: "main", name: "Головний", total: 3, users: 1, lastAt: null },
+      { tenantId: 7, key: "shop", name: "Крамниця", total: 1, users: 1, lastAt: null },
+    ];
+
+    expect(projectNameOf(null, projects)).toBe("Головний");
+    expect(projectNameOf(7, projects)).toBe("Крамниця");
+    // Проєкт поза вибіркою не вигадуємо.
+    expect(projectNameOf(9, projects)).toBeNull();
   });
 
   it("догортання не дублює вже показані події", () => {

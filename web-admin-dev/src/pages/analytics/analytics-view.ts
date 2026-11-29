@@ -12,10 +12,12 @@ import {
   screenLabel,
   surfaceLabel,
   type EventKind,
+  type EventProjectSummary,
   type EventSurface,
   type EventUserSummary,
   type UserEvent,
 } from "@wwwuabot/shared/events";
+import { DEFAULT_TENANT_KEY } from "@wwwuabot/shared/tenants";
 
 export type AnalyticsMode = "users" | "time" | "matrix" | "projects";
 
@@ -35,6 +37,20 @@ export type AnalyticsPeriod = EventPresetKey | "period";
 export function presetWindowHours(key: EventPresetKey): number {
   const preset = EVENT_PRESETS.find((item) => item.key === key);
   return preset ? preset.hours : EVENT_PRESETS[0].hours;
+}
+
+/**
+ * Проєкт події словами: `null` у `tenant_id` — головний (старі рядки), а
+ * невідомий проєкт лишається без підпису, а не з вигаданим.
+ */
+export function projectNameOf(
+  tenantId: number | null,
+  projects: readonly EventProjectSummary[],
+): string | null {
+  const found = projects.find((project) =>
+    tenantId === null ? project.key === DEFAULT_TENANT_KEY : project.tenantId === tenantId,
+  );
+  return found?.name || found?.key || null;
 }
 
 /** Підпис із числами: фраза лежить у `analytics-labels.json`, тут — підстановка. */

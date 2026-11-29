@@ -18,6 +18,8 @@ const mocks = vi.hoisted(() => ({
   deleteIncoming: vi.fn(),
   words: vi.fn(),
   cart: vi.fn(),
+  pickTenant: vi.fn(),
+  rememberTenant: vi.fn(),
 }));
 
 vi.mock("../../repositories/scenario.repository", () => ({
@@ -65,13 +67,15 @@ beforeEach(() => {
   mocks.contactCallback.mockResolvedValue(false);
   mocks.words.mockResolvedValue(true);
   mocks.cart.mockResolvedValue(true);
+  mocks.pickTenant.mockResolvedValue(null);
+  mocks.rememberTenant.mockResolvedValue(undefined);
 });
 
 vi.mock("../../shared/tenant-context", () => ({
   tenantForUser: async () => ({ id: 1, key: "main", name: "main" }),
   defaultTenant: async () => ({ id: 1, key: "main", name: "main" }),
-  rememberTenant: async () => undefined,
-  pickTenant: async () => null,
+  rememberTenant: mocks.rememberTenant,
+  pickTenant: mocks.pickTenant,
 }));
 describe("botRouter", () => {
   it("/start без payload відкриває `/start`", async () => {
@@ -209,6 +213,22 @@ describe("botRouter", () => {
     expect(sendMessage).not.toHaveBeenCalled();
     expect(mocks.deleteIncoming).toHaveBeenCalled();
     expect(mocks.find).not.toHaveBeenCalled();
+  });
+
+  it("перемикання проєкту належить новому проєкту вже в цьому апдейті", async () => {
+    const shop = { id: 7, key: "shop", name: "Крамниця" };
+    mocks.pickTenant.mockResolvedValue({ ok: true, tenant: shop });
+    const ctx = context({
+      message: { text: "/start p_shop", message_id: 3 },
+      user: { user_id: 7, tenant_id: 1 },
+    });
+
+    await botRouter(ctx);
+
+    expect(mocks.rememberTenant).toHaveBeenCalledWith(expect.anything(), 7, 7);
+    // Логер читає `ctx.user` після обробки: старе значення віднесло б подію
+    // перемикання до проєкту, з якого людина пішла.
+    expect((ctx.user as { tenant_id?: number } | undefined)?.tenant_id).toBe(7);
   });
 
   it("/words показує довідник слів, а не сценарій", async () => {

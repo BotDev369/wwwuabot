@@ -117,6 +117,9 @@ export async function botRouter(ctx: AppContext): Promise<void> {
         return;
       }
       await rememberTenant(ctx.env, chatUserId, picked.tenant.id);
+      // Цей же апдейт уже належить новому проєкту: логер читає `ctx.user`, і
+      // без цього подія перемикання лягла б у старий.
+      ctx.user.tenant_id = picked.tenant.id;
       // `p_<key>` — це не адреса сторінки: показуємо стартовий екран проєкту.
       await show(ctx, "/start", true);
       return;

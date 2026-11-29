@@ -147,6 +147,12 @@
   color: var(--text-secondary);
 }
 
+/* Простір події: у змішаному списку без нього не видно, де це було. */
+.ana-event-project {
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
 .ana-event-time {
   grid-area: time;
   justify-self: end;

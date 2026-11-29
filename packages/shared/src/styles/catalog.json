@@ -1,10 +1,10 @@
 {
-  "version": "15e2de1",
+  "version": "321a415",
   "files": [
     {
       "file": "admin/analytics-people.css",
       "tokens": 0,
-      "classes": 32
+      "classes": 33
     },
     {
       "file": "admin/analytics-projects.css",
@@ -3188,6 +3188,7 @@
           "ana-event-details",
           "ana-event-error",
           "ana-event-meta",
+          "ana-event-project",
           "ana-event-surface",
           "ana-event-surface--bot",
           "ana-event-surface--platform",

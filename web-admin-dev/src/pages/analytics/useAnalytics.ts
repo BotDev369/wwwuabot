@@ -28,6 +28,7 @@ import {
   presetRange,
   periodLabel,
   presetWindowHours,
+  projectNameOf,
   rangeFromInputs,
   readAnalyticsView,
   refreshRange,
@@ -63,6 +64,8 @@ export interface AnalyticsState {
   matrix: EventMatrix | null;
   /** Активність проєктів — для селекта й режиму «Проєкти». */
   projects: EventProjectSummary[];
+  /** Проєкт події словами — щоб рядок журналу називав простір. */
+  projectName: (tenantId: number | null) => string | null;
   /** Останнє місце людей вибраного проєкту. */
   places: EventPlace[];
   /** Скільки людей у проєкті всього — `places` може бути коротшим. */
@@ -226,6 +229,11 @@ export function useAnalytics(): AnalyticsState {
   /** Готовий проміжок у годинах; `null` — межи задані вручну. */
   const presetHours = period === "period" ? null : presetWindowHours(period);
 
+  const projectName = useCallback(
+    (tenantId: number | null) => projectNameOf(tenantId, projects),
+    [projects],
+  );
+
   const changeTenant = useCallback((key: string | null) => {
     setTenantKey(key);
     // Людина з іншого проєкту — інша історія: старий акордеон закривається.
@@ -296,6 +304,7 @@ export function useAnalytics(): AnalyticsState {
     summary,
     matrix,
     projects,
+    projectName,
     places,
     placesTotal,
     now,

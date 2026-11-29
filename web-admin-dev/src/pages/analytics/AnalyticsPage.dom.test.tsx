@@ -440,6 +440,56 @@ describe("екран «Аналітика»", () => {
     expect(screen.getByText("Трекери")).toBeTruthy();
   });
 
+  it("рядок журналу називає проєкт — у списку й в акордеоні людини", async () => {
+    const shop = {
+      tenantId: 7,
+      key: "shop",
+      name: "Другий проєкт",
+      total: 1,
+      users: 1,
+      lastAt: null,
+    };
+    api.projects.mockResolvedValue({
+      from: SUMMARY.from,
+      to: SUMMARY.to,
+      projects: [
+        {
+          tenantId: 1,
+          key: "main",
+          name: "Головний",
+          total: 2,
+          users: 1,
+          lastAt: "2026-10-01 12:00:00",
+        },
+        shop,
+      ],
+    });
+    api.events.mockResolvedValue(list([{ ...platformEvent, tenantId: 7 }, botEvent]));
+    render(<AnalyticsPage />);
+
+    const badges = (): string[] =>
+      [...document.querySelectorAll(".ana-event-project")].map((one) => one.textContent ?? "");
+
+    await userEvent.click(screen.getByRole("tab", { name: "За часом" }));
+
+    await waitFor(() => expect(badges().length).toBeGreaterThan(1));
+    expect(badges()).toContain("Другий проєкт");
+    // NULL у `tenant_id` — це головний, а не безіменний простір.
+    expect(badges()).toContain("Головний");
+
+    // Акордеон людини показує той самий простір без селекта проєкту.
+    await userEvent.click(screen.getByRole("tab", { name: "По користувачах" }));
+    await userEvent.click(await screen.findByRole("button", { name: /Сергій Дискант/ }));
+
+    await waitFor(() =>
+      expect(
+        [...document.querySelectorAll(".ana-user-body .ana-event-project")].map(
+          (one) => one.textContent,
+        ),
+      ).toContain("Другий проєкт"),
+    );
+  });
+
   it("порожня таблиця каже, що подій немає, а не лишає білий екран", async () => {
     api.matrix.mockResolvedValue({
       from: SUMMARY.from,

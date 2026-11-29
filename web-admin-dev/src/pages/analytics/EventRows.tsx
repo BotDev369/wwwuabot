@@ -22,9 +22,12 @@ function surfaceIcon(event: UserEvent): "bot" | "mobile" {
 export function EventRows({
   events,
   showUser = true,
+  projectName,
 }: {
   events: readonly UserEvent[];
   showUser?: boolean;
+  /** Проєкт події словами; без нього рядок простору не називає. */
+  projectName?: (tenantId: number | null) => string | null;
 }): ReactElement {
   if (events.length === 0) {
     return <p className="ana-empty">Подій за цей час немає</p>;
@@ -34,6 +37,7 @@ export function EventRows({
     <ul className="ana-events">
       {events.map((event) => {
         const row = eventRowOf(event);
+        const project = projectName?.(event.tenantId) ?? null;
         return (
           <li className="ana-event" key={event.id}>
             <span
@@ -47,8 +51,9 @@ export function EventRows({
 
             <span className="ana-event-body">
               <span className="ana-event-title">{row.title}</span>
-              {(row.details || showUser) && (
+              {(row.details || showUser || project) && (
                 <span className="ana-event-meta">
+                  {project && <span className="ana-event-project">{project}</span>}
                   {showUser && (
                     <span className="ana-event-user" title={userMeta(event)}>
                       {userLabel(event)}

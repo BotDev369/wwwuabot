@@ -274,7 +274,11 @@ export function AnalyticsPage(): ReactElement {
                             <p className="ana-loading">Завантаження дій…</p>
                           ) : (
                             <>
-                              <EventRows events={items} showUser={false} />
+                              <EventRows
+                                events={items}
+                                showUser={false}
+                                projectName={a.tenantKey === null ? a.projectName : undefined}
+                              />
                               {total > items.length && (
                                 <p className="ana-note">
                                   Показано перші {items.length} з {total} — звузьте діапазон.
@@ -301,7 +305,10 @@ export function AnalyticsPage(): ReactElement {
 
           {a.summary && a.mode === "time" && (
             <>
-              <EventRows events={a.events} />
+              <EventRows
+                events={a.events}
+                projectName={a.tenantKey === null ? a.projectName : undefined}
+              />
               {a.events.length < a.listTotal && (
                 <button
                   type="button"
