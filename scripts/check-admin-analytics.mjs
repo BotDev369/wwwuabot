@@ -381,6 +381,29 @@ async function audit(page, width) {
     `${label}: пошук скинуто`,
     async () => (await page.locator(".ana-picker-name").count()) === 4,
   );
+
+  // 5. Проєкт у модалці звужує список людей, а вибір людини стає активним і
+  // показує її лічбу подій — не мовчазний рядок без стану.
+  await page.locator(".wb-modal select.wb-select").first().selectOption("second");
+  await until(
+    `${label}: люди проєкту в прибиранні`,
+    async () => (await page.locator(".ana-picker-name").count()) === 3,
+  );
+  const projectPeople = await page.locator(".ana-picker-name").allTextContents();
+  check(
+    projectPeople.includes("Оля") && !projectPeople.includes("Сергій"),
+    `${label}: проєкт у прибиранні не звузив людей (${projectPeople.join(" / ")})`,
+  );
+
+  const person = page.locator(".ana-picker-row", { hasText: "Оля" });
+  await person.click();
+  await until(
+    `${label}: людина вибрана`,
+    async () => (await person.getAttribute("aria-pressed")) === "true",
+  );
+  const personMeta = ((await person.locator(".ana-picker-meta").textContent()) ?? "").trim();
+  check(/·\s*2$/.test(personMeta), `${label}: у вибраній людині «${personMeta}», а не 2 події`);
+
   await page.getByRole("button", { name: "Скасувати" }).click();
 
   const overflow = await page.evaluate(() => ({
