@@ -65,6 +65,8 @@ export interface AnalyticsState {
   projects: EventProjectSummary[];
   /** Останнє місце людей вибраного проєкту. */
   places: EventPlace[];
+  /** Скільки людей у проєкті всього — `places` може бути коротшим. */
+  placesTotal: number;
   /** Час останнього читання місць: свіжість рахується від нього, а не під час рендера. */
   now: number;
   events: UserEvent[];
@@ -97,6 +99,7 @@ export function useAnalytics(): AnalyticsState {
   const [tenantKey, setTenantKey] = useState<string | null>(restored?.tenantKey ?? null);
   const [projects, setProjects] = useState<EventProjectSummary[]>([]);
   const [places, setPlaces] = useState<EventPlace[]>([]);
+  const [placesTotal, setPlacesTotal] = useState(0);
   const [now, setNow] = useState(0);
   const [periodOpen, setPeriodOpen] = useState(false);
 
@@ -145,7 +148,9 @@ export function useAnalytics(): AnalyticsState {
         setMatrix(null);
         setEvents([]);
         setListTotal(0);
-        setPlaces(tenantKey ? (await fetchEventPlaces(range, tenantKey)).places : []);
+        const answered = tenantKey ? await fetchEventPlaces(range, tenantKey) : null;
+        setPlaces(answered?.places ?? []);
+        setPlacesTotal(answered?.placesTotal ?? 0);
         setNow(Date.now());
       } else {
         setMatrix(null);
@@ -292,6 +297,7 @@ export function useAnalytics(): AnalyticsState {
     matrix,
     projects,
     places,
+    placesTotal,
     now,
     events,
     listTotal,

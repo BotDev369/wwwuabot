@@ -12,7 +12,8 @@ import {
   type EventSurface,
 } from "@wwwuabot/shared/events";
 import { formatStamp } from "@wwwuabot/shared/utils/datetime";
-import { rangeFromInputs, toDateTimeInput } from "./analytics-view";
+import { fillLabel, rangeFromInputs, toDateTimeInput } from "./analytics-view";
+import labels from "./analytics-labels.json";
 
 /** Види подій у випадаючому списку — в тому порядку, що й у типі. */
 export const CLEANUP_KINDS: readonly EventKind[] = [
@@ -28,6 +29,8 @@ export const CLEANUP_KINDS: readonly EventKind[] = [
 export const CLEANUP_SURFACES: readonly EventSurface[] = ["bot", "platform"];
 
 export interface CleanupForm {
+  /** Проєкт прибирання; `null` — усі проєкти. */
+  tenantKey: string | null;
   /** «Усі люди» чи одна людина за номером. */
   scope: "all" | "user";
   userId: string;
@@ -41,6 +44,7 @@ export interface CleanupForm {
 
 export interface CleanupRequest {
   all?: boolean;
+  tenant?: string;
   userId?: number;
   from?: string;
   to?: string;
@@ -48,9 +52,16 @@ export interface CleanupRequest {
   kind?: EventKind;
 }
 
-/** Типово — поточний діапазон екрана: частіше прибирають те, що зараз видно. */
-export function initialCleanupForm(range: { from: string; to: string }): CleanupForm {
+/**
+ * Типово — поточний діапазон і проєкт екрана: частіше прибирають те, що зараз
+ * видно. Без цього фільтр звужував би вигляд, а прибирання — ні.
+ */
+export function initialCleanupForm(
+  range: { from: string; to: string },
+  tenantKey: string | null = null,
+): CleanupForm {
   return {
+    tenantKey,
     scope: "all",
     userId: "",
     period: "range",
@@ -66,6 +77,7 @@ export function buildCleanupRequest(
   form: CleanupForm,
 ): { request: CleanupRequest } | { error: string } {
   const request: CleanupRequest = {};
+  if (form.tenantKey) request.tenant = form.tenantKey;
 
   if (form.scope === "user") {
     const userId = Number(form.userId.trim());
@@ -87,8 +99,12 @@ export function buildCleanupRequest(
   return { request };
 }
 
-/** Що саме зникне — словами, для підтвердження. */
-export function cleanupTargetLabel(request: CleanupRequest): string {
+/**
+ * Що саме зникне — словами, для підтвердження. Проєкт називається завжди:
+ * «усі проєкти» — це теж відповідь, і людина мусить її бачити перед «Видалити».
+ */
+export function cleanupTargetLabel(request: CleanupRequest, projectName?: string | null): string {
+  const project = request.tenant ? projectName || request.tenant : null;
   const parts: string[] = [];
 
   if (!request.all && request.userId !== undefined) parts.push(`користувач #${request.userId}`);
@@ -102,5 +118,11 @@ export function cleanupTargetLabel(request: CleanupRequest): string {
   if (request.surface) parts.push(SURFACE_LABELS[request.surface]);
   if (request.kind) parts.push(EVENT_KIND_LABELS[request.kind]);
 
-  return parts.length === 0 ? "усі події журналу" : parts.join(" · ");
+  if (parts.length === 0) {
+    return project ? fillLabel(labels.cleanupProjectAll, { project }) : "усі події журналу";
+  }
+  return [
+    project ? fillLabel(labels.cleanupProject, { project }) : labels.cleanupAllProjects,
+    ...parts,
+  ].join(" · ");
 }

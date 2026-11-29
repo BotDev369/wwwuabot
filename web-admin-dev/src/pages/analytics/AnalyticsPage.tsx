@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 import { Icon, type IconName } from "@wwwuabot/shared";
 import type { EventMatrix } from "@wwwuabot/shared/events";
 import { GlobalScopeBadge } from "../tenant/GlobalScopeBadge";
-import { clockStamp, matrixDayNumber, matrixWeekday, userLabel } from "./analytics-view";
+import { clockStamp, fillLabel, matrixDayNumber, matrixWeekday, userLabel } from "./analytics-view";
 import { CleanupModal } from "./CleanupModal";
 import { EventRows } from "./EventRows";
 import { PeriodModal } from "./PeriodModal";
@@ -27,6 +27,10 @@ import { useAnalytics } from "./useAnalytics";
  * «цього дня не було»: око чіпляється за значення, а не за нулі.
  */
 function MatrixTable({ matrix }: { matrix: EventMatrix }): ReactElement {
+  const first = matrix.days[0];
+  // Діапазон довший за таблицю: числа стосуються лише показаних днів.
+  const clipped = first !== undefined && first !== matrix.from.slice(0, 10);
+
   return (
     <div className="ana-matrix">
       <table className="ana-matrix-table">
@@ -60,6 +64,14 @@ function MatrixTable({ matrix }: { matrix: EventMatrix }): ReactElement {
           ))}
         </tbody>
       </table>
+      {clipped && (
+        <p className="ana-note">
+          {fillLabel(labels.matrixClipped, {
+            from: first ?? "",
+            to: matrix.days[matrix.days.length - 1] ?? "",
+          })}
+        </p>
+      )}
     </div>
   );
 }
@@ -78,7 +90,7 @@ export function AnalyticsPage(): ReactElement {
 
   const stats: StatCell[] = [
     { key: "events", icon: "pulse", hint: "подій", value: a.summary?.total },
-    { key: "users", icon: "users", hint: "людей", value: a.summary?.users?.length },
+    { key: "users", icon: "users", hint: "людей", value: a.summary?.usersTotal },
     { key: "bot", icon: "bot", hint: "у боті", value: a.summary?.bySurface?.bot },
     {
       key: "platform",
@@ -208,12 +220,22 @@ export function AnalyticsPage(): ReactElement {
 
           {a.loading && !a.summary && <p className="ana-loading">Завантаження журналу…</p>}
 
-          {a.summary && a.mode === "matrix" && a.matrix && <MatrixTable matrix={a.matrix} />}
+          {a.summary &&
+            a.mode === "matrix" &&
+            a.matrix &&
+            (a.matrix.rows.length === 0 ? (
+              <p className="ana-empty">
+                {a.tenantKey ? labels.tableEmptyProject : labels.tableEmpty}
+              </p>
+            ) : (
+              <MatrixTable matrix={a.matrix} />
+            ))}
 
           {a.summary && a.mode === "projects" && (
             <ProjectsView
               projects={a.projects}
               places={a.places}
+              placesTotal={a.placesTotal}
               now={a.now}
               tenantKey={a.tenantKey}
               onOpen={a.setTenant}
@@ -222,49 +244,59 @@ export function AnalyticsPage(): ReactElement {
           )}
 
           {a.summary && a.mode === "users" && (
-            <ul className="ana-users">
-              {users.length === 0 && <li className="ana-empty">Подій за цей час немає</li>}
-              {users.map((user) => {
-                const open = a.expandedUserId === user.userId;
-                const items = a.userEvents[user.userId] ?? [];
-                const total = a.userTotals[user.userId] ?? 0;
-                return (
-                  <li className="ana-user" key={user.userId}>
-                    {/* Закритий акордеон — лише ім'я й хендл: номер людині
+            <>
+              <ul className="ana-users">
+                {users.length === 0 && <li className="ana-empty">Подій за цей час немає</li>}
+                {users.map((user) => {
+                  const open = a.expandedUserId === user.userId;
+                  const items = a.userEvents[user.userId] ?? [];
+                  const total = a.userTotals[user.userId] ?? 0;
+                  return (
+                    <li className="ana-user" key={user.userId}>
+                      {/* Закритий акордеон — лише ім'я й хендл: номер людині
                           нічого не каже, а місце в рядку займає. */}
-                    <button
-                      type="button"
-                      className="ana-user-head"
-                      aria-expanded={open}
-                      onClick={() => a.toggleUser(user.userId)}
-                    >
-                      <span className="ana-user-name">{userLabel(user)}</span>
-                      {user.username && <span className="ana-user-meta">@{user.username}</span>}
-                      <span className="ana-user-count">{user.count}</span>
-                      <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
-                    </button>
+                      <button
+                        type="button"
+                        className="ana-user-head"
+                        aria-expanded={open}
+                        onClick={() => a.toggleUser(user.userId)}
+                      >
+                        <span className="ana-user-name">{userLabel(user)}</span>
+                        {user.username && <span className="ana-user-meta">@{user.username}</span>}
+                        <span className="ana-user-count">{user.count}</span>
+                        <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
+                      </button>
 
-                    {open && (
-                      <div className="ana-user-body">
-                        <p className="ana-user-id">ID {user.userId}</p>
-                        {a.loadingUser === user.userId ? (
-                          <p className="ana-loading">Завантаження дій…</p>
-                        ) : (
-                          <>
-                            <EventRows events={items} showUser={false} />
-                            {total > items.length && (
-                              <p className="ana-note">
-                                Показано перші {items.length} з {total} — звузьте діапазон.
-                              </p>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      {open && (
+                        <div className="ana-user-body">
+                          <p className="ana-user-id">ID {user.userId}</p>
+                          {a.loadingUser === user.userId ? (
+                            <p className="ana-loading">Завантаження дій…</p>
+                          ) : (
+                            <>
+                              <EventRows events={items} showUser={false} />
+                              {total > items.length && (
+                                <p className="ana-note">
+                                  Показано перші {items.length} з {total} — звузьте діапазон.
+                                </p>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              {users.length < a.summary.usersTotal && (
+                <p className="ana-note">
+                  {fillLabel(labels.usersShown, {
+                    shown: users.length,
+                    total: a.summary.usersTotal,
+                  })}
+                </p>
+              )}
+            </>
           )}
 
           {a.summary && a.mode === "time" && (
@@ -300,7 +332,13 @@ export function AnalyticsPage(): ReactElement {
       )}
 
       {a.cleanupOpen && (
-        <CleanupModal range={a.range} onClose={a.closeCleanup} onDeleted={a.reload} />
+        <CleanupModal
+          range={a.range}
+          tenantKey={a.tenantKey}
+          projects={a.projects}
+          onClose={a.closeCleanup}
+          onDeleted={a.reload}
+        />
       )}
     </>
   );

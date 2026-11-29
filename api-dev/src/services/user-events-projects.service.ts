@@ -19,7 +19,10 @@ import type {
 import type { Env } from "../shared/types";
 import { tenantClause, type TenantScope } from "./events-tenant";
 
-/** Скільки людей показуємо в проєкті: далі це вже не огляд, а вивантаження. */
+/**
+ * Скільки людей показуємо в проєкті: далі це вже не огляд, а вивантаження.
+ * Скільки їх усього — каже `placesTotal`, тож число в шапці не бреше.
+ */
 const PLACES_LIMIT = 500;
 
 interface ProjectRow {
@@ -97,6 +100,14 @@ export async function readEventPlaces(
   const outer = tenantClause("e", scope);
   const inner = tenantClause("e2", scope);
 
+  const totalRow = await env.DB.prepare(
+    `SELECT COUNT(DISTINCT e.user_id) AS total
+       FROM user_events e
+      WHERE e.created_at BETWEEN ? AND ?${outer.sql ? ` AND ${outer.sql}` : ""}`,
+  )
+    .bind(range.from, range.to, ...outer.values)
+    .first<{ total: number }>();
+
   const rows = await env.DB.prepare(
     `SELECT e.user_id AS user_id, e.surface AS surface, e.kind AS kind,
             e.node AS node, e.action AS action, e.details AS details,
@@ -143,6 +154,7 @@ export async function readEventPlaces(
   return {
     ...range,
     tenant: { id: tenant.id, key: tenant.key, name: tenant.name },
+    placesTotal: totalRow?.total ?? 0,
     places,
   };
 }

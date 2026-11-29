@@ -19,7 +19,7 @@ export interface LogUsersState {
   error: string | null;
 }
 
-export function useLogUsers(search: string): LogUsersState {
+export function useLogUsers(search: string, tenant?: string | null): LogUsersState {
   const [users, setUsers] = useState<EventUserSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function useLogUsers(search: string): LogUsersState {
   useEffect(() => {
     let cancelled = false;
     const timer = setTimeout(() => {
-      void fetchEventUsers(search)
+      void fetchEventUsers(search, tenant)
         .then((list) => {
           if (cancelled) return;
           setUsers(list);
@@ -46,7 +46,7 @@ export function useLogUsers(search: string): LogUsersState {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search]);
+  }, [search, tenant]);
 
   return { users, loading, error };
 }

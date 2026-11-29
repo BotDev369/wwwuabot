@@ -17,6 +17,21 @@ describe("прибирання журналу", () => {
     expect("request" in built && built.request).toEqual({ all: true });
   });
 
+  it("бере проєкт екрана — фільтр звужує й прибирання", () => {
+    const form = initialCleanupForm(RANGE, "second");
+    expect(form.tenantKey).toBe("second");
+    const built = buildCleanupRequest(form);
+    expect("request" in built ? built.request : null).toMatchObject({ tenant: "second" });
+  });
+
+  it("проєкт сам по собі — ознака, а не «стерти все»", () => {
+    const built = buildCleanupRequest({
+      ...initialCleanupForm(RANGE, "second"),
+      period: "all",
+    });
+    expect("request" in built && built.request).toEqual({ tenant: "second" });
+  });
+
   it("звужує до людини, поверхні й виду події", () => {
     const built = buildCleanupRequest({
       ...initialCleanupForm(RANGE),
@@ -51,6 +66,14 @@ describe("прибирання журналу", () => {
 
   it("описує словами те, що зникне", () => {
     expect(cleanupTargetLabel({ all: true })).toBe("усі події журналу");
+    expect(cleanupTargetLabel({ tenant: "second" }, "Другий проєкт")).toBe(
+      "проєкт Другий проєкт · за весь час",
+    );
+    const scoped = cleanupTargetLabel({ tenant: "second", kind: "view" }, "Другий проєкт");
+    expect(scoped).toContain("проєкт Другий проєкт");
+    expect(scoped).toContain("Сторінка");
+    // Без проєкту видалення йде на всі — і підтвердження каже це першим словом.
+    expect(cleanupTargetLabel({ from: RANGE.from, to: RANGE.to })).toContain("усі проєкти");
     expect(
       cleanupTargetLabel({ userId: 7, from: RANGE.from, to: RANGE.to, surface: "bot" }),
     ).toContain("користувач #7");

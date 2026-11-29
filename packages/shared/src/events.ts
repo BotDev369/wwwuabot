@@ -78,6 +78,8 @@ export interface EventSummary {
   to: string;
   total: number;
   bySurface: Record<EventSurface, number>;
+  /** Скільки людей було в діапазоні всього: `users` може бути коротшим за це. */
+  usersTotal: number;
   users: EventUserSummary[];
 }
 
@@ -102,11 +104,17 @@ export interface EventMatrixRow {
   counts: number[];
 }
 
+/**
+ * Скільки днів-стовпчиків тримає таблиця: довший діапазон вона показує хвостом,
+ * і адмінка каже це словами, а не мовчки.
+ */
+export const EVENT_MATRIX_DAYS = 31;
+
 /** Динаміка журналу: що відбувалося і в які дні — таблиця, а не одне число. */
 export interface EventMatrix {
   from: string;
   to: string;
-  /** Дні діапазону, старіший першим. */
+  /** Дні діапазону, старіший першим; коротший за `from`—`to`, якщо діапазон довший за `EVENT_MATRIX_DAYS`. */
   days: string[];
   rows: EventMatrixRow[];
   total: number;
@@ -148,6 +156,8 @@ export interface EventPlaces {
   from: string;
   to: string;
   tenant: { id: number; key: string; name: string };
+  /** Скільки людей у проєкті всього: `places` може бути коротшим за це. */
+  placesTotal: number;
   places: EventPlace[];
 }
 

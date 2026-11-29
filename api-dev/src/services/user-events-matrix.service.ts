@@ -9,6 +9,7 @@
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import type { TenantRow } from "@wwwuabot/shared/database/tenants";
 import {
+  EVENT_MATRIX_DAYS,
   SURFACE_LABELS,
   screenLabel,
   type EventMatrix,
@@ -21,8 +22,11 @@ import type { Env } from "../shared/types";
 import { botRowOf, checkpointRowOf } from "./events-checkpoints";
 import { tenantClause, type TenantScope } from "./events-tenant";
 
-/** Дні діапазону за зростанням; довший за місяць — обрізається з початку. */
-function daysOf(range: EventRange, limit = 31): string[] {
+/**
+ * Дні діапазону за зростанням; довший за `EVENT_MATRIX_DAYS` — обрізається з
+ * початку. Адмінка бачить перший показаний день і каже про це словами.
+ */
+function daysOf(range: EventRange, limit = EVENT_MATRIX_DAYS): string[] {
   const start = new Date(`${range.from.slice(0, 10)}T00:00:00Z`);
   const end = new Date(`${range.to.slice(0, 10)}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [];

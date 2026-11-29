@@ -34,6 +34,7 @@ const SUMMARY: EventSummary = {
   to: "2026-10-02T00:00:00.000Z",
   total: 3,
   bySurface: { bot: 2, platform: 1 },
+  usersTotal: 1,
   users: [{ ...PERSON, count: 3, lastAt: "2026-10-01 12:00:00" }],
 };
 
@@ -135,6 +136,7 @@ beforeEach(() => {
     from: SUMMARY.from,
     to: SUMMARY.to,
     tenant: { id: 1, key: "main", name: "Головний" },
+    placesTotal: 0,
     places: [],
   });
 });
@@ -408,6 +410,7 @@ describe("екран «Аналітика»", () => {
       from: SUMMARY.from,
       to: SUMMARY.to,
       tenant: { id: 1, key: "main", name: "Головний" },
+      placesTotal: 1,
       places: [
         {
           userId: 7,
@@ -435,6 +438,71 @@ describe("екран «Аналітика»", () => {
     await waitFor(() => expect(api.places).toHaveBeenCalledWith(expect.any(Object), "main"));
     expect(await screen.findByText("Зараз")).toBeTruthy();
     expect(screen.getByText("Трекери")).toBeTruthy();
+  });
+
+  it("порожня таблиця каже, що подій немає, а не лишає білий екран", async () => {
+    api.matrix.mockResolvedValue({
+      from: SUMMARY.from,
+      to: SUMMARY.to,
+      days: ["2026-10-01"],
+      total: 0,
+      rows: [],
+    });
+    render(<AnalyticsPage />);
+    await screen.findByText("Сергій Дискант");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Таблиця" }));
+
+    expect(await screen.findByText("Подій за цей час немає")).toBeTruthy();
+    expect(screen.queryByRole("table")).toBeNull();
+  });
+
+  it("таблиця називає обрізаний діапазон, а не мовчить про нього", async () => {
+    api.matrix.mockResolvedValue({
+      from: "2026-08-01T00:00:00.000Z",
+      to: SUMMARY.to,
+      days: ["2026-09-01", "2026-09-02"],
+      total: 2,
+      rows: [
+        {
+          key: "tenant:main",
+          label: "Головний",
+          depth: 0,
+          kind: "project",
+          total: 2,
+          counts: [1, 1],
+        },
+      ],
+    });
+    render(<AnalyticsPage />);
+    await screen.findByText("Сергій Дискант");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Таблиця" }));
+
+    expect(await screen.findByText(/Діапазон довший за таблицю/)).toBeTruthy();
+    expect(screen.getByText(/показано з 2026-09-01 по 2026-09-02/)).toBeTruthy();
+  });
+
+  it("прибирання бере проєкт екрана, а не всі проєкти", async () => {
+    api.cleanup.mockResolvedValueOnce({ matched: 1 }).mockResolvedValueOnce({ deleted: 1 });
+    render(
+      <DialogProvider>
+        <AnalyticsPage />
+      </DialogProvider>,
+    );
+    await screen.findByText("Сергій Дискант");
+
+    fireEvent.change(screen.getByLabelText("Проєкт"), { target: { value: "main" } });
+    await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
+    // Усередині модалки проєкт уже вибраний — той самий, що у фільтрі.
+    const modal = document.querySelector(".wb-modal") as HTMLElement;
+    expect((within(modal).getByLabelText("Проєкт") as HTMLSelectElement).value).toBe("main");
+
+    await userEvent.click(screen.getByRole("button", { name: "За весь час" }));
+    await userEvent.click(screen.getByRole("button", { name: "Очистити" }));
+
+    await waitFor(() => expect(api.cleanup).toHaveBeenCalledTimes(1));
+    expect(api.cleanup.mock.calls[0]?.[0]).toEqual({ tenant: "main", dryRun: true });
   });
 
   it("догортає список і каже, скільки вже видно", async () => {

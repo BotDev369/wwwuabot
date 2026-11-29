@@ -37,6 +37,13 @@ export function presetWindowHours(key: EventPresetKey): number {
   return preset ? preset.hours : EVENT_PRESETS[0].hours;
 }
 
+/** Підпис із числами: фраза лежить у `analytics-labels.json`, тут — підстановка. */
+export function fillLabel(text: string, values: Record<string, string | number>): string {
+  return text.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    key in values ? String(values[key]) : whole,
+  );
+}
+
 /** Одна сторінка журналу: більше в один екран усе одно не влізе. */
 export const EVENT_PAGE_SIZE = 100;
 

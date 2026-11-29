@@ -11,7 +11,13 @@ import { Icon } from "@wwwuabot/shared";
 import { formatPreciseStamp } from "@wwwuabot/shared/utils/datetime";
 import type { EventPlace, EventProjectSummary } from "@wwwuabot/shared/events";
 import labels from "./analytics-labels.json";
-import { eventRowOf, placeFreshness, userLabel, type PlaceFreshness } from "./analytics-view";
+import {
+  eventRowOf,
+  fillLabel,
+  placeFreshness,
+  userLabel,
+  type PlaceFreshness,
+} from "./analytics-view";
 
 const FRESH_LABELS: Record<PlaceFreshness, string> = {
   now: labels.freshNow,
@@ -65,10 +71,12 @@ function ProjectList({
 /** Люди проєкту: хто, де спинився, коли й наскільки це свіжо. */
 function PlaceList({
   places,
+  placesTotal,
   onBack,
   now,
 }: {
   places: readonly EventPlace[];
+  placesTotal: number;
   onBack: () => void;
   now: number;
 }): ReactElement {
@@ -110,6 +118,11 @@ function PlaceList({
           })}
         </ul>
       )}
+      {places.length < placesTotal && (
+        <p className="ana-note">
+          {fillLabel(labels.placesShown, { shown: places.length, total: placesTotal })}
+        </p>
+      )}
     </div>
   );
 }
@@ -117,6 +130,7 @@ function PlaceList({
 export function ProjectsView({
   projects,
   places,
+  placesTotal,
   now,
   tenantKey,
   onOpen,
@@ -124,6 +138,7 @@ export function ProjectsView({
 }: {
   projects: readonly EventProjectSummary[];
   places: readonly EventPlace[];
+  placesTotal: number;
   now: number;
   tenantKey: string | null;
   onOpen: (key: string) => void;
@@ -136,7 +151,7 @@ export function ProjectsView({
       <p className="ana-project-current">
         {projects.find((project) => project.key === tenantKey)?.name ?? tenantKey}
       </p>
-      <PlaceList places={places} onBack={onBack} now={now} />
+      <PlaceList places={places} placesTotal={placesTotal} onBack={onBack} now={now} />
     </>
   );
 }

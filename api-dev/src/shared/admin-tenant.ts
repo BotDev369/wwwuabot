@@ -32,14 +32,8 @@ export async function readMainTenant(env: Env): Promise<TenantRow> {
   return tenant;
 }
 
-/** Проєкт із `?tenant=`; порожній параметр означає головний. */
-export async function resolveAdminTenant(
-  request: Request,
-  env: Env,
-): Promise<AdminTenantResolution> {
-  const raw = new URL(request.url).searchParams.get("tenant")?.trim() ?? "";
-  if (!raw) return { ok: true, tenant: await readMainTenant(env) };
-
+/** Проєкт за готовим ключем: тіло запиту й `?tenant=` читаються однаково. */
+export async function resolveTenantKey(env: Env, raw: string): Promise<AdminTenantResolution> {
   // Ключ нормалізується тим самим правилом, що й `p_<key>` у deep link.
   const key = tenantKeyFromStartParam(`p_${raw.toLowerCase()}`);
   if (!key) return { ok: false, response: json({ error: "invalid_tenant_key" }, 400) };
@@ -47,4 +41,14 @@ export async function resolveAdminTenant(
   const tenant = await readTenantByKey(env.DB, key);
   if (!tenant) return { ok: false, response: json({ error: "tenant_not_found" }, 404) };
   return { ok: true, tenant };
+}
+
+/** Проєкт із `?tenant=`; порожній параметр означає головний. */
+export async function resolveAdminTenant(
+  request: Request,
+  env: Env,
+): Promise<AdminTenantResolution> {
+  const raw = new URL(request.url).searchParams.get("tenant")?.trim() ?? "";
+  if (!raw) return { ok: true, tenant: await readMainTenant(env) };
+  return resolveTenantKey(env, raw);
 }

@@ -23,6 +23,8 @@ import { apiFetch } from "./client";
 export interface EventCleanupRequest {
   all?: boolean;
   dryRun?: boolean;
+  /** Проєкт вибірки: те саме звуження, що й на екрані. */
+  tenant?: string;
   userId?: number;
   from?: string;
   to?: string;

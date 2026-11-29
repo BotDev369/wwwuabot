@@ -1,8 +1,8 @@
 /**
- * Модалка прибирання журналу: кого, за який час і що саме прибрати.
- *
- * Ознаки незалежні — кожна звужує вибір. Коли не задано жодної, зникає весь
- * журнал, і саме тому кнопка каже це словами, а сервер вимагає явного `all`.
+ * Модалка прибирання журналу: у якому проєкті, кого, за який час і що саме
+ * прибрати. Ознаки незалежні — кожна звужує вибір; коли не задано жодної,
+ * зникає весь журнал, і саме тому кнопка каже це словами, а сервер вимагає
+ * явного `all`.
  *
  * @module web-admin-dev/src/pages/analytics/CleanupModal
  */
@@ -10,9 +10,11 @@
 import type { ReactElement } from "react";
 import { Icon } from "@wwwuabot/shared";
 import { EVENT_KIND_LABELS, SURFACE_LABELS } from "@wwwuabot/shared/events";
+import type { EventProjectSummary } from "@wwwuabot/shared/events";
 import { CLEANUP_KINDS, CLEANUP_SURFACES } from "./cleanup-view";
 import { useEventCleanup } from "./useEventCleanup";
 import { userLabel, userMeta } from "./analytics-view";
+import labels from "./analytics-labels.json";
 
 /** Той самий сегментований перемикач, що й режим екрана: один вигляд на вибір. */
 function Choice<T extends string>({
@@ -48,18 +50,29 @@ function Choice<T extends string>({
 
 export function CleanupModal({
   range,
+  tenantKey,
+  projects,
   onClose,
   onDeleted,
 }: {
   range: { from: string; to: string };
+  tenantKey: string | null;
+  projects: readonly EventProjectSummary[];
   onClose: () => void;
   onDeleted: () => void;
 }): ReactElement {
-  const cleanup = useEventCleanup(range, () => {
-    onDeleted();
-    onClose();
+  const cleanup = useEventCleanup({
+    range,
+    tenantKey,
+    projects,
+    onDeleted: () => {
+      onDeleted();
+      onClose();
+    },
   });
   const { form, update } = cleanup;
+  const missingProject =
+    form.tenantKey !== null && !projects.some((project) => project.key === form.tenantKey);
 
   return (
     <div className="wb-modal-overlay" onClick={onClose}>
@@ -72,6 +85,29 @@ export function CleanupModal({
         </div>
 
         <div className="wb-modal-body ana-cleanup">
+          <div className="wb-field">
+            <span className="wb-label">{labels.tenantLabel}</span>
+            <select
+              className="wb-select"
+              aria-label={labels.tenantLabel}
+              value={form.tenantKey ?? ""}
+              onChange={(event) => update({ tenantKey: event.target.value || null })}
+            >
+              <option value="">{labels.allProjects}</option>
+              {projects.map((project) => (
+                <option key={project.key} value={project.key}>
+                  {project.name || project.key}
+                </option>
+              ))}
+              {missingProject && (
+                <option value={form.tenantKey ?? ""}>
+                  {form.tenantKey} — {labels.missingProject}
+                </option>
+              )}
+            </select>
+            {form.tenantKey === null && <p className="ana-note">{labels.cleanupAllProjectsHint}</p>}
+          </div>
+
           <Choice
             label="Кого"
             value={form.scope}

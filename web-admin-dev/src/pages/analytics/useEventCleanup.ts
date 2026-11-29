@@ -7,7 +7,7 @@
 
 import { useCallback, useState } from "react";
 import { useDialog } from "@wwwuabot/ui/dialog";
-import type { EventUserSummary } from "@wwwuabot/shared/events";
+import type { EventProjectSummary, EventUserSummary } from "@wwwuabot/shared/events";
 import { cleanupEvents } from "../../shared/api/events.api";
 import { useLogUsers } from "./useLogUsers";
 import {
@@ -31,16 +31,28 @@ export interface CleanupState {
   setUserSearch: (value: string) => void;
 }
 
-export function useEventCleanup(
-  range: { from: string; to: string },
-  onDeleted: () => void,
-): CleanupState {
+/**
+ * Прибирання діє на вибраний проєкт екрана: фільтр, що звужує вигляд і не
+ * звужує видалення, виглядав би як звуження, якого немає.
+ */
+export function useEventCleanup({
+  range,
+  tenantKey,
+  projects,
+  onDeleted,
+}: {
+  range: { from: string; to: string };
+  tenantKey: string | null;
+  projects: readonly EventProjectSummary[];
+  onDeleted: () => void;
+}): CleanupState {
   const dialog = useDialog();
-  const [form, setForm] = useState<CleanupForm>(() => initialCleanupForm(range));
+  const [form, setForm] = useState<CleanupForm>(() => initialCleanupForm(range, tenantKey));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
-  const logUsers = useLogUsers(userSearch);
+  // Люди — з того самого проєкту, у якому прибираємо: чужа людина дала б нуль.
+  const logUsers = useLogUsers(userSearch, form.tenantKey);
 
   const update = useCallback((patch: Partial<CleanupForm>) => {
     setForm((current) => ({ ...current, ...patch }));
@@ -64,8 +76,11 @@ export function useEventCleanup(
         return;
       }
 
+      const projectName = form.tenantKey
+        ? (projects.find((project) => project.key === form.tenantKey)?.name ?? null)
+        : null;
       const confirmed = await dialog.confirm(
-        `Видалити ${matched} подій? ${cleanupTargetLabel(built.request)}. Відновити їх буде неможливо.`,
+        `Видалити ${matched} подій? ${cleanupTargetLabel(built.request, projectName)}. Відновити їх буде неможливо.`,
         { title: "Очистити журнал", tone: "danger", confirmText: "Видалити" },
       );
       if (!confirmed) return;
@@ -78,7 +93,7 @@ export function useEventCleanup(
     } finally {
       setBusy(false);
     }
-  }, [dialog, form, onDeleted]);
+  }, [dialog, form, onDeleted, projects]);
 
   return {
     form,

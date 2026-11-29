@@ -231,6 +231,7 @@ describe("читання журналу", () => {
       ...range,
       total: 4,
       bySurface: { bot: 2, platform: 2 },
+      usersTotal: 2,
       users: [
         {
           userId: 7,
@@ -446,6 +447,24 @@ describe("прибирання журналу", () => {
     const remove = db.calls.find((call) => call.sql.startsWith("DELETE FROM user_events"));
     expect(remove?.sql).toBe("DELETE FROM user_events");
     expect(remove?.values).toEqual([]);
+  });
+
+  it("проєкт у тілі звужує видалення й сам є ознакою", async () => {
+    const db = database({ total: 3 });
+    const response = await handleEventCleanup(post({ tenant: "main", dryRun: true }), db.env);
+
+    expect(response.status).toBe(200);
+    const count = db.calls.find((call) => call.sql.startsWith("SELECT COUNT(*)"));
+    expect(count?.sql).toContain("tenant_id");
+    expect(count?.values).toContain(1);
+  });
+
+  it("кривий ключ проєкту — 400, а не прибирання всього", async () => {
+    const db = database();
+    const response = await handleEventCleanup(post({ tenant: "bad!key", dryRun: true }), db.env);
+
+    expect(response.status).toBe(400);
+    expect(db.calls.some((call) => call.sql.includes("COUNT(*)"))).toBe(false);
   });
 
   it("`dryRun` лише рахує: DELETE не виконується", async () => {

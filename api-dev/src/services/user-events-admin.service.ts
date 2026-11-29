@@ -19,7 +19,10 @@ import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import type { Env } from "../shared/types";
 import { tenantClause, type TenantScope } from "./events-tenant";
 
-/** Скільки людей показує зведення: більше — вже не «огляд», а список. */
+/**
+ * Скільки людей показує зведення: більше — вже не «огляд», а список.
+ * Число всього лишається в `usersTotal`, щоб «людей» на екрані не брехало.
+ */
 const SUMMARY_USERS_LIMIT = 200;
 
 /** Що прибрати: кожна задана ознака звужує вибір, незадані не беруть участі. */
@@ -184,7 +187,7 @@ export async function readEventSummary(
     )
     .slice(0, SUMMARY_USERS_LIMIT);
 
-  return { ...range, total, bySurface, users };
+  return { ...range, total, bySurface, usersTotal: byUser.size, users };
 }
 
 /**

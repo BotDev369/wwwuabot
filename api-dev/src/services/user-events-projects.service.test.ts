@@ -22,7 +22,7 @@ function database(rows: unknown[]) {
           return statement;
         },
         all: async () => (sql.startsWith("PRAGMA") ? { results: [] } : { results: rows }),
-        first: async () => null,
+        first: async () => (sql.includes("COUNT(DISTINCT") ? { total: rows.length } : null),
         run: async () => ({ meta: { changes: 0 } }),
       };
       return statement;
@@ -100,6 +100,8 @@ describe("зріз проєктів", () => {
     const result = await readEventPlaces(db.env, RANGE, SHOP, { tenantId: 7, mainId: 1 });
 
     expect(result.tenant).toEqual({ id: 7, key: "shop", name: "Крамниця" });
+    // Список коротший за проєкт — і каже це числом, а не мовчанням.
+    expect(result.placesTotal).toBe(1);
     expect(result.places[0]).toMatchObject({
       userId: 5,
       firstName: "Сергій",

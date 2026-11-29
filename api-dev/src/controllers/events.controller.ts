@@ -17,7 +17,7 @@ import {
 import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
 import { readBody } from "../shared/body";
-import { readMainTenant, resolveAdminTenant } from "../shared/admin-tenant";
+import { readMainTenant, resolveAdminTenant, resolveTenantKey } from "../shared/admin-tenant";
 import {
   cleanupEvents,
   readEventSummary,
@@ -45,6 +45,7 @@ const ERR_CLEANUP = "Не вдалось прибрати журнал";
 const cleanupSchema = z.object({
   all: z.boolean().optional(),
   dryRun: z.boolean().optional(),
+  tenant: z.string().trim().min(1).optional(),
   userId: z.number().int().positive().optional(),
   from: z.string().min(1).optional(),
   to: z.string().min(1).optional(),
@@ -72,16 +73,18 @@ function rangeOf(request: Request): EventRange {
  * Проєкт вибірки: `?tenant=<ключ>` звужує, відсутній або `all` — усі проєкти.
  *
  * Так старий запит без параметра лишається тим самим («уся поведінка»), а
- * фільтр не робить вигляд порожнім через забутий ключ.
+ * фільтр не робить вигляд порожнім через забутий ключ. `key` замінює `?tenant=`
+ * там, де проєкт приходить у тілі (прибирання): одне правило на обидва входи.
  */
 async function scopeOf(
   request: Request,
   env: Env,
+  key?: string,
 ): Promise<{ scope: TenantScope | null } | { response: Response }> {
-  const raw = new URL(request.url).searchParams.get("tenant")?.trim() ?? "";
+  const raw = (key ?? new URL(request.url).searchParams.get("tenant") ?? "").trim();
   if (!raw || raw === "all") return { scope: null };
 
-  const resolved = await resolveAdminTenant(request, env);
+  const resolved = await resolveTenantKey(env, raw);
   if (!resolved.ok) return { response: resolved.response };
   const main = await readMainTenant(env);
   return { scope: { tenantId: resolved.tenant.id, mainId: main.id } };
@@ -142,7 +145,8 @@ export async function handleEventUsers(request: Request, env: Env): Promise<Resp
  * `POST /api/admin/events/delete` — прибрати події за ознаками.
  *
  * `dryRun` повертає `matched` і нічого не чіпає: адмінка показує кількість
- * до підтвердження. Без жодної ознаки потрібне явне `all` — інакше 400.
+ * до підтвердження. `tenant` звужує вибір до проєкту так само, як на екрані;
+ * без жодної ознаки потрібне явне `all` — інакше 400.
  */
 export async function handleEventCleanup(request: Request, env: Env): Promise<Response> {
   const parsed = await readBody(request, cleanupSchema);
@@ -159,7 +163,9 @@ export async function handleEventCleanup(request: Request, env: Env): Promise<Re
   const hasFilter = [filter.userId, filter.from, filter.to, filter.surface, filter.kind].some(
     (value) => value !== null,
   );
-  if (!hasFilter && body.all !== true) {
+  // Проєкт — така сама ознака: `all` означає «всі проєкти», а не «забутий ключ».
+  const project = body.tenant && body.tenant !== "all" ? body.tenant : null;
+  if (!hasFilter && project === null && body.all !== true) {
     return json({ error: "Немає критеріїв" }, 400);
   }
   if (
@@ -170,7 +176,7 @@ export async function handleEventCleanup(request: Request, env: Env): Promise<Re
   }
 
   try {
-    const scoped = await scopeOf(request, env);
+    const scoped = await scopeOf(request, env, project ?? undefined);
     if ("response" in scoped) return scoped.response;
     const count = await cleanupEvents(env, filter, body.dryRun === true, scoped.scope);
     return json(body.dryRun === true ? { matched: count } : { deleted: count });
