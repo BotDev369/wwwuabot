@@ -191,10 +191,91 @@ export async function readEventSummary(
 }
 
 /**
+ * Згортка по людині за весь журнал: лічба подій і час останньої.
+ *
+ * У головного проєкту дві гілки (`tenant_id = ?` і `IS NULL`) зливаються
+ * `UNION ALL`: `OR` у `WHERE` вів SQLite через `idx_user_events_user` по всій
+ * таблиці замість двох пошуків по `(tenant_id, user_id, created_at)`.
+ */
+function tallySql(
+  scope: TenantScope | null,
+  byName: string | null,
+): { sql: string; values: (string | number)[] } {
+  const nameSql =
+    "user_id IN (SELECT user_id FROM users WHERE first_name LIKE ? OR last_name LIKE ? OR username LIKE ?)";
+  const nameValues = byName ? [byName, byName, byName] : [];
+  const branch = (tenant: string | null, tenantValues: number[]) => {
+    const where = [tenant, byName ? nameSql : ""].filter(Boolean).join(" AND ");
+    return {
+      sql: `SELECT user_id AS user_id, COUNT(*) AS count, MAX(created_at) AS last_at
+              FROM user_events${where ? ` WHERE ${where}` : ""} GROUP BY user_id`,
+      values: [...tenantValues, ...nameValues] as (string | number)[],
+    };
+  };
+
+  if (!scope) return branch(null, []);
+  if (scope.tenantId === scope.mainId) {
+    const own = branch("tenant_id = ?", [scope.tenantId]);
+    const orphans = branch("tenant_id IS NULL", []);
+    return {
+      sql: `SELECT user_id AS user_id, SUM(count) AS count, MAX(last_at) AS last_at
+              FROM (${own.sql} UNION ALL ${orphans.sql}) GROUP BY user_id`,
+      values: [...own.values, ...orphans.values],
+    };
+  }
+  return branch("tenant_id = ?", [scope.tenantId]);
+}
+
+/** Згортка по подіях; імена — лише тим, хто вліз у межу списку. */
+async function usersByTally(
+  env: Env,
+  term: string,
+  limit: number,
+  scope: TenantScope | null,
+): Promise<{ results?: SummaryRow[] }> {
+  const tally = tallySql(scope, term ? `%${term}%` : null);
+  return env.DB.prepare(
+    `SELECT g.user_id AS user_id, g.count AS count, g.last_at AS last_at,
+            u.first_name AS first_name, u.last_name AS last_name, u.username AS username
+       FROM (${tally.sql} ORDER BY last_at DESC LIMIT ?) g
+       LEFT JOIN users u ON u.user_id = g.user_id
+      ORDER BY g.last_at DESC`,
+  )
+    .bind(...tally.values, limit)
+    .all<SummaryRow>();
+}
+
+/** Числовий пошук: номер може належати людині, якої в `users` уже немає. */
+async function usersByJoin(
+  env: Env,
+  term: string,
+  limit: number,
+  scope: TenantScope | null,
+): Promise<{ results?: SummaryRow[] }> {
+  const like = `%${term}%`;
+  const tenant = tenantClause("e", scope);
+  return env.DB.prepare(
+    `SELECT e.user_id AS user_id, COUNT(*) AS count, MAX(e.created_at) AS last_at,
+            u.first_name AS first_name, u.last_name AS last_name, u.username AS username
+       FROM user_events e
+       LEFT JOIN users u ON u.user_id = e.user_id
+      WHERE (CAST(e.user_id AS TEXT) LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR u.username LIKE ?)${
+        tenant.sql ? ` AND ${tenant.sql}` : ""
+      }
+      GROUP BY e.user_id
+      ORDER BY last_at DESC
+      LIMIT ?`,
+  )
+    .bind(like, like, like, like, ...tenant.values, limit)
+    .all<SummaryRow>();
+}
+
+/**
  * Люди, які вже є в журналі — для вибору в адмінці: номер ніхто не тримає в
  * голові, а список мусить бути з того самого журналу, а не з усіх `users`.
  *
- * `search` шукає за іменем, хендлом і номером: людина може знати будь-що з них.
+ * `search` шукає за іменем, хендлом і номером. Текстом — спершу серед людей, а
+ * не серед подій: інакше кожна літера коштує прохід по всьому журналу.
  */
 export async function readEventUsers(
   env: Env,
@@ -205,30 +286,9 @@ export async function readEventUsers(
   await ensureTables(env.DB, ["user_events"]);
 
   const term = search.trim();
-  const like = `%${term}%`;
-  const tenant = tenantClause("e", scope);
-  const parts: string[] = [];
-  if (term) {
-    parts.push(
-      "(CAST(e.user_id AS TEXT) LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR u.username LIKE ?)",
-    );
-  }
-  if (tenant.sql) parts.push(tenant.sql);
-  const where = parts.length > 0 ? `WHERE ${parts.join(" AND ")}` : "";
-  const values: (string | number)[] = [...(term ? [like, like, like, like] : []), ...tenant.values];
-
-  const rows = await env.DB.prepare(
-    `SELECT e.user_id AS user_id, COUNT(*) AS count, MAX(e.created_at) AS last_at,
-            u.first_name AS first_name, u.last_name AS last_name, u.username AS username
-       FROM user_events e
-       LEFT JOIN users u ON u.user_id = e.user_id
-       ${where}
-      GROUP BY e.user_id
-      ORDER BY last_at DESC
-      LIMIT ?`,
-  )
-    .bind(...values, limit)
-    .all<SummaryRow>();
+  const rows = /^\d+$/.test(term)
+    ? await usersByJoin(env, term, limit, scope)
+    : await usersByTally(env, term, limit, scope);
 
   return (rows.results ?? []).map((row) => ({
     userId: row.user_id,

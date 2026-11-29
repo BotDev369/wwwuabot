@@ -557,6 +557,7 @@ export const TABLES = {
       "CREATE INDEX IF NOT EXISTS idx_user_events_user_time ON user_events(user_id, created_at)",
       "CREATE INDEX IF NOT EXISTS idx_user_events_time ON user_events(created_at)",
       "CREATE INDEX IF NOT EXISTS idx_user_events_tenant_time ON user_events(tenant_id, created_at)",
+      "CREATE INDEX IF NOT EXISTS idx_user_events_tenant_user ON user_events(tenant_id, user_id, created_at)",
     ],
   },
 
