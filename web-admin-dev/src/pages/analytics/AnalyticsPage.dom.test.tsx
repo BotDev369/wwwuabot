@@ -372,6 +372,51 @@ describe("екран «Аналітика»", () => {
     expect(await screen.findByText("D1 недоступна")).toBeTruthy();
   });
 
+  it("відмова DELETE лишає причину на екрані й не каже, що видалила", async () => {
+    api.cleanup
+      .mockResolvedValueOnce({ matched: 2 })
+      .mockRejectedValueOnce(new Error("Не вдалось прибрати журнал"));
+    render(
+      <DialogProvider>
+        <AnalyticsPage />
+      </DialogProvider>,
+    );
+    await screen.findByText("Сергій Дискант");
+
+    await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
+    await userEvent.click(screen.getByRole("button", { name: "За весь час" }));
+    await userEvent.click(screen.getByRole("button", { name: "Очистити" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Видалити" }));
+
+    expect(await screen.findByText("Не вдалось прибрати журнал")).toBeTruthy();
+    expect(api.cleanup.mock.calls[1]?.[0]).toEqual({ all: true });
+    expect(screen.queryByText(/Видалено \d+ подій/)).toBeNull();
+  });
+
+  it("зміна проєкту знімає людину, якої в новому списку немає", async () => {
+    render(
+      <DialogProvider>
+        <AnalyticsPage />
+      </DialogProvider>,
+    );
+    await screen.findByText("Сергій Дискант");
+
+    await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Один користувач" }));
+    const picker = document.querySelector(".ana-picker") as HTMLElement;
+    await userEvent.click(await within(picker).findByRole("button", { name: /Сергій Дискант/ }));
+
+    const project = document.querySelector(".wb-modal select.wb-select") as HTMLSelectElement;
+    await userEvent.selectOptions(project, "main");
+
+    await waitFor(() =>
+      expect(document.querySelectorAll(".ana-picker-row--active").length).toBe(0),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Очистити" }));
+    expect(screen.getByText("Вкажіть номер користувача")).toBeTruthy();
+    expect(api.cleanup).not.toHaveBeenCalled();
+  });
+
   it("«Оновити» не скидає вигляд: акордеон лишається відкритим і оновлює дії", async () => {
     render(<AnalyticsPage />);
     const head = await screen.findByRole("button", { name: /Сергій Дискант/ });

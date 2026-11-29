@@ -123,6 +123,14 @@ INSERT INTO user_events (user_id, tenant_id, surface, kind, action, created_at) 
   (506, 1, 'bot', 'command', '/start', datetime('now','-11 minutes'));
 `;
 
+/** Людина для перевірки відмови: її події мусять лишитись на місці. */
+const ERROR_SEED_SQL = `INSERT OR REPLACE INTO users (user_id, tenant_id, first_name, created_at) VALUES
+  (507, 1, 'Петро', datetime('now'));
+INSERT INTO user_events (user_id, tenant_id, surface, kind, action, created_at) VALUES
+  (507, 1, 'platform', 'view', 'Звіти', datetime('now','-7 minutes')),
+  (507, 1, 'bot', 'command', '/report', datetime('now','-8 minutes'));
+`;
+
 /** `api-dev` на локальній D1: той самий код, що на проді, без мережі й секретів. */
 function startApi() {
   const child = spawn(
@@ -204,10 +212,30 @@ async function seed(cookie) {
 }
 
 /** Зібрана адмінка + проксі `/api` й `/auth` до локального API (та сама origin). */
+/** Скільки разів гейт стукав у прибирання — щоб підкласти збій рівно на DELETE. */
+let cleanupPosts = 0;
+let failCleanupAt = null;
+
+/** Наступний dry-run пройде, а справжнє видалення впаде з 500, як при збої D1. */
+function failNextCleanup() {
+  failCleanupAt = cleanupPosts + 2;
+}
+
+/** Підкладений збій: той самий статус і тіло, що їх віддає сервер, коли D1 падає. */
+function failCleanupRequest(req, url, res) {
+  if (req.method !== "POST" || url.pathname !== "/api/admin/events/delete") return false;
+  cleanupPosts += 1;
+  if (cleanupPosts !== failCleanupAt) return false;
+  res.writeHead(500, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ error: "Не вдалось прибрати журнал" }));
+  return true;
+}
+
 function startProxy() {
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", ORIGIN);
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) {
+      if (failCleanupRequest(req, url, res)) return;
       const upstream = httpRequest(
         {
           host: "127.0.0.1",
@@ -453,9 +481,21 @@ async function audit(page, width) {
   await page.locator(".wb-dialog").waitFor({ state: "detached" });
 
   // 7. Нічого не підпадає: порожній проєкт дає попередження, а не питання про
-  // видалення — і кнопки «Видалити» в діалозі немає.
-  await page.getByRole("button", { name: "Усі користувачі" }).click();
+  // видалення — і кнопки «Видалити» в діалозі немає. Спершу перевіряємо, що
+  // порожній проєкт і людей показує порожніми, а зміна проєкту знімає вибір.
   await page.locator(".wb-modal select.wb-select").first().selectOption("empty");
+  await until(`${label}: порожній вибір людей`, async () => {
+    const text = (await page.locator(".wb-modal .ana-picker").textContent()) ?? "";
+    return (
+      text.includes("У журналі ще немає людей") &&
+      (await page.locator(".ana-picker-row").count()) === 0
+    );
+  });
+  check(
+    (await page.locator(".ana-picker-row--active").count()) === 0,
+    `${label}: після зміни проєкту лишився вибраний користувач`,
+  );
+  await page.getByRole("button", { name: "Усі користувачі" }).click();
   await page
     .locator(".wb-modal:not(.wb-dialog)")
     .getByRole("button", { name: "Очистити", exact: true })
@@ -537,6 +577,8 @@ async function deletionCase(browser) {
     check(doneTitle === "Журнал очищено", `видалення: заголовок «${doneTitle}» (${done})`);
     await page.locator(".wb-dialog-footer .wb-btn-primary").click();
     await page.locator(".wb-dialog").waitFor({ state: "detached" });
+    // Екран оновився сам: прибирання не лишає старих чисел до перезавантаження.
+    await waitStats(page, "8|4|4|4");
 
     await open(page, "/analytics");
     await page.locator(".ana-page").waitFor();
@@ -550,6 +592,71 @@ async function deletionCase(browser) {
     );
     const left = await page.locator(".ana-picker-name").allTextContents();
     check(!left.includes("Ганна"), `видалення: Ганна лишилась у виборі (${left.join(" / ")})`);
+    await page.locator(".wb-modal:not(.wb-dialog) .wb-modal-close").click();
+  } finally {
+    await context.close();
+  }
+}
+
+/**
+ * Відмова DELETE: сервер віддає 500 — модалка каже причину, журнал цілий.
+ *
+ * 500 підкладає проксі тим самим статусом і тілом, що й справжній збій D1:
+ * перевіряється те, що бачить людина, а не те, як сталась поломка.
+ */
+async function errorCase(browser) {
+  applySql(ERROR_SEED_SQL);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  lastPage = page;
+  try {
+    await signIn(page, "відмова");
+    await open(page, "/analytics");
+    await page.locator(".ana-page").waitFor();
+    await until("відмова: фікстура", async () => (await stats(page)).startsWith("10|"));
+
+    await page.getByRole("button", { name: "Очистити журнал" }).click();
+    await page.locator(".wb-modal").waitFor();
+    await page.getByRole("button", { name: "Один користувач" }).click();
+    const row = page.locator(".ana-picker-row", { hasText: "Петро" });
+    await row.waitFor();
+    await row.click();
+
+    failNextCleanup();
+    await page
+      .locator(".wb-modal:not(.wb-dialog)")
+      .getByRole("button", { name: "Очистити", exact: true })
+      .click();
+    await until("відмова: питання", async () => {
+      const text = (
+        (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+      ).trim();
+      return /^Видалити 2 подій\?/.test(text);
+    });
+    await page.locator(".wb-dialog-footer .wb-btn-danger").click();
+
+    const shown = await until("відмова: причина в модалці", async () => {
+      const text = (
+        (await page.locator(".wb-modal .wb-modal-error").allTextContents())[0] ?? ""
+      ).trim();
+      return text || false;
+    });
+    check(
+      shown === "Не вдалось прибрати журнал",
+      `відмова: у модалці «${shown}», а не причина відмови`,
+    );
+    check(
+      (await page.locator('.wb-dialog[aria-label="Журнал очищено"]').count()) === 0,
+      "відмова: модалка сказала «Журнал очищено», хоч DELETE упав",
+    );
+
+    // Журнал той самий: перезавантаження читає базу, а не стан екрана.
+    await open(page, "/analytics");
+    await page.locator(".ana-page").waitFor();
+    await until("відмова: журнал цілий", async () => (await stats(page)).startsWith("10|"));
+    await page.getByRole("button", { name: "Очистити журнал" }).click();
+    await page.getByRole("button", { name: "Один користувач" }).click();
+    await page.locator(".ana-picker-row", { hasText: "Петро" }).waitFor();
     await page.locator(".wb-modal:not(.wb-dialog) .wb-modal-close").click();
   } finally {
     await context.close();
@@ -598,6 +705,7 @@ async function main() {
     }
 
     await deletionCase(browser);
+    await errorCase(browser);
   } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error));
     problems.push(`лог api-dev:\n${api.log().slice(-1200)}`);
@@ -619,7 +727,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей, кількість до підтвердження, попередження при нулі й справжнє видалення — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей, кількість до підтвердження, попередження при нулі, справжнє видалення й відмова DELETE — 1280 і 390 px",
   );
 }
 

@@ -55,7 +55,13 @@ export function useEventCleanup({
   const logUsers = useLogUsers(userSearch, form.tenantKey);
 
   const update = useCallback((patch: Partial<CleanupForm>) => {
-    setForm((current) => ({ ...current, ...patch }));
+    setForm((current) => ({
+      ...current,
+      ...patch,
+      // Список людей — з вибраного проєкту: чужа людина лишалась би вибраною
+      // невидимою і дала б нуль там, де події є.
+      ...(patch.tenantKey !== undefined ? { userId: "" } : {}),
+    }));
     setError(null);
   }, []);
 
