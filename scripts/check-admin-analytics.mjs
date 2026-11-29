@@ -404,7 +404,27 @@ async function audit(page, width) {
   const personMeta = ((await person.locator(".ana-picker-meta").textContent()) ?? "").trim();
   check(/·\s*2$/.test(personMeta), `${label}: у вибраній людині «${personMeta}», а не 2 події`);
 
-  await page.getByRole("button", { name: "Скасувати" }).click();
+  // 6. «Очистити» — спершу dry-run: кількість видно до підтвердження, а
+  // скасування нічого не видаляє (перезавантаження читає журнал із бази).
+  await page
+    .locator(".wb-modal:not(.wb-dialog)")
+    .getByRole("button", { name: "Очистити", exact: true })
+    .click();
+  const question = await until(`${label}: кількість перед видаленням`, async () => {
+    const text = (
+      (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+    ).trim();
+    return /^Видалити 2 подій\?/.test(text) ? text : false;
+  });
+  check(question.includes("#502"), `${label}: у питанні немає вибраної людини (${question})`);
+  check(question.includes("Другий проєкт"), `${label}: у питанні немає проєкту (${question})`);
+
+  await page.locator(".wb-dialog-footer .wb-btn-secondary").click();
+  await page.locator(".wb-dialog").waitFor({ state: "detached" });
+  await page.locator(".wb-modal:not(.wb-dialog) .wb-modal-close").click();
+  await open(page, "/analytics");
+  await page.locator(".ana-page").waitFor();
+  await waitStats(page, "8|4|4|4");
 
   const overflow = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
@@ -483,7 +503,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот і вибір людей у прибиранні — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей у прибиранні й кількість до підтвердження — 1280 і 390 px",
   );
 }
 
