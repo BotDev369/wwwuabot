@@ -67,6 +67,7 @@ import { matchEventsRoute } from "./routes/events";
 import { matchSpendingRoute } from "./routes/spending";
 import { handleUserEvent } from "./controllers/user-event.controller";
 import { matchTenantsRoute } from "./routes/tenants";
+import { matchFeaturesRoute } from "./routes/features";
 
 /**
  * Central router for the API worker.
@@ -130,6 +131,10 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   // (`?startapp=p_<key>`), а членство перевіряє `shared/tenant.ts`.
   const tenants = matchTenantsRoute(request, env, pathname);
   if (tenants) return tenants;
+
+  // Перемикачі фіч — частина проєкту, тож поруч із ним: `?tenant=<key>`.
+  const features = matchFeaturesRoute(request, env, pathname);
+  if (features) return features;
 
   // MyDate — одним модулем (`routes/mydate.ts`), як трекери й переписка.
   const mydate = matchMyDateRoute(request, env, pathname);

@@ -105,6 +105,8 @@
 | `GET` | `/api/admin/events/summary` | `handleEventSummary` |
 | `GET` | `/api/admin/events/users` | `handleEventUsers` |
 | `ANY` | `/api/admin/events<…>` | `handleEventSummary` |
+| `GET` | `/api/admin/features` | `handleFeaturesList` |
+| `POST` | `/api/admin/features` | `handleFeatureUpdate` |
 | `POST` | `/api/admin/monitoring/collect` | `handleMonitoringCollect` |
 | `GET` | `/api/admin/monitoring/summary` | `handleMonitoringSummary` |
 | `ANY` | `/api/admin/notes` | `handleAdminNotes` |
@@ -144,4 +146,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **115**.
+Усього шляхів: **117**.

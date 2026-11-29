@@ -565,6 +565,17 @@
     "inMenu": false
   },
   {
+    "key": "admin.features",
+    "surface": "admin",
+    "path": null,
+    "route": "/features",
+    "parent": null,
+    "title": "Фічі",
+    "icon": "grid",
+    "sort": 95,
+    "inMenu": false
+  },
+  {
     "key": "admin.bot",
     "surface": "admin",
     "path": null,

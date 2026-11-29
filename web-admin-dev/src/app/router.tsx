@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { AppShell } from "../layout/AppShell";
 import { HomePage } from "../pages/home/HomePage";
 import { PlatformPagesPage } from "../pages/platform/PlatformPagesPage";
+import { FeaturesPage } from "../pages/features/FeaturesPage";
 import { BotScenariosPage } from "../pages/bot/BotScenariosPage";
 import { UsersPage } from "../pages/users/UsersPage";
 import { AccessRequestsPage } from "../pages/messages/AccessRequestsPage";
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "platform", element: <PlatformPagesPage /> },
+      { path: "features", element: <FeaturesPage /> },
       { path: "bot", element: <BotScenariosPage /> },
       { path: "users", element: <UsersPage /> },
       { path: "messages", element: <AccessRequestsPage /> },

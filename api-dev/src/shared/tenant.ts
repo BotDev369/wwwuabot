@@ -57,13 +57,31 @@ export async function tenantIdOfRequest(request: Request, env: Env): Promise<num
 }
 
 /**
+ * Один резолвер на запит: гейт фіч і контролер питають той самий проєкт.
+ *
+ * Кеш — на об'єкті `Request` (як підпис `initData` у `./identity`): без нього
+ * кожен шлях фічі читав `tenants` та `tenant_members` двічі.
+ */
+const resolved = new WeakMap<Request, Promise<TenantResolution>>();
+
+/** Визначити проєкт запиту; повторний виклик у тому самому запиті — без D1. */
+export function resolveTenant(request: Request, env: Env): Promise<TenantResolution> {
+  const cached = resolved.get(request);
+  if (cached) return cached;
+  const task = resolveTenantUncached(request, env);
+  resolved.set(request, task);
+  task.catch(() => resolved.delete(request));
+  return task;
+}
+
+/**
  * Визначає проєкт запиту.
  *
  * Порядок навмисний: спершу головний проєкт (він є завжди), потім — явний
  * ключ. Невідомий ключ — `404`, а не тихий відкат на головний: інакше друкарська
  * помилка в посиланні відкривала б чужий (хай і спільний) простір.
  */
-export async function resolveTenant(request: Request, env: Env): Promise<TenantResolution> {
+async function resolveTenantUncached(request: Request, env: Env): Promise<TenantResolution> {
   const defaultId = await ensureDefaultTenant(env.DB);
 
   const payload = await readVerifiedPayload(request, env);

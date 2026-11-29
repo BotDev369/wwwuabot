@@ -22,6 +22,35 @@ export async function readDisabledFeatures(
   return new Set((rows.results ?? []).map((row) => row.feature_key));
 }
 
+/**
+ * Перемкнути фічу проєкту: увімкнення прибирає виняток, вимкнення — заводить.
+ *
+ * Саме `DELETE`, а не `enabled = 1`: типове «так» живе у відсутності рядка, і
+ * другий спосіб сказати те саме зробив би читання двозначним.
+ */
+export async function setFeatureEnabled(
+  db: D1Database,
+  tenantId: number,
+  featureKey: string,
+  enabled: boolean,
+): Promise<void> {
+  await ensureTables(db, ["tenant_features"]);
+  if (enabled) {
+    await db
+      .prepare("DELETE FROM tenant_features WHERE tenant_id = ? AND feature_key = ?")
+      .bind(tenantId, featureKey)
+      .run();
+    return;
+  }
+  await db
+    .prepare(
+      `INSERT INTO tenant_features (tenant_id, feature_key, enabled) VALUES (?, ?, 0)
+       ON CONFLICT(tenant_id, feature_key) DO UPDATE SET enabled = 0, updated_at = datetime('now')`,
+    )
+    .bind(tenantId, featureKey)
+    .run();
+}
+
 /** Чи бачить проєкт фічу; рядка немає — бачить. */
 export async function isFeatureEnabled(
   db: D1Database,

@@ -13,4 +13,4 @@ export {
   featureOfScreen,
 } from "./registry";
 export type { FeatureDef } from "./registry";
-export { isFeatureEnabled, readDisabledFeatures } from "./availability";
+export { isFeatureEnabled, readDisabledFeatures, setFeatureEnabled } from "./availability";
