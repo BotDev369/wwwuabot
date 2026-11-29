@@ -1,0 +1,388 @@
+#!/usr/bin/env node
+/**
+ * Браузерний гейт «Аналітики»: справжній Chromium, справжній вхід в адмінку
+ * (cookie `admin_session`), справжній `api-dev` на локальній D1 із двома
+ * проєктами. Перевіряє те, чого не бачать юніт-тести: фільтр проєкту звужує
+ * всі режими, «Проєкти» показують людей зі свіжістю, таблиця має чотири рівні
+ * й рядки бота — на десктопі та на телефоні.
+ * @module scripts/check-admin-analytics
+ */
+
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer, request as httpRequest } from "node:http";
+import { homedir, tmpdir } from "node:os";
+import { extname, join } from "node:path";
+import { chromium } from "playwright";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const DIST = join(ROOT, "web-admin-dev", "dist", "client");
+const API_PORT = 8788;
+const ADMIN_PORT = 8789;
+const ORIGIN = `http://localhost:${ADMIN_PORT}`;
+/** Секрет живе лише в пам'яті цього процесу: він підставляється воркеру як змінна. */
+const PASSWORD = "e2e-admin-secret";
+const PERSIST = mkdtempSync(join(tmpdir(), "admin-analytics-e2e-"));
+const SEED = join(PERSIST, "seed.sql");
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff2": "font/woff2",
+};
+
+const libs = `${homedir()}/.local/chrome-libs/usr/lib/x86_64-linux-gnu`;
+if (existsSync(libs)) {
+  process.env.LD_LIBRARY_PATH = [libs, process.env.LD_LIBRARY_PATH].filter(Boolean).join(":");
+}
+// У голому контейнері немає `/etc/fonts`: власний конфіг дає браузеру хоч один
+// шрифт. У CI файлу немає — там діє системний, і це не помилка.
+const fontsConf = `${homedir()}/.local/fonts.conf`;
+if (existsSync(fontsConf)) process.env.FONTCONFIG_FILE = fontsConf;
+
+const problems = [];
+const check = (ok, message) => {
+  if (!ok) problems.push(message);
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Чекає, поки умова стане істинною; інакше — зрозуміла причина. */
+async function until(label, fn, timeoutMs = 30_000) {
+  const started = Date.now();
+  let last;
+  while (Date.now() - started < timeoutMs) {
+    try {
+      last = await fn();
+      if (last) return last;
+    } catch (error) {
+      last = error;
+    }
+    await sleep(150);
+  }
+  throw new Error(`${label}: не дочекались (${timeoutMs} мс)`);
+}
+
+/**
+ * Фікстура: два проєкти, чотири людини, вісім подій. `users` створюється лише
+ * з колонок, які читає журнал — це вхідні дані тесту, не друга схема продукту.
+ */
+const SEED_SQL = `CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY, tenant_id INTEGER, first_name TEXT, last_name TEXT, username TEXT, created_at TEXT);
+INSERT OR IGNORE INTO tenants (key, name) VALUES ('second', 'Другий проєкт');
+INSERT OR REPLACE INTO users (user_id, tenant_id, first_name, created_at) VALUES
+  (501, 1, 'Сергій', datetime('now')),
+  (502, (SELECT id FROM tenants WHERE key='second'), 'Оля', datetime('now')),
+  (503, (SELECT id FROM tenants WHERE key='second'), 'Іван', datetime('now')),
+  (504, (SELECT id FROM tenants WHERE key='second'), 'Марія', datetime('now'));
+DELETE FROM user_events;
+INSERT INTO user_events (user_id, tenant_id, surface, kind, action, details, created_at) VALUES
+  (501, 1, 'platform', 'view', 'Трекери', NULL, datetime('now','-5 minutes')),
+  (501, 1, 'platform', 'request', 'POST /api/user/trackers/entry', 'Трекери', datetime('now','-6 minutes')),
+  (501, 1, 'bot', 'command', '/start', NULL, datetime('now','-7 minutes')),
+  (501, 1, 'bot', 'callback', 'cart:add:1', NULL, datetime('now','-8 minutes')),
+  (502, (SELECT id FROM tenants WHERE key='second'), 'platform', 'view', 'Трекери', NULL, datetime('now','-4 minutes')),
+  (502, (SELECT id FROM tenants WHERE key='second'), 'platform', 'request', 'POST /api/user/trackers/entry', 'Трекери', datetime('now','-4 minutes')),
+  (503, (SELECT id FROM tenants WHERE key='second'), 'bot', 'callback', 'about', NULL, datetime('now','-30 minutes')),
+  (504, (SELECT id FROM tenants WHERE key='second'), 'bot', 'command', '/report', NULL, datetime('now','-3 hours'));
+`;
+
+/** `api-dev` на локальній D1: той самий код, що на проді, без мережі й секретів. */
+function startApi() {
+  const child = spawn(
+    "npx",
+    [
+      "wrangler",
+      "dev",
+      "--port",
+      String(API_PORT),
+      "--ip",
+      "127.0.0.1",
+      "--persist-to",
+      PERSIST,
+      "--var",
+      `ADMIN_SECRET:${PASSWORD}`,
+      "--var",
+      "ENVIRONMENT:dev",
+      "--var",
+      "ADMIN_TELEGRAM_ID:1",
+    ],
+    {
+      cwd: join(ROOT, "api-dev"),
+      detached: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },
+    },
+  );
+  let log = "";
+  const keep = (chunk) => {
+    log = `${log}${chunk}`.slice(-4000);
+  };
+  child.stdout.on("data", keep);
+  child.stderr.on("data", keep);
+  return { child, log: () => log };
+}
+
+/** Реальний вхід: той самий `/auth/login`, що вводить пароль в адмінці. */
+async function login() {
+  const response = await fetch(`http://127.0.0.1:${API_PORT}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ password: PASSWORD }),
+  });
+  const cookie = response.headers.get("set-cookie") ?? "";
+  check(response.status === 200, `логін: очікували 200, отримали ${response.status}`);
+  check(/admin_session=/.test(cookie), "логін: cookie admin_session не видано");
+  return cookie.split(";")[0];
+}
+
+/** Таблиці створює сам API, дані кладемо в ту саму локальну D1. */
+async function seed(cookie) {
+  // `tenants` і `user_events` створює сам API; `users` — мінімальна фікстура.
+  for (const path of ["/api/admin/tenants", "/api/admin/events/matrix"]) {
+    const response = await fetch(`http://127.0.0.1:${API_PORT}${path}`, { headers: { cookie } });
+    check(response.status === 200, `сіялка: ${path} відповів ${response.status}`);
+  }
+  writeFileSync(SEED, SEED_SQL);
+  const run = spawnSync(
+    "npx",
+    ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", PERSIST, "--file", SEED],
+    { cwd: join(ROOT, "api-dev"), encoding: "utf8" },
+  );
+  check(run.status === 0, `сіялка D1 впала: ${(run.stderr || run.stdout).slice(-300)}`);
+
+  const summary = await fetch(`http://127.0.0.1:${API_PORT}/api/admin/events/summary`, {
+    headers: { cookie },
+  });
+  const body = await summary.json();
+  check(summary.status === 200, `сіялка: зведення після сіяння — ${summary.status}`);
+  check(body.total === 8, `сіялка: у зведенні ${body.total} подій, а не 8`);
+}
+
+/** Зібрана адмінка + проксі `/api` й `/auth` до локального API (та сама origin). */
+function startProxy() {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url ?? "/", ORIGIN);
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) {
+      const upstream = httpRequest(
+        {
+          host: "127.0.0.1",
+          port: API_PORT,
+          path: req.url,
+          method: req.method,
+          headers: { ...req.headers, host: `127.0.0.1:${API_PORT}` },
+        },
+        (answer) => {
+          res.writeHead(answer.statusCode ?? 502, answer.headers);
+          answer.pipe(res);
+        },
+      );
+      upstream.on("error", () => {
+        res.writeHead(502, { "Content-Type": "text/plain" });
+        res.end("api down");
+      });
+      req.pipe(upstream);
+      return;
+    }
+    if (url.pathname === "/favicon.ico") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const path = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+    let file = join(DIST, path);
+    if (!file.startsWith(DIST) || !existsSync(file) || !extname(file)) {
+      file = join(DIST, "index.html");
+    }
+    res.writeHead(200, {
+      "Content-Type": MIME[extname(file)] ?? "application/octet-stream",
+      "Cache-Control": "no-store",
+    });
+    res.end(readFileSync(file));
+  });
+  return new Promise((resolve) => server.listen(ADMIN_PORT, "127.0.0.1", () => resolve(server)));
+}
+
+/** Числа зведення в тому порядку, у якому їх бачить людина. */
+async function stats(page) {
+  return (await page.locator(".ana-stat-value").allTextContents()).join("|");
+}
+
+async function waitStats(page, expected) {
+  await until(`зведення ${expected}`, async () => (await stats(page)) === expected);
+}
+
+/** Перемикач режиму за доступною назвою (знак без тексту). */
+async function mode(page, name) {
+  await page.getByRole("tab", { name }).click();
+}
+
+/**
+ * Три обіцянки екрана на одній ширині.
+ *
+ * Кожна перевірка — числа з екрана, а не наявність розмітки: фільтр, що не
+ * звузив, і бот, що зник із таблиці, мусять валити гейт.
+ */
+async function audit(page, width) {
+  const label = `${width}px`;
+  await page.goto(`${ORIGIN}/analytics`, { waitUntil: "load" });
+  await page.locator(".ana-page").waitFor();
+  await until(`${label}: зведення`, async () => (await stats(page)) === "8|4|4|4");
+
+  // 1. Фільтр проєкту звужує зведення, людей і таблицю; «усі» повертає все.
+  await page.locator("select.ana-tenant").selectOption("second");
+  await waitStats(page, "4|3|2|2");
+  const secondUsers = await page.locator(".ana-user-name").allTextContents();
+  check(secondUsers.includes("Оля"), `${label}: у проєкті немає Олі`);
+  check(!secondUsers.includes("Сергій"), `${label}: фільтр не звузив людей (є Сергій)`);
+
+  await mode(page, "За часом");
+  await until(
+    `${label}: список проєкту`,
+    async () => (await page.locator(".ana-event").count()) === 4,
+  );
+  const secondEvents = (await page.locator(".ana-event-user").allTextContents()).join(" ");
+  check(!secondEvents.includes("Сергій"), `${label}: у списку подій лишився інший проєкт`);
+
+  await mode(page, "По користувачах");
+  await page.locator("select.ana-tenant").selectOption("");
+  await waitStats(page, "8|4|4|4");
+  const allUsers = await page.locator(".ana-user-name").allTextContents();
+  check(allUsers.includes("Сергій"), `${label}: «усі проєкти» не повернули повну картину`);
+
+  // 2. «Проєкти»: активність кожного, люди й свіжість останнього місця.
+  await mode(page, "Проєкти");
+  await until(
+    `${label}: список проєктів`,
+    async () => (await page.locator(".ana-project").count()) === 2,
+  );
+  const projects = (await page.locator(".ana-project-name").allTextContents()).join(" ");
+  check(/Другий проєкт/.test(projects), `${label}: у «Проєктах» немає другого проєкту`);
+
+  await page.locator(".ana-project-head", { hasText: "Другий проєкт" }).click();
+  await until(
+    `${label}: люди проєкту`,
+    async () => (await page.locator(".ana-place").count()) === 3,
+  );
+  const places = await page.locator(".ana-place-user").allTextContents();
+  check(places.length === 3, `${label}: у проєкті показано ${places.length} людей, а не 3`);
+  for (const [fresh, text] of [
+    ["now", "Зараз"],
+    ["recent", "Щойно"],
+    ["stopped", "Зупинився тут"],
+  ]) {
+    const shown = await page.locator(`.ana-fresh--${fresh}`).allTextContents();
+    check(shown.includes(text), `${label}: немає мітки «${text}» (${fresh})`);
+  }
+
+  // 3. Таблиця: чотири рівні й бот, який раніше мовчки зникав. Спершу «усі»:
+  // повна картина — це обидва проєкти, а не той, що лишився від «Проєктів».
+  await page.locator("select.ana-tenant").selectOption("");
+  await waitStats(page, "8|4|4|4");
+  await mode(page, "Таблиця");
+  await page.locator(".ana-matrix-table").waitFor();
+  await until("таблиця всіх проєктів", async () =>
+    ((await page.locator(".ana-matrix-table").textContent()) ?? "").includes("Кошик"),
+  );
+  for (const kind of ["project", "surface", "screen", "action"]) {
+    const rows = await page.locator(`.ana-matrix-row--${kind}`).count();
+    check(rows > 0, `${label}: у таблиці немає рядків рівня «${kind}»`);
+  }
+  const matrixText = (await page.locator(".ana-matrix-table").textContent()) ?? "";
+  for (const botRow of ["Старт", "Кошик", "Про платформу", "Звіти"]) {
+    check(matrixText.includes(botRow), `${label}: у таблиці немає ботового місця «${botRow}»`);
+  }
+
+  await page.locator("select.ana-tenant").selectOption("second");
+  await until(`${label}: таблиця проєкту`, async () => {
+    const text = (await page.locator(".ana-matrix-table").textContent()) ?? "";
+    return text.includes("Про платформу") && !text.includes("Кошик");
+  });
+  await page.locator("select.ana-tenant").selectOption("");
+  await until(`${label}: таблиця всіх`, async () =>
+    ((await page.locator(".ana-matrix-table").textContent()) ?? "").includes("Кошик"),
+  );
+
+  const overflow = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: window.innerWidth,
+  }));
+  check(
+    overflow.scroll <= overflow.width + 1,
+    `${label}: сторінка ширша за екран (${overflow.scroll} > ${overflow.width})`,
+  );
+}
+
+async function main() {
+  if (!existsSync(join(DIST, "index.html"))) {
+    throw new Error(
+      "немає web-admin-dev/dist/client — спершу `npm run build --workspace web-admin-dev`",
+    );
+  }
+
+  const api = startApi();
+  let proxy;
+  let browser;
+  let lastPage;
+  try {
+    await until("api-dev /health", async () => {
+      const response = await fetch(`http://127.0.0.1:${API_PORT}/health`);
+      return response.status === 200;
+    });
+    await seed(await login());
+    proxy = await startProxy();
+
+    browser = await chromium.launch();
+    for (const viewport of [
+      { width: 1280, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      lastPage = page;
+      const errors = [];
+      page.on("crash", () => errors.push("page crashed"));
+      page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+      page.on("console", (message) => {
+        if (message.type() === "error") errors.push(`console: ${message.text()}`);
+      });
+
+      await page.goto(`${ORIGIN}/`, { waitUntil: "load" });
+      await page.locator("#password").fill(PASSWORD);
+      await page.getByRole("button", { name: "Увійти" }).click();
+      await until(`${viewport.width}px: вхід`, async () => {
+        return (await page.locator("#password").count()) === 0;
+      });
+
+      await audit(page, viewport.width);
+
+      for (const error of errors) problems.push(`${viewport.width}px: ${error}`);
+      await context.close();
+    }
+  } catch (error) {
+    problems.push(error instanceof Error ? error.message : String(error));
+    problems.push(`лог api-dev:\n${api.log().slice(-1200)}`);
+    problems.push(`сторінка: ${lastPage?.url() ?? "не відкрилась"}`);
+  } finally {
+    await browser?.close();
+    proxy?.close();
+    try {
+      process.kill(-api.child.pid, "SIGTERM");
+    } catch {
+      // Процес уже завершився — це нормально.
+    }
+    rmSync(PERSIST, { recursive: true, force: true });
+  }
+
+  if (problems.length > 0) {
+    console.error("✗ Аналітика в браузері:");
+    for (const problem of problems) console.error(`  • ${problem}`);
+    process.exit(1);
+  }
+  console.log("✓ Аналітика в браузері: фільтр, «Проєкти», чотири рівні й бот — 1280 і 390 px");
+}
+
+await main();

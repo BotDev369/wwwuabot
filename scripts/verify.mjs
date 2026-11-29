@@ -89,6 +89,9 @@ const STEPS = [
   // Перший кадр у справжньому Chromium: інлайновий гейт CSP блокує, і це
   // видно лише в браузері — тому крок стоїть після збірок, як і бюджет.
   { group: "browser", name: "check:gate", cmd: "npm run check:gate" },
+  // Аналітика під реальним входом: фільтр проєкту, люди зі свіжістю й ботові
+  // рядки таблиці. Юніт-тести не бачать cookie, D1 і вузького екрана.
+  { group: "browser", name: "check:analytics", cmd: "npm run check:analytics" },
   { group: "browser", name: "check:bundle", cmd: "npm run check:bundle" },
 ];
 

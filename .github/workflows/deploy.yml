@@ -270,6 +270,8 @@ jobs:
           tail -2 /tmp/chromium.log
       - name: First-frame gate (strict CSP)
         run: npm run check:gate
+      - name: Admin analytics (real login, project filter, bot rows)
+        run: npm run check:analytics
       - name: Bundle budget
         run: npm run check:bundle
 

@@ -54,6 +54,15 @@ describe("checkpoints", () => {
       key: "bot.cart",
       label: "Кошик",
     });
+    // Rich-вид головного віджета — екран, а не сценарій: `about` не має
+    // перетворюватись на `bot.scenario:about`.
+    expect(botRowOf({ surface: "bot", kind: "callback", action: "about" })).toMatchObject({
+      key: "bot.about",
+      label: "Про платформу",
+    });
+    expect(botRowOf({ surface: "bot", kind: "callback", action: "start" })).toMatchObject({
+      key: "bot.start",
+    });
     expect(botRowOf({ surface: "bot", kind: "callback", action: "price" })).toEqual({
       key: "bot.scenario:price",
       label: "price",

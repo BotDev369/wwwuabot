@@ -133,6 +133,11 @@ export function botRowOf(event: {
     );
     if (screen) return { key: screen.key, label: screen.title, parent: null, parentLabel: null };
 
+    // Вид головного віджета приходить тим самим callback'ом (`about`,
+    // `contacts`): це екран бота, а не сценарій із бази.
+    const view = BOT_SCREENS.find((item) => (item.bot?.views ?? []).includes(action));
+    if (view) return { key: view.key, label: view.title, parent: null, parentLabel: null };
+
     const scenario = BOT_SCREENS.find((item) => item.bot?.dynamic === "scenario");
     if (!scenario || !action) return null;
     return {
