@@ -95,6 +95,8 @@ export function UsersTable({ onMessage }: Props) {
 
   const allIds = filtered.map((u) => u.user_id);
   const allSelected = allIds.length > 0 && allIds.every((id) => selectedIds.has(id));
+  // Без смуги bulk вибір рядків нічого не робить, тож столу й колонку не показуємо.
+  const canBulk = side !== "buffy";
 
   function sortHeader(field: SortField, label: string) {
     const arrow = sortField === field ? (sortDir === "asc" ? " ↑" : " ↓") : "";
@@ -133,36 +135,40 @@ export function UsersTable({ onMessage }: Props) {
         </button>
       ),
     },
-    {
-      key: "select",
-      header: (
-        <input
-          type="checkbox"
-          className="wb-check"
-          checked={allSelected}
-          onChange={() => selectAll(allIds)}
-          onClick={(event) => event.stopPropagation()}
-          title="Вибрати всі"
-        />
-      ),
-      className: "wb-col-tight wb-cell-center",
-      pin: 36,
-      width: 36,
-      render: (u) => (
-        <input
-          type="checkbox"
-          className="wb-check"
-          checked={selectedIds.has(u.user_id)}
-          onChange={() => toggleSelect(u.user_id)}
-          onClick={(event) => event.stopPropagation()}
-        />
-      ),
-    },
+    ...(canBulk
+      ? [
+          {
+            key: "select",
+            header: (
+              <input
+                type="checkbox"
+                className="wb-check"
+                checked={allSelected}
+                onChange={() => selectAll(allIds)}
+                onClick={(event) => event.stopPropagation()}
+                title="Вибрати всі"
+              />
+            ),
+            className: "wb-col-tight wb-cell-center",
+            pin: 36,
+            width: 36,
+            render: (u: UserRow) => (
+              <input
+                type="checkbox"
+                className="wb-check"
+                checked={selectedIds.has(u.user_id)}
+                onChange={() => toggleSelect(u.user_id)}
+                onClick={(event) => event.stopPropagation()}
+              />
+            ),
+          },
+        ]
+      : []),
     {
       key: "first_name",
       header: sortHeader("first_name", "Ім'я"),
       className: "wb-cell-name",
-      pin: 72,
+      pin: canBulk ? 72 : 36,
       width: 150,
       render: (u) => formatName(u),
     },

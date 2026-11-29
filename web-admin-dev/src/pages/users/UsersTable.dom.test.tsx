@@ -196,6 +196,20 @@ describe("UsersTable", () => {
     expect(screen.queryByText("Переглянути")).toBeNull();
   });
 
+  it("стільній сесії не показує вибір рядків — bulk їй закритий", () => {
+    rememberSessionSide("buffy");
+    render(<UsersTable onMessage={vi.fn()} />);
+
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+  });
+
+  it("адмінська сесія бачить вибір рядків", () => {
+    render(<UsersTable onMessage={vi.fn()} />);
+
+    // Шапка «Вибрати всі» і прапорець кожного з двох рядків.
+    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+  });
+
   it("стільній сесії меню не показує видалення", () => {
     rememberSessionSide("buffy");
     render(<UsersTable onMessage={vi.fn()} />);
