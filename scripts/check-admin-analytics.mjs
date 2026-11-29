@@ -67,6 +67,24 @@ async function until(label, fn, timeoutMs = 30_000) {
 }
 
 /**
+ * Відкрити сторінку адмінки, переживши власний редирект застосунку: після
+ * входу він ще доводить сесію й може перекинути `goto` на іншу адресу.
+ * Перевірки після навігації ті самі — терпимо лише до гонки, не до помилки.
+ */
+async function open(page, path) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      await page.goto(`${ORIGIN}${path}`, { waitUntil: "load" });
+      return;
+    } catch (error) {
+      if (!/interrupted by another navigation/.test(String(error))) throw error;
+      await page.waitForLoadState("load").catch(() => {});
+    }
+  }
+  await page.goto(`${ORIGIN}${path}`, { waitUntil: "load" });
+}
+
+/**
  * Фікстура: два проєкти, чотири людини, вісім подій. `users` створюється лише
  * з колонок, які читає журнал — це вхідні дані тесту, не друга схема продукту.
  */
@@ -229,7 +247,7 @@ async function mode(page, name) {
  */
 async function audit(page, width) {
   const label = `${width}px`;
-  await page.goto(`${ORIGIN}/analytics`, { waitUntil: "load" });
+  await open(page, "/analytics");
   await page.locator(".ana-page").waitFor();
   await until(`${label}: зведення`, async () => (await stats(page)) === "8|4|4|4");
 
@@ -378,7 +396,7 @@ async function main() {
         if (message.type() === "error") errors.push(`console: ${message.text()}`);
       });
 
-      await page.goto(`${ORIGIN}/`, { waitUntil: "load" });
+      await open(page, "/");
       await page.locator("#password").fill(PASSWORD);
       await page.getByRole("button", { name: "Увійти" }).click();
       await until(`${viewport.width}px: вхід`, async () => {
