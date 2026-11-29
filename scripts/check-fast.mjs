@@ -40,6 +40,7 @@ const GATES = [
   "check:comments",
   "check:texts",
   "check:screens",
+  "check:features",
 ];
 
 const git = (args) =>

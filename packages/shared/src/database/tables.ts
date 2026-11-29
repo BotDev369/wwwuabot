@@ -185,6 +185,24 @@ export const TABLES = {
     indexes: ["CREATE INDEX IF NOT EXISTS idx_tenant_members_user ON tenant_members(user_id)"],
   },
 
+  /**
+   * Перемикачі фіч проєкту: рядок — виняток, а не повний перелік.
+   * `enabled = 0` вимикає фічу, рядка немає — ввімкнено (docs/FEATURES.md).
+   */
+  tenant_features: {
+    name: "tenant_features",
+    owner: "api-dev",
+    purpose:
+      "Feature switches per project: `enabled = 0` turns a feature off, no row means on. Registry lives in code (`features.json`).",
+    create: `CREATE TABLE IF NOT EXISTS tenant_features (
+        tenant_id INTEGER NOT NULL,
+        feature_key TEXT NOT NULL,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (tenant_id, feature_key)
+      )`,
+  },
+
   // ── api-dev ────────────────────────────────────────────────────────────
 
   /**

@@ -16,6 +16,7 @@ import { renderScenario } from "../../shared/utils/scenario-screen";
 import { deleteIncomingMessage } from "../../shared/utils/message";
 import { log } from "../../shared/utils/debug";
 import { hasAccess } from "@wwwuabot/shared/security/access";
+import { isFeatureEnabled } from "@wwwuabot/shared/features";
 import { applyContactPayload } from "../../modules/contacts/contact-link";
 import { showInviteScreen } from "../../modules/contacts/invite-screen";
 import { showAccessDenied } from "../../modules/access/denied";
@@ -32,6 +33,23 @@ import { pickTenant, rememberTenant, tenantForUser } from "../../shared/tenant-c
 /** `ctx.user` перевірено на вході, але `await` знімає звуження типів. */
 function userIdOf(ctx: AppContext): number | null {
   return typeof ctx.user?.user_id === "number" ? ctx.user.user_id : null;
+}
+
+/**
+ * Чи бачить проєкт людини фічу; головний (без `tenant_id`) — бачить завжди.
+ *
+ * Помилка читання перемикачів лишає фічу ввімкненою: це не замок безпеки, і
+ * збій бази не має забирати в людини кошик.
+ */
+async function featureEnabledForUser(ctx: AppContext, feature: string): Promise<boolean> {
+  const tenantId = ctx.user?.tenant_id;
+  if (!tenantId) return true;
+  try {
+    return await isFeatureEnabled(ctx.env.DB, tenantId, feature);
+  } catch (error: unknown) {
+    log("FEATURES", "switch read failed", { error: String(error) });
+    return true;
+  }
 }
 import { handleAdminPanel } from "../../modules/admin/admin-panel";
 import { recordIncomingMessage } from "../../modules/history/record";
@@ -54,6 +72,9 @@ export async function botRouter(ctx: AppContext): Promise<void> {
   // Кнопки кошика в rich-екрані — дія, а не ключ сценарію.
   if (ctx.callbackQuery?.data?.startsWith("cart:")) {
     ctx.screenHandled = true;
+    // Вимкнені «Крамниці» забирають і кошик у боті: кнопка лишається в
+    // старому повідомленні, але нічого не змінює.
+    if (!(await featureEnabledForUser(ctx, "shops"))) return;
     await handleCartCallback(ctx);
     return;
   }

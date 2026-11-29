@@ -2,6 +2,7 @@ import type { Env } from "./shared/types";
 import { decodePathSegment } from "./shared/url";
 import { enforceAdminAccess } from "./shared/admin-gate";
 import { enforcePlatformAccess } from "./shared/platform-gate";
+import { enforceFeatureAccess } from "./shared/features";
 import { handleAccess } from "./controllers/access.controller";
 import { handleAccessRequest } from "./controllers/access-request.controller";
 import { handleHealth, handleDeepHealth } from "./controllers/health.controller";
@@ -97,6 +98,12 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   // спільне, перевірка — до маршрутизації (`shared/platform-gate.ts`).
   const denied = await enforcePlatformAccess(request, env, pathname);
   if (denied) return denied;
+
+  // ── Фічі проєкту ─────────────────────────────────────────────
+  // Вимкнена фіча мусить зникнути з усіх трьох боків (меню, API, бот), а не
+  // лише з меню: інакше прямий запит повертав би те, чого проєкт не бачить.
+  const deniedFeature = await enforceFeatureAccess(request, env, pathname);
+  if (deniedFeature) return deniedFeature;
 
   // ── Сесія прев'ю (лише dev) ─────────────────────────────────────
   // Сторінку треба подивитися поза Telegram, де `initData` не існує. Підписує

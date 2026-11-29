@@ -1,0 +1,17 @@
+[
+  { "key": "day", "api": ["/api/my-dates"], "bot": [] },
+  { "key": "analysis", "api": ["/api/mydate", "/api/analysis-sets"], "bot": [] },
+  { "key": "users", "api": [], "bot": [] },
+  { "key": "account", "api": [], "bot": [] },
+  { "key": "shops", "api": ["/api/user/shop"], "bot": ["bot.cart"] },
+  { "key": "favorites", "api": ["/api/favorites"], "bot": [] },
+  { "key": "trackers", "api": ["/api/trackers"], "bot": [] },
+  { "key": "notes", "api": ["/api/notes"], "bot": [] },
+  { "key": "contacts", "api": ["/api/contacts"], "bot": [] },
+  { "key": "messages", "api": ["/api/messages"], "bot": [] },
+  { "key": "orders", "api": [], "bot": [] },
+  { "key": "services", "api": [], "bot": [] },
+  { "key": "ads", "api": ["/api/user/ads"], "bot": [] },
+  { "key": "games", "api": [], "bot": [] },
+  { "key": "research", "api": [], "bot": [] }
+]

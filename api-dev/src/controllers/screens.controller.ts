@@ -12,6 +12,7 @@
 
 import { isValidSlug } from "@wwwuabot/shared/content";
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { featureOfScreen, isFeatureEnabled, readDisabledFeatures } from "@wwwuabot/shared/features";
 import { readScreenTexts, type ScreenTexts } from "@wwwuabot/shared/screens";
 import { apiLog } from "../shared/logger";
 import { resolveTenant } from "../shared/tenant";
@@ -75,7 +76,21 @@ export async function handleScreens(request: Request, env: Env): Promise<Respons
       .bind(tenant.tenant.id)
       .all<ScreenDbRow>();
 
-    return json({ ok: true, screens: (rows.results ?? []).map(toScreen) });
+    // Вимкнена фіча зникає з дерева разом із підсторінками: меню, крохи й
+    // маршрути будуються з цього списку. Падіння читання перемикачів не
+    // ховає платформу — краще показати зайве, ніж порожній екран.
+    let disabled: ReadonlySet<string> = new Set();
+    try {
+      disabled = await readDisabledFeatures(env.DB, tenant.tenant.id);
+    } catch (e: unknown) {
+      apiLog.error("Feature switches read error", e);
+    }
+    const visible = (rows.results ?? []).filter((row) => {
+      const feature = featureOfScreen(row.key);
+      return !feature || !disabled.has(feature);
+    });
+
+    return json({ ok: true, screens: visible.map(toScreen) });
   } catch (e: unknown) {
     apiLog.error("Screens tree error", e);
     return json({ ok: false, error: "Internal error" }, 500);
@@ -101,6 +116,19 @@ export async function handleScreenTexts(
   try {
     const tenant = await resolveTenant(request, env);
     if (!tenant.ok) return tenant.response;
+
+    // Вимкнений екран — це `404`, а не порожні слова: інакше прямий перехід за
+    // адресою показував би сторінку фічі, якої проєкт не бачить.
+    const feature = featureOfScreen(slug);
+    if (feature) {
+      try {
+        if (!(await isFeatureEnabled(env.DB, tenant.tenant.id, feature))) {
+          return json({ ok: false, error: "feature_disabled" }, 404);
+        }
+      } catch (e: unknown) {
+        apiLog.error("Feature switch read error", e);
+      }
+    }
 
     await ensureTables(env.DB, ["platform_screens"]);
     const row = await env.DB.prepare(

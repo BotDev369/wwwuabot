@@ -68,6 +68,7 @@
     "./pages": "./src/pages/index.ts",
     "./search": "./src/search/index.ts",
     "./screens": "./src/screens/index.ts",
+    "./features": "./src/features/index.ts",
     "./shop": "./src/shop/index.ts",
     "./tenants": "./src/tenants/index.ts",
     "./monitoring": "./src/monitoring/index.ts",

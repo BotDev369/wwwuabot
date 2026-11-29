@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   deleteIncoming: vi.fn(),
   words: vi.fn(),
   cart: vi.fn(),
+  featureEnabled: vi.fn(),
   pickTenant: vi.fn(),
   rememberTenant: vi.fn(),
 }));
@@ -43,6 +44,7 @@ vi.mock("../../shared/utils/message", () => ({
 }));
 vi.mock("../../modules/search/words.handler", () => ({ handleWords: mocks.words }));
 vi.mock("../../modules/search/cart.handler", () => ({ handleCartCallback: mocks.cart }));
+vi.mock("@wwwuabot/shared/features", () => ({ isFeatureEnabled: mocks.featureEnabled }));
 
 const { botRouter } = await import("./bot-router");
 
@@ -67,6 +69,7 @@ beforeEach(() => {
   mocks.contactCallback.mockResolvedValue(false);
   mocks.words.mockResolvedValue(true);
   mocks.cart.mockResolvedValue(true);
+  mocks.featureEnabled.mockResolvedValue(true);
   mocks.pickTenant.mockResolvedValue(null);
   mocks.rememberTenant.mockResolvedValue(undefined);
 });
@@ -101,6 +104,23 @@ describe("botRouter", () => {
     );
 
     expect(mocks.cart).toHaveBeenCalled();
+    expect(mocks.find).not.toHaveBeenCalled();
+    // Головний проєкт не платить за перемикачі: рядка `tenant_id` немає.
+    expect(mocks.featureEnabled).not.toHaveBeenCalled();
+  });
+
+  it("вимкнені «Крамниці» забирають і кошик у боті", async () => {
+    mocks.featureEnabled.mockResolvedValue(false);
+
+    await botRouter(
+      context({
+        callbackQuery: { data: "cart:add:12", message: { message_id: 9 } },
+        user: { user_id: 7, tenant_id: 7 },
+      }),
+    );
+
+    expect(mocks.featureEnabled).toHaveBeenCalledWith(expect.anything(), 7, "shops");
+    expect(mocks.cart).not.toHaveBeenCalled();
     expect(mocks.find).not.toHaveBeenCalled();
   });
 
