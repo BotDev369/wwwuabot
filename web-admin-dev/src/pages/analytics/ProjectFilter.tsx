@@ -9,6 +9,7 @@
 import type { ReactElement } from "react";
 import type { EventProjectSummary } from "@wwwuabot/shared/events";
 import labels from "./analytics-labels.json";
+import { ProjectOptions } from "./ProjectOptions";
 
 export function ProjectFilter({
   value,
@@ -29,17 +30,7 @@ export function ProjectFilter({
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value || null)}
     >
-      <option value="">{labels.allProjects}</option>
-      {projects.map((project) => (
-        <option key={project.key} value={project.key}>
-          {project.name || project.key}
-        </option>
-      ))}
-      {missing && (
-        <option value={value}>
-          {value} — {labels.missingProject}
-        </option>
-      )}
+      <ProjectOptions projects={projects} missing={missing ? value : null} />
     </select>
   );
 }

@@ -12,6 +12,7 @@ import { Icon } from "@wwwuabot/shared";
 import { EVENT_KIND_LABELS, SURFACE_LABELS } from "@wwwuabot/shared/events";
 import type { EventProjectSummary } from "@wwwuabot/shared/events";
 import { CLEANUP_KINDS, CLEANUP_SURFACES } from "./cleanup-view";
+import { ProjectOptions } from "./ProjectOptions";
 import { useEventCleanup } from "./useEventCleanup";
 import { userLabel, userMeta } from "./analytics-view";
 import labels from "./analytics-labels.json";
@@ -93,17 +94,10 @@ export function CleanupModal({
               value={form.tenantKey ?? ""}
               onChange={(event) => update({ tenantKey: event.target.value || null })}
             >
-              <option value="">{labels.allProjects}</option>
-              {projects.map((project) => (
-                <option key={project.key} value={project.key}>
-                  {project.name || project.key}
-                </option>
-              ))}
-              {missingProject && (
-                <option value={form.tenantKey ?? ""}>
-                  {form.tenantKey} — {labels.missingProject}
-                </option>
-              )}
+              <ProjectOptions
+                projects={projects}
+                missing={missingProject ? form.tenantKey : null}
+              />
             </select>
             {form.tenantKey === null && <p className="ana-note">{labels.cleanupAllProjectsHint}</p>}
           </div>

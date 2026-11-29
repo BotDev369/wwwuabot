@@ -72,6 +72,7 @@ async function until(label, fn, timeoutMs = 30_000) {
  */
 const SEED_SQL = `CREATE TABLE IF NOT EXISTS users (user_id INTEGER PRIMARY KEY, tenant_id INTEGER, first_name TEXT, last_name TEXT, username TEXT, created_at TEXT);
 INSERT OR IGNORE INTO tenants (key, name) VALUES ('second', 'Другий проєкт');
+INSERT OR IGNORE INTO tenants (key, name) VALUES ('empty', 'Порожній проєкт');
 INSERT OR REPLACE INTO users (user_id, tenant_id, first_name, created_at) VALUES
   (501, 1, 'Сергій', datetime('now')),
   (502, (SELECT id FROM tenants WHERE key='second'), 'Оля', datetime('now')),
@@ -232,6 +233,20 @@ async function audit(page, width) {
   await page.locator(".ana-page").waitFor();
   await until(`${label}: зведення`, async () => (await stats(page)) === "8|4|4|4");
 
+  // 0. Проєкт без подій є у списку й дає нулі, а не зникає як неіснуючий.
+  const options = await page.locator("select.ana-tenant option").allTextContents();
+  check(
+    options.includes("Порожній проєкт — немає подій"),
+    `${label}: у фільтрі немає проєкту без подій (${options.join(" / ")})`,
+  );
+  await page.locator("select.ana-tenant").selectOption("empty");
+  await waitStats(page, "0|0|0|0");
+  await until(`${label}: порожній проєкт`, async () =>
+    ((await page.locator(".ana-users").textContent()) ?? "").includes("Подій за цей час немає"),
+  );
+  await page.locator("select.ana-tenant").selectOption("");
+  await waitStats(page, "8|4|4|4");
+
   // 1. Фільтр проєкту звужує зведення, людей і таблицю; «усі» повертає все.
   await page.locator("select.ana-tenant").selectOption("second");
   await waitStats(page, "4|3|2|2");
@@ -267,10 +282,13 @@ async function audit(page, width) {
   await mode(page, "Проєкти");
   await until(
     `${label}: список проєктів`,
-    async () => (await page.locator(".ana-project").count()) === 2,
+    async () => (await page.locator(".ana-project").count()) === 3,
   );
   const projects = (await page.locator(".ana-project-name").allTextContents()).join(" ");
   check(/Другий проєкт/.test(projects), `${label}: у «Проєктах» немає другого проєкту`);
+  check(/Порожній проєкт/.test(projects), `${label}: у «Проєктах» немає проєкту без подій`);
+  const projectRows = (await page.locator(".ana-project").allTextContents()).join(" ");
+  check(projectRows.includes("немає подій"), `${label}: порожній проєкт не підписаний`);
 
   await page.locator(".ana-project-head", { hasText: "Другий проєкт" }).click();
   await until(

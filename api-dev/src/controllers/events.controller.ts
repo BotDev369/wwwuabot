@@ -230,7 +230,8 @@ export async function handleEventList(request: Request, env: Env): Promise<Respo
  * `GET /api/admin/events/projects` — активність кожного проєкту.
  *
  * Зріз завжди про **всі** проєкти: це огляд «де люди», а не ще один фільтр
- * того самого списку. Порожній проєкт не виводиться — таблиця про те, що було.
+ * того самого списку. Проєкт без подій теж виводиться з нулями: з селекта обирають
+ * простір, а не активність, і «немає подій» — це відповідь, а не відсутність.
  */
 export async function handleEventProjects(request: Request, env: Env): Promise<Response> {
   try {

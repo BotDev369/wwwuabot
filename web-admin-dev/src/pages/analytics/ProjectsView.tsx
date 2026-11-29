@@ -58,7 +58,11 @@ function ProjectList({
               {project.users} {labels.people} · {project.total} {labels.events}
             </span>
             <time className="ana-project-time" dateTime={project.lastAt ?? undefined}>
-              {project.lastAt ? formatPreciseStamp(project.lastAt) : labels.noTime}
+              {project.lastAt
+                ? formatPreciseStamp(project.lastAt)
+                : project.total === 0
+                  ? labels.noEvents
+                  : labels.noTime}
             </time>
             <Icon name="chevron-right" size={16} />
           </button>

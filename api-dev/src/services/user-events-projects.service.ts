@@ -47,28 +47,32 @@ interface PlaceRow {
   created_at: string;
 }
 
-/** Активність проєктів за діапазон: рядок на проєкт, порожні не виводяться. */
+/**
+ * Активність проєктів за діапазон: рядок на кожен активний проєкт, навіть з
+ * нулями. Порожній проєкт — це відповідь «тут нічого не було», а не «такого
+ * немає»: інакше селект показував би лише тих, кому пощастило з діапазоном.
+ */
 export async function readEventProjects(
   env: Env,
   range: EventRange,
   main: TenantRow,
 ): Promise<EventProjects> {
-  await ensureTables(env.DB, ["user_events"]);
+  await ensureTables(env.DB, ["tenants", "user_events"]);
 
   const rows = await env.DB.prepare(
-    `SELECT COALESCE(e.tenant_id, ?) AS tenant_id,
-            COUNT(*) AS total,
+    `SELECT t.id AS tenant_id, t.key AS key, t.name AS name,
+            COUNT(e.id) AS total,
             COUNT(DISTINCT e.user_id) AS users,
-            MAX(e.created_at) AS last_at,
-            COALESCE(t.key, ?) AS key,
-            COALESCE(t.name, ?) AS name
-       FROM user_events e
-       LEFT JOIN tenants t ON t.id = e.tenant_id
-      WHERE e.created_at BETWEEN ? AND ?
-      GROUP BY COALESCE(e.tenant_id, ?)
-      ORDER BY last_at DESC`,
+            MAX(e.created_at) AS last_at
+       FROM tenants t
+       LEFT JOIN user_events e
+         ON COALESCE(e.tenant_id, ?) = t.id
+        AND e.created_at BETWEEN ? AND ?
+      WHERE t.status = 'active'
+      GROUP BY t.id, t.key, t.name
+      ORDER BY last_at DESC, t.name ASC`,
   )
-    .bind(main.id, main.key, main.name, range.from, range.to, main.id)
+    .bind(main.id, range.from, range.to)
     .all<ProjectRow>();
 
   const projects: EventProjectSummary[] = (rows.results ?? []).map((row) => ({

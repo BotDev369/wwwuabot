@@ -120,7 +120,10 @@ export interface EventMatrix {
   total: number;
 }
 
-/** Проєкт у зрізі журналу: скільки подій і людей, коли остання. */
+/**
+ * Проєкт у зрізі журналу: скільки подій і людей, коли остання. `total: 0` —
+ * проєкт активний, але в діапазоні нічого не було; `lastAt` тоді `null`.
+ */
 export interface EventProjectSummary {
   tenantId: number;
   key: string;

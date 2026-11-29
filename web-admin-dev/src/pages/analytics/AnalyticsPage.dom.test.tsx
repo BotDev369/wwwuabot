@@ -490,6 +490,39 @@ describe("екран «Аналітика»", () => {
     );
   });
 
+  it("проєкт без подій лишається у фільтрі й у прибиранні", async () => {
+    api.projects.mockResolvedValue({
+      from: SUMMARY.from,
+      to: SUMMARY.to,
+      projects: [
+        {
+          tenantId: 1,
+          key: "main",
+          name: "Головний",
+          total: 3,
+          users: 1,
+          lastAt: "2026-10-01 12:00:00",
+        },
+        { tenantId: 3, key: "empty", name: "Порожній", total: 0, users: 0, lastAt: null },
+      ],
+    });
+    render(
+      <DialogProvider>
+        <AnalyticsPage />
+      </DialogProvider>,
+    );
+    await screen.findByText("Сергій Дискант");
+
+    const filter = screen.getByLabelText("Проєкт") as HTMLSelectElement;
+    expect([...filter.options].map((one) => one.text)).toContain("Порожній — немає подій");
+
+    // Та сама картина в модалці прибирання: нуль подій — стан, а не відсутність.
+    await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
+    const modal = document.querySelector(".wb-modal") as HTMLElement;
+    const scoped = within(modal).getByLabelText("Проєкт") as HTMLSelectElement;
+    expect([...scoped.options].map((one) => one.text)).toContain("Порожній — немає подій");
+  });
+
   it("порожня таблиця каже, що подій немає, а не лишає білий екран", async () => {
     api.matrix.mockResolvedValue({
       from: SUMMARY.from,
