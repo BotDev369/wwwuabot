@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { handleRequest, ADMIN_PATH_PREFIXES } from "./router";
+import { handleRequest } from "./router";
+import { ADMIN_PATH_PREFIXES } from "./shared/admin-gate";
 import { ADMIN_COOKIE_NAME, signSessionToken } from "@wwwuabot/shared/security/session";
 import type { Env } from "./shared/types";
 
@@ -186,14 +187,30 @@ describe("сесія Buffy", () => {
     return { Cookie: `desk_session=${token}` };
   }
 
-  it("пускає всю адмінку, як і адмінська сесія", async () => {
+  it("пускає адмінку, як і адмінська сесія", async () => {
     const cookie = await buffyCookie();
     const desk = await call("GET", "/api/admin/desk/thread?id=abc", makeEnv(), cookie);
     expect(desk.status).not.toBe(401);
 
-    // Межа доступу спільна: різниця між входами лише в авторстві, не в правах.
+    // Межа спільна; виняток — незворотні дії (`ADMIN_ONLY_PATHS`).
     const access = await call("GET", "/api/admin/access-requests", makeEnv(), cookie);
     expect(access.status).not.toBe(401);
+  });
+
+  it("⛔ стільна сесія не прибирає журнал — 403, а не 401", async () => {
+    const res = await call("POST", "/api/admin/events/delete", makeEnv(), await buffyCookie());
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "Forbidden" });
+  });
+
+  it("адмінська сесія до прибирання доходить", async () => {
+    const res = await call(
+      "POST",
+      "/api/admin/events/delete",
+      makeEnv(),
+      cookieHeader(await validToken()),
+    );
+    expect(res.status).not.toBe(403);
   });
 
   it("⛔ адмінський токен у cookie столу не робить її стільною", async () => {

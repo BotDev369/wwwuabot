@@ -126,7 +126,7 @@ const name = await dialog.prompt("Назва:", { validate: (v) => (v.trim() ? n
 | Адмінська cookie-сесія (`signSessionToken`, `hasValidSession`) | `packages/shared/src/security/session.ts` |
 | `user_id` для хендлера API | `api-dev/src/shared/identity.ts` — `resolveUserId()` / `tryResolveUserId()` |
 | Діалоги | `packages/ui/src/dialog` — `DialogProvider` + `useDialog()` |
-| Адмін-гейт (єдина точка входу) | `api-dev/src/router.ts` — блок `ADMIN_PATH_PREFIXES` |
+| Адмін-гейт (єдина точка входу) | `api-dev/src/shared/admin-gate.ts` — `ADMIN_PATH_PREFIXES` |
 | Гейт допуску (запрошення) | `api-dev/src/shared/platform-gate.ts` + правило `@wwwuabot/shared/security/access` |
 
 Модулі в `security/` — **чисті функції**: секрет це аргумент, а «що робити при провалі» ухвалює виклик.

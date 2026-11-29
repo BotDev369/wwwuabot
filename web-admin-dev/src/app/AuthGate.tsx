@@ -3,8 +3,9 @@ import { checkAuth } from "../shared/api/auth.api";
 import { LoginScreen } from "./LoginScreen";
 
 /**
- * Вхід у панель: два паролі, один екран. Обидва входи бачать усю панель —
- * різниця лише в тому, від чийого імені піде запис у стіл (див. `desk.api`).
+ * Вхід у панель: два паролі, один екран. Обидва входи бачать панель —
+ * різниця лише в тому, від чийого імені піде запис у стіл (див. `desk.api`),
+ * а незворотні дії сервер лишає за адмінською сесією.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<"loading" | "authenticated" | "unauthenticated">(

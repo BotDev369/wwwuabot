@@ -16,13 +16,11 @@
  */
 
 import type { Env } from "./types";
+import { ADMIN_PATH_PREFIXES } from "./admin-gate";
 import { hasAccess } from "@wwwuabot/shared/security/access";
 import { resolveUserId } from "./identity";
 import { isAuthenticated } from "../controllers/auth.controller";
 import { apiLog } from "./logger";
-
-/** Префікси адмін-гейту: ними керує cookie-сесія, а не допуск. */
-const ADMIN_PATH_PREFIXES = ["/api/admin/", "/api/portal/", "/api/bot/"] as const;
 
 /**
  * Шляхи під `/api/`, які **не** закриті гейтом допуску.

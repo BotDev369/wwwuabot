@@ -1,5 +1,6 @@
 import type { Env } from "./shared/types";
 import { decodePathSegment } from "./shared/url";
+import { enforceAdminAccess } from "./shared/admin-gate";
 import { enforcePlatformAccess } from "./shared/platform-gate";
 import { handleAccess } from "./controllers/access.controller";
 import { handleAccessRequest } from "./controllers/access-request.controller";
@@ -21,7 +22,6 @@ import { handleMyDates } from "./controllers/my-dates.controller";
 import { handleAnalysisSets } from "./controllers/analysis-sets.controller";
 import { matchBotSettingsRoute } from "./routes/bot-settings";
 import { handleBotUsername } from "./controllers/bot-username.controller";
-import { sessionSide } from "@wwwuabot/shared/security/session";
 import {
   handleLogin,
   handleLogout,
@@ -68,15 +68,6 @@ import { handleUserEvent } from "./controllers/user-event.controller";
 import { matchTenantsRoute } from "./routes/tenants";
 
 /**
- * Префікси шляхів, доступ до яких вимагає адмінської cookie-сесії.
- *
- * ЄДИНЕ місце, де визначено межу адмін-доступу: ендпоїнт поза цими префіксами
- * проходить **повз** гейт і стає публічним мовчки (AGENTS.md §7). Межу
- * перевіряє `router.test.ts`.
- */
-export const ADMIN_PATH_PREFIXES = ["/api/admin/", "/api/portal/", "/api/bot/"] as const;
-
-/**
  * Central router for the API worker.
  * Maps incoming requests to the appropriate controller.
  */
@@ -95,24 +86,11 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   }
 
   // ── Єдиний адмін-гейт ─────────────────────────────────────────
-  // Все під ADMIN_PATH_PREFIXES вимагає валідної cookie-сесії (тієї самої,
-  // що web-admin/worker.ts перевіряє перед проксюванням). Потрібно, бо
-  // api/ має власний публічний URL і доступний напряму, в обхід web-admin.
-  //
-  // Це ЄДИНИЙ спосіб авторизувати адмін-дію: секрети в заголовках
-  // (X-Admin-Secret, X-Bot-Token) не існують — див. AGENTS.md §5 і §7.
-  if (ADMIN_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    // Два входи, одна межа: і адмінська сесія, і стільна пускають адмін-шляхи.
-    // Бік сесії не обмежує доступ — він вирішує лише авторство записів столу.
-    const side = await sessionSide(request, env.ADMIN_SECRET);
-    const authed = side !== null;
-    if (!authed) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-  }
+  // Потрібно, бо api/ має власний публічний URL і доступний напряму, в обхід
+  // web-admin. Це ЄДИНИЙ спосіб авторизувати адмін-дію: секретів у заголовках
+  // (X-Admin-Secret, X-Bot-Token) не існує — див. AGENTS.md §5 і §7.
+  const deniedAdmin = await enforceAdminAccess(request, env, pathname);
+  if (deniedAdmin) return deniedAdmin;
 
   // ── Єдиний гейт допуску ─────────────────────────────────────────
   // Платформа закрита за запрошеннями, входів два: чат і платформа. Правило
