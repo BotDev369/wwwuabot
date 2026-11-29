@@ -9,6 +9,7 @@
 import type { ReactElement } from "react";
 import { Icon, type IconName } from "@wwwuabot/shared";
 import type { EventMatrix } from "@wwwuabot/shared/events";
+import { currentSessionSide } from "../../shared/api/session-side";
 import { GlobalScopeBadge } from "../tenant/GlobalScopeBadge";
 import { clockStamp, fillLabel, matrixDayNumber, matrixWeekday, userLabel } from "./analytics-view";
 import { CleanupModal } from "./CleanupModal";
@@ -86,6 +87,7 @@ interface StatCell {
 
 export function AnalyticsPage(): ReactElement {
   const a = useAnalytics();
+  const side = currentSessionSide();
   const users = a.summary?.users ?? [];
 
   const stats: StatCell[] = [
@@ -178,14 +180,16 @@ export function AnalyticsPage(): ReactElement {
                 >
                   <Icon name="refresh" size={16} />
                 </button>
-                <button
-                  type="button"
-                  className="wb-btn wb-btn-secondary ana-icon-btn"
-                  onClick={a.openCleanup}
-                  aria-label="Очистити журнал"
-                >
-                  <Icon name="trash" size={16} />
-                </button>
+                {side !== "buffy" && (
+                  <button
+                    type="button"
+                    className="wb-btn wb-btn-secondary ana-icon-btn"
+                    onClick={a.openCleanup}
+                    aria-label="Очистити журнал"
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -192,7 +192,7 @@ describe("сесія Buffy", () => {
     const desk = await call("GET", "/api/admin/desk/thread?id=abc", makeEnv(), cookie);
     expect(desk.status).not.toBe(401);
 
-    // Межа спільна; виняток — незворотні дії (`ADMIN_ONLY_PATHS`).
+    // Межа спільна; виняток — незворотні дії (`ADMIN_ONLY_ACTIONS`).
     const access = await call("GET", "/api/admin/access-requests", makeEnv(), cookie);
     expect(access.status).not.toBe(401);
   });
@@ -211,6 +211,42 @@ describe("сесія Buffy", () => {
       cookieHeader(await validToken()),
     );
     expect(res.status).not.toBe(403);
+  });
+
+  it("⛔ стільна сесія не видаляє людей і не заводить проєкт", async () => {
+    const cookie = await buffyCookie();
+    const actions: Array<[string, string]> = [
+      ["POST", "/api/admin/users/delete"],
+      ["POST", "/api/admin/users/bulk"],
+      ["POST", "/api/admin/tenants"],
+    ];
+    for (const [method, path] of actions) {
+      const res = await call(method, path, makeEnv(), cookie);
+      expect(res.status, path).toBe(403);
+      expect(await res.json()).toEqual({ error: "Forbidden" });
+    }
+  });
+
+  it("стіл читає список проєктів — заборона лише на запис", async () => {
+    // Читання доходить до сервісу, тож заглушка віддає наявний головний проєкт.
+    const statement = {
+      bind: () => statement,
+      first: async () => ({ id: 1 }),
+      all: async () => ({ results: [] }),
+      run: async () => ({ meta: { changes: 0 } }),
+    };
+    const db = { prepare: () => statement } as unknown as D1Database;
+    const res = await call("GET", "/api/admin/tenants", makeEnv({ DB: db }), await buffyCookie());
+    expect(res.status).not.toBe(403);
+  });
+
+  it("адмінська сесія доходить до незворотних дій", async () => {
+    const cookie = cookieHeader(await validToken());
+    const paths = ["/api/admin/users/delete", "/api/admin/users/bulk", "/api/admin/tenants"];
+    for (const path of paths) {
+      const res = await call("POST", path, makeEnv(), cookie);
+      expect(res.status, path).not.toBe(403);
+    }
   });
 
   it("⛔ адмінський токен у cookie столу не робить її стільною", async () => {

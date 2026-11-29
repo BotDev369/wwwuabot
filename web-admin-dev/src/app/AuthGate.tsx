@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { checkAuth } from "../shared/api/auth.api";
+import { checkAuth, type SessionSide } from "../shared/api/auth.api";
+import { rememberSessionSide } from "../shared/api/session-side";
 import { LoginScreen } from "./LoginScreen";
 
 /**
@@ -8,17 +9,19 @@ import { LoginScreen } from "./LoginScreen";
  * а незворотні дії сервер лишає за адмінською сесією.
  */
 export function AuthGate({ children }: { children: ReactNode }) {
-  const [authState, setAuthState] = useState<"loading" | "authenticated" | "unauthenticated">(
-    "loading",
-  );
+  // `undefined` — ще перевіряємо, `null` — входу немає.
+  const [side, setSide] = useState<SessionSide | null | undefined>(undefined);
 
   useEffect(() => {
     checkAuth()
-      .then((side) => setAuthState(side ? "authenticated" : "unauthenticated"))
-      .catch(() => setAuthState("unauthenticated"));
+      .then((checked) => {
+        rememberSessionSide(checked);
+        setSide(checked);
+      })
+      .catch(() => setSide(null));
   }, []);
 
-  if (authState === "loading") {
+  if (side === undefined) {
     return (
       <div className="wb-splash">
         <span className="wb-splash-icon">✦</span>
@@ -26,7 +29,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (authState === "unauthenticated") return <LoginScreen />;
+  if (side === null) return <LoginScreen />;
 
   return <>{children}</>;
 }

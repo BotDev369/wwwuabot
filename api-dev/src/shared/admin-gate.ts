@@ -13,11 +13,16 @@ import type { Env } from "./types";
 export const ADMIN_PATH_PREFIXES = ["/api/admin/", "/api/portal/", "/api/bot/"] as const;
 
 /**
- * Що стільна сесія не робить. Стіл — 90-денний вхід для однієї поверхні, а не
- * друга адмінка: втрата такої cookie не має коштувати всього журналу. Решта
- * адмін-шляхів лишається спільною — там різниця тільки в авторстві.
+ * Незворотні дії — лише за адмінською сесією: ключ `МЕТОД /шлях`, бо на
+ * `/api/admin/tenants` читання списку лишається спільним. Стіл — 90-денний
+ * вхід для однієї поверхні, тож втрачена cookie не має коштувати даних.
  */
-const ADMIN_ONLY_PATHS = new Set(["/api/admin/events/delete"]);
+const ADMIN_ONLY_ACTIONS = new Set([
+  "POST /api/admin/tenants",
+  "POST /api/admin/users/bulk",
+  "POST /api/admin/users/delete",
+  "POST /api/admin/events/delete",
+]);
 
 function jsonError(error: string, status: number): Response {
   return new Response(JSON.stringify({ error }), {
@@ -41,6 +46,7 @@ export async function enforceAdminAccess(
   const side = await sessionSide(request, env.ADMIN_SECRET);
   if (side === null) return jsonError("Unauthorized", 401);
   // Роль, а не лише вхід: незворотна дія не лишається за довгою cookie.
-  if (side === "buffy" && ADMIN_ONLY_PATHS.has(pathname)) return jsonError("Forbidden", 403);
+  const action = `${request.method} ${pathname}`;
+  if (side === "buffy" && ADMIN_ONLY_ACTIONS.has(action)) return jsonError("Forbidden", 403);
   return null;
 }
