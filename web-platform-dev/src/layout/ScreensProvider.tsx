@@ -15,7 +15,7 @@ export function ScreensProvider({ children }: { children: ReactNode }): ReactEle
     if (state.ready) return;
     let live = true;
     void loadScreens().then((rows) => {
-      if (!live) return;
+      if (!live || !rows) return;
       setState({ rows, ready: true, byKey: new Map(rows.map((row) => [row.key, row])) });
     });
     return () => {

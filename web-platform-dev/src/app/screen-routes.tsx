@@ -38,6 +38,7 @@ import { ShopOrdersPage } from "@/pages/shop/ShopOrdersPage";
 import { ShopProductForm } from "@/pages/shop/ShopProductForm";
 import { ShopProductsPage } from "@/pages/shop/ShopProductsPage";
 import { ShopsPage } from "@/pages/shop/ShopsPage";
+import { ScreenGate } from "@/layout/ScreenGate";
 
 /** Компонент екрана за ключем реєстру. */
 const COMPONENTS: Record<string, () => ReactElement> = {
@@ -94,7 +95,13 @@ export interface ScreenRoute {
 export const SCREEN_ROUTES: readonly ScreenRoute[] = SCREENS.flatMap((screen) => {
   const component = COMPONENTS[screen.key];
   if (!component || !screen.path || screen.path === "/") return [];
-  return [{ key: screen.key, path: screen.path.replace(/^\//, ""), element: component() }];
+  return [
+    {
+      key: screen.key,
+      path: screen.path.replace(/^\//, ""),
+      element: <ScreenGate screenKey={screen.key}>{component()}</ScreenGate>,
+    },
+  ];
 });
 
 /**

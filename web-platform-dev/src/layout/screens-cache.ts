@@ -8,10 +8,15 @@ import type { ScreenRow } from "@wwwuabot/shared/screens";
 import { fetchScreens } from "@/shared/api/screens.api";
 
 let cached: ScreenRow[] | null = null;
-let inFlight: Promise<ScreenRow[]> | null = null;
+let inFlight: Promise<ScreenRow[] | null> | null = null;
 
-/** Прочитати реєстр; збій мережі — порожній список, а не падіння каркаса. */
-export function loadScreens(): Promise<ScreenRow[]> {
+/**
+ * Прочитати реєстр; збій мережі — `null`, не порожній список.
+ *
+ * Порожній список означав би «проєкт не бачить жодного екрана», і гейт
+ * маршруту викидав би людину на головну через одну невдалу відповідь.
+ */
+export function loadScreens(): Promise<ScreenRow[] | null> {
   if (cached) return Promise.resolve(cached);
   if (!inFlight) {
     inFlight = fetchScreens()
@@ -19,7 +24,7 @@ export function loadScreens(): Promise<ScreenRow[]> {
         cached = rows;
         return rows;
       })
-      .catch(() => [] as ScreenRow[])
+      .catch(() => null)
       .finally(() => {
         inFlight = null;
       });
