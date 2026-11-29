@@ -11,6 +11,7 @@ import { filteredUsers } from "./users-view";
 import { icons } from "@wwwuabot/shared";
 import { DataTable, type DataTableColumn } from "@wwwuabot/ui/table";
 import { useDialog } from "@wwwuabot/ui/dialog";
+import { currentSessionSide } from "../../shared/api/session-side";
 
 const ico = (name: keyof typeof icons, extraStyle?: React.CSSProperties) => (
   <span
@@ -42,6 +43,9 @@ interface Props {
 
 export function UsersTable({ onMessage }: Props) {
   const dialog = useDialog();
+  // Незворотне лишається за адмінською сесією; сервер тримає 403, а панель
+  // не показує кнопки, яка гарантовано відмовить.
+  const side = currentSessionSide();
   const {
     items,
     sortField,
@@ -306,22 +310,26 @@ export function UsersTable({ onMessage }: Props) {
                   <>{ico("lock")} Заблокувати</>
                 )}
               </button>
-              <div className="wb-modal-divider" />
-              <button
-                className="wb-modal-menu-item wb-modal-menu-item--danger"
-                onClick={async () => {
-                  const ok = await dialog.confirm(`Видалити користувача ${menuUser.user_id}?`, {
-                    tone: "danger",
-                    confirmText: "Видалити",
-                  });
-                  if (!ok) return;
-                  const { deleteOne } = useUsersStore.getState();
-                  await deleteOne(menuUser.user_id);
-                  closeAll();
-                }}
-              >
-                {ico("trash")} Видалити
-              </button>
+              {side !== "buffy" && (
+                <>
+                  <div className="wb-modal-divider" />
+                  <button
+                    className="wb-modal-menu-item wb-modal-menu-item--danger"
+                    onClick={async () => {
+                      const ok = await dialog.confirm(`Видалити користувача ${menuUser.user_id}?`, {
+                        tone: "danger",
+                        confirmText: "Видалити",
+                      });
+                      if (!ok) return;
+                      const { deleteOne } = useUsersStore.getState();
+                      await deleteOne(menuUser.user_id);
+                      closeAll();
+                    }}
+                  >
+                    {ico("trash")} Видалити
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
