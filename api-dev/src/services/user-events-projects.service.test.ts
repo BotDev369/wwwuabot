@@ -121,6 +121,6 @@ describe("зріз проєктів", () => {
     });
     const select = db.calls.find((call) => call.sql.includes("SELECT e2.id"));
     expect(select?.sql).toContain("e2.tenant_id = ?");
-    expect(select?.values).toEqual([RANGE.from, RANGE.to, 7, RANGE.from, RANGE.to, 7, 500]);
+    expect(select?.values).toEqual([7, RANGE.from, RANGE.to, RANGE.from, RANGE.to, 7, 500]);
   });
 });

@@ -20,7 +20,7 @@ import {
 } from "@wwwuabot/shared/events";
 import type { Env } from "../shared/types";
 import { botRowOf, checkpointRowOf } from "./events-checkpoints";
-import { tenantClause, type TenantScope } from "./events-tenant";
+import { tenantRangeClause, type TenantScope } from "./events-tenant";
 
 /**
  * Дні діапазону за зростанням; довший за `EVENT_MATRIX_DAYS` — обрізається з
@@ -84,7 +84,7 @@ export async function readEventMatrix(
 
   const days = daysOf(range);
   const index = new Map(days.map((day, position) => [day, position]));
-  const tenant = tenantClause("e", scope);
+  const filter = tenantRangeClause("e", scope, range);
   const zeros = (): number[] => days.map(() => 0);
 
   const rows = await env.DB.prepare(
@@ -95,10 +95,10 @@ export async function readEventMatrix(
             substr(e.created_at, 1, 10) AS day, COUNT(*) AS count
        FROM user_events e
        LEFT JOIN tenants t ON t.id = COALESCE(e.tenant_id, ?)
-      WHERE e.created_at BETWEEN ? AND ?${tenant.sql ? ` AND ${tenant.sql}` : ""}
+      WHERE ${filter.sql}
       GROUP BY COALESCE(e.tenant_id, ?), e.surface, e.kind, e.action, day`,
   )
-    .bind(main.id, main.key, main.name, main.id, range.from, range.to, ...tenant.values, main.id)
+    .bind(main.id, main.key, main.name, main.id, ...filter.values, main.id)
     .all<{
       tenant_id: number;
       tenant_key: string;

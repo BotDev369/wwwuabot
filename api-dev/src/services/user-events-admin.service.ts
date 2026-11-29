@@ -17,7 +17,7 @@ import {
 } from "@wwwuabot/shared/events";
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import type { Env } from "../shared/types";
-import { tenantClause, type TenantScope } from "./events-tenant";
+import { tenantClause, tenantRangeClause, type TenantScope } from "./events-tenant";
 
 /**
  * Скільки людей показує зведення: більше — вже не «огляд», а список.
@@ -145,15 +145,15 @@ export async function readEventSummary(
 ): Promise<EventSummary> {
   await ensureTables(env.DB, ["user_events"]);
 
-  const tenant = tenantClause("e", scope);
+  const filter = tenantRangeClause("e", scope, range);
   const rows = await env.DB.prepare(
     `SELECT e.user_id AS user_id, e.surface AS surface, e.created_at AS created_at,
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
        FROM user_events e
        LEFT JOIN users u ON u.user_id = e.user_id
-      WHERE e.created_at BETWEEN ? AND ?${tenant.sql ? ` AND ${tenant.sql}` : ""}`,
+      WHERE ${filter.sql}`,
   )
-    .bind(range.from, range.to, ...tenant.values)
+    .bind(...filter.values)
     .all<SummaryEventRow>();
 
   const bySurface: Record<EventSurface, number> = { bot: 0, platform: 0 };
@@ -270,18 +270,14 @@ export async function readEvents(
   await ensureTables(env.DB, ["user_events"]);
 
   const byUser = options.userId !== undefined && options.userId !== null;
-  const tenant = tenantClause("e", options.tenant ?? null);
-  const where = `WHERE e.created_at BETWEEN ? AND ?${byUser ? " AND e.user_id = ?" : ""}${
-    tenant.sql ? ` AND ${tenant.sql}` : ""
-  }`;
+  const filter = tenantRangeClause("e", options.tenant ?? null, range);
+  const where = `WHERE ${filter.sql}${byUser ? " AND e.user_id = ?" : ""}`;
   const values: (string | number)[] = [
-    ...(byUser ? [range.from, range.to, options.userId as number] : [range.from, range.to]),
-    ...tenant.values,
+    ...filter.values,
+    ...(byUser ? [options.userId as number] : []),
   ];
 
-  const countWhere = `WHERE e.created_at BETWEEN ? AND ?${byUser ? " AND e.user_id = ?" : ""}${
-    tenant.sql ? ` AND ${tenant.sql}` : ""
-  }`;
+  const countWhere = where;
   const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM user_events e ${countWhere}`)
     .bind(...values)
     .first<{ total: number }>();

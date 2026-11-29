@@ -17,7 +17,7 @@ import type {
   UserEvent,
 } from "@wwwuabot/shared/events";
 import type { Env } from "../shared/types";
-import { tenantClause, type TenantScope } from "./events-tenant";
+import { tenantClause, tenantRangeClause, type TenantScope } from "./events-tenant";
 
 /**
  * Скільки людей показуємо в проєкті: далі це вже не огляд, а вивантаження.
@@ -104,15 +104,17 @@ export async function readEventPlaces(
 ): Promise<EventPlaces> {
   await ensureTables(env.DB, ["user_events"]);
 
-  const outer = tenantClause("e", scope);
+  const outer = tenantRangeClause("e", scope, range);
+  // У підзапиті лишається звичайна умова: індекс `(user_id, created_at)` і так
+  // дає точний пошук, а гілки `OR` з датами зламали б його й дали б 8× гірше.
   const inner = tenantClause("e2", scope);
 
   const totalRow = await env.DB.prepare(
     `SELECT COUNT(DISTINCT e.user_id) AS total
        FROM user_events e
-      WHERE e.created_at BETWEEN ? AND ?${outer.sql ? ` AND ${outer.sql}` : ""}`,
+      WHERE ${outer.sql}`,
   )
-    .bind(range.from, range.to, ...outer.values)
+    .bind(...outer.values)
     .first<{ total: number }>();
 
   const rows = await env.DB.prepare(
@@ -122,7 +124,7 @@ export async function readEventPlaces(
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
        FROM user_events e
        LEFT JOIN users u ON u.user_id = e.user_id
-      WHERE e.created_at BETWEEN ? AND ?${outer.sql ? ` AND ${outer.sql}` : ""}
+      WHERE ${outer.sql}
         AND e.id = (
           SELECT e2.id FROM user_events e2
            WHERE e2.user_id = e.user_id AND e2.created_at BETWEEN ? AND ?${
@@ -134,15 +136,7 @@ export async function readEventPlaces(
       ORDER BY e.created_at DESC
       LIMIT ?`,
   )
-    .bind(
-      range.from,
-      range.to,
-      ...outer.values,
-      range.from,
-      range.to,
-      ...inner.values,
-      PLACES_LIMIT,
-    )
+    .bind(...outer.values, range.from, range.to, ...inner.values, PLACES_LIMIT)
     .all<PlaceRow>();
 
   const places: EventPlace[] = (rows.results ?? []).map((row) => ({
