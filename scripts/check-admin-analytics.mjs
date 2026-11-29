@@ -44,6 +44,8 @@ const fontsConf = `${homedir()}/.local/fonts.conf`;
 if (existsSync(fontsConf)) process.env.FONTCONFIG_FILE = fontsConf;
 
 const problems = [];
+/** Сторінка останнього прогону — для діагностики, як гейт упав. */
+let lastPage;
 const check = (ok, message) => {
   if (!ok) problems.push(message);
 };
@@ -109,6 +111,18 @@ INSERT INTO user_events (user_id, tenant_id, surface, kind, action, details, cre
   (504, (SELECT id FROM tenants WHERE key='second'), 'bot', 'command', '/report', NULL, datetime('now','-3 hours'));
 `;
 
+/**
+ * Людина й три події лише для перевірки видалення: після неї журнал мусить
+ * повернутися до фікстури інших перевірок (8|4|4|4).
+ */
+const DELETE_SEED_SQL = `INSERT OR REPLACE INTO users (user_id, tenant_id, first_name, created_at) VALUES
+  (506, 1, 'Ганна', datetime('now'));
+INSERT INTO user_events (user_id, tenant_id, surface, kind, action, created_at) VALUES
+  (506, 1, 'platform', 'view', 'Трекери', datetime('now','-9 minutes')),
+  (506, 1, 'platform', 'request', 'POST /api/user/trackers/entry', datetime('now','-10 minutes')),
+  (506, 1, 'bot', 'command', '/start', datetime('now','-11 minutes'));
+`;
+
 /** `api-dev` на локальній D1: той самий код, що на проді, без мережі й секретів. */
 function startApi() {
   const child = spawn(
@@ -158,6 +172,20 @@ async function login() {
   return cookie.split(";")[0];
 }
 
+/**
+ * SQL у тимчасову D1 прогону: `PERSIST` — це `mkdtemp`, а не робоча база, тож
+ * і сіяння, і видалення чіпають лише копію, яка зникне в `finally`.
+ */
+function applySql(sql) {
+  writeFileSync(SEED, sql);
+  const run = spawnSync(
+    "npx",
+    ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", PERSIST, "--file", SEED],
+    { cwd: join(ROOT, "api-dev"), encoding: "utf8" },
+  );
+  check(run.status === 0, `сіялка D1 впала: ${(run.stderr || run.stdout).slice(-300)}`);
+}
+
 /** Таблиці створює сам API, дані кладемо в ту саму локальну D1. */
 async function seed(cookie) {
   // `tenants` і `user_events` створює сам API; `users` — мінімальна фікстура.
@@ -165,13 +193,7 @@ async function seed(cookie) {
     const response = await fetch(`http://127.0.0.1:${API_PORT}${path}`, { headers: { cookie } });
     check(response.status === 200, `сіялка: ${path} відповів ${response.status}`);
   }
-  writeFileSync(SEED, SEED_SQL);
-  const run = spawnSync(
-    "npx",
-    ["wrangler", "d1", "execute", "DB", "--local", "--persist-to", PERSIST, "--file", SEED],
-    { cwd: join(ROOT, "api-dev"), encoding: "utf8" },
-  );
-  check(run.status === 0, `сіялка D1 впала: ${(run.stderr || run.stdout).slice(-300)}`);
+  applySql(SEED_SQL);
 
   const summary = await fetch(`http://127.0.0.1:${API_PORT}/api/admin/events/summary`, {
     headers: { cookie },
@@ -238,6 +260,14 @@ async function waitStats(page, expected) {
 /** Перемикач режиму за доступною назвою (знак без тексту). */
 async function mode(page, name) {
   await page.getByRole("tab", { name }).click();
+}
+
+/** Вхід у адмінку тим самим полем, що й людина: пароль і кнопка. */
+async function signIn(page, label) {
+  await open(page, "/");
+  await page.locator("#password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Увійти" }).click();
+  await until(`${label}: вхід`, async () => (await page.locator("#password").count()) === 0);
 }
 
 /**
@@ -460,6 +490,72 @@ async function audit(page, width) {
   );
 }
 
+/**
+ * Справжнє видалення — єдиний раз і на власній фікстурі.
+ *
+ * Іде останнім, щоб не зрадити `8|4|4|4`, на які спираються інші перевірки:
+ * додає Ганну з трьома подіями, видаляє їх через модалку й вимагає, щоб журнал
+ * зменшився рівно на 3 і в виборі її вже не було.
+ */
+async function deletionCase(browser) {
+  applySql(DELETE_SEED_SQL);
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  lastPage = page;
+  try {
+    await signIn(page, "видалення");
+    await open(page, "/analytics");
+    await page.locator(".ana-page").waitFor();
+    await until("видалення: фікстура", async () => (await stats(page)).startsWith("11|"));
+
+    await page.getByRole("button", { name: "Очистити журнал" }).click();
+    await page.locator(".wb-modal").waitFor();
+    await page.getByRole("button", { name: "Один користувач" }).click();
+    const row = page.locator(".ana-picker-row", { hasText: "Ганна" });
+    await row.waitFor();
+    await row.click();
+    await page
+      .locator(".wb-modal:not(.wb-dialog)")
+      .getByRole("button", { name: "Очистити", exact: true })
+      .click();
+    const question = await until("видалення: питання", async () => {
+      const text = (
+        (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+      ).trim();
+      return /^Видалити 3 подій\?/.test(text) ? text : false;
+    });
+    check(question.includes("#506"), `видалення: у питанні немає Ганни (${question})`);
+
+    await page.locator(".wb-dialog-footer .wb-btn-danger").click();
+    const done = await until("видалення: підсумок", async () => {
+      const text = (
+        (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+      ).trim();
+      return /^Видалено 3 подій$/.test(text) ? text : false;
+    });
+    const doneTitle = await page.locator(".wb-dialog").getAttribute("aria-label");
+    check(doneTitle === "Журнал очищено", `видалення: заголовок «${doneTitle}» (${done})`);
+    await page.locator(".wb-dialog-footer .wb-btn-primary").click();
+    await page.locator(".wb-dialog").waitFor({ state: "detached" });
+
+    await open(page, "/analytics");
+    await page.locator(".ana-page").waitFor();
+    await waitStats(page, "8|4|4|4");
+
+    await page.getByRole("button", { name: "Очистити журнал" }).click();
+    await page.getByRole("button", { name: "Один користувач" }).click();
+    await until(
+      "видалення: люди після",
+      async () => (await page.locator(".ana-picker-name").count()) === 4,
+    );
+    const left = await page.locator(".ana-picker-name").allTextContents();
+    check(!left.includes("Ганна"), `видалення: Ганна лишилась у виборі (${left.join(" / ")})`);
+    await page.locator(".wb-modal:not(.wb-dialog) .wb-modal-close").click();
+  } finally {
+    await context.close();
+  }
+}
+
 async function main() {
   if (!existsSync(join(DIST, "index.html"))) {
     throw new Error(
@@ -470,7 +566,6 @@ async function main() {
   const api = startApi();
   let proxy;
   let browser;
-  let lastPage;
   try {
     await until("api-dev /health", async () => {
       const response = await fetch(`http://127.0.0.1:${API_PORT}/health`);
@@ -494,18 +589,15 @@ async function main() {
         if (message.type() === "error") errors.push(`console: ${message.text()}`);
       });
 
-      await open(page, "/");
-      await page.locator("#password").fill(PASSWORD);
-      await page.getByRole("button", { name: "Увійти" }).click();
-      await until(`${viewport.width}px: вхід`, async () => {
-        return (await page.locator("#password").count()) === 0;
-      });
+      await signIn(page, `${viewport.width}px`);
 
       await audit(page, viewport.width);
 
       for (const error of errors) problems.push(`${viewport.width}px: ${error}`);
       await context.close();
     }
+
+    await deletionCase(browser);
   } catch (error) {
     problems.push(error instanceof Error ? error.message : String(error));
     problems.push(`лог api-dev:\n${api.log().slice(-1200)}`);
@@ -527,7 +619,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей у прибиранні, кількість до підтвердження й попередження при нулі — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей, кількість до підтвердження, попередження при нулі й справжнє видалення — 1280 і 390 px",
   );
 }
 
