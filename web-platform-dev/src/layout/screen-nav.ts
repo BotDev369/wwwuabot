@@ -27,6 +27,8 @@ export interface PlatformNavItem {
   icon: IconName;
   href: string;
   active: boolean;
+  /** Непрочитане на цьому пункті; нуль або відсутність — без позначки. */
+  badge?: number;
 }
 
 /** Тематична група меню: підпис і пункти в порядку реєстру. */

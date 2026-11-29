@@ -37,6 +37,7 @@ export function PlatformNavList({
                   className="wb-showcase-row"
                   href={item.href}
                   aria-current={item.active ? "page" : undefined}
+                  aria-label={item.badge ? `${item.label} (${item.badge})` : undefined}
                   onClick={(event) => {
                     if (!onNavigate) return;
                     // SPA-перехід: повне перезавантаження в TWA втрачає стан.
@@ -53,6 +54,11 @@ export function PlatformNavList({
                     <Icon name={item.icon} size={20} />
                   </span>
                   <span className="wb-showcase-row-label">{item.label}</span>
+                  {item.badge ? (
+                    <span className="wb-showcase-row-badge" aria-hidden="true">
+                      {item.badge}
+                    </span>
+                  ) : null}
                   <span className="wb-showcase-row-more" aria-hidden="true">
                     <Icon name="chevron-right" size={18} />
                   </span>

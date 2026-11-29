@@ -22,6 +22,8 @@ export interface MenuButtonProps {
    * знак місця, а не знак продукту.
    */
   photo?: string;
+  /** Скільки непрочитаного чекає: число на кнопці; нуль — без позначки. */
+  badge?: number;
 }
 
 export function MenuButton({
@@ -29,13 +31,15 @@ export function MenuButton({
   onClick,
   label = MENU_LABEL,
   photo,
+  badge = 0,
 }: MenuButtonProps): ReactElement {
   const bread = photo != null && !open;
+  const count = badge > 0 ? Math.trunc(badge) : 0;
   return (
     <button
       type="button"
       className={`wb-menubtn${bread ? " wb-menubtn--bread" : ""}`}
-      aria-label={label}
+      aria-label={count > 0 ? `${label} (${count})` : label}
       aria-expanded={open}
       data-open={open ? "true" : undefined}
       onClick={onClick}
@@ -49,6 +53,11 @@ export function MenuButton({
           <span className="wb-menubtn__bar" />
           <span className="wb-menubtn__bar" />
           <span className="wb-menubtn__bar" />
+        </span>
+      )}
+      {count > 0 && (
+        <span className="wb-menubtn__badge" aria-hidden="true">
+          {count}
         </span>
       )}
     </button>

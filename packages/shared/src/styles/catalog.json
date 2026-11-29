@@ -1,5 +1,5 @@
 {
-  "version": "321a415",
+  "version": "fcfa010",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -104,7 +104,7 @@
     {
       "file": "app-chrome.css",
       "tokens": 3,
-      "classes": 149
+      "classes": 150
     },
     {
       "file": "assessments.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 19
+      "classes": 20
     },
     {
       "file": "subbar.css",
@@ -4223,6 +4223,7 @@
           "wb-app-logout",
           "wb-menubtn",
           "wb-menubtn--bread",
+          "wb-menubtn__badge",
           "wb-menubtn__bread"
         ]
       },
@@ -6693,6 +6694,7 @@
           "wb-showcase-list",
           "wb-showcase-photo",
           "wb-showcase-row",
+          "wb-showcase-row-badge",
           "wb-showcase-row-icon",
           "wb-showcase-row-label",
           "wb-showcase-row-more",

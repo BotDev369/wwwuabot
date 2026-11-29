@@ -144,6 +144,35 @@ describe("PlatformSidebar", () => {
     expect(screen.getByRole("searchbox")).toBeTruthy();
   });
 
+  it("показує непрочитане на пункті «Повідомлення», а нуль ховає", () => {
+    const withMessages: ScreenRow[] = [
+      ...ROWS,
+      row({ key: "messages", title: "Повідомлення", icon: "message-square", sortOrder: 50 }),
+    ];
+    const renderSidebar = (unread: number) =>
+      render(
+        <MemoryRouter initialEntries={["/trackers"]}>
+          <PlatformSidebar
+            screens={withMessages}
+            pathname="/trackers"
+            open
+            unread={unread}
+            onClose={() => undefined}
+          />
+        </MemoryRouter>,
+      );
+
+    const withBadge = renderSidebar(3);
+    const link = screen.getByRole("link", { name: "Повідомлення (3)" });
+    expect(link.querySelector(".wb-showcase-row-badge")?.textContent).toBe("3");
+
+    // Другий рендер — окремий екран: інакше позначка першого лишалась би в DOM.
+    withBadge.unmount();
+    renderSidebar(0);
+    expect(document.querySelector(".wb-showcase-row-badge")).toBeNull();
+    expect(screen.getByRole("link", { name: "Повідомлення" })).toBeTruthy();
+  });
+
   it("ставить фокус у меню, щоб Tab не повів сторінку під ним", () => {
     render(
       <MemoryRouter initialEntries={["/trackers"]}>

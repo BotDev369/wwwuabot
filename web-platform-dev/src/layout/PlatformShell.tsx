@@ -20,6 +20,7 @@ import { shellChromeFor } from "./shell-chrome";
 import { screenLead } from "./screen-lead";
 import { accentHue, screenAccent, sectionTone } from "./screen-tone";
 import { useScreens } from "./useScreens";
+import { useUnreadBadge } from "./useUnreadBadge";
 
 /** Скільки рівнів верхівки знає продукт: 1 — розділ, 2 — підрозділ, 3 — сторінка. */
 const MAX_DEPTH = 3;
@@ -33,6 +34,9 @@ function PlatformFrame(): ReactElement {
   const navigate = useNavigate();
   const chrome = useContext(ScreenChromeContext)?.chrome;
   const { rows } = useScreens();
+  // Один лічильник на весь хром: те саме число бачать кнопка меню й пункт
+  // «Повідомлення», а сервер опитується один раз, а не двічі.
+  const unread = useUnreadBadge();
   const [navOpen, setNavOpen] = useState(false);
   // Хто відкрив меню: після закриття фокус повертається туди ж, а не на початок
   // сторінки — інакше клавіатура й скрінрідер втрачали місце.
@@ -143,7 +147,13 @@ function PlatformFrame(): ReactElement {
       <JournalBridge />
       {/* Меню — на весь екран, тож затемнення під ним немає: дотик поза ним
           неможливий, а закривають хрестик у самому меню, Escape чи перехід. */}
-      <PlatformSidebar open={navOpen} onClose={closeNav} screens={rows} pathname={pathname} />
+      <PlatformSidebar
+        open={navOpen}
+        onClose={closeNav}
+        screens={rows}
+        pathname={pathname}
+        unread={unread}
+      />
       {/* Сторінка під меню неактивна: Tab і клік лишаються в меню, а не в
           крошках, які воно накриває. */}
       <div className="wb-platform-main" inert={navOpen}>
@@ -154,6 +164,7 @@ function PlatformFrame(): ReactElement {
               onMenu={toggleNav}
               menuOpen={navOpen}
               menuPhoto={MENU_BREAD}
+              menuBadge={unread}
               onNavigate={(href) => {
                 navigate(href);
                 closeNav();

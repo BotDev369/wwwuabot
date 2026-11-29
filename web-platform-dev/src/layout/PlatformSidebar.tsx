@@ -23,6 +23,8 @@ interface PlatformSidebarProps {
   open?: boolean;
   /** Закрити меню: хрестик у верхньому рядку або перехід за пунктом. */
   onClose?: () => void;
+  /** Скільки повідомлень непрочитано — число на пункті «Повідомлення». */
+  unread?: number;
 }
 
 export function PlatformSidebar({
@@ -30,6 +32,7 @@ export function PlatformSidebar({
   pathname,
   open = false,
   onClose,
+  unread = 0,
 }: PlatformSidebarProps): ReactElement {
   const navigate = useNavigate();
   const { scheme, setScheme } = useStyleTheme();
@@ -56,6 +59,18 @@ export function PlatformSidebar({
     ...platformNav(screens, pathname),
   ];
 
+  // Непрочитане несе лише «Повідомлення»: число ставить сервер, а тут воно
+  // лягає на той пункт, до якого належить. Інші пункти лишаються без позначки.
+  const withUnread =
+    unread > 0
+      ? groups.map((group) => ({
+          ...group,
+          items: group.items.map((item) =>
+            item.key === "messages" ? { ...item, badge: unread } : item,
+          ),
+        }))
+      : groups;
+
   // Меню — поверхня на весь екран: фокус входить у неї разом із нею, інакше
   // Tab вів би сторінку під меню. Закриття повертає фокус туди, звідки прийшли
   // (це робить каркас).
@@ -73,8 +88,8 @@ export function PlatformSidebar({
   const needle = query.trim().toLowerCase();
   const shown =
     needle === ""
-      ? groups
-      : groups
+      ? withUnread
+      : withUnread
           .map((group) => ({
             ...group,
             items: group.items.filter((item) => item.label.toLowerCase().includes(needle)),

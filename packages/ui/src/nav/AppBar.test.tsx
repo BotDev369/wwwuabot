@@ -15,7 +15,12 @@ const ACTIONS = {};
 
 function render(
   chrome: ScreenChrome,
-  extra: { onMenu?: () => void; onNavigate?: (href: string) => void; menuOpen?: boolean } = {},
+  extra: {
+    onMenu?: () => void;
+    onNavigate?: (href: string) => void;
+    menuOpen?: boolean;
+    menuBadge?: number;
+  } = {},
 ): string {
   return renderToStaticMarkup(<AppBarView chrome={chrome} {...ACTIONS} {...extra} />);
 }
@@ -87,6 +92,19 @@ describe("хедер застосунку", () => {
     expect(html).toContain('aria-label="Меню"');
     expect(html).not.toContain('aria-label="Меню платформи"');
     expect(html).toContain('aria-expanded="false"');
+  });
+
+  it("показує непрочитане числом на кнопці меню, а нуль ховає", () => {
+    const html = render(EMPTY_CHROME, { onMenu: () => undefined, menuBadge: 3 });
+
+    expect(html).toContain("wb-menubtn__badge");
+    expect(html).toContain(">3<");
+    // Число стоїть у дужках поруч із назвою: саме «3» нічого не каже.
+    expect(html).toContain("Меню (3)");
+
+    const none = render(EMPTY_CHROME, { onMenu: () => undefined, menuBadge: 0 });
+    expect(none).not.toContain("wb-menubtn__badge");
+    expect(none).toContain('aria-label="Меню"');
   });
 
   it("відкрите меню каже `aria-expanded=true`", () => {

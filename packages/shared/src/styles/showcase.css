@@ -511,6 +511,24 @@
   font-weight: var(--weight-semibold);
 }
 
+/* Непрочитане в пункті меню: акцентна пілюля перед стрілкою. Вона не тягне
+   підпис і не рухає рядок — число живе окремо від назви. */
+.wb-showcase-row-badge {
+  flex: 0 0 auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--sp-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+}
+
 .wb-showcase-row-more {
   display: flex;
   color: var(--text-muted);

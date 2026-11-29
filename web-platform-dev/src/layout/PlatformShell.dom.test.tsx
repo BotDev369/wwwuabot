@@ -196,6 +196,19 @@ describe("каркас", () => {
     await waitFor(() => expect(document.activeElement).toBe(button));
   });
 
+  it("показує непрочитане на кнопці меню з того самого лічильника", async () => {
+    mocks.request.mockImplementation(async (url: string) => {
+      if (url === "/api/screens") return { ok: true, screens: SCREENS };
+      if (url === "/api/messages/badge") return { ok: true, unread: 3 };
+      return { ok: true };
+    });
+
+    renderShell();
+
+    const menu = await screen.findByRole("button", { name: /Меню \(3\)/ });
+    expect(menu.querySelector(".wb-menubtn__badge")?.textContent).toBe("3");
+  });
+
   it("каже журналу, що людина відкрила екран", async () => {
     renderShell();
 
