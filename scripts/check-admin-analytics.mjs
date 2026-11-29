@@ -421,6 +421,30 @@ async function audit(page, width) {
 
   await page.locator(".wb-dialog-footer .wb-btn-secondary").click();
   await page.locator(".wb-dialog").waitFor({ state: "detached" });
+
+  // 7. Нічого не підпадає: порожній проєкт дає попередження, а не питання про
+  // видалення — і кнопки «Видалити» в діалозі немає.
+  await page.getByRole("button", { name: "Усі користувачі" }).click();
+  await page.locator(".wb-modal select.wb-select").first().selectOption("empty");
+  await page
+    .locator(".wb-modal:not(.wb-dialog)")
+    .getByRole("button", { name: "Очистити", exact: true })
+    .click();
+  const warning = await until(`${label}: немає чого чистити`, async () => {
+    const text = (
+      (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+    ).trim();
+    return /не підпадає жодна подія/i.test(text) ? text : false;
+  });
+  const warningTitle = await page.locator(".wb-dialog").getAttribute("aria-label");
+  check(warningTitle === "Нічого чистити", `${label}: заголовок попередження «${warningTitle}»`);
+  check(
+    (await page.locator(".wb-dialog .wb-btn-danger").count()) === 0,
+    `${label}: при нулі показали кнопку видалення (${warning})`,
+  );
+  await page.locator(".wb-dialog-footer .wb-btn-primary").click();
+  await page.locator(".wb-dialog").waitFor({ state: "detached" });
+
   await page.locator(".wb-modal:not(.wb-dialog) .wb-modal-close").click();
   await open(page, "/analytics");
   await page.locator(".ana-page").waitFor();
@@ -503,7 +527,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей у прибиранні й кількість до підтвердження — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей у прибиранні, кількість до підтвердження й попередження при нулі — 1280 і 390 px",
   );
 }
 
