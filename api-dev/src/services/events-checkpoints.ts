@@ -6,6 +6,7 @@
  */
 
 import {
+  BOT_SCREENS,
   PLATFORM_SCREENS,
   platformAction,
   platformActionLabel,
@@ -58,6 +59,8 @@ export interface CheckpointRowRef {
   readonly label: string;
   /** Екран цієї дії; `null` — рядок сам і є екраном. */
   readonly parent: string | null;
+  /** Назва батьківського екрана: дія без неї не мала б підпису групи. */
+  readonly parentLabel: string | null;
 }
 
 /**
@@ -79,7 +82,12 @@ export function checkpointRowOf(event: {
     // Відкриття екрана: у `action` — назва з шапки, у старих рядках — ключ.
     const screen = PLATFORM_SCREENS.find((item) => item.key === action || item.label === action);
     if (!screen) return null;
-    return { key: viewCheckpointKey(screen.key), label: screenLabel(screen.key), parent: null };
+    return {
+      key: viewCheckpointKey(screen.key),
+      label: screenLabel(screen.key),
+      parent: null,
+      parentLabel: null,
+    };
   }
 
   if (event.kind === "request") {
@@ -89,7 +97,57 @@ export function checkpointRowOf(event: {
       key: `platform.${found.screen}.${found.key}`,
       label: platformActionLabel(found.action),
       parent: viewCheckpointKey(found.screen),
+      parentLabel: screenLabel(found.screen),
     };
+  }
+
+  return null;
+}
+
+/**
+ * Місце події бота — з тієї самої карти (`bot.commands`, `bot.callbacks`,
+ * `bot.views`).
+ *
+ * Сценарій бота не оголошений у реєстрі: його `lookup` живе в базі, тож кожен
+ * невідомий callback стає власним рядком `bot.scenario:<lookup>` — інакше всі
+ * сценарії злилися б в один. Текст повідомлення місцем не є: це чат, а не екран.
+ */
+export function botRowOf(event: {
+  surface: string;
+  kind: string;
+  action: string;
+}): CheckpointRowRef | null {
+  if (event.surface !== "bot") return null;
+  const action = event.action.trim();
+
+  if (event.kind === "command") {
+    const name = (action.split(/\s+/)[0] ?? "").split("@")[0] ?? "";
+    const screen = BOT_SCREENS.find((item) => item.bot?.commands?.includes(name));
+    if (!screen) return null;
+    return { key: screen.key, label: screen.title, parent: null, parentLabel: null };
+  }
+
+  if (event.kind === "callback") {
+    const screen = BOT_SCREENS.find((item) =>
+      (item.bot?.callbacks ?? []).some((prefix) => action === prefix || action.startsWith(prefix)),
+    );
+    if (screen) return { key: screen.key, label: screen.title, parent: null, parentLabel: null };
+
+    const scenario = BOT_SCREENS.find((item) => item.bot?.dynamic === "scenario");
+    if (!scenario || !action) return null;
+    return {
+      key: `${scenario.key}:${action}`,
+      label: action,
+      parent: null,
+      parentLabel: null,
+    };
+  }
+
+  if (event.kind === "inline_query") {
+    const screen = BOT_SCREENS.find((item) => item.bot?.inline === true);
+    return screen
+      ? { key: screen.key, label: screen.title, parent: null, parentLabel: null }
+      : null;
   }
 
   return null;

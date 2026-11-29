@@ -1,0 +1,21 @@
+{
+  "projectsMode": "Проєкти",
+  "tenantLabel": "Проєкт",
+  "allProjects": "Усі проєкти",
+  "missingProject": "немає подій",
+  "projectsEmpty": "Подій за цей час немає",
+  "people": "людей",
+  "events": "подій",
+  "noTime": "—",
+  "back": "Усі проєкти",
+  "placesEmpty": "У цьому проєкті подій за цей час немає",
+  "freshNow": "Зараз",
+  "freshRecent": "Щойно",
+  "freshStopped": "Зупинився тут",
+  "freshUnknown": "Час невідомий",
+  "freshNowHint": "до 15 хв",
+  "freshRecentHint": "15–60 хв",
+  "freshStoppedHint": "понад годину",
+  "freshUnknownHint": "час не прочитався",
+  "openProject": "Показати людей проєкту"
+}

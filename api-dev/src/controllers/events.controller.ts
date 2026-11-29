@@ -1,8 +1,8 @@
 /**
- * Адмінські читання журналу дій (`/api/admin/events…`): зведення й список.
- *
- * Два шляхи, а не один: у спільній відповіді незрозуміло, що обмежене —
- * `LIMIT` людей чи подій. Діапазон добирає `resolveEventRange` (`docs/EVENTS.md`).
+ * Адмінські читання журналу дій (`/api/admin/events…`): зведення, динаміка,
+ * проєкти, місця й список.
+ * Два шляхи, а не один: у спільній відповіді незрозуміло, що обмежене — `LIMIT`
+ * людей чи подій; діапазон добирає `resolveEventRange` (`docs/EVENTS.md`).
  *
  * @module api-dev/src/controllers/events.controller
  */
@@ -17,17 +17,26 @@ import {
 import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
 import { readBody } from "../shared/body";
+import { readMainTenant, resolveAdminTenant } from "../shared/admin-tenant";
 import {
   cleanupEvents,
   readEventSummary,
-  readEventMatrix,
   readEventUsers,
   readEvents,
   type EventCleanupFilter,
 } from "../services/user-events-admin.service";
+import { readEventMatrix } from "../services/user-events-matrix.service";
+import { readEventPlaces, readEventProjects } from "../services/user-events-projects.service";
+import type { TenantScope } from "../services/events-tenant";
 
 const EVENTS_LIMIT_DEFAULT = 100;
 const EVENTS_LIMIT_MAX = 200;
+
+/** Помилки читання: один текст на шлях, щоб не плодити копії в кожному хендлері. */
+const ERR_READ = "Не вдалось прочитати журнал";
+const ERR_MATRIX = "Не вдалось прочитати динаміку";
+const ERR_PEOPLE = "Не вдалось прочитати людей";
+const ERR_CLEANUP = "Не вдалось прибрати журнал";
 
 /**
  * Ознаки прибирання. `all` — єдине, що дозволяє порожній набір: забутий
@@ -59,13 +68,34 @@ function rangeOf(request: Request): EventRange {
   return resolveEventRange({ from: query.get("from"), to: query.get("to") });
 }
 
+/**
+ * Проєкт вибірки: `?tenant=<ключ>` звужує, відсутній або `all` — усі проєкти.
+ *
+ * Так старий запит без параметра лишається тим самим («уся поведінка»), а
+ * фільтр не робить вигляд порожнім через забутий ключ.
+ */
+async function scopeOf(
+  request: Request,
+  env: Env,
+): Promise<{ scope: TenantScope | null } | { response: Response }> {
+  const raw = new URL(request.url).searchParams.get("tenant")?.trim() ?? "";
+  if (!raw || raw === "all") return { scope: null };
+
+  const resolved = await resolveAdminTenant(request, env);
+  if (!resolved.ok) return { response: resolved.response };
+  const main = await readMainTenant(env);
+  return { scope: { tenantId: resolved.tenant.id, mainId: main.id } };
+}
+
 /** `GET /api/admin/events/summary` — зведення за діапазоном. */
 export async function handleEventSummary(request: Request, env: Env): Promise<Response> {
   try {
-    return json(await readEventSummary(env, rangeOf(request)));
+    const scoped = await scopeOf(request, env);
+    if ("response" in scoped) return scoped.response;
+    return json(await readEventSummary(env, rangeOf(request), scoped.scope));
   } catch (error) {
     apiLog.error("events: зведення", error);
-    return json({ error: "Не вдалось прочитати журнал" }, 500);
+    return json({ error: ERR_READ }, 500);
   }
 }
 
@@ -77,10 +107,13 @@ export async function handleEventSummary(request: Request, env: Env): Promise<Re
  */
 export async function handleEventMatrix(request: Request, env: Env): Promise<Response> {
   try {
-    return json(await readEventMatrix(env, rangeOf(request)));
+    const scoped = await scopeOf(request, env);
+    if ("response" in scoped) return scoped.response;
+    const main = await readMainTenant(env);
+    return json(await readEventMatrix(env, rangeOf(request), scoped.scope, main));
   } catch (error) {
     apiLog.error("events: динаміка", error);
-    return json({ error: "Не вдалось прочитати динаміку" }, 500);
+    return json({ error: ERR_MATRIX }, 500);
   }
 }
 
@@ -96,10 +129,12 @@ export async function handleEventUsers(request: Request, env: Env): Promise<Resp
   const limit = Number.isFinite(requested) ? Math.min(200, Math.max(1, Math.trunc(requested))) : 50;
 
   try {
-    return json(await readEventUsers(env, query.get("search") ?? "", limit));
+    const scoped = await scopeOf(request, env);
+    if ("response" in scoped) return scoped.response;
+    return json(await readEventUsers(env, query.get("search") ?? "", limit, scoped.scope));
   } catch (error) {
     apiLog.error("events: люди журналу", error);
-    return json({ error: "Не вдалось прочитати людей" }, 500);
+    return json({ error: ERR_PEOPLE }, 500);
   }
 }
 
@@ -135,11 +170,13 @@ export async function handleEventCleanup(request: Request, env: Env): Promise<Re
   }
 
   try {
-    const count = await cleanupEvents(env, filter, body.dryRun === true);
+    const scoped = await scopeOf(request, env);
+    if ("response" in scoped) return scoped.response;
+    const count = await cleanupEvents(env, filter, body.dryRun === true, scoped.scope);
     return json(body.dryRun === true ? { matched: count } : { deleted: count });
   } catch (error) {
     apiLog.error("events: прибирання", error);
-    return json({ error: "Не вдалось прибрати журнал" }, 500);
+    return json({ error: ERR_CLEANUP }, 500);
   }
 }
 
@@ -167,9 +204,51 @@ export async function handleEventList(request: Request, env: Env): Promise<Respo
   const offset = Number.isFinite(requestedOffset) ? Math.max(0, Math.trunc(requestedOffset)) : 0;
 
   try {
-    return json(await readEvents(env, rangeOf(request), { userId, limit, offset }));
+    const scoped = await scopeOf(request, env);
+    if ("response" in scoped) return scoped.response;
+    return json(
+      await readEvents(env, rangeOf(request), {
+        userId,
+        limit,
+        offset,
+        tenant: scoped.scope,
+      }),
+    );
   } catch (error) {
     apiLog.error("events: список", error);
-    return json({ error: "Не вдалось прочитати журнал" }, 500);
+    return json({ error: ERR_READ }, 500);
+  }
+}
+
+/**
+ * `GET /api/admin/events/projects` — активність кожного проєкту.
+ *
+ * Зріз завжди про **всі** проєкти: це огляд «де люди», а не ще один фільтр
+ * того самого списку. Порожній проєкт не виводиться — таблиця про те, що було.
+ */
+export async function handleEventProjects(request: Request, env: Env): Promise<Response> {
+  try {
+    const main = await readMainTenant(env);
+    return json(await readEventProjects(env, rangeOf(request), main));
+  } catch (error) {
+    apiLog.error("events: projects", error);
+    return json({ error: ERR_READ }, 500);
+  }
+}
+
+/**
+ * `GET /api/admin/events/places?tenant=<ключ>` — люди проєкту й останнє місце
+ * кожного. Без ключа — головний проєкт: питання «хто тут був» завжди про один.
+ */
+export async function handleEventPlaces(request: Request, env: Env): Promise<Response> {
+  try {
+    const resolved = await resolveAdminTenant(request, env);
+    if (!resolved.ok) return resolved.response;
+    const main = await readMainTenant(env);
+    const scope: TenantScope = { tenantId: resolved.tenant.id, mainId: main.id };
+    return json(await readEventPlaces(env, rangeOf(request), resolved.tenant, scope));
+  } catch (error) {
+    apiLog.error("events: люди журналу", error);
+    return json({ error: ERR_PEOPLE }, 500);
   }
 }

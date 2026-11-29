@@ -17,7 +17,7 @@ import {
   type UserEvent,
 } from "@wwwuabot/shared/events";
 
-export type AnalyticsMode = "users" | "time" | "matrix";
+export type AnalyticsMode = "users" | "time" | "matrix" | "projects";
 
 /** Готові проміжки: «остання доба / тиждень / місяць». */
 export const EVENT_PRESETS = [
@@ -80,6 +80,8 @@ export interface AnalyticsView {
   period: AnalyticsPeriod;
   range: EventRangeInput;
   expandedUserId: number | null;
+  /** Проєкт вибірки; `null` — усі проєкти. */
+  tenantKey: string | null;
 }
 
 /** Сміття в сховищі — не привід падати: невідомий вигляд просто не читаємо. */
@@ -109,7 +111,10 @@ export function parseAnalyticsView(raw: string | null): AnalyticsView | null {
   return {
     // `tree` — старий збережений вигляд; таблиця динаміки прийшла йому на заміну.
     mode:
-      saved.mode === "time" || saved.mode === "matrix" || saved.mode === "tree"
+      saved.mode === "time" ||
+      saved.mode === "matrix" ||
+      saved.mode === "projects" ||
+      saved.mode === "tree"
         ? saved.mode === "tree"
           ? "matrix"
           : (saved.mode as AnalyticsMode)
@@ -117,7 +122,35 @@ export function parseAnalyticsView(raw: string | null): AnalyticsView | null {
     period,
     range: { from, to },
     expandedUserId: typeof saved.expandedUserId === "number" ? saved.expandedUserId : null,
+    tenantKey:
+      typeof saved.tenantKey === "string" && saved.tenantKey.trim() ? saved.tenantKey.trim() : null,
   };
+}
+
+/** Свіжість останнього місця: зараз, щойно чи вже спинився. */
+export type PlaceFreshness = "now" | "recent" | "stopped" | "unknown";
+
+/** 15 хв — «зараз», година — «щойно», далі — зупинився тут. */
+export const PLACE_NOW_MS = 15 * 60_000;
+export const PLACE_RECENT_MS = 60 * 60_000;
+
+/**
+ * Час із журналу — UTC без зони (`YYYY-MM-DD HH:MM:SS`): без `Z` браузер
+ * прочитав би його як локальний і зсунув би свіжість на години.
+ */
+export function parseEventStamp(value: string): number | null {
+  const normalized = /[TZ]/.test(value) ? value : `${value.replace(" ", "T")}Z`;
+  const at = Date.parse(normalized);
+  return Number.isNaN(at) ? null : at;
+}
+
+export function placeFreshness(lastAt: string, now = Date.now()): PlaceFreshness {
+  const at = parseEventStamp(lastAt);
+  if (at === null) return "unknown";
+  const age = now - at;
+  if (age <= PLACE_NOW_MS) return "now";
+  if (age <= PLACE_RECENT_MS) return "recent";
+  return "stopped";
 }
 
 /**

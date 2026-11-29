@@ -24,18 +24,21 @@ function json(body: unknown, status: number): Response {
   });
 }
 
+/** Головний проєкт — завжди є: його ж читають підписи NULL-рядків журналу. */
+export async function readMainTenant(env: Env): Promise<TenantRow> {
+  const id = await ensureDefaultTenant(env.DB);
+  const tenant = await readTenantById(env.DB, id);
+  if (!tenant) throw new Error("D1: default tenant vanished after creation.");
+  return tenant;
+}
+
 /** Проєкт із `?tenant=`; порожній параметр означає головний. */
 export async function resolveAdminTenant(
   request: Request,
   env: Env,
 ): Promise<AdminTenantResolution> {
   const raw = new URL(request.url).searchParams.get("tenant")?.trim() ?? "";
-  if (!raw) {
-    const defaultId = await ensureDefaultTenant(env.DB);
-    const tenant = await readTenantById(env.DB, defaultId);
-    if (!tenant) throw new Error("D1: default tenant vanished after creation.");
-    return { ok: true, tenant };
-  }
+  if (!raw) return { ok: true, tenant: await readMainTenant(env) };
 
   // Ключ нормалізується тим самим правилом, що й `p_<key>` у deep link.
   const key = tenantKeyFromStartParam(`p_${raw.toLowerCase()}`);

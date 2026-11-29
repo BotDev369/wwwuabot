@@ -100,6 +100,8 @@
 | `GET` | `/api/admin/events` | `handleEventList` |
 | `POST` | `/api/admin/events/delete` | `handleEventCleanup` |
 | `GET` | `/api/admin/events/matrix` | `handleEventMatrix` |
+| `GET` | `/api/admin/events/places` | `handleEventPlaces` |
+| `GET` | `/api/admin/events/projects` | `handleEventProjects` |
 | `GET` | `/api/admin/events/summary` | `handleEventSummary` |
 | `GET` | `/api/admin/events/users` | `handleEventUsers` |
 | `ANY` | `/api/admin/events<…>` | `handleEventSummary` |
@@ -142,4 +144,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **113**.
+Усього шляхів: **115**.

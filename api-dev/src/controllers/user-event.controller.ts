@@ -12,6 +12,7 @@ import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
 import { readBody } from "../shared/body";
 import { tryResolveUserId } from "../shared/identity";
+import { tenantIdOfRequest } from "../shared/tenant";
 import {
   recordPlatformGesture,
   recordPlatformModal,
@@ -64,14 +65,19 @@ export async function handleUserEvent(request: Request, env: Env): Promise<Respo
   const userId = await tryResolveUserId(request, env);
   if (userId === null) return json({ error: "Unauthorized" }, 401);
 
+  // Проєкт — з того самого підписаного `initData`, що й людина: клієнт його не
+  // присилає окремо, інакше подію можна було б приписати чужому простору.
+  const tenantId = await tenantIdOfRequest(request, env);
+
   try {
-    if (kind === "view") await recordPlatformView(env, userId, screen, title, at);
+    if (kind === "view") await recordPlatformView(env, userId, screen, title, at, tenantId);
     else if (kind === "modal")
       await recordPlatformModal(
         env,
         userId,
         { screen, title: title as string, page: page ?? null },
         at,
+        tenantId,
       );
     else
       await recordPlatformGesture(
@@ -85,6 +91,7 @@ export async function handleUserEvent(request: Request, env: Env): Promise<Respo
           page: page ?? null,
         },
         at,
+        tenantId,
       );
     return json({ ok: true });
   } catch (error) {

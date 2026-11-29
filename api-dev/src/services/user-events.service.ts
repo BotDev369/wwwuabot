@@ -16,6 +16,7 @@ import { recordUserEvent } from "@wwwuabot/shared/database/user-events";
 import type { Env } from "../shared/types";
 import { checkpointActionKey, viewCheckpointKey } from "./events-checkpoints";
 import { tryResolveUserId } from "../shared/identity";
+import { tenantIdOfRequest } from "../shared/tenant";
 import { apiLog } from "../shared/logger";
 
 /**
@@ -45,6 +46,7 @@ export async function recordPlatformAction(
       env.DB,
       {
         userId,
+        tenantId: await tenantIdOfRequest(request, env),
         surface: "platform",
         kind: "request",
         action: platformAction(request.method, pathname),
@@ -69,11 +71,13 @@ export async function recordPlatformView(
   screen: string,
   title?: string | null,
   at?: number,
+  tenantId?: number | null,
 ): Promise<void> {
   await recordUserEvent(
     env.DB,
     {
       userId,
+      tenantId,
       surface: "platform",
       kind: "view",
       // Назва екрана з хедера — те, що людина бачить; без неї лишається ключ.
@@ -94,11 +98,13 @@ export async function recordPlatformModal(
   userId: number,
   modal: { screen: string; title: string; page: string | null },
   at?: number,
+  tenantId?: number | null,
 ): Promise<void> {
   await recordUserEvent(
     env.DB,
     {
       userId,
+      tenantId,
       surface: "platform",
       kind: "modal",
       action: modal.title,
@@ -127,11 +133,13 @@ export async function recordPlatformGesture(
     page: string | null;
   },
   at?: number,
+  tenantId?: number | null,
 ): Promise<void> {
   await recordUserEvent(
     env.DB,
     {
       userId,
+      tenantId,
       surface: "platform",
       kind: gesture.kind,
       action: gesture.label,

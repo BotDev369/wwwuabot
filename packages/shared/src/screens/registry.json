@@ -607,12 +607,8 @@
     "sort": 10,
     "inMenu": false,
     "bot": {
-      "commands": [
-        "/start"
-      ],
-      "views": [
-        "start"
-      ]
+      "commands": ["/start"],
+      "views": ["start"]
     }
   },
   {
@@ -625,9 +621,7 @@
     "sort": 20,
     "inMenu": false,
     "bot": {
-      "views": [
-        "about"
-      ]
+      "views": ["about"]
     }
   },
   {
@@ -640,9 +634,7 @@
     "sort": 30,
     "inMenu": false,
     "bot": {
-      "views": [
-        "contacts"
-      ]
+      "views": ["contacts"]
     }
   },
   {
@@ -655,10 +647,8 @@
     "sort": 40,
     "inMenu": false,
     "bot": {
-      "commands": [
-        "/report",
-        "/reports"
-      ]
+      "commands": ["/report", "/reports"],
+      "callbacks": ["reports"]
     }
   },
   {
@@ -671,9 +661,7 @@
     "sort": 50,
     "inMenu": false,
     "bot": {
-      "commands": [
-        "/admin"
-      ]
+      "commands": ["/admin"]
     }
   },
   {
@@ -686,9 +674,20 @@
     "sort": 60,
     "inMenu": false,
     "bot": {
-      "commands": [
-        "/words"
-      ]
+      "commands": ["/words"]
+    }
+  },
+  {
+    "key": "bot.search",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Пошук",
+    "icon": "search",
+    "sort": 65,
+    "inMenu": false,
+    "bot": {
+      "inline": true
     }
   },
   {
@@ -701,9 +700,7 @@
     "sort": 70,
     "inMenu": false,
     "bot": {
-      "callbacks": [
-        "cart:"
-      ]
+      "callbacks": ["cart:"]
     }
   },
   {

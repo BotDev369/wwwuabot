@@ -14,6 +14,9 @@ import { clockStamp, matrixDayNumber, matrixWeekday, userLabel } from "./analyti
 import { CleanupModal } from "./CleanupModal";
 import { EventRows } from "./EventRows";
 import { PeriodModal } from "./PeriodModal";
+import { ProjectFilter } from "./ProjectFilter";
+import { ProjectsView } from "./ProjectsView";
+import labels from "./analytics-labels.json";
 import { useAnalytics } from "./useAnalytics";
 
 /**
@@ -43,7 +46,7 @@ function MatrixTable({ matrix }: { matrix: EventMatrix }): ReactElement {
         </thead>
         <tbody>
           {matrix.rows.map((row) => (
-            <tr key={row.key} className={row.depth === 1 ? "ana-matrix-row--child" : undefined}>
+            <tr key={row.key} className={`ana-matrix-row ana-matrix-row--${row.kind}`}>
               <th className="ana-matrix-label" scope="row">
                 {row.label}
               </th>
@@ -130,7 +133,18 @@ export function AnalyticsPage(): ReactElement {
                 >
                   <Icon name="expand" size={16} />
                 </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={a.mode === "projects"}
+                  aria-label={labels.projectsMode}
+                  className={`ana-mode-btn${a.mode === "projects" ? " ana-mode-btn--active" : ""}`}
+                  onClick={() => a.setMode("projects")}
+                >
+                  <Icon name="globe" size={16} />
+                </button>
               </div>
+              <ProjectFilter value={a.tenantKey} projects={a.projects} onChange={a.setTenant} />
               {/* Період — кнопка, а не ряд чипів: обране вона й називає. */}
               <button
                 type="button"
@@ -196,69 +210,81 @@ export function AnalyticsPage(): ReactElement {
 
           {a.summary && a.mode === "matrix" && a.matrix && <MatrixTable matrix={a.matrix} />}
 
-          {a.summary &&
-            (a.mode === "users" ? (
-              <ul className="ana-users">
-                {users.length === 0 && <li className="ana-empty">Подій за цей час немає</li>}
-                {users.map((user) => {
-                  const open = a.expandedUserId === user.userId;
-                  const items = a.userEvents[user.userId] ?? [];
-                  const total = a.userTotals[user.userId] ?? 0;
-                  return (
-                    <li className="ana-user" key={user.userId}>
-                      {/* Закритий акордеон — лише ім'я й хендл: номер людині
-                          нічого не каже, а місце в рядку займає. */}
-                      <button
-                        type="button"
-                        className="ana-user-head"
-                        aria-expanded={open}
-                        onClick={() => a.toggleUser(user.userId)}
-                      >
-                        <span className="ana-user-name">{userLabel(user)}</span>
-                        {user.username && <span className="ana-user-meta">@{user.username}</span>}
-                        <span className="ana-user-count">{user.count}</span>
-                        <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
-                      </button>
+          {a.summary && a.mode === "projects" && (
+            <ProjectsView
+              projects={a.projects}
+              places={a.places}
+              now={a.now}
+              tenantKey={a.tenantKey}
+              onOpen={a.setTenant}
+              onBack={() => a.setTenant(null)}
+            />
+          )}
 
-                      {open && (
-                        <div className="ana-user-body">
-                          <p className="ana-user-id">ID {user.userId}</p>
-                          {a.loadingUser === user.userId ? (
-                            <p className="ana-loading">Завантаження дій…</p>
-                          ) : (
-                            <>
-                              <EventRows events={items} showUser={false} />
-                              {total > items.length && (
-                                <p className="ana-note">
-                                  Показано перші {items.length} з {total} — звузьте діапазон.
-                                </p>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <>
-                <EventRows events={a.events} />
-                {a.events.length < a.listTotal && (
-                  <button
-                    type="button"
-                    className="wb-btn wb-btn-secondary ana-more"
-                    onClick={() => void a.loadMore()}
-                    disabled={a.loadingMore}
-                  >
-                    {a.loadingMore ? "Завантаження…" : "Показати ще"}
-                  </button>
-                )}
-                <p className="ana-note">
-                  Показано {a.events.length} з {a.listTotal}
-                </p>
-              </>
-            ))}
+          {a.summary && a.mode === "users" && (
+            <ul className="ana-users">
+              {users.length === 0 && <li className="ana-empty">Подій за цей час немає</li>}
+              {users.map((user) => {
+                const open = a.expandedUserId === user.userId;
+                const items = a.userEvents[user.userId] ?? [];
+                const total = a.userTotals[user.userId] ?? 0;
+                return (
+                  <li className="ana-user" key={user.userId}>
+                    {/* Закритий акордеон — лише ім'я й хендл: номер людині
+                          нічого не каже, а місце в рядку займає. */}
+                    <button
+                      type="button"
+                      className="ana-user-head"
+                      aria-expanded={open}
+                      onClick={() => a.toggleUser(user.userId)}
+                    >
+                      <span className="ana-user-name">{userLabel(user)}</span>
+                      {user.username && <span className="ana-user-meta">@{user.username}</span>}
+                      <span className="ana-user-count">{user.count}</span>
+                      <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
+                    </button>
+
+                    {open && (
+                      <div className="ana-user-body">
+                        <p className="ana-user-id">ID {user.userId}</p>
+                        {a.loadingUser === user.userId ? (
+                          <p className="ana-loading">Завантаження дій…</p>
+                        ) : (
+                          <>
+                            <EventRows events={items} showUser={false} />
+                            {total > items.length && (
+                              <p className="ana-note">
+                                Показано перші {items.length} з {total} — звузьте діапазон.
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {a.summary && a.mode === "time" && (
+            <>
+              <EventRows events={a.events} />
+              {a.events.length < a.listTotal && (
+                <button
+                  type="button"
+                  className="wb-btn wb-btn-secondary ana-more"
+                  onClick={() => void a.loadMore()}
+                  disabled={a.loadingMore}
+                >
+                  {a.loadingMore ? "Завантаження…" : "Показати ще"}
+                </button>
+              )}
+              <p className="ana-note">
+                Показано {a.events.length} з {a.listTotal}
+              </p>
+            </>
+          )}
         </div>
       </div>
 

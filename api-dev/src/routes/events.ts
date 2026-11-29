@@ -12,6 +12,8 @@ import {
   handleEventCleanup,
   handleEventList,
   handleEventMatrix,
+  handleEventPlaces,
+  handleEventProjects,
   handleEventSummary,
   handleEventUsers,
 } from "../controllers/events.controller";
@@ -32,6 +34,12 @@ export function matchEventsRoute(
   }
   if (pathname === "/api/admin/events/matrix" && request.method === "GET") {
     return handleEventMatrix(request, env);
+  }
+  if (pathname === "/api/admin/events/projects" && request.method === "GET") {
+    return handleEventProjects(request, env);
+  }
+  if (pathname === "/api/admin/events/places" && request.method === "GET") {
+    return handleEventPlaces(request, env);
   }
   if (pathname === "/api/admin/events" && request.method === "GET") {
     return handleEventList(request, env);

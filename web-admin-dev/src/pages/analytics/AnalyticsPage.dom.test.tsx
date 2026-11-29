@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({
   cleanup: vi.fn(),
   users: vi.fn(),
   matrix: vi.fn(),
+  projects: vi.fn(),
+  places: vi.fn(),
 }));
 
 vi.mock("../../shared/api/events.api", () => ({
@@ -18,6 +20,8 @@ vi.mock("../../shared/api/events.api", () => ({
   cleanupEvents: api.cleanup,
   fetchEventUsers: api.users,
   fetchEventMatrix: api.matrix,
+  fetchEventProjects: api.projects,
+  fetchEventPlaces: api.places,
 }));
 
 const { AnalyticsPage } = await import("./AnalyticsPage");
@@ -35,6 +39,7 @@ const SUMMARY: EventSummary = {
 
 const botEvent: UserEvent = {
   id: 1,
+  tenantId: null,
   surface: "bot",
   kind: "command",
   action: "/start",
@@ -74,11 +79,35 @@ beforeEach(() => {
     days: ["2026-10-01", "2026-10-02"],
     total: 12,
     rows: [
-      { key: "platform.trackers", label: "Трекери", depth: 0, total: 8, counts: [5, 3] },
+      {
+        key: "tenant:main",
+        label: "Головний",
+        depth: 0,
+        kind: "project",
+        total: 12,
+        counts: [9, 3],
+      },
+      {
+        key: "surface:platform",
+        label: "Платформа",
+        depth: 1,
+        kind: "surface",
+        total: 12,
+        counts: [9, 3],
+      },
+      {
+        key: "platform.trackers",
+        label: "Трекери",
+        depth: 2,
+        kind: "screen",
+        total: 8,
+        counts: [5, 3],
+      },
       {
         key: "platform.trackers.trackers.entry",
         label: "Записав трекер",
-        depth: 1,
+        depth: 3,
+        kind: "action",
         total: 4,
         counts: [4, 0],
       },
@@ -88,6 +117,26 @@ beforeEach(() => {
     { ...PERSON, count: 3, lastAt: "2026-10-01 12:00:00" },
     { userId: 9, firstName: null, lastName: null, username: null, count: 1, lastAt: "—" },
   ]);
+  api.projects.mockResolvedValue({
+    from: SUMMARY.from,
+    to: SUMMARY.to,
+    projects: [
+      {
+        tenantId: 1,
+        key: "main",
+        name: "Головний",
+        total: 3,
+        users: 1,
+        lastAt: "2026-10-01 12:00:00",
+      },
+    ],
+  });
+  api.places.mockResolvedValue({
+    from: SUMMARY.from,
+    to: SUMMARY.to,
+    tenant: { id: 1, key: "main", name: "Головний" },
+    places: [],
+  });
 });
 
 describe("екран «Аналітика»", () => {
@@ -161,12 +210,13 @@ describe("екран «Аналітика»", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Таблиця" }));
 
     const table = await screen.findByRole("table");
-    // Числа стоять під своїми датами: стовпчиків стільки ж, скільки днів.
-    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    // Шапка + чотири рівні групування: проєкт, поверхня, екран, дія.
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
     expect(within(table).getByText("Записав трекер")).toBeTruthy();
     expect(within(table).getByText("Усього")).toBeTruthy();
     expect(api.matrix).toHaveBeenCalledWith(
       expect.objectContaining({ from: expect.any(String), to: expect.any(String) }),
+      null,
     );
   });
 
@@ -351,6 +401,40 @@ describe("екран «Аналітика»", () => {
     expect(head.getAttribute("aria-expanded")).toBe("true");
     // Період повернувся той самий: кнопка називає обране.
     expect(screen.getByRole("button", { name: /Тиждень/ }).textContent).toContain("Тиждень");
+  });
+
+  it("«Проєкти» показують активність, а вибір проєкту — людей і свіжість місця", async () => {
+    api.places.mockResolvedValue({
+      from: SUMMARY.from,
+      to: SUMMARY.to,
+      tenant: { id: 1, key: "main", name: "Головний" },
+      places: [
+        {
+          userId: 7,
+          firstName: "Сергій",
+          lastName: "Дискант",
+          username: "DiskantSergiy",
+          lastAt: new Date().toISOString(),
+          surface: "platform",
+          kind: "view",
+          node: "platform.trackers",
+          action: "Трекери",
+          details: null,
+        },
+      ],
+    });
+    render(<AnalyticsPage />);
+
+    await userEvent.click(screen.getByRole("tab", { name: "Проєкти" }));
+    const project = await screen.findByRole("button", { name: /Головний/ });
+    expect(project.textContent).toContain("3");
+
+    await userEvent.click(project);
+
+    // Вибір проєкту звужує людей саме до нього.
+    await waitFor(() => expect(api.places).toHaveBeenCalledWith(expect.any(Object), "main"));
+    expect(await screen.findByText("Зараз")).toBeTruthy();
+    expect(screen.getByText("Трекери")).toBeTruthy();
   });
 
   it("догортає список і каже, скільки вже видно", async () => {

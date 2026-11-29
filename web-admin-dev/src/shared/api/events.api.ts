@@ -11,6 +11,8 @@ import type {
   EventKind,
   EventList,
   EventMatrix,
+  EventPlaces,
+  EventProjects,
   EventSurface,
   EventSummary,
   EventUserSummary,
@@ -29,16 +31,41 @@ export interface EventCleanupRequest {
 }
 
 /** Динаміка журналу за діапазон: місця по днях, а не одне число. */
-export function fetchEventMatrix(range: { from: string; to: string }): Promise<EventMatrix> {
-  return apiFetch<EventMatrix>(`/api/admin/events/matrix?${rangeQuery(range)}`);
+export function fetchEventMatrix(
+  range: { from: string; to: string },
+  tenant?: string | null,
+): Promise<EventMatrix> {
+  return apiFetch<EventMatrix>(`/api/admin/events/matrix?${rangeQuery(range, tenant)}`);
 }
 
-function rangeQuery(range: { from: string; to: string }): string {
-  return `from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
+/**
+ * Діапазон разом із проєктом: `tenant` звужує, `null` — усі проєкти.
+ *
+ * Порожній параметр не додається: старий запит без нього лишається тим самим.
+ */
+function rangeQuery(range: { from: string; to: string }, tenant?: string | null): string {
+  const query = `from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`;
+  return tenant ? `${query}&tenant=${encodeURIComponent(tenant)}` : query;
 }
 
-export function fetchEventSummary(range: { from: string; to: string }): Promise<EventSummary> {
-  return apiFetch<EventSummary>(`/api/admin/events/summary?${rangeQuery(range)}`);
+export function fetchEventSummary(
+  range: { from: string; to: string },
+  tenant?: string | null,
+): Promise<EventSummary> {
+  return apiFetch<EventSummary>(`/api/admin/events/summary?${rangeQuery(range, tenant)}`);
+}
+
+/** Активність проєктів за діапазон: з цього списку складається селект. */
+export function fetchEventProjects(range: { from: string; to: string }): Promise<EventProjects> {
+  return apiFetch<EventProjects>(`/api/admin/events/projects?${rangeQuery(range)}`);
+}
+
+/** Люди проєкту й останнє місце кожного — «зараз тут» чи «спинився». */
+export function fetchEventPlaces(
+  range: { from: string; to: string },
+  tenant: string,
+): Promise<EventPlaces> {
+  return apiFetch<EventPlaces>(`/api/admin/events/places?${rangeQuery(range, tenant)}`);
 }
 
 export function fetchEvents(params: {
@@ -47,6 +74,7 @@ export function fetchEvents(params: {
   userId?: number | null;
   limit?: number;
   offset?: number;
+  tenant?: string | null;
 }): Promise<EventList> {
   const query = new URLSearchParams({
     from: params.from,
@@ -57,13 +85,18 @@ export function fetchEvents(params: {
   if (params.userId !== undefined && params.userId !== null) {
     query.set("userId", String(params.userId));
   }
+  if (params.tenant) query.set("tenant", params.tenant);
   return apiFetch<EventList>(`/api/admin/events?${query.toString()}`);
 }
 
 /** Люди з журналу — джерело списку у виборі користувача для прибирання. */
-export function fetchEventUsers(search: string): Promise<EventUserSummary[]> {
+export function fetchEventUsers(
+  search: string,
+  tenant?: string | null,
+): Promise<EventUserSummary[]> {
   const query = new URLSearchParams({ limit: "50" });
   if (search.trim()) query.set("search", search.trim());
+  if (tenant) query.set("tenant", tenant);
   return apiFetch<EventUserSummary[]>(`/api/admin/events/users?${query.toString()}`);
 }
 

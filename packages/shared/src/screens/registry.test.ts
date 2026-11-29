@@ -31,10 +31,13 @@ describe("карта проєкту", () => {
         (matcher?.commands?.length ?? 0) > 0 ||
           (matcher?.callbacks?.length ?? 0) > 0 ||
           (matcher?.views?.length ?? 0) > 0 ||
+          matcher?.inline === true ||
           matcher?.dynamic === "scenario",
       ).toBe(true);
     }
-    expect(BOT_SCREENS.find((screen) => screen.key === "bot.start")?.bot?.commands).toContain("/start");
+    expect(BOT_SCREENS.find((screen) => screen.key === "bot.start")?.bot?.commands).toContain(
+      "/start",
+    );
   });
 
   it("екран адмінки несе маршрут, а не адресу платформи", () => {

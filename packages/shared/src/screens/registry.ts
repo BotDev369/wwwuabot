@@ -30,6 +30,8 @@ export interface BotMatcher {
   commands?: string[];
   callbacks?: string[];
   views?: string[];
+  /** Inline-запит: пошук у чаті, а не команда. */
+  inline?: boolean;
   dynamic?: "scenario";
 }
 

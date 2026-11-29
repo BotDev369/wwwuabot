@@ -1,5 +1,5 @@
 {
-  "version": "3c5d253",
+  "version": "15e2de1",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -7,9 +7,14 @@
       "classes": 32
     },
     {
+      "file": "admin/analytics-projects.css",
+      "tokens": 0,
+      "classes": 21
+    },
+    {
       "file": "admin/analytics.css",
       "tokens": 2,
-      "classes": 33
+      "classes": 37
     },
     {
       "file": "admin/bot-constructor.css",
@@ -3209,6 +3214,34 @@
         ]
       }
     ],
+    "admin/analytics-projects.css": [
+      {
+        "section": "",
+        "names": [
+          "ana-back",
+          "ana-fresh",
+          "ana-fresh--now",
+          "ana-fresh--recent",
+          "ana-fresh--stopped",
+          "ana-fresh--unknown",
+          "ana-place",
+          "ana-place-body",
+          "ana-place-list",
+          "ana-place-time",
+          "ana-place-user",
+          "ana-place-where",
+          "ana-places",
+          "ana-project",
+          "ana-project-current",
+          "ana-project-head",
+          "ana-project-meta",
+          "ana-project-name",
+          "ana-project-time",
+          "ana-projects",
+          "ana-tenant"
+        ]
+      }
+    ],
     "admin/analytics.css": [
       {
         "section": "",
@@ -3225,7 +3258,11 @@
           "ana-matrix-date",
           "ana-matrix-head",
           "ana-matrix-label",
-          "ana-matrix-row--child",
+          "ana-matrix-row",
+          "ana-matrix-row--action",
+          "ana-matrix-row--project",
+          "ana-matrix-row--screen",
+          "ana-matrix-row--surface",
           "ana-matrix-table",
           "ana-matrix-total",
           "ana-matrix-value",

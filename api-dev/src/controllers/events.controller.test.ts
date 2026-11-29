@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../shared/types";
-import { handleEventCleanup, handleEventList, handleEventSummary } from "./events.controller";
+import {
+  handleEventCleanup,
+  handleEventList,
+  handleEventPlaces,
+  handleEventProjects,
+  handleEventSummary,
+} from "./events.controller";
 import { recordPlatformAction, recordPlatformView } from "../services/user-events.service";
 import { readEventSummary, readEvents } from "../services/user-events-admin.service";
 
@@ -27,7 +33,8 @@ function database(data: FakeRows = {}) {
           call.values = values;
           return statement;
         },
-        first: async () => ({ total: data.total ?? 0 }),
+        // `first` — і зведення, і головний проєкт: обидва питають один рядок.
+        first: async () => ({ id: 1, key: "main", name: "Головний", total: data.total ?? 0 }),
         all: async () => {
           if (sql.startsWith("PRAGMA")) return { results: [] };
           if (sql.includes("GROUP BY surface")) return { results: data.surfaces ?? [] };
@@ -108,7 +115,9 @@ describe("журнал дій платформи", () => {
       null,
       "platform.trackers",
     ]);
-    expect(insert?.values[7]).toBe("2026-10-24 12:17:25.000");
+    // Без підписаного ключа проєкту рядок — головний (`NULL`).
+    expect(insert?.values[7]).toBeNull();
+    expect(insert?.values[8]).toBe("2026-10-24 12:17:25.000");
   });
 
   it("час події береться з моменту запиту й пише мілісекунди", async () => {
@@ -124,7 +133,7 @@ describe("журнал дій платформи", () => {
 
     const insert = db.calls.find((call) => call.sql.startsWith("INSERT INTO user_events"));
     // Секунди — занадто груба сітка: два дотики в одну секунду мінялися б місцями.
-    expect(insert?.values[7]).toBe("2026-09-22 22:13:20.123");
+    expect(insert?.values[8]).toBe("2026-09-22 22:13:20.123");
   });
 
   it("⛔ адмінка, бот і портал у журнал людей не потрапляють", async () => {
@@ -149,6 +158,15 @@ describe("журнал дій платформи", () => {
     );
 
     expect(db.calls.some((call) => call.sql.startsWith("INSERT"))).toBe(false);
+  });
+
+  it("подія несе проєкт, у якому її зробили", async () => {
+    const db = database();
+
+    await recordPlatformView(db.env, 777, "trackers", "Трекери", Date.now(), 12);
+
+    const insert = db.calls.find((call) => call.sql.startsWith("INSERT INTO user_events"));
+    expect(insert?.values[7]).toBe(12);
   });
 
   it("помилка запису не валить запит людини", async () => {
@@ -263,7 +281,9 @@ describe("читання журналу", () => {
 
     const list = await readEvents(db.env, range, { userId: 7, limit: 100, offset: 0 });
 
-    const select = db.calls.find((call) => call.sql.includes("FROM user_events e"));
+    const select = db.calls.find(
+      (call) => call.sql.includes("FROM user_events e") && call.sql.includes("ORDER BY"),
+    );
     expect(select?.sql).toContain("e.user_id = ?");
     // Порядок — за часом дії, а не за номером запису: записи йдуть у `waitUntil`.
     expect(select?.sql).toContain("ORDER BY e.created_at DESC, e.id DESC");
@@ -303,8 +323,59 @@ describe("читання журналу", () => {
       db.env,
     );
 
-    const select = db.calls.find((call) => call.sql.includes("FROM user_events e"));
+    const select = db.calls.find(
+      (call) => call.sql.includes("FROM user_events e") && call.sql.includes("ORDER BY"),
+    );
     expect(select?.values.slice(-2)).toEqual([200, 0]);
+  });
+
+  it("проєкти й останні місця читаються окремими шляхами", async () => {
+    const db = database({
+      events: [
+        {
+          tenant_id: 1,
+          key: "main",
+          name: "Головний",
+          total: 3,
+          users: 1,
+          last_at: "2026-10-01 12:00:00",
+          user_id: 7,
+          first_name: "Сергій",
+          last_name: null,
+          username: null,
+          surface: "platform",
+          kind: "view",
+          node: "platform.trackers",
+          action: "Трекери",
+          details: null,
+          created_at: "2026-10-01 12:00:00",
+        },
+      ],
+    });
+
+    const projects = await handleEventProjects(
+      new Request(`https://example.com/api/admin/events/projects?${RANGE}`),
+      db.env,
+    );
+    expect(projects.status).toBe(200);
+    expect(await projects.json()).toMatchObject({ projects: [{ key: "main", total: 3 }] });
+
+    const places = await handleEventPlaces(
+      new Request(`https://example.com/api/admin/events/places?tenant=main&${RANGE}`),
+      db.env,
+    );
+    expect(places.status).toBe(200);
+    expect(await places.json()).toMatchObject({ places: [{ userId: 7, action: "Трекери" }] });
+  });
+
+  it("невідомий проєкт у фільтрі — 400, а не тихий «усі»", async () => {
+    const db = database();
+    const response = await handleEventSummary(
+      new Request(`https://example.com/api/admin/events/summary?tenant=bad!key&${RANGE}`),
+      db.env,
+    );
+
+    expect(response.status).toBe(400);
   });
 
   it("помилка бази — 500 із причиною без деталей D1", async () => {

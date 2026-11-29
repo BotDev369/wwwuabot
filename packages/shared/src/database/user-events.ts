@@ -25,7 +25,7 @@ export async function recordUserEvent(
   await ensureTables(db, ["user_events"]);
   await db
     .prepare(
-      "INSERT INTO user_events (user_id, surface, kind, action, details, node, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO user_events (user_id, surface, kind, action, details, node, status, tenant_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(
       event.userId,
@@ -35,6 +35,8 @@ export async function recordUserEvent(
       event.details ?? null,
       event.node ?? null,
       event.status ?? "ok",
+      // NULL — головний проєкт: так виглядають і рядки до появи колонки.
+      event.tenantId ?? null,
       formatSqliteDatetimeMs(at === undefined ? undefined : new Date(at)),
     )
     .run();

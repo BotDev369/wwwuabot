@@ -7,12 +7,8 @@
  */
 
 import {
-  PLATFORM_SCREENS,
   resolveEventRange,
-  screenLabel,
   type EventList,
-  type EventMatrix,
-  type EventMatrixRow,
   type EventRange,
   type EventSurface,
   type EventSummary,
@@ -21,7 +17,7 @@ import {
 } from "@wwwuabot/shared/events";
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import type { Env } from "../shared/types";
-import { CHECKPOINT_ACTIONS, checkpointRowOf } from "./events-checkpoints";
+import { tenantClause, type TenantScope } from "./events-tenant";
 
 /** Скільки людей показує зведення: більше — вже не «огляд», а список. */
 const SUMMARY_USERS_LIMIT = 200;
@@ -39,12 +35,21 @@ export interface EventCleanupFilter {
  * `WHERE` із заданих ознак; порожній — це «всі рядки», і його дозволяє
  * лише явне `all` у контролері, а не забутий фільтр.
  */
-function cleanupWhere(filter: EventCleanupFilter): {
+function cleanupWhere(
+  filter: EventCleanupFilter,
+  scope: TenantScope | null,
+): {
   sql: string;
   values: (string | number)[];
 } {
   const clauses: string[] = [];
   const values: (string | number)[] = [];
+
+  const tenant = tenantClause("user_events", scope);
+  if (tenant.sql) {
+    clauses.push(tenant.sql);
+    values.push(...tenant.values);
+  }
 
   if (filter.userId) {
     clauses.push("user_id = ?");
@@ -75,9 +80,10 @@ export async function cleanupEvents(
   env: Env,
   filter: EventCleanupFilter,
   dryRun: boolean,
+  scope: TenantScope | null = null,
 ): Promise<number> {
   await ensureTables(env.DB, ["user_events"]);
-  const where = cleanupWhere(filter);
+  const where = cleanupWhere(filter, scope);
   const from = where.sql ? `FROM user_events ${where.sql}` : "FROM user_events";
 
   if (dryRun) {
@@ -129,17 +135,22 @@ interface TallyRow {
  * `GROUP BY surface`, `GROUP BY user_id` з `JOIN`) — кожен сканував добу
  * заново, тож екран «Аналітика» коштував найдорожче з усіх (`docs/EVENTS.md`).
  */
-export async function readEventSummary(env: Env, range: EventRange): Promise<EventSummary> {
+export async function readEventSummary(
+  env: Env,
+  range: EventRange,
+  scope: TenantScope | null = null,
+): Promise<EventSummary> {
   await ensureTables(env.DB, ["user_events"]);
 
+  const tenant = tenantClause("e", scope);
   const rows = await env.DB.prepare(
     `SELECT e.user_id AS user_id, e.surface AS surface, e.created_at AS created_at,
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
        FROM user_events e
        LEFT JOIN users u ON u.user_id = e.user_id
-      WHERE e.created_at BETWEEN ? AND ?`,
+      WHERE e.created_at BETWEEN ? AND ?${tenant.sql ? ` AND ${tenant.sql}` : ""}`,
   )
-    .bind(range.from, range.to)
+    .bind(range.from, range.to, ...tenant.values)
     .all<SummaryEventRow>();
 
   const bySurface: Record<EventSurface, number> = { bot: 0, platform: 0 };
@@ -176,115 +187,6 @@ export async function readEventSummary(env: Env, range: EventRange): Promise<Eve
   return { ...range, total, bySurface, users };
 }
 
-/** Дні діапазону за зростанням; довший за місяць — обрізається з початку. */
-function daysOf(range: EventRange, limit = 31): string[] {
-  const start = new Date(`${range.from.slice(0, 10)}T00:00:00Z`);
-  const end = new Date(`${range.to.slice(0, 10)}T00:00:00Z`);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return [];
-
-  const days: string[] = [];
-  for (let at = start.getTime(); at <= end.getTime(); at += 86_400_000) {
-    days.push(new Date(at).toISOString().slice(0, 10));
-  }
-  return days.slice(-limit);
-}
-
-/** Лічба одного місця по днях до того, як воно стане рядком таблиці. */
-interface RowTally {
-  readonly key: string;
-  readonly label: string;
-  readonly parent: string | null;
-  total: number;
-  counts: number[];
-}
-
-/**
- * Таблиця динаміки: рядок — місце (екран або дія), стовпчик — день.
- *
- * Рахується з `surface`/`kind`/`action`, які є в журналі з першого дня, тож
- * історія до появи колонки `node` теж показується. Порожні рядки не виводяться:
- * таблиця — про те, що відбувалося, а не про нулі.
- */
-export async function readEventMatrix(env: Env, range: EventRange): Promise<EventMatrix> {
-  await ensureTables(env.DB, ["user_events"]);
-
-  const days = daysOf(range);
-  const index = new Map(days.map((day, position) => [day, position]));
-
-  const rows = await env.DB.prepare(
-    `SELECT surface AS surface, kind AS kind, action AS action,
-            substr(created_at, 1, 10) AS day, COUNT(*) AS count
-       FROM user_events
-      WHERE created_at BETWEEN ? AND ?
-      GROUP BY surface, kind, action, day`,
-  )
-    .bind(range.from, range.to)
-    .all<{
-      surface: EventSurface;
-      kind: UserEvent["kind"];
-      action: string;
-      day: string;
-      count: number;
-    }>();
-
-  const tallies = new Map<string, RowTally>();
-  for (const row of rows.results ?? []) {
-    const ref = checkpointRowOf(row);
-    if (!ref) continue;
-    const position = index.get(row.day);
-    if (position === undefined) continue;
-
-    let tally = tallies.get(ref.key);
-    if (!tally) {
-      tally = {
-        key: ref.key,
-        label: ref.label,
-        parent: ref.parent,
-        total: 0,
-        counts: days.map(() => 0),
-      };
-      tallies.set(ref.key, tally);
-    }
-    tally.total += row.count;
-    tally.counts[position] = (tally.counts[position] ?? 0) + row.count;
-  }
-
-  const result: EventMatrixRow[] = [];
-  let total = 0;
-  for (const screen of PLATFORM_SCREENS) {
-    const parentKey = `platform.${screen.key}`;
-    const parent = tallies.get(parentKey);
-    const children = CHECKPOINT_ACTIONS.filter((item) => item.screen === screen.key)
-      .map((item) => tallies.get(`platform.${item.screen}.${item.key}`))
-      .filter((tally): tally is RowTally => tally !== undefined)
-      .sort((a, b) => b.total - a.total);
-
-    const screenTotal =
-      (parent?.total ?? 0) + children.reduce((sum, child) => sum + child.total, 0);
-    if (screenTotal === 0) continue;
-
-    result.push({
-      key: parentKey,
-      label: screenLabel(screen.key),
-      depth: 0,
-      total: parent?.total ?? 0,
-      counts: parent?.counts ?? days.map(() => 0),
-    });
-    for (const child of children) {
-      result.push({
-        key: child.key,
-        label: child.label,
-        depth: 1,
-        total: child.total,
-        counts: child.counts,
-      });
-    }
-    total += screenTotal;
-  }
-
-  return { from: range.from, to: range.to, days, rows: result, total };
-}
-
 /**
  * Люди, які вже є в журналі — для вибору в адмінці: номер ніхто не тримає в
  * голові, а список мусить бути з того самого журналу, а не з усіх `users`.
@@ -295,15 +197,22 @@ export async function readEventUsers(
   env: Env,
   search: string,
   limit = 50,
+  scope: TenantScope | null = null,
 ): Promise<EventUserSummary[]> {
   await ensureTables(env.DB, ["user_events"]);
 
   const term = search.trim();
   const like = `%${term}%`;
-  const where = term
-    ? `WHERE CAST(e.user_id AS TEXT) LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR u.username LIKE ?`
-    : "";
-  const values = term ? [like, like, like, like] : [];
+  const tenant = tenantClause("e", scope);
+  const parts: string[] = [];
+  if (term) {
+    parts.push(
+      "(CAST(e.user_id AS TEXT) LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR u.username LIKE ?)",
+    );
+  }
+  if (tenant.sql) parts.push(tenant.sql);
+  const where = parts.length > 0 ? `WHERE ${parts.join(" AND ")}` : "";
+  const values: (string | number)[] = [...(term ? [like, like, like, like] : []), ...tenant.values];
 
   const rows = await env.DB.prepare(
     `SELECT e.user_id AS user_id, COUNT(*) AS count, MAX(e.created_at) AS last_at,
@@ -331,6 +240,7 @@ export async function readEventUsers(
 interface EventRow {
   id: number;
   user_id: number;
+  tenant_id: number | null;
   surface: EventSurface;
   kind: UserEvent["kind"];
   action: string;
@@ -347,23 +257,35 @@ interface EventRow {
 export async function readEvents(
   env: Env,
   range: EventRange,
-  options: { userId?: number | null; limit: number; offset: number },
+  options: {
+    userId?: number | null;
+    limit: number;
+    offset: number;
+    tenant?: TenantScope | null;
+  },
 ): Promise<EventList> {
   await ensureTables(env.DB, ["user_events"]);
 
   const byUser = options.userId !== undefined && options.userId !== null;
-  const where = `WHERE e.created_at BETWEEN ? AND ?${byUser ? " AND e.user_id = ?" : ""}`;
-  const values: (string | number)[] = byUser
-    ? [range.from, range.to, options.userId as number]
-    : [range.from, range.to];
+  const tenant = tenantClause("e", options.tenant ?? null);
+  const where = `WHERE e.created_at BETWEEN ? AND ?${byUser ? " AND e.user_id = ?" : ""}${
+    tenant.sql ? ` AND ${tenant.sql}` : ""
+  }`;
+  const values: (string | number)[] = [
+    ...(byUser ? [range.from, range.to, options.userId as number] : [range.from, range.to]),
+    ...tenant.values,
+  ];
 
-  const countWhere = `WHERE created_at BETWEEN ? AND ?${byUser ? " AND user_id = ?" : ""}`;
-  const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM user_events ${countWhere}`)
+  const countWhere = `WHERE e.created_at BETWEEN ? AND ?${byUser ? " AND e.user_id = ?" : ""}${
+    tenant.sql ? ` AND ${tenant.sql}` : ""
+  }`;
+  const totalRow = await env.DB.prepare(`SELECT COUNT(*) AS total FROM user_events e ${countWhere}`)
     .bind(...values)
     .first<{ total: number }>();
 
   const rows = await env.DB.prepare(
-    `SELECT e.id AS id, e.user_id AS user_id, e.surface AS surface, e.kind AS kind,
+    `SELECT e.id AS id, e.user_id AS user_id, e.tenant_id AS tenant_id,
+            e.surface AS surface, e.kind AS kind,
             e.action AS action, e.details AS details, e.node AS node, e.status AS status,
             e.created_at AS created_at,
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
@@ -382,6 +304,7 @@ export async function readEvents(
     items: (rows.results ?? []).map((row) => ({
       id: row.id,
       userId: row.user_id,
+      tenantId: row.tenant_id,
       surface: row.surface,
       kind: row.kind,
       action: row.action,

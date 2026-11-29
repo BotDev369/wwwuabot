@@ -38,6 +38,25 @@ function json(data: unknown, status: number): Response {
 }
 
 /**
+ * Проєкт події для журналу: лише з підписаного `start_param`.
+ *
+ * Членство тут не перевіряється: сторінку людина вже отримала (або ні), а
+ * журнал лише каже, у якому просторі це сталося. `null` — головний проєкт:
+ * так само виглядають і рядки, записані до появи колонки. Помилка читання
+ * проєкту не ламає запис — подія просто лишається головною.
+ */
+export async function tenantIdOfRequest(request: Request, env: Env): Promise<number | null> {
+  try {
+    const payload = await readVerifiedPayload(request, env);
+    const key = tenantKeyFromStartParam(payload?.params.start_param);
+    if (!key || key === DEFAULT_TENANT_KEY) return null;
+    return (await readTenantByKey(env.DB, key))?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Визначає проєкт запиту.
  *
  * Порядок навмисний: спершу головний проєкт (він є завжди), потім — явний

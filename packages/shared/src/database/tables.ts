@@ -538,10 +538,12 @@ export const TABLES = {
   user_events: {
     name: "user_events",
     owner: "api-dev",
-    purpose: "Журнал дій людей: поверхня (бот / платформа), вид дії, що саме й коли зробили.",
+    purpose:
+      "Журнал дій людей: проєкт, поверхня (бот / платформа), вид дії, що саме й коли зробили. `tenant_id` NULL — головний проєкт: так виглядають і старі рядки.",
     create: `CREATE TABLE IF NOT EXISTS user_events (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
+        tenant_id INTEGER,
         surface TEXT NOT NULL,
         kind TEXT NOT NULL,
         action TEXT NOT NULL,
@@ -553,6 +555,7 @@ export const TABLES = {
     indexes: [
       "CREATE INDEX IF NOT EXISTS idx_user_events_user ON user_events(user_id, id)",
       "CREATE INDEX IF NOT EXISTS idx_user_events_time ON user_events(created_at)",
+      "CREATE INDEX IF NOT EXISTS idx_user_events_tenant_time ON user_events(tenant_id, created_at)",
     ],
   },
 

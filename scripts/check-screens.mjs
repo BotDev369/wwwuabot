@@ -51,13 +51,13 @@ for (const screen of screens) {
   if (screen.surface === "platform") {
     if (screen.path !== null && !PATH.test(screen.path))
       errors.push(`«${screen.key}»: адреса «${screen.path}» не за граматикою`);
-    if (screen.inMenu && screen.path === null) errors.push(`«${screen.key}»: пункт меню без адреси`);
+    if (screen.inMenu && screen.path === null)
+      errors.push(`«${screen.key}»: пункт меню без адреси`);
     if (screen.inMenu && !screen.icon) errors.push(`«${screen.key}»: пункт меню без знака (icon)`);
   } else {
     if (screen.path !== null) errors.push(`«${screen.key}»: адреса лише для платформи`);
     if (screen.route !== null && screen.route !== undefined) {
-      if (screen.surface !== "admin")
-        errors.push(`«${screen.key}»: route лише для адмінки`);
+      if (screen.surface !== "admin") errors.push(`«${screen.key}»: route лише для адмінки`);
       else if (!PATH.test(screen.route))
         errors.push(`«${screen.key}»: маршрут «${screen.route}» не за граматикою`);
     }
@@ -109,7 +109,8 @@ for (const route of codeRoutes) {
   if (!adminRoutes.has(route)) errors.push(`маршрут адмінки «${route}» не оголошений у карті`);
 }
 for (const route of adminRoutes.keys()) {
-  if (!codeRoutes.has(route)) errors.push(`карта обіцяє маршрут «${route}», якого немає в router.tsx`);
+  if (!codeRoutes.has(route))
+    errors.push(`карта обіцяє маршрут «${route}», якого немає в router.tsx`);
 }
 
 // ── Бот: команди й види віджета мусять мати місце ──────────────────────────
@@ -126,6 +127,7 @@ for (const screen of botScreens) {
     ((matcher.commands?.length ?? 0) > 0 ||
       (matcher.callbacks?.length ?? 0) > 0 ||
       (matcher.views?.length ?? 0) > 0 ||
+      matcher.inline === true ||
       matcher.dynamic === "scenario");
   if (!usable) errors.push(`«${screen.key}»: місце бота без жодної ознаки`);
 
@@ -146,7 +148,8 @@ for (const command of codeCommands) {
   if (!botCommands.has(command)) errors.push(`команда бота «${command}» не оголошена в карті`);
 }
 for (const command of botCommands) {
-  if (!codeCommands.has(command)) errors.push(`карта обіцяє команду «${command}», якої немає в боті`);
+  if (!codeCommands.has(command))
+    errors.push(`карта обіцяє команду «${command}», якої немає в боті`);
 }
 
 const viewsBlock = /APP_VIEWS\s*=\s*\[([^\]]+)\]/.exec(readFileSync(BOT_VIEWS, "utf8"))?.[1] ?? "";

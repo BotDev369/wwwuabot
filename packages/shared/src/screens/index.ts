@@ -24,13 +24,7 @@ export {
   screenPath,
   screenRoot,
 } from "./registry";
-export type {
-  BotMatcher,
-  ScreenDef,
-  ScreenMatch,
-  ScreenRow,
-  ScreenSurface,
-} from "./registry";
+export type { BotMatcher, ScreenDef, ScreenMatch, ScreenRow, ScreenSurface } from "./registry";
 
 export { MENU_GROUPS, MENU_REST_KEY, menuGroupsFromRows } from "./menu";
 export type { MenuGroup, MenuGroupDef } from "./menu";

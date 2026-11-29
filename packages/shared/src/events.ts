@@ -36,6 +36,8 @@ export type EventStatus = "ok" | "error";
 /** Рядок, який пише воркер: без номера й без імені — їх додає база. */
 export interface UserEventInput {
   userId: number;
+  /** Проєкт події; `null` — головний (так само, як у старих рядках). */
+  tenantId?: number | null;
   surface: EventSurface;
   kind: EventKind;
   /** Що саме сталося: текст, `callback_data` або `METHOD /api/…`. */
@@ -48,8 +50,10 @@ export interface UserEventInput {
 }
 
 /** Подія разом із тим, ким людина була на момент показу (з рядка `users`). */
-export interface UserEvent extends Required<Omit<UserEventInput, "details" | "node">> {
+export interface UserEvent extends Required<Omit<UserEventInput, "details" | "node" | "tenantId">> {
   id: number;
+  /** Проєкт події; `null` — головний. */
+  tenantId: number | null;
   details: string | null;
   /** Чек-поінт; `null` — рядок, записаний до його появи. */
   node?: string | null;
@@ -84,12 +88,16 @@ export interface EventList {
   items: UserEvent[];
 }
 
+/** Рівень рядка таблиці: проєкт → поверхня → екран → дія. */
+export type EventRowKind = "project" | "surface" | "screen" | "action";
+
 /** Рядок таблиці динаміки: місце й лічба по днях, у тому ж порядку, що `days`. */
 export interface EventMatrixRow {
   key: string;
   label: string;
-  /** `0` — екран, `1` — дія під ним. */
-  depth: 0 | 1;
+  /** `0` — проєкт, `1` — поверхня, `2` — екран, `3` — дія. */
+  depth: 0 | 1 | 2 | 3;
+  kind: EventRowKind;
   total: number;
   counts: number[];
 }
@@ -102,6 +110,45 @@ export interface EventMatrix {
   days: string[];
   rows: EventMatrixRow[];
   total: number;
+}
+
+/** Проєкт у зрізі журналу: скільки подій і людей, коли остання. */
+export interface EventProjectSummary {
+  tenantId: number;
+  key: string;
+  name: string;
+  total: number;
+  users: number;
+  lastAt: string | null;
+}
+
+/** Останнє місце людини: де вона зараз або де спинилась. */
+export interface EventPlace {
+  userId: number;
+  firstName: string | null;
+  lastName: string | null;
+  username: string | null;
+  lastAt: string;
+  surface: EventSurface;
+  kind: EventKind;
+  node: string | null;
+  action: string;
+  details: string | null;
+}
+
+/** Зріз «Проєкти»: активність кожного проєкту за діапазон. */
+export interface EventProjects {
+  from: string;
+  to: string;
+  projects: EventProjectSummary[];
+}
+
+/** Люди проєкту й останнє місце кожного. */
+export interface EventPlaces {
+  from: string;
+  to: string;
+  tenant: { id: number; key: string; name: string };
+  places: EventPlace[];
 }
 
 export const SURFACE_LABELS: Record<EventSurface, string> = {
@@ -220,7 +267,13 @@ export function platformActionLabel(action: string): string {
  * оголошені в `registry.json`; мертвий ключ (який ніколи не приходить) більше
  * не живе окремим рядком. Правило — `docs/EVENTS.md`.
  */
-export { PLATFORM_SCREENS, isPlatformScreenKey, screenLabel } from "./screens/registry";
+export {
+  BOT_SCREENS,
+  PLATFORM_SCREENS,
+  isPlatformScreenKey,
+  placeLabel,
+  screenLabel,
+} from "./screens/registry";
 
 /** Пара «ключ журналу — назва». */
 export interface PlatformScreen {

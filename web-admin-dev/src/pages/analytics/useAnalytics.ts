@@ -8,8 +8,20 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import type { EventMatrix, EventSummary, UserEvent } from "@wwwuabot/shared/events";
-import { fetchEvents, fetchEventMatrix, fetchEventSummary } from "../../shared/api/events.api";
+import type {
+  EventMatrix,
+  EventPlace,
+  EventProjectSummary,
+  EventSummary,
+  UserEvent,
+} from "@wwwuabot/shared/events";
+import {
+  fetchEventPlaces,
+  fetchEventProjects,
+  fetchEvents,
+  fetchEventMatrix,
+  fetchEventSummary,
+} from "../../shared/api/events.api";
 import {
   EVENT_PAGE_SIZE,
   mergeEvents,
@@ -33,6 +45,9 @@ export interface AnalyticsState {
   mode: AnalyticsMode;
   setMode: (mode: AnalyticsMode) => void;
   period: AnalyticsPeriod;
+  /** Проєкт вибірки; `null` — усі проєкти. */
+  tenantKey: string | null;
+  setTenant: (key: string | null) => void;
   applyPreset: (key: EventPresetKey) => void;
   /** Межі поточного діапазону для полів модалки. */
   rangeInput: { from: string; to: string };
@@ -46,6 +61,12 @@ export interface AnalyticsState {
   summary: EventSummary | null;
   /** Динаміка по днях — лише в режимі таблиці. */
   matrix: EventMatrix | null;
+  /** Активність проєктів — для селекта й режиму «Проєкти». */
+  projects: EventProjectSummary[];
+  /** Останнє місце людей вибраного проєкту. */
+  places: EventPlace[];
+  /** Час останнього читання місць: свіжість рахується від нього, а не під час рендера. */
+  now: number;
   events: UserEvent[];
   listTotal: number;
   expandedUserId: number | null;
@@ -73,6 +94,10 @@ export function useAnalytics(): AnalyticsState {
   const [range, setRange] = useState<EventRangeInput>(
     restored?.range ?? presetRange(presetWindowHours("day")),
   );
+  const [tenantKey, setTenantKey] = useState<string | null>(restored?.tenantKey ?? null);
+  const [projects, setProjects] = useState<EventProjectSummary[]>([]);
+  const [places, setPlaces] = useState<EventPlace[]>([]);
+  const [now, setNow] = useState(0);
   const [periodOpen, setPeriodOpen] = useState(false);
 
   const [summary, setSummary] = useState<EventSummary | null>(null);
@@ -98,17 +123,30 @@ export function useAnalytics(): AnalyticsState {
     setLoading(true);
     setError(null);
     try {
-      const next = await fetchEventSummary(range);
+      // Проєкти тягнуться завжди: з них складається селект, навіть коли
+      // дивимось «усі». Один груповий запит — дешевший за другий екран.
+      const [next, projectList] = await Promise.all([
+        fetchEventSummary(range, tenantKey),
+        fetchEventProjects(range),
+      ]);
       setSummary(next);
+      setProjects(projectList.projects);
+
       if (mode === "time") {
-        const list = await fetchEvents({ ...range, limit: EVENT_PAGE_SIZE });
+        const list = await fetchEvents({ ...range, limit: EVENT_PAGE_SIZE, tenant: tenantKey });
         setEvents(list.items);
         setListTotal(list.total);
         setMatrix(null);
       } else if (mode === "matrix") {
-        setMatrix(await fetchEventMatrix(range));
+        setMatrix(await fetchEventMatrix(range, tenantKey));
         setEvents([]);
         setListTotal(0);
+      } else if (mode === "projects") {
+        setMatrix(null);
+        setEvents([]);
+        setListTotal(0);
+        setPlaces(tenantKey ? (await fetchEventPlaces(range, tenantKey)).places : []);
+        setNow(Date.now());
       } else {
         setMatrix(null);
         setEvents([]);
@@ -120,7 +158,7 @@ export function useAnalytics(): AnalyticsState {
     } finally {
       setLoading(false);
     }
-  }, [mode, range]);
+  }, [mode, range, tenantKey]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- асинхронне завантаження: setState усередині load()
@@ -128,8 +166,8 @@ export function useAnalytics(): AnalyticsState {
   }, [load, refreshToken]);
 
   useEffect(() => {
-    rememberAnalyticsView({ mode, period, range, expandedUserId });
-  }, [mode, period, range, expandedUserId]);
+    rememberAnalyticsView({ mode, period, range, expandedUserId, tenantKey });
+  }, [mode, period, range, expandedUserId, tenantKey]);
 
   const userRequestKey =
     expandedUserId === null
@@ -139,6 +177,7 @@ export function useAnalytics(): AnalyticsState {
           expandedUserId,
           range.from,
           range.to,
+          tenantKey,
           refreshToken,
           userRequestToken,
         ]);
@@ -151,7 +190,12 @@ export function useAnalytics(): AnalyticsState {
     const requestKey = userRequestKey;
     if (expandedUserId === null || mode !== "users" || requestKey === null) return;
     let cancelled = false;
-    void fetchEvents({ ...range, userId: expandedUserId, limit: EVENT_PAGE_SIZE })
+    void fetchEvents({
+      ...range,
+      userId: expandedUserId,
+      limit: EVENT_PAGE_SIZE,
+      tenant: tenantKey,
+    })
       .then((list) => {
         if (cancelled) return;
         setUserEvents({ [expandedUserId]: list.items });
@@ -167,7 +211,7 @@ export function useAnalytics(): AnalyticsState {
     return () => {
       cancelled = true;
     };
-  }, [expandedUserId, mode, range, userRequestKey]);
+  }, [expandedUserId, mode, range, tenantKey, userRequestKey]);
 
   const loadingUser =
     mode === "users" && userRequestKey !== null && userRequestKey !== settledUserRequest
@@ -176,6 +220,12 @@ export function useAnalytics(): AnalyticsState {
 
   /** Готовий проміжок у годинах; `null` — межи задані вручну. */
   const presetHours = period === "period" ? null : presetWindowHours(period);
+
+  const changeTenant = useCallback((key: string | null) => {
+    setTenantKey(key);
+    // Людина з іншого проєкту — інша історія: старий акордеон закривається.
+    setExpandedUserId(null);
+  }, []);
 
   const applyPreset = useCallback((key: EventPresetKey) => {
     setPeriod(key);
@@ -228,6 +278,8 @@ export function useAnalytics(): AnalyticsState {
     mode,
     setMode: changeMode,
     period,
+    tenantKey,
+    setTenant: changeTenant,
     applyPreset,
     rangeInput: { from: toDateTimeInput(range.from), to: toDateTimeInput(range.to) },
     periodText: periodLabel(period),
@@ -238,6 +290,9 @@ export function useAnalytics(): AnalyticsState {
     range,
     summary,
     matrix,
+    projects,
+    places,
+    now,
     events,
     listTotal,
     expandedUserId,

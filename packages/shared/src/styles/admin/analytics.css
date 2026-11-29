@@ -331,8 +331,27 @@
   text-overflow: ellipsis;
 }
 
-.ana-matrix-row--child .ana-matrix-label {
+.ana-matrix-row {
+  vertical-align: top;
+}
+
+/* Рівні групування читаються відступом, а не окремими таблицями: проєкт —
+   найгучніший, дія — тиха й глибока. */
+.ana-matrix-row--project .ana-matrix-label {
+  font-weight: var(--weight-bold);
+}
+
+.ana-matrix-row--surface .ana-matrix-label {
+  padding-left: var(--sp-2);
+  color: var(--text-secondary);
+}
+
+.ana-matrix-row--screen .ana-matrix-label {
   padding-left: var(--sp-4);
+}
+
+.ana-matrix-row--action .ana-matrix-label {
+  padding-left: calc(var(--sp-4) + var(--sp-3));
   color: var(--text-secondary);
   font-weight: normal;
 }

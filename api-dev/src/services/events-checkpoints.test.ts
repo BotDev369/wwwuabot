@@ -6,7 +6,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { CHECKPOINT_ACTIONS, checkpointActionKey, checkpointRowOf } from "./events-checkpoints";
+import {
+  CHECKPOINT_ACTIONS,
+  botRowOf,
+  checkpointActionKey,
+  checkpointRowOf,
+} from "./events-checkpoints";
 
 describe("checkpoints", () => {
   it("declared writes map to rows, undeclared and bot events are ignored", () => {
@@ -26,6 +31,7 @@ describe("checkpoints", () => {
       key: "platform.trackers",
       label: "Трекери",
       parent: null,
+      parentLabel: null,
     });
     expect(
       checkpointRowOf({ surface: "platform", kind: "view", action: "trackers" }),
@@ -37,5 +43,29 @@ describe("checkpoints", () => {
     expect(
       checkpointRowOf({ surface: "platform", kind: "request", action: "POST /api/unknown" }),
     ).toBeNull();
+  });
+
+  it("ботове місце впізнається командою, префіксом і сценарієм", () => {
+    expect(botRowOf({ surface: "bot", kind: "command", action: "/start p_shop" })).toMatchObject({
+      key: "bot.start",
+      label: "Старт",
+    });
+    expect(botRowOf({ surface: "bot", kind: "callback", action: "cart:add" })).toMatchObject({
+      key: "bot.cart",
+      label: "Кошик",
+    });
+    expect(botRowOf({ surface: "bot", kind: "callback", action: "price" })).toEqual({
+      key: "bot.scenario:price",
+      label: "price",
+      parent: null,
+      parentLabel: null,
+    });
+    expect(botRowOf({ surface: "bot", kind: "inline_query", action: "такси" })).toMatchObject({
+      key: "bot.search",
+    });
+    // Текст — чат, а не екран; невідома команда місця не має.
+    expect(botRowOf({ surface: "bot", kind: "message", action: "привіт" })).toBeNull();
+    expect(botRowOf({ surface: "bot", kind: "command", action: "/unknown" })).toBeNull();
+    expect(botRowOf({ surface: "platform", kind: "view", action: "Трекери" })).toBeNull();
   });
 });

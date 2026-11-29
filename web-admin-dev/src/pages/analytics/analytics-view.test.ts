@@ -5,6 +5,8 @@ import {
   actionText,
   clockStamp,
   eventRowOf,
+  parseEventStamp,
+  placeFreshness,
   mergeEvents,
   periodLabel,
   parseAnalyticsView,
@@ -20,6 +22,7 @@ import {
 const event = (id: number): UserEvent => ({
   id,
   userId: 7,
+  tenantId: null,
   surface: "bot",
   kind: "command",
   action: "/start",
@@ -67,7 +70,31 @@ describe("помічники аналітики", () => {
       period: "week",
       range: { from: "2026-10-01T00:00:00.000Z", to: "2026-10-02T00:00:00.000Z" },
       expandedUserId: 7,
+      tenantKey: null,
     });
+  });
+
+  it("проєкт у вигляді зберігається, а сміття стає «усі проєкти»", () => {
+    const range = { from: "2026-10-01T00:00:00.000Z", to: "2026-10-02T00:00:00.000Z" };
+    expect(
+      parseAnalyticsView(JSON.stringify({ mode: "projects", range, tenantKey: "shop" })),
+    ).toMatchObject({ mode: "projects", tenantKey: "shop" });
+    expect(
+      parseAnalyticsView(JSON.stringify({ mode: "projects", range, tenantKey: "  " })),
+    ).toMatchObject({ tenantKey: null });
+    expect(
+      parseAnalyticsView(JSON.stringify({ mode: "projects", range, tenantKey: 7 })),
+    ).toMatchObject({ tenantKey: null });
+  });
+
+  it("свіжість останнього місця: 15 хв — зараз, година — щойно, далі — зупинився", () => {
+    const now = Date.parse("2026-10-01T12:00:00Z");
+    expect(placeFreshness("2026-10-01 11:50:00", now)).toBe("now");
+    expect(placeFreshness("2026-10-01 11:15:00", now)).toBe("recent");
+    expect(placeFreshness("2026-10-01 09:00:00", now)).toBe("stopped");
+    expect(placeFreshness("не дата", now)).toBe("unknown");
+    // Час журналу — UTC: без цього зсув на часовий пояс ламав би свіжість.
+    expect(parseEventStamp("2026-10-01 11:50:00")).toBe(Date.parse("2026-10-01T11:50:00Z"));
   });
 
   it("сміття в сховищі не ламає екран — вигляд просто не читається", () => {

@@ -18,6 +18,9 @@ async function record(
 ): Promise<void> {
   const event = buildUserEvent(ctx, status);
   if (!event) return;
+  // Проєкт — той, у якому людина працює: його вибір перевіряє `tenantForUser`
+  // на кожному оновленні. `NULL` — головний, як і в старих рядках журналу.
+  event.tenantId = typeof ctx.user?.tenant_id === "number" ? ctx.user.tenant_id : null;
   try {
     await recordUserEvent(env.DB, event, at);
   } catch (error) {

@@ -13,6 +13,8 @@ export interface BotUser {
   rate_limit_json?: string;
   /** Останній ключ сценарію, який бачила людина. */
   active_scenario?: string | null;
+  /** Проєкт, вибраний людиною; `NULL` — головний. */
+  tenant_id?: number | null;
   /** Останнє повідомлення бота — його замінює наступний екран. */
   message_id?: number;
   my_dates?: string;
