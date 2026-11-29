@@ -51,6 +51,9 @@ interface PlaceRow {
  * Активність проєктів за діапазон: рядок на кожен активний проєкт, навіть з
  * нулями. Порожній проєкт — це відповідь «тут нічого не було», а не «такого
  * немає»: інакше селект показував би лише тих, кому пощастило з діапазоном.
+ *
+ * `OR` замість `COALESCE`: вираз по колонці не бере індексу, і SQLite
+ * перечитує діапазон для кожного проєкту — ціна росте з їхньою кількістю.
  */
 export async function readEventProjects(
   env: Env,
@@ -66,13 +69,13 @@ export async function readEventProjects(
             MAX(e.created_at) AS last_at
        FROM tenants t
        LEFT JOIN user_events e
-         ON COALESCE(e.tenant_id, ?) = t.id
-        AND e.created_at BETWEEN ? AND ?
+         ON (e.tenant_id = t.id AND e.created_at BETWEEN ? AND ?)
+         OR (e.tenant_id IS NULL AND t.id = ? AND e.created_at BETWEEN ? AND ?)
       WHERE t.status = 'active'
       GROUP BY t.id, t.key, t.name
       ORDER BY last_at DESC, t.name ASC`,
   )
-    .bind(main.id, range.from, range.to)
+    .bind(range.from, range.to, main.id, range.from, range.to)
     .all<ProjectRow>();
 
   const projects: EventProjectSummary[] = (rows.results ?? []).map((row) => ({

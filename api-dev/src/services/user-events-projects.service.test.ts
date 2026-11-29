@@ -77,14 +77,17 @@ describe("зріз проєктів", () => {
       },
     ]);
     // Головний підписує NULL: без нього старі рядки мали б ключ `null`.
-    const select = db.calls.find((call) => call.sql.includes("COALESCE(e.tenant_id"));
-    expect(select?.values).toEqual([1, RANGE.from, RANGE.to]);
+    const select = db.calls.find((call) => call.sql.includes("COUNT(DISTINCT e.user_id)"));
+    expect(select?.values).toEqual([RANGE.from, RANGE.to, 1, RANGE.from, RANGE.to]);
     // Проєкт без подій лишається рядком: фільтр по датах стоїть у `ON`, а не в
     // `WHERE`, інакше LEFT JOIN вироджувався б у INNER.
     expect(select?.sql).toContain("FROM tenants");
     expect(select?.sql).toContain("LEFT JOIN user_events");
     expect(select?.sql).not.toContain("WHERE e.created_at");
     expect(select?.sql).toContain("t.status = 'active'");
+    // `COALESCE` по колонці не бере індексу й перечитує діапазон на кожен проєкт.
+    expect(select?.sql).toContain("e.tenant_id IS NULL");
+    expect(select?.sql).not.toContain("COALESCE(e.tenant_id");
   });
 
   it("останнє місце людини береться в межах проєкту й діапазону", async () => {
