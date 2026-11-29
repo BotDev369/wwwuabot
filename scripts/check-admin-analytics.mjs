@@ -95,7 +95,8 @@ INSERT OR REPLACE INTO users (user_id, tenant_id, first_name, created_at) VALUES
   (501, 1, 'Сергій', datetime('now')),
   (502, (SELECT id FROM tenants WHERE key='second'), 'Оля', datetime('now')),
   (503, (SELECT id FROM tenants WHERE key='second'), 'Іван', datetime('now')),
-  (504, (SELECT id FROM tenants WHERE key='second'), 'Марія', datetime('now'));
+  (504, (SELECT id FROM tenants WHERE key='second'), 'Марія', datetime('now')),
+  (505, 1, 'Без подій', datetime('now'));
 DELETE FROM user_events;
 INSERT INTO user_events (user_id, tenant_id, surface, kind, action, details, created_at) VALUES
   (501, 1, 'platform', 'view', 'Трекери', NULL, datetime('now','-5 minutes')),
@@ -352,6 +353,36 @@ async function audit(page, width) {
     ((await page.locator(".ana-matrix-table").textContent()) ?? "").includes("Кошик"),
   );
 
+  // 4. Вибір людей у прибиранні: список із журналу (людина без подій не
+  // потрапляє), а пошук текстом звужує його до одного імені.
+  await page.getByRole("button", { name: "Очистити журнал" }).click();
+  await page.locator(".wb-modal").waitFor();
+  await page.getByRole("button", { name: "Один користувач" }).click();
+  await until(
+    `${label}: люди в прибиранні`,
+    async () => (await page.locator(".ana-picker-name").count()) === 4,
+  );
+  const journalPeople = await page.locator(".ana-picker-name").allTextContents();
+  for (const name of ["Сергій", "Оля", "Іван", "Марія"]) {
+    check(journalPeople.includes(name), `${label}: у прибиранні немає ${name}`);
+  }
+  check(
+    !journalPeople.includes("Без подій"),
+    `${label}: у виборі є людина без подій — список не з журналу (${journalPeople.join(" / ")})`,
+  );
+
+  await page.locator('input[aria-label="Пошук користувача"]').fill("Оля");
+  await until(`${label}: пошук у прибиранні`, async () => {
+    const found = await page.locator(".ana-picker-name").allTextContents();
+    return found.length === 1 && found[0] === "Оля";
+  });
+  await page.locator('input[aria-label="Пошук користувача"]').fill("");
+  await until(
+    `${label}: пошук скинуто`,
+    async () => (await page.locator(".ana-picker-name").count()) === 4,
+  );
+  await page.getByRole("button", { name: "Скасувати" }).click();
+
   const overflow = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     width: window.innerWidth,
@@ -429,7 +460,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні й бот — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот і вибір людей у прибиранні — 1280 і 390 px",
   );
 }
 
