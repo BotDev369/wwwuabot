@@ -124,17 +124,23 @@ export async function handleEventMatrix(request: Request, env: Env): Promise<Res
  * `GET /api/admin/events/users` — люди з журналу для вибору в прибиранні.
  *
  * Список береться з **самих подій**, а не з `users`: у журналі вже є тільки
- * ті, хто щось робив, і їхні номери показувати є сенс.
+ * ті, хто щось робив, і їхні номери показувати є сенс. `from`/`to` — той
+ * самий період, що буде в прибиранні: лічба мусить обіцяти рівно те, що зникне.
  */
 export async function handleEventUsers(request: Request, env: Env): Promise<Response> {
   const query = new URL(request.url).searchParams;
   const requested = Number(query.get("limit") ?? 50);
   const limit = Number.isFinite(requested) ? Math.min(200, Math.max(1, Math.trunc(requested))) : 50;
+  // Період — той самий, що в прибиранні, і через `resolveEventRange`: він дає
+  // формат SQLite, а ISO з «T» порівнювався б із `created_at` неправильно.
+  const from = query.get("from");
+  const to = query.get("to");
+  const range = from || to ? resolveEventRange({ from, to }) : null;
 
   try {
     const scoped = await scopeOf(request, env);
     if ("response" in scoped) return scoped.response;
-    return json(await readEventUsers(env, query.get("search") ?? "", limit, scoped.scope));
+    return json(await readEventUsers(env, query.get("search") ?? "", limit, scoped.scope, range));
   } catch (error) {
     apiLog.error("events: люди журналу", error);
     return json({ error: ERR_PEOPLE }, 500);

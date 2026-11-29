@@ -114,4 +114,34 @@ describe("вибір людей для прибирання", () => {
     expect(select?.values).toEqual(["%501%", "%501%", "%501%", "%501%", 50]);
     expect(select?.sql).toContain("CAST(e.user_id AS TEXT) LIKE ?");
   });
+
+  it("лічба людини — в межах періоду прибирання, а не за весь час", async () => {
+    const db = database([]);
+    const range = { from: "2026-10-01 00:00:00", to: "2026-10-01 23:59:59" };
+
+    await readEventUsers(db.env, "", 50, { tenantId: 7, mainId: 1 }, range);
+
+    const select = pick(db.calls);
+    expect(select?.values).toEqual([7, range.from, range.to, 50]);
+    expect(select?.sql).toContain("created_at BETWEEN ? AND ?");
+  });
+
+  it("числовий пошук теж тримається періоду", async () => {
+    const db = database([]);
+    const range = { from: "2026-10-01 00:00:00", to: "2026-10-01 23:59:59" };
+
+    await readEventUsers(db.env, "501", 50, null, range);
+
+    const select = pick(db.calls);
+    expect(select?.sql).toContain("e.created_at BETWEEN ? AND ?");
+    expect(select?.values).toEqual(["%501%", "%501%", "%501%", "%501%", range.from, range.to, 50]);
+  });
+
+  it("без періоду — уся історія людини", async () => {
+    const db = database([]);
+
+    await readEventUsers(db.env, "", 50, null);
+
+    expect(pick(db.calls)?.sql).not.toContain("BETWEEN");
+  });
 });

@@ -107,6 +107,7 @@ INSERT INTO user_events (user_id, tenant_id, surface, kind, action, details, cre
   (501, 1, 'bot', 'callback', 'cart:add:1', NULL, datetime('now','-8 minutes')),
   (502, (SELECT id FROM tenants WHERE key='second'), 'platform', 'view', 'Трекери', NULL, datetime('now','-4 minutes')),
   (502, (SELECT id FROM tenants WHERE key='second'), 'platform', 'request', 'POST /api/user/trackers/entry', 'Трекери', datetime('now','-4 minutes')),
+  (502, (SELECT id FROM tenants WHERE key='second'), 'platform', 'view', 'Трекери', NULL, datetime('now','-2 days')),
   (503, (SELECT id FROM tenants WHERE key='second'), 'bot', 'callback', 'about', NULL, datetime('now','-30 minutes')),
   (504, (SELECT id FROM tenants WHERE key='second'), 'bot', 'command', '/report', NULL, datetime('now','-3 hours'));
 `;
@@ -480,6 +481,32 @@ async function audit(page, width) {
   await page.locator(".wb-dialog-footer .wb-btn-secondary").click();
   await page.locator(".wb-dialog").waitFor({ state: "detached" });
 
+  // 6б. Лічба людини — в межах вибраного періоду: у Олі є стара подія, тож
+  // «за весь час» обіцяє 3, а доба — 2, те саме число, що й у dry-run.
+  await page.getByRole("button", { name: "За весь час" }).click();
+  await until(`${label}: лічба за весь час`, async () => {
+    const meta = ((await person.locator(".ana-picker-meta").textContent()) ?? "").trim();
+    return /·\s*3$/.test(meta);
+  });
+  await page
+    .locator(".wb-modal:not(.wb-dialog)")
+    .getByRole("button", { name: "Очистити", exact: true })
+    .click();
+  const allTime = await until(`${label}: питання за весь час`, async () => {
+    const text = (
+      (await page.locator(".wb-dialog .wb-dialog-message").allTextContents())[0] ?? ""
+    ).trim();
+    return /^Видалити 3 подій\?/.test(text) ? text : false;
+  });
+  check(allTime.includes("за весь час"), `${label}: у питанні немає «за весь час» (${allTime})`);
+  await page.locator(".wb-dialog-footer .wb-btn-secondary").click();
+  await page.locator(".wb-dialog").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "За період" }).click();
+  await until(`${label}: лічба повернулась до доби`, async () => {
+    const meta = ((await person.locator(".ana-picker-meta").textContent()) ?? "").trim();
+    return /·\s*2$/.test(meta);
+  });
+
   // 7. Нічого не підпадає: порожній проєкт дає попередження, а не питання про
   // видалення — і кнопки «Видалити» в діалозі немає. Спершу перевіряємо, що
   // порожній проєкт і людей показує порожніми, а зміна проєкту знімає вибір.
@@ -727,7 +754,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей, кількість до підтвердження, попередження при нулі, справжнє видалення й відмова DELETE — 1280 і 390 px",
+    "✓ Аналітика в браузері: фільтр, «Проєкти», проєкт у рядках, чотири рівні, бот, вибір людей із лічбою в межах періоду, кількість до підтвердження, попередження при нулі, справжнє видалення й відмова DELETE — 1280 і 390 px",
   );
 }
 

@@ -19,15 +19,23 @@ export interface LogUsersState {
   error: string | null;
 }
 
-export function useLogUsers(search: string, tenant?: string | null): LogUsersState {
+export function useLogUsers(
+  search: string,
+  tenant?: string | null,
+  from?: string | null,
+  to?: string | null,
+): LogUsersState {
   const [users, setUsers] = useState<EventUserSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    // Період приходить тими самими рядками, що підуть у прибирання, інакше
+    // число біля людини обіцяло б усю її історію, а видалялася б доба.
+    const range = from && to ? { from, to } : null;
     const timer = setTimeout(() => {
-      void fetchEventUsers(search, tenant)
+      void fetchEventUsers(search, tenant, range)
         .then((list) => {
           if (cancelled) return;
           setUsers(list);
@@ -46,7 +54,7 @@ export function useLogUsers(search: string, tenant?: string | null): LogUsersSta
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [search, tenant]);
+  }, [search, tenant, from, to]);
 
   return { users, loading, error };
 }

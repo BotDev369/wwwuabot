@@ -63,6 +63,24 @@ describe("читання", () => {
       new URLSearchParams((mocks.request.mock.calls[1][0] as string).split("?")[1]).has("search"),
     ).toBe(false);
   });
+
+  it("люди беруть період прибирання: лічба мусить збігатися з видаленням", async () => {
+    await fetchEventUsers("", "second", {
+      from: "2026-10-01T00:00:00.000Z",
+      to: "2026-10-01T23:59:59.000Z",
+    });
+
+    const query = new URLSearchParams((mocks.request.mock.calls[0][0] as string).split("?")[1]);
+    expect(query.get("tenant")).toBe("second");
+    expect(query.get("from")).toBe("2026-10-01T00:00:00.000Z");
+    expect(query.get("to")).toBe("2026-10-01T23:59:59.000Z");
+
+    // Без періоду — уся історія людини, а не мовчазна доба.
+    await fetchEventUsers("");
+    const all = new URLSearchParams((mocks.request.mock.calls[1][0] as string).split("?")[1]);
+    expect(all.has("from")).toBe(false);
+    expect(all.has("to")).toBe(false);
+  });
 });
 
 describe("прибирання", () => {

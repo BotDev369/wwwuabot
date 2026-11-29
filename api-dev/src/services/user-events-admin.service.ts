@@ -200,16 +200,19 @@ export async function readEventSummary(
 function tallySql(
   scope: TenantScope | null,
   byName: string | null,
+  range: EventRange | null = null,
 ): { sql: string; values: (string | number)[] } {
   const nameSql =
     "user_id IN (SELECT user_id FROM users WHERE first_name LIKE ? OR last_name LIKE ? OR username LIKE ?)";
   const nameValues = byName ? [byName, byName, byName] : [];
+  const rangeSql = range ? "created_at BETWEEN ? AND ?" : "";
+  const rangeValues = range ? [range.from, range.to] : [];
   const branch = (tenant: string | null, tenantValues: number[]) => {
-    const where = [tenant, byName ? nameSql : ""].filter(Boolean).join(" AND ");
+    const where = [tenant, byName ? nameSql : "", rangeSql].filter(Boolean).join(" AND ");
     return {
       sql: `SELECT user_id AS user_id, COUNT(*) AS count, MAX(created_at) AS last_at
               FROM user_events${where ? ` WHERE ${where}` : ""} GROUP BY user_id`,
-      values: [...tenantValues, ...nameValues] as (string | number)[],
+      values: [...tenantValues, ...nameValues, ...rangeValues] as (string | number)[],
     };
   };
 
@@ -232,8 +235,9 @@ async function usersByTally(
   term: string,
   limit: number,
   scope: TenantScope | null,
+  range: EventRange | null = null,
 ): Promise<{ results?: SummaryRow[] }> {
-  const tally = tallySql(scope, term ? `%${term}%` : null);
+  const tally = tallySql(scope, term ? `%${term}%` : null, range);
   return env.DB.prepare(
     `SELECT g.user_id AS user_id, g.count AS count, g.last_at AS last_at,
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
@@ -251,9 +255,11 @@ async function usersByJoin(
   term: string,
   limit: number,
   scope: TenantScope | null,
+  range: EventRange | null = null,
 ): Promise<{ results?: SummaryRow[] }> {
   const like = `%${term}%`;
   const tenant = tenantClause("e", scope);
+  const window = range ? " AND e.created_at BETWEEN ? AND ?" : "";
   return env.DB.prepare(
     `SELECT e.user_id AS user_id, COUNT(*) AS count, MAX(e.created_at) AS last_at,
             u.first_name AS first_name, u.last_name AS last_name, u.username AS username
@@ -261,34 +267,33 @@ async function usersByJoin(
        LEFT JOIN users u ON u.user_id = e.user_id
       WHERE (CAST(e.user_id AS TEXT) LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR u.username LIKE ?)${
         tenant.sql ? ` AND ${tenant.sql}` : ""
-      }
+      }${window}
       GROUP BY e.user_id
       ORDER BY last_at DESC
       LIMIT ?`,
   )
-    .bind(like, like, like, like, ...tenant.values, limit)
+    .bind(like, like, like, like, ...tenant.values, ...(range ? [range.from, range.to] : []), limit)
     .all<SummaryRow>();
 }
 
 /**
- * Люди, які вже є в журналі — для вибору в адмінці: номер ніхто не тримає в
- * голові, а список мусить бути з того самого журналу, а не з усіх `users`.
- *
- * `search` шукає за іменем, хендлом і номером. Текстом — спершу серед людей, а
- * не серед подій: інакше кожна літера коштує прохід по всьому журналу.
+ * Люди журналу для вибору в прибиранні: список — з подій, а не з усіх `users`.
+ * Текст шукає серед людей, а не серед подій; `range` звужує лічбу до того
+ * самого періоду, що й прибирання.
  */
 export async function readEventUsers(
   env: Env,
   search: string,
   limit = 50,
   scope: TenantScope | null = null,
+  range: EventRange | null = null,
 ): Promise<EventUserSummary[]> {
   await ensureTables(env.DB, ["user_events"]);
 
   const term = search.trim();
   const rows = /^\d+$/.test(term)
-    ? await usersByJoin(env, term, limit, scope)
-    : await usersByTally(env, term, limit, scope);
+    ? await usersByJoin(env, term, limit, scope, range)
+    : await usersByTally(env, term, limit, scope, range);
 
   return (rows.results ?? []).map((row) => ({
     userId: row.user_id,

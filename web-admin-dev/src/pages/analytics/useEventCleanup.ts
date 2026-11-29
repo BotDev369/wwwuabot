@@ -9,6 +9,7 @@ import { useCallback, useState } from "react";
 import { useDialog } from "@wwwuabot/ui/dialog";
 import type { EventProjectSummary, EventUserSummary } from "@wwwuabot/shared/events";
 import { cleanupEvents } from "../../shared/api/events.api";
+import { rangeFromInputs } from "./analytics-view";
 import { useLogUsers } from "./useLogUsers";
 import {
   buildCleanupRequest,
@@ -51,8 +52,13 @@ export function useEventCleanup({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
-  // Люди — з того самого проєкту, у якому прибираємо: чужа людина дала б нуль.
-  const logUsers = useLogUsers(userSearch, form.tenantKey);
+  // Люди — з того самого проєкту й періоду, у яких прибираємо: інакше число
+  // біля людини обіцяло б більше, ніж видалиться.
+  const periodRange =
+    form.period === "range" && (form.fromInput || form.toInput)
+      ? rangeFromInputs(form.fromInput, form.toInput)
+      : null;
+  const logUsers = useLogUsers(userSearch, form.tenantKey, periodRange?.from, periodRange?.to);
 
   const update = useCallback((patch: Partial<CleanupForm>) => {
     setForm((current) => ({

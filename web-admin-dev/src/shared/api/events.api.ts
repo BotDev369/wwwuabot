@@ -95,10 +95,15 @@ export function fetchEvents(params: {
 export function fetchEventUsers(
   search: string,
   tenant?: string | null,
+  range?: { from: string; to: string } | null,
 ): Promise<EventUserSummary[]> {
   const query = new URLSearchParams({ limit: "50" });
   if (search.trim()) query.set("search", search.trim());
   if (tenant) query.set("tenant", tenant);
+  if (range) {
+    query.set("from", range.from);
+    query.set("to", range.to);
+  }
   return apiFetch<EventUserSummary[]>(`/api/admin/events/users?${query.toString()}`);
 }
 
