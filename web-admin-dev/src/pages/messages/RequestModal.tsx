@@ -138,6 +138,18 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
               {item.decided_at ? ` · ${labels.decidedAt} ${formatWhen(item.decided_at)}` : ""}
             </div>
           </div>
+          {item.last_decision ? (
+            <div className="wb-field">
+              <span className="wb-label">{labels.previousDecision}</span>
+              <div>
+                {labels.statuses[item.last_decision.status]}
+                {` · ${formatWhen(item.last_decision.decided_at)}`}
+                {item.last_decision.decided_by
+                  ? ` · ${labels.decidedBy} ${item.last_decision.decided_by}`
+                  : ""}
+              </div>
+            </div>
+          ) : null}
           <div className="wb-field">
             <span className="wb-label">{labels.projectColumn}</span>
             <div>{item.tenant_name ?? labels.platformScope}</div>

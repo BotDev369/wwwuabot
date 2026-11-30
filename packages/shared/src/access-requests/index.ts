@@ -53,12 +53,23 @@ export function sanitizeAccessRequestText(value: unknown): string {
  */
 export type AccessRequestStatus = "pending" | "approved" | "rejected";
 
+/** Одне рішення в історії: не змінюється й не зникає при повторному проханні. */
+export interface AccessRequestDecision {
+  status: Exclude<AccessRequestStatus, "pending">;
+  /** `YYYY-MM-DD HH:MM:SS`, час саме цього рішення. */
+  decided_at: string;
+  /** Telegram-id адміністратора, якщо відомий. */
+  decided_by: number | null;
+}
+
 /** Повідомлення адміну в тому вигляді, в якому його читає панель. */
 export interface AccessRequestItem {
-  /** Рішення; `pending` — робота в черзі. */
+  /** Поточний стан; `pending` — робота в черзі. */
   status: AccessRequestStatus;
-  /** Коли вирішили (`YYYY-MM-DD HH:MM:SS`); `null` — ще не вирішено. */
+  /** Коли вирішили (`YYYY-MM-DD HH:MM:SS`); `null` — у черзі. */
   decided_at: string | null;
+  /** Останнє рішення з історії: лишається, навіть коли прохання знову в черзі. */
+  last_decision?: AccessRequestDecision | null;
   id: number;
   /** Telegram-id автора (`users.user_id`). */
   user_id: number;

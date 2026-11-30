@@ -262,7 +262,7 @@
           "note": "Підпис над контролом.",
           "usage": {
             "platform": 9,
-            "admin": 5,
+            "admin": 6,
             "ui": 8,
             "shared": 0
           },

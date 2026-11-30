@@ -539,6 +539,33 @@ export const TABLES = {
     ],
   },
 
+  /**
+   * Історія рішень: **один рядок — одне рішення, і він не змінюється**.
+   *
+   * `access_requests` тримає лише поточний стан, а повторне прохання скидає
+   * його в `pending` — без окремого сліду відмова зникала б із бази та панелі.
+   * Нічого не видаляється й не переписується.
+   */
+  access_request_decisions: {
+    name: "access_request_decisions",
+    owner: "api-dev",
+    purpose:
+      "Кожне рішення по проханню (`approved`/`rejected`) з часом і тим, хто вирішив: незмінний слід для панелі й для розборок.",
+    create: `CREATE TABLE IF NOT EXISTS access_request_decisions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        request_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        tenant_id INTEGER,
+        status TEXT NOT NULL,
+        decided_at TEXT NOT NULL DEFAULT (datetime('now')),
+        decided_by INTEGER
+      )`,
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_access_request_decisions_request ON access_request_decisions(request_id, id)",
+      "CREATE INDEX IF NOT EXISTS idx_access_request_decisions_user ON access_request_decisions(user_id, id)",
+    ],
+  },
+
   favorites: {
     name: "favorites",
     owner: "api-dev",

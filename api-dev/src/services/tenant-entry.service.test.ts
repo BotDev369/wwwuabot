@@ -159,7 +159,8 @@ describe("підтвердження прохання", () => {
     expect(tenantRemembers(statements)).toHaveLength(1);
     // Прохання не видаляється: у ньому тепер історія рішення.
     expect(decisions(statements, "approved")).toHaveLength(1);
-    expect(decisions(statements, "approved")[0].binds).toEqual(["approved", 3]);
+    expect(decisions(statements, "approved")[0].binds[0]).toBe("approved");
+    expect(decisions(statements, "approved")[0].binds[2]).toBe(3);
     expect(
       statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
     ).toHaveLength(0);
@@ -253,7 +254,8 @@ describe("відмова прохання", () => {
 
     expect(outcome).toEqual({ ok: true, tenantId: TENANT_ID, userId: USER_ID, notified: true });
     expect(decisions(statements, "rejected")).toHaveLength(1);
-    expect(decisions(statements, "rejected")[0].binds).toEqual(["rejected", 3]);
+    expect(decisions(statements, "rejected")[0].binds[0]).toBe("rejected");
+    expect(decisions(statements, "rejected")[0].binds[2]).toBe(3);
     // Відмова — не членство: ні рядка в `tenant_members`, ні проєкту в боті.
     expect(membershipInserts(statements)).toHaveLength(0);
     expect(tenantRemembers(statements)).toHaveLength(0);

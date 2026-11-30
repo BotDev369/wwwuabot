@@ -124,7 +124,8 @@ describe("підтвердження прохання", () => {
     const decision = statements.find((item) =>
       /^UPDATE access_requests SET status/.test(item.sql.trim()),
     );
-    expect(decision?.binds).toEqual(["approved", 3]);
+    expect(decision?.binds[0]).toBe("approved");
+    expect(decision?.binds[2]).toBe(3);
     // Схвалене прохання переносить людину в проєкт і в боті: чат і Mini App
     // бачать одне й те саме.
     expect(tenantRemembers(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
@@ -222,7 +223,8 @@ describe("підтвердження прохання", () => {
     const decision = statements.find((item) =>
       /^UPDATE access_requests SET status/.test(item.sql.trim()),
     );
-    expect(decision?.binds).toEqual(["rejected", 3]);
+    expect(decision?.binds[0]).toBe("rejected");
+    expect(decision?.binds[2]).toBe(3);
     expect(membershipInserts(statements)).toHaveLength(0);
   });
 

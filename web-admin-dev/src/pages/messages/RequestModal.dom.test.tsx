@@ -80,6 +80,30 @@ describe("підтвердження прохання", () => {
     expect(screen.getByText(new RegExp(labels.statuses.approved))).toBeTruthy();
   });
 
+  it("повторне прохання: у черзі, але попереднє рішення видно з часом", () => {
+    render(
+      <RequestModal
+        item={item({
+          tenant_id: 7,
+          tenant_name: "Shop",
+          status: "pending",
+          last_decision: {
+            status: "rejected",
+            decided_at: "2026-11-02 12:30:00",
+            decided_by: 777,
+          },
+        })}
+        onClose={vi.fn()}
+      />,
+    );
+
+    // Кнопки є — прохання справді в черзі.
+    expect(screen.getByRole("button", { name: labels.approve })).toBeTruthy();
+    expect(screen.getByRole("button", { name: labels.reject })).toBeTruthy();
+    expect(screen.getByText(labels.previousDecision)).toBeTruthy();
+    expect(screen.getByText(new RegExp(labels.statuses.rejected))).toBeTruthy();
+  });
+
   it("звернення про продукт: підтверджувати нічого", () => {
     render(<RequestModal item={item()} onClose={vi.fn()} />);
 

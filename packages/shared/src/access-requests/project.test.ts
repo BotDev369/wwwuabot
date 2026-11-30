@@ -98,7 +98,15 @@ describe("claimAccessRequestDecision", () => {
     const update = statements.find((item) =>
       /^UPDATE access_requests SET status = \?/.test(item.sql.trim()),
     );
-    expect(update?.binds).toEqual(["approved", 3]);
+    expect(update?.binds[0]).toBe("approved");
+    expect(update?.binds[2]).toBe(3);
+    expect(String(update?.binds[1])).toMatch(/^\d{4}-\d{2}-\d{2} /);
+
+    // Незмінний слід: той самий час і статус іде окремим рядком історії.
+    const history = statements.find((item) =>
+      /^INSERT INTO access_request_decisions/.test(item.sql.trim()),
+    );
+    expect(history?.binds).toEqual(["approved", update?.binds[1], null, 3]);
   });
 
   it("уже вирішене прохання не дає другого рішення", async () => {

@@ -67,6 +67,12 @@ export async function joinTenant(
   return { status: "requested", created: requested.created };
 }
 
+/** Хто вирішив: власник панелі з `ADMIN_TELEGRAM_ID`; невідомо — `null`. */
+function adminId(env: Env): number | null {
+  const id = Number(env.ADMIN_TELEGRAM_ID);
+  return Number.isInteger(id) && id > 0 ? id : null;
+}
+
 /** Чим закінчилося підтвердження: доступ надано, людину повідомлено чи ні. */
 export type ApproveOutcome =
   | { ok: true; tenantId: number; userId: number; notified: boolean }
@@ -98,7 +104,7 @@ export async function approveJoinRequest(env: Env, id: number): Promise<ApproveO
 
   // Право на дію забираємо до побічних ефектів: друге рішення по тому самому
   // проханню не створить другого членства (історія лишається в рядку).
-  const claim = await claimAccessRequestDecision(db, id, "approved");
+  const claim = await claimAccessRequestDecision(db, id, "approved", adminId(env));
   if (!claim.ok) return { ok: false, reason: claim.reason };
 
   const userId = Number(row.user_id);
@@ -140,7 +146,7 @@ export async function rejectJoinRequest(env: Env, id: number): Promise<RejectOut
   if (row.tenant_id === null) return { ok: false, reason: "not_a_project_request" };
 
   const tenant = await readTenantById(env.DB, Number(row.tenant_id));
-  const claim = await claimAccessRequestDecision(env.DB, id, "rejected");
+  const claim = await claimAccessRequestDecision(env.DB, id, "rejected", adminId(env));
   if (!claim.ok) return { ok: false, reason: claim.reason };
 
   const userId = Number(row.user_id);

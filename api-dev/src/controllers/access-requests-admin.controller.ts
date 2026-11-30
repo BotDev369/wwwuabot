@@ -45,6 +45,9 @@ interface AccessRequestRow {
   created_at: string;
   status: string | null;
   decided_at: string | null;
+  last_decision_status: string | null;
+  last_decision_at: string | null;
+  last_decision_by: number | null;
   first_name: string | null;
   last_name: string | null;
   username: string | null;
@@ -59,14 +62,26 @@ interface AccessRequestRow {
 const SELECT_COLUMNS = `access_requests.id, access_requests.user_id,
     access_requests.text, access_requests.tenant_id, access_requests.created_at,
     COALESCE(access_requests.status, 'pending') AS status, access_requests.decided_at,
+    decisions.status AS last_decision_status, decisions.decided_at AS last_decision_at,
+    decisions.decided_by AS last_decision_by,
     tenants.name AS tenant_name,
     users.first_name, users.last_name, users.username, users.platform_username`;
+
+/**
+ * Останнє рішення з історії — окремою таблицею, тож воно лишається видимим,
+ * навіть коли саме прохання знову в черзі.
+ */
+const DECISION_JOIN = `LEFT JOIN access_request_decisions decisions
+    ON decisions.id = (
+      SELECT MAX(id) FROM access_request_decisions WHERE request_id = access_requests.id
+    )`;
 
 /** Проєкт приєднується ліворуч: прохання про продукт проєкту не має. */
 const SELECT_ITEMS = `SELECT ${SELECT_COLUMNS}
   FROM access_requests
   LEFT JOIN users ON users.user_id = access_requests.user_id
   LEFT JOIN tenants ON tenants.id = access_requests.tenant_id
+  ${DECISION_JOIN}
   ORDER BY access_requests.created_at DESC, access_requests.id DESC
   LIMIT ?`;
 
@@ -91,6 +106,14 @@ function toItem(row: AccessRequestRow): AccessRequestItem {
     tenant_name: row.tenant_name ?? null,
     status: (row.status ?? "pending") as AccessRequestStatus,
     decided_at: row.decided_at ?? null,
+    last_decision:
+      row.last_decision_status === "approved" || row.last_decision_status === "rejected"
+        ? {
+            status: row.last_decision_status,
+            decided_at: row.last_decision_at ?? "",
+            decided_by: row.last_decision_by === null ? null : Number(row.last_decision_by),
+          }
+        : null,
   };
 }
 
@@ -132,6 +155,7 @@ async function readItem(db: D1Database, id: number): Promise<AccessRequestItem |
        FROM access_requests
        LEFT JOIN users ON users.user_id = access_requests.user_id
        LEFT JOIN tenants ON tenants.id = access_requests.tenant_id
+       ${DECISION_JOIN}
        WHERE access_requests.id = ?`,
     )
     .bind(id)

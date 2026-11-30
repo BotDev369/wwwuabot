@@ -1,10 +1,8 @@
 /**
- * Список звернень — таблицею, як «Користувачі»: рядок відкривається на правці,
- * тож окрема колонка з кнопками в кожному рядку не потрібна.
+ * Список звернень — таблицею, як «Користувачі»: рядок відкривається на правці.
  *
  * Показуємо лише початок тексту: повний — у модалці, а в таблиці він зробив би
  * три рядки на кожен запис і сховав би порядок часу.
- *
  * @module web-admin-dev/src/pages/messages/RequestList
  */
 
@@ -63,7 +61,14 @@ const COLUMNS: readonly DataTableColumn<AccessRequestItem>[] = [
     header: labels.statusColumn,
     width: 120,
     render: (item) => (
-      <span className={`wb-badge ${BADGE[item.status]}`}>{labels.statuses[item.status]}</span>
+      <>
+        <span className={`wb-badge ${BADGE[item.status]}`}>{labels.statuses[item.status]}</span>
+        {item.status === "pending" && item.last_decision ? (
+          <span className="wb-label">
+            {` · ${labels.previously} ${labels.statuses[item.last_decision.status]}`}
+          </span>
+        ) : null}
+      </>
     ),
   },
   {

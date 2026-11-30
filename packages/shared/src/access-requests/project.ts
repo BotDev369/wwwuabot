@@ -66,26 +66,46 @@ export type DecisionClaim = { ok: true } | { ok: false; reason: "not_found" | "a
  * пізніше, тож у старих рядків там `NULL`, а не `'pending'`. Через це ж
  * подвійний клік адміна не створює другого членства: право на дію забирає той,
  * хто перший перевів рядок із `pending`, а решта отримує `already_decided`.
+ *
+ * Успішне рішення пише ще й **незмінний рядок в `access_request_decisions`**:
+ * `access_requests` тримає лише поточний стан, а повторне прохання скидає його
+ * в `pending` — без окремого сліду відмова зникла б із бази й з панелі.
  */
 export async function claimAccessRequestDecision(
   db: D1Database,
   id: number,
   status: Exclude<AccessRequestStatus, "pending">,
+  decidedBy: number | null = null,
 ): Promise<DecisionClaim> {
-  await ensureTables(db, ["access_requests"]);
+  await ensureTables(db, ["access_requests", "access_request_decisions"]);
 
+  // Час беремо один на обидва записи: інакше слід і поточний стан розійшлися б
+  // на секунду й панель показувала б два різні «коли».
+  const decidedAt = new Date().toISOString().slice(0, 19).replace("T", " ");
   const result = await db
     .prepare(
-      `UPDATE access_requests SET status = ?, decided_at = datetime('now')
+      `UPDATE access_requests SET status = ?, decided_at = ?
         WHERE id = ? AND COALESCE(status, 'pending') = 'pending'`,
     )
-    .bind(status, id)
+    .bind(status, decidedAt, id)
     .run();
-  if ((result.meta?.changes ?? 0) > 0) return { ok: true };
+  if ((result.meta?.changes ?? 0) === 0) {
+    const exists = await db
+      .prepare("SELECT id FROM access_requests WHERE id = ?")
+      .bind(id)
+      .first<{ id: number }>();
+    return { ok: false, reason: exists ? "already_decided" : "not_found" };
+  }
 
-  const exists = await db
-    .prepare("SELECT id FROM access_requests WHERE id = ?")
-    .bind(id)
-    .first<{ id: number }>();
-  return { ok: false, reason: exists ? "already_decided" : "not_found" };
+  // Слід — окремим рядком на кожне рішення, без UPDATE і DELETE: історія не
+  // перетирається ні повторною дією, ні повторним проханням.
+  await db
+    .prepare(
+      `INSERT INTO access_request_decisions
+         (request_id, user_id, tenant_id, status, decided_at, decided_by)
+       SELECT id, user_id, tenant_id, ?, ?, ? FROM access_requests WHERE id = ?`,
+    )
+    .bind(status, decidedAt, decidedBy, id)
+    .run();
+  return { ok: true };
 }
