@@ -6,26 +6,25 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { CLOCK_SKEW_MS, isFresh, listOf, newestOf } from "./cloudflare-freshness.mjs";
+import { CLOCK_SKEW_MS, isFresh, newestOf } from "./cloudflare-freshness.mjs";
 
 const COMMIT = Date.parse("2026-11-30T11:50:00Z");
-
-describe("listOf", () => {
-  it("бере деплої з обгортки API і з голого масиву", () => {
-    expect(listOf({ deployments: [{ id: "a" }] })).toEqual([{ id: "a" }]);
-    expect(listOf([{ id: "b" }])).toEqual([{ id: "b" }]);
-    expect(listOf(null)).toEqual([]);
-  });
-});
 
 describe("newestOf", () => {
   it("бере найновіший деплой, а не перший у відповіді", () => {
     const newest = newestOf([
-      { id: "old", created_on: "2026-11-30T10:00:00Z", versions: [{ version_id: "v1" }] },
-      { id: "new", created_on: "2026-11-30T11:54:53Z", versions: [{ version_id: "v2" }] },
+      { id: "old", created_on: "2026-11-30T10:00:00Z" },
+      { id: "new", created_on: "2026-11-30T11:54:53Z" },
     ]);
 
-    expect(newest).toEqual({ id: "new", createdOn: "2026-11-30T11:54:53Z", version: "v2" });
+    expect(newest).toEqual({ id: "new", createdOn: "2026-11-30T11:54:53Z" });
+  });
+
+  it("розбирає обгортку API `{ result: { deployments } }` і голий масив", () => {
+    const one = [{ id: "a", created_on: "2026-11-30T11:54:53Z" }];
+    expect(newestOf({ deployments: one })?.id).toBe("a");
+    expect(newestOf(one)?.id).toBe("a");
+    expect(newestOf(null)).toBeNull();
   });
 
   it("порожня історія й сміття без дати — це null, а не вигаданий деплой", () => {

@@ -18,25 +18,18 @@ export const DEPLOY_SCRIPTS = ["bot-dev", "api-dev", "web-admin-dev", "web-platf
 export const CLOCK_SKEW_MS = 60_000;
 
 /**
- * API віддає `{ result: { deployments: [...] } }`, а не масив: без цієї форми
- * `newestOf` отримував об'єкт і падав ще до перевірки свіжості.
+ * Найновіший деплой з відповіді API або `null`, якщо історія порожня.
+ *
+ * API віддає `{ result: { deployments: [...] } }`, а не масив: приймаємо обидві
+ * форми тут, щоб розбір відповіді не дублювався у виклику.
  */
-export function listOf(result) {
-  if (Array.isArray(result)) return result;
-  return Array.isArray(result?.deployments) ? result.deployments : [];
-}
-
-/** Найновіший деплой з відповіді API або `null`, якщо історія порожня. */
-export function newestOf(deployments) {
+export function newestOf(result) {
+  const deployments = Array.isArray(result) ? result : (result?.deployments ?? []);
   let newest = null;
-  for (const one of deployments ?? []) {
+  for (const one of deployments) {
     const createdOn = one?.created_on;
     if (typeof createdOn !== "string" || Number.isNaN(Date.parse(createdOn))) continue;
-    const candidate = {
-      id: String(one.id ?? ""),
-      createdOn,
-      version: one.versions?.[0]?.version_id ?? null,
-    };
+    const candidate = { id: String(one.id ?? ""), createdOn };
     if (!newest || Date.parse(createdOn) > Date.parse(newest.createdOn)) newest = candidate;
   }
   return newest;
@@ -62,7 +55,7 @@ export async function readNewest(script, { token, account, fetchImpl = fetch }) 
   if (!res.ok || body?.success !== true) {
     throw new Error(`Cloudflare ${script}: ${res.status}${reason ? ` — ${reason}` : ""}`);
   }
-  const newest = newestOf(listOf(body.result));
+  const newest = newestOf(body.result);
   if (!newest) throw new Error(`Cloudflare ${script}: в історії немає жодного деплою`);
   return newest;
 }

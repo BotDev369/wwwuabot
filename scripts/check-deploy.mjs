@@ -3,15 +3,14 @@
  * Доказ деплою з двох незалежних джерел: run `Deploy` у GitHub і свіжість
  * деплоїв у Cloudflare.
  *
- * **Чому двох.** GitHub API давав 401 (токен у оточенні протермінований), і
- * скрипт казав «деплой не підтверджено» про живі воркери. 401/403/мережа — це
- * «джерело недоступне», а не «деплой червоний»: тоді слово дає Cloudflare
- * (`scripts/lib/cloudflare-freshness.mjs`). Червоний run — це все ще червоне,
- * і на Cloudflare не перекладається.
+ * **Чому двох.** GitHub API давав 401 (токен у оточенні), і скрипт казав
+ * «деплой не підтверджено» про живі воркери. 401/403/мережа — це «джерело
+ * недоступне», а не «деплой червоний»: тоді слово дає Cloudflare. Червоний run
+ * лишається червоним і на Cloudflare не перекладається.
  *
  * **Що не замінюється джерелом.** Після будь-якого підтвердження скрипт торкає
  * воркери, оболонки й D1/KV: зелений run і свіжий деплой не доводять, що
- * застосунок відкривається.
+ * застосунок відкривається. Правила — `docs/DEPLOY_PROOF.md`.
  *
  * Аргументи: `--sha=…`, `--wait=<хвилини>`, `--no-health`. Код 0 — єдине
  * право сказати «готово».
@@ -39,6 +38,13 @@ class SourceUnavailable extends Error {}
 /** Джерело відповіло й сказало «ні» — це остаточна відмова, не привід шукати інше. */
 class DeployFailure extends Error {}
 
+/** Один вихід для будь-якої відмови: причина, заборона «готово» і код 1. */
+function fail(message) {
+  console.error(`✗ ${message}`);
+  console.error("✗ Деплой не підтверджено — завдання не виконане.");
+  process.exit(1);
+}
+
 function git(...rest) {
   return execFileSync("git", rest, { encoding: "utf8" }).trim();
 }
@@ -51,10 +57,7 @@ const repo =
 const sha = shaArg ?? git("rev-parse", "HEAD");
 const commitMs = Date.parse(git("show", "-s", "--format=%cI", sha));
 if (!Number.isFinite(commitMs)) {
-  console.error(
-    `✗ Не вдалось прочитати час коміта ${sha.slice(0, 7)} — свіжість не з чим порівняти.`,
-  );
-  process.exit(1);
+  fail(`Не вдалось прочитати час коміта ${sha.slice(0, 7)} — свіжість не з чим порівняти.`);
 }
 const githubToken = process.env.GITHUB_TOKEN;
 
@@ -133,7 +136,7 @@ async function confirmViaGitHub() {
     );
   }
 
-  return `GitHub Actions, run ${run.id} «${run.conclusion}»`;
+  return { via: "github", label: `GitHub Actions, run ${run.id} «${run.conclusion}»` };
 }
 
 /**
@@ -155,7 +158,9 @@ async function confirmViaCloudflare() {
     for (const script of DEPLOY_SCRIPTS) {
       if (confirmed.has(script)) continue;
       const newest = await readNewest(script, { token, account });
-      if (isFresh(newest.createdOn, commitMs)) confirmed.set(script, newest);
+      if (!isFresh(newest.createdOn, commitMs)) continue;
+      confirmed.set(script, newest);
+      console.log(`  ✓ ${script}: деплой ${newest.id.slice(0, 8)} створено ${newest.createdOn}`);
     }
     if (confirmed.size === DEPLOY_SCRIPTS.length || Date.now() >= deadline) break;
     console.log(`  … свіжих деплоїв ${confirmed.size}/${DEPLOY_SCRIPTS.length} — чекаю`);
@@ -163,9 +168,6 @@ async function confirmViaCloudflare() {
   }
 
   const stale = DEPLOY_SCRIPTS.filter((script) => !confirmed.has(script));
-  for (const [script, newest] of confirmed) {
-    console.log(`  ✓ ${script}: деплой ${newest.id.slice(0, 8)} створено ${newest.createdOn}`);
-  }
   if (stale.length > 0) {
     throw new DeployFailure(
       `Cloudflare: без свіжого деплою лишились ${stale.join(", ")} — ` +
@@ -176,7 +178,10 @@ async function confirmViaCloudflare() {
   const oldest = [...confirmed.values()]
     .map((newest) => newest.createdOn)
     .sort((a, b) => Date.parse(a) - Date.parse(b))[0];
-  return `Cloudflare, свіжість деплоїв: ${confirmed.size} воркери оновлені після коміта (найраніший ${oldest})`;
+  return {
+    via: "cloudflare",
+    label: `Cloudflare, свіжість деплоїв: ${confirmed.size} воркери оновлені після коміта (найраніший ${oldest})`,
+  };
 }
 
 /** Живі поверхні: `/health`, гейт, D1/KV, бот і обидві оболонки. */
@@ -233,19 +238,13 @@ try {
   if (!githubToken) throw new SourceUnavailable("немає GITHUB_TOKEN в оточенні");
   source = await confirmViaGitHub();
 } catch (error) {
-  if (!(error instanceof SourceUnavailable)) {
-    console.error(`✗ ${error.message}`);
-    console.error("✗ Деплой не підтверджено — завдання не виконане.");
-    process.exit(1);
-  }
+  if (!(error instanceof SourceUnavailable)) fail(error.message);
   console.warn(`… GitHub Actions недоступний: ${error.message}`);
   console.warn("… підтверджую свіжість воркерів через Cloudflare");
   try {
     source = await confirmViaCloudflare();
   } catch (cloudflareError) {
-    console.error(`✗ Cloudflare теж не підтвердив: ${cloudflareError.message}`);
-    console.error("✗ Деплой не підтверджено — завдання не виконане.");
-    process.exit(1);
+    fail(`Cloudflare теж не підтвердив: ${cloudflareError.message}`);
   }
 }
 
@@ -253,14 +252,15 @@ if (!skipHealth) {
   try {
     await confirmLive();
   } catch (error) {
-    console.error(`✗ ${error.message}`);
-    console.error("✗ Деплой не підтверджено — завдання не виконане.");
-    process.exit(1);
+    fail(error.message);
   }
 }
 
-console.log(
-  `✓ Деплой підтверджено: ${sha.slice(0, 7)} живе; джерело — ${source}; ` +
-    "воркер, бот і обидві оболонки відповідають." +
-    (source.startsWith("Cloudflare") ? " (Cloudflare не знає git SHA — це свіжість деплою)" : ""),
-);
+const notes = [
+  `джерело — ${source.label}`,
+  skipHealth
+    ? "живі перевірки пропущено (--no-health)"
+    : "воркер, бот і обидві оболонки відповідають",
+];
+if (source.via === "cloudflare") notes.push("Cloudflare не знає git SHA — це свіжість деплою");
+console.log(`✓ Деплой підтверджено: ${sha.slice(0, 7)} живе; ${notes.join("; ")}.`);

@@ -67,7 +67,10 @@
 | [`D1_OPS.md`](./D1_OPS.md) | як міняти схему D1: виконання SQL, перебудова таблиці двома файлами, м'яка схема, додавання колонки, прибирання |
 | [`DB_LEGACY.md`](./DB_LEGACY.md) | легасі-хвіст дев-бази: що лишилося після видалення доменів, чому ще не прибрано |
 | [`PLATFORM.md`](./PLATFORM.md) | платформа: дві оболонки одного продукту, мобільний пріоритет, резинова верстка, safe-area, drawer, екран і хром |
-| [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI: чотири правила, бюджет розміру, леджер боргу, чого ще немає |
+| [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI: чотири правила, бюджет розміру, реєстр гейтів, леджер боргу, підлога нового коду, команди |
+| [`CI_PIPELINE.md`](./CI_PIPELINE.md) | прогін гейтів: шість груп і замок `checks`, кеш залежностей, критичний шлях, шардинг покриття, швидкий цикл |
+| [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | доказ деплою: run `Deploy` або свіжість у Cloudflare, живі поверхні, штамп `verify` і замок пушу |
+| [`TEST_LAYERS.md`](./TEST_LAYERS.md) | шари перевірок: серверний рендер у `node`, дотик у jsdom, перший кадр і геометрія в Chromium |
 | [`CI_TRIAGE.md`](./CI_TRIAGE.md) | **розбір падінь деплою**: `workflow_run`, класи «причина + лікування», хвіст логу, одна нитка в issues, перезапуск лише транзієнтних на `main` |
 | [`MONITORING.md`](./MONITORING.md) | health, логи, Sentry, UptimeRobot; зрізи показників проєкту (код, GitHub) на `/monitoring`; що робити при падінні |
 | [`../bot-dev/README.md`](../bot-dev/README.md) | бот як система: конвеєр апдейта, `ctx.screen`, рендер, черга нотифікацій, контакти |
@@ -103,6 +106,9 @@
 | Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
 | Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |
 | Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) |
+| Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | [`CI_TRIAGE.md`](./CI_TRIAGE.md) — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) — час прогону |
+| Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) — що саме перевіряє деплой |
+| Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) — пороги й реєстр |
 | Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) | [`AGENTS.md`](../AGENTS.md) — адреса, не копія |
 | Написати коментар у коді | [`COMMENTS.md`](./COMMENTS.md) | — |
 | Зрозуміти, чому так | [`DECISIONS.md`](./DECISIONS.md) | — |
@@ -118,6 +124,9 @@
 | Ухвалене рішення, до якого треба повертатися | рядок у [`DECISIONS.md`](./DECISIONS.md) |
 | Тема, довша за три рядки, або секція `AGENTS.md`, що переросла | алгоритм винесення — [`DOC_GROWTH.md`](./DOC_GROWTH.md), потім тема і рядок у покажчику вище |
 | Новий гейт або поріг | [`QUALITY_GATE.md`](./QUALITY_GATE.md); якщо гейт про одну тему — документ цієї теми (напр. `check:db` — у [`DATA_MODEL.md`](./DATA_MODEL.md)) |
+| Новий шар перевірки або браузерний доказ | [`TEST_LAYERS.md`](./TEST_LAYERS.md) |
+| Зміна в розподілі роботи CI | [`CI_PIPELINE.md`](./CI_PIPELINE.md) |
+| Зміна в доказі деплою або замку пушу | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) |
 | Новий токен або наскрізне правило вигляду | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (номер правила не змінювати — на нього посилається код) |
 | Правило про товар магазину | [`PRODUCTS.md`](./PRODUCTS.md); §3 і §4 у [`SHOPS.md`](./SHOPS.md) — покажчики (номери не змінювати: на них посилається код) |
 | Новий блок сторінки | рецепт у [`RECIPES.md`](./RECIPES.md) §10; реєстр блоків — [`GLOSSARY.md`](./GLOSSARY.md) |

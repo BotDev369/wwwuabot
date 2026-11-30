@@ -3,7 +3,7 @@
  *
  * `/health` доводить, що `api` відповідає, і нічого — про застосунок: збірка,
  * що не поїхала, дає білий екран при **зеленому** run. Правило й причини —
- * `docs/QUALITY_GATE.md`.
+ * `docs/DEPLOY_PROOF.md`.
  * @module scripts/lib/deploy-smoke
  */
 

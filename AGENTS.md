@@ -160,7 +160,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 **Числа** (файли, рядки, тести, класи) друкують самі гейти; число в документі старіє швидше, ніж його перечитують.
 
 - **Структурно:** шість воркспейсів; 0 `any`, `tsc` чистий.
-- **Тести:** Vitest; червоний тест блокує деплой. Покриття друкує `npm run test:coverage`, а межі (загальна й для нового коду) тримає `npm run check:coverage`. Під дотиком — `*.dom.test.*` (див. `docs/QUALITY_GATE.md`).
+- **Тести:** Vitest; червоний тест блокує деплой. Покриття друкує `npm run test:coverage`, а межі (загальна й для нового коду) тримає `npm run check:coverage`. Під дотиком — `*.dom.test.*` (див. `docs/TEST_LAYERS.md`).
 - **Дані й контент:** усі таблиці — в одному реєстрі, поза ним таблиць немає; контент — `platform_pages` (`slug`), бот — `bot_scenarios` (`lookup`, без зв'язку). Карта — `docs/DATA_MODEL.md`, легасі-хвіст — `docs/DB_LEGACY.md`.
 - **Ідентичність і адмін:** єдине джерело користувача — підписаний Telegram `initData`; адмін-авторизація — тільки cookie `admin_session`. Секретів у заголовках і легасі-поверхонь (`/db-proxy`, `/setup-webhook`) не існує.
 - **Поверхні** описані власними документами — `docs/SURFACES.md` (аркуш і композер), `docs/MESSAGES.md` (повідомлення), `docs/PLATFORM.md` (екран, хром, сервіси, акаунт і замовлення), `docs/VISIBILITY.md`, `docs/ASSESSMENTS.md` + `specs/`, `docs/THEMES.md`, `docs/PAGES.md`, `docs/SHOPS.md` + `docs/SHOP_UI.md` + `docs/PRODUCTS.md`, `docs/ADS.md`, `docs/GAMES.md`, `docs/TRACKERS.md`, `docs/DATA_MODEL.md` + `docs/D1_OPS.md`, `docs/DESIGN_SYSTEM.md` + `docs/TOKENS.md`, `docs/MONITORING.md`. Тут лишається тільки те, що не має іншого дому.
@@ -173,7 +173,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 | Що | Де живий слід |
 |---|---|
 | Скорочення коментарів до абзацу документа | `scripts/comment-baseline.mjs`, стандарт — `docs/COMMENTS.md` |
-| Логіка оболонок без тестів (клієнти API, хуки, помічники сторінок) | прогалини показує `npm run test:coverage`; наступний домен — `web-admin-dev/src/shared/api/*`; хукам потрібен `*.dom.test.*` (див. `docs/QUALITY_GATE.md`) |
+| Логіка оболонок без тестів (клієнти API, хуки, помічники сторінок) | прогалини показує `npm run test:coverage`; наступний домен — `web-admin-dev/src/shared/api/*`; хукам потрібен `*.dom.test.*` (див. `docs/TEST_LAYERS.md`) |
 | Завантаження свого фото на платформі (`photo_url` уже є) | `docs/VISIBILITY.md`, «чого тут ще немає» |
 | Cloudflare Access на адмінці, окремі домени, прод | §1, «чого ще немає» |
 
