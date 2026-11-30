@@ -17,7 +17,7 @@
 | Частина документів перевищує власну м'яку межу, а «право на більше» має лише `AGENTS.md` | попередження `npm run check:docs` (перелік і числа друкує сам гейт) | 1 |
 | Виміряні числа вписані в тексти (`TEXT_AUDIT`, `CLOUDFLARE_AUDIT`, `D1_QUERY_COST`, `RESOURCE_PLAN`) | суперечить правилу «числа друкують гейти» з [`README.md`](./README.md) | 1 |
 | Той самий запит `SELECT user_id, inviter_id` живе двічі — у `platform-gate.ts` і `access.controller.ts` | дві копії правила допуску розійдуться тихо | 1 |
-| `tenant_members.role = 'owner'` пишеться й ніде не читається, а `listTenantsForUser` експортований без виклику | поле й функція без читача — борг за правилом із [`README.md`](./README.md); рішення — D42 у відкритих у [`DECISIONS.md`](./DECISIONS.md) | 2 |
+| `tenant_members.role = 'owner'` пишеться й ніде не читається, а `listTenantsForUser` експортований без виклику | поле й функція без читача — борг за правилом із [`README.md`](./README.md); рішення ухвалене — D42 у [`DECISIONS_TENANCY.md`](./DECISIONS_TENANCY.md); код ще не читає роль — борг реалізації | 2 |
 | Історію рішень нікуди прибирати: вона росте вічно, а список обрізаний на 300 рядків (фільтр «лише черга» вже є) | [`ENTRY_MODES.md`](./ENTRY_MODES.md) — «Історія рішень»; `access-requests-admin.controller.ts` | 1 |
 | Мертвий CSS: клас має правило, але не згадується в коді навіть підрядком | `npm run check:css` друкує перелік; цілі поверхні (старий Page Builder, каталог стилю, прев'ю Telegram) видалені, стилі лишились | 2 |
 | Cloudflare: дев'ять ресурсів без жодної згадки в коді й конфігах | `wrangler` + пошук імені в `*.ts`, `*.toml`, `*.mjs`, `*.json`; реєстр — [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | 4 |
