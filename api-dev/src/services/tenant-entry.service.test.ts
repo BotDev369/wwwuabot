@@ -68,6 +68,10 @@ const membershipInserts = (statements: Captured[]) =>
 const requestInserts = (statements: Captured[]) =>
   statements.filter((item) => /^INSERT INTO access_requests/.test(item.sql.trim()));
 
+/** Бот має знати проєкт людини (D28): інакше чат лишається в головному. */
+const tenantRemembers = (statements: Captured[]) =>
+  statements.filter((item) => /INTO users \(user_id, tenant_id/.test(item.sql));
+
 describe("режим open", () => {
   it("створює членство одразу", async () => {
     const { db, statements } = makeDb();
@@ -78,15 +82,17 @@ describe("режим open", () => {
     expect(membershipInserts(statements)).toHaveLength(1);
     expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
     expect(requestInserts(statements)).toHaveLength(0);
+    expect(tenantRemembers(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
   });
 
-  it("для наявного члена нічого не пише — і не чіпає роль", async () => {
+  it("наявний член: членство й роль не чіпає, але бот запам'ятовує проєкт", async () => {
     const { db, statements } = makeDb({ member: true });
 
     const outcome = await joinTenant(db, TENANT_ID, USER_ID, "open");
 
     expect(outcome).toEqual({ status: "member", created: false });
     expect(membershipInserts(statements)).toHaveLength(0);
+    expect(tenantRemembers(statements)).toHaveLength(1);
   });
 });
 
@@ -100,6 +106,8 @@ describe("режим request", () => {
     expect(membershipInserts(statements)).toHaveLength(0);
     expect(requestInserts(statements)).toHaveLength(1);
     expect(requestInserts(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
+    // Прохання — ще не членство: бот не мусить перекидати людину в проєкт.
+    expect(tenantRemembers(statements)).toHaveLength(0);
   });
 
   it("повторне прохання не плодить рядків", async () => {

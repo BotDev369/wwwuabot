@@ -11,6 +11,8 @@ import { pickTenant, tenantForUser } from "./tenant-context";
 
 const MAIN = { id: 1, key: "main", name: "Головний", status: "active" };
 const SHOP = { id: 2, key: "shop-a", name: "Магазин", status: "active" };
+const CLUB = { id: 3, key: "club", name: "Клуб", status: "active", join_mode: "open" };
+const TENANTS = [MAIN, SHOP, CLUB];
 
 interface State {
   stored: Map<number, number>;
@@ -30,10 +32,10 @@ function fakeEnv(state: State): { env: Env; writes: Array<{ sql: string; args: u
         first: async () => {
           if (/PRAGMA table_info/i.test(sql)) return null;
           if (/FROM tenants WHERE key/.test(sql)) {
-            return [MAIN, SHOP].find((tenant) => tenant.key === args[0]) ?? null;
+            return TENANTS.find((tenant) => tenant.key === args[0]) ?? null;
           }
           if (/FROM tenants WHERE id/.test(sql)) {
-            return [MAIN, SHOP].find((tenant) => tenant.id === args[0]) ?? null;
+            return TENANTS.find((tenant) => tenant.id === args[0]) ?? null;
           }
           if (/FROM tenant_members/.test(sql)) {
             const [tenantId, userId] = args as number[];
@@ -106,6 +108,24 @@ describe("pickTenant", () => {
 
     expect(picked?.ok).toBe(false);
     expect(picked && !picked.ok && picked.reason).toBe("forbidden");
+  });
+
+  it("відкритий проєкт пускає зразу й заводить членство в чаті", async () => {
+    const { env, writes } = fakeEnv(fresh());
+    const picked = await pickTenant(env, 43, "p_club");
+
+    expect(picked?.ok && picked.tenant.key).toBe("club");
+    const joined = writes.filter((write) => /INSERT OR IGNORE INTO tenant_members/.test(write.sql));
+    expect(joined).toHaveLength(1);
+    expect(joined[0].args).toEqual([CLUB.id, 43]);
+  });
+
+  it("⛔ проєкт за проханням у чаті не заводить членства", async () => {
+    const { env, writes } = fakeEnv(fresh());
+    const picked = await pickTenant(env, 43, "p_shop-a");
+
+    expect(picked && !picked.ok && picked.reason).toBe("forbidden");
+    expect(writes.filter((write) => /tenant_members/.test(write.sql))).toHaveLength(0);
   });
 
   it("⛔ невідомий ключ відрізняється від чужого", async () => {

@@ -17,7 +17,6 @@
 | Дев'ять документів перевищують власну м'яку межу, а «право на більше» має лише `AGENTS.md` | попередження `npm run check:docs` (перелік друкує сам гейт) | 1 |
 | Виміряні числа вписані в тексти (`TEXT_AUDIT`, `CLOUDFLARE_AUDIT`, `D1_QUERY_COST`, `RESOURCE_PLAN`) | суперечить правилу «числа друкують гейти» з [`README.md`](./README.md) | 1 |
 | Той самий запит `SELECT user_id, inviter_id` живе двічі — у `platform-gate.ts` і `access.controller.ts` | дві копії правила допуску розійдуться тихо | 1 |
-| Вхід у бот для проєкту в режимі `open`: `pickTenant` віддає `forbidden` не-членові незалежно від режиму, а `users.tenant_id` не оновлюється після вступу на платформі | `bot-dev/src/shared/tenant-context.ts` — режим не читається, `rememberTenant` кличе лише бот; [`ENTRY_MODES.md`](./ENTRY_MODES.md) — «чого тут ще немає» | 2 |
 | `tenant_members.role = 'owner'` пишеться й ніде не читається, а `listTenantsForUser` експортований без виклику | поле й функція без читача — борг за правилом із [`README.md`](./README.md); рішення — D42 у відкритих у [`DECISIONS.md`](./DECISIONS.md) | 2 |
 | Мертвий CSS: клас має правило, але не згадується в коді навіть підрядком | `npm run check:css` друкує перелік; цілі поверхні (старий Page Builder, каталог стилю, прев'ю Telegram) видалені, стилі лишились | 2 |
 | Cloudflare: дев'ять ресурсів без жодної згадки в коді й конфігах | `wrangler` + пошук імені в `*.ts`, `*.toml`, `*.mjs`, `*.json`; реєстр — [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | 4 |

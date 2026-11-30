@@ -7,13 +7,19 @@
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import {
+  addTenantMember,
   ensureDefaultTenant,
   isTenantMember,
   readTenantById,
   readTenantByKey,
+  rememberTenantForUser,
   type TenantRow,
 } from "@wwwuabot/shared/database/tenants";
-import { DEFAULT_TENANT_KEY, tenantKeyFromStartParam } from "@wwwuabot/shared/tenants";
+import {
+  DEFAULT_TENANT_KEY,
+  tenantJoinMode,
+  tenantKeyFromStartParam,
+} from "@wwwuabot/shared/tenants";
 import type { Env } from "./types/env";
 
 /** Проєкт, у якому людина зараз працює. */
@@ -67,13 +73,7 @@ export async function tenantForUser(env: Env, userId: number): Promise<BotTenant
  * є створенням рядка. `UPDATE` без рядка тихо втратив би вибір.
  */
 export async function rememberTenant(env: Env, userId: number, tenantId: number): Promise<void> {
-  await ensureTables(env.DB, ["users"]);
-  await env.DB.prepare(
-    `INSERT INTO users (user_id, tenant_id, created_at) VALUES (?, ?, datetime('now'))
-     ON CONFLICT(user_id) DO UPDATE SET tenant_id = excluded.tenant_id`,
-  )
-    .bind(userId, tenantId)
-    .run();
+  await rememberTenantForUser(env.DB, userId, tenantId);
 }
 
 /** Власник платформи входить у будь-який проєкт: панель і бот — його. */
@@ -85,6 +85,10 @@ export function isPlatformOwner(env: Env, userId: number): boolean {
 /**
  * Проєкт із payload'а `/start`; `null` — це не ключ (payload бота: `inv-…`,
  * `mydate_…`, сторінка), і вибір не змінюється.
+ *
+ * Відкритий проєкт (`open`) пускає зразу: вступ — та сама дія, що й кнопка на
+ * платформі, тож «два входи — одне правило» лишається правдою (D41). Закритий
+ * (`request`) віддає `forbidden`: прохання — не справа deep link'а.
  */
 export async function pickTenant(
   env: Env,
@@ -98,8 +102,12 @@ export async function pickTenant(
 
   const tenant = await readTenantByKey(env.DB, key);
   if (!tenant || tenant.status !== "active") return { ok: false, reason: "unknown" };
-  if (!isPlatformOwner(env, userId) && !(await isTenantMember(env.DB, tenant.id, userId))) {
-    return { ok: false, reason: "forbidden" };
+  if (isPlatformOwner(env, userId) || (await isTenantMember(env.DB, tenant.id, userId))) {
+    return { ok: true, tenant: brief(tenant) };
   }
-  return { ok: true, tenant: brief(tenant) };
+  if (tenantJoinMode(tenant.join_mode) === "open") {
+    await addTenantMember(env.DB, tenant.id, userId);
+    return { ok: true, tenant: brief(tenant) };
+  }
+  return { ok: false, reason: "forbidden" };
 }

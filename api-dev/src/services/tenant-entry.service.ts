@@ -5,7 +5,11 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
-import { readTenantById } from "@wwwuabot/shared/database/tenants";
+import {
+  addTenantMember,
+  readTenantById,
+  rememberTenantForUser,
+} from "@wwwuabot/shared/database/tenants";
 import type { TenantJoinMode } from "@wwwuabot/shared/tenants";
 
 /** Чим закінчився вступ: членство вже є або прохання лягло. */
@@ -20,6 +24,8 @@ export interface JoinOutcome {
  *
  * Членство читається першим — інакше власник проєкту дістав би «прохання» — і
  * повторне прохання не плодить рядків: ключ пари `(user_id, tenant_id)`.
+ * Ставши членом, людина з'являється в проєкті й у боті (D28): без цього Mini
+ * App показувала б проєкт, а чат — головний.
  */
 export async function joinTenant(
   db: D1Database,
@@ -33,16 +39,15 @@ export async function joinTenant(
     .prepare("SELECT 1 AS present FROM tenant_members WHERE tenant_id = ? AND user_id = ?")
     .bind(tenantId, userId)
     .first<{ present: number }>();
-  if (membership) return { status: "member", created: false };
+  if (membership) {
+    await rememberTenantForUser(db, userId, tenantId);
+    return { status: "member", created: false };
+  }
 
   if (mode === "open") {
-    const inserted = await db
-      .prepare(
-        "INSERT OR IGNORE INTO tenant_members (tenant_id, user_id, role) VALUES (?, ?, 'member')",
-      )
-      .bind(tenantId, userId)
-      .run();
-    return { status: "member", created: (inserted.meta?.changes ?? 0) > 0 };
+    const created = await addTenantMember(db, tenantId, userId);
+    await rememberTenantForUser(db, userId, tenantId);
+    return { status: "member", created };
   }
 
   const pending = await db
@@ -83,12 +88,7 @@ export async function approveJoinRequest(db: D1Database, id: number): Promise<Ap
   if (!tenant || tenant.status !== "active") return { ok: false, reason: "tenant_inactive" };
 
   const userId = Number(row.user_id);
-  await db
-    .prepare(
-      "INSERT OR IGNORE INTO tenant_members (tenant_id, user_id, role) VALUES (?, ?, 'member')",
-    )
-    .bind(tenant.id, userId)
-    .run();
+  await addTenantMember(db, tenant.id, userId);
   await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
   return { ok: true, tenantId: tenant.id, userId };

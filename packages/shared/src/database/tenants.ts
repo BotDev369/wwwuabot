@@ -87,3 +87,46 @@ export async function isTenantMember(
     .first<{ present: number }>();
   return Boolean(row);
 }
+
+/**
+ * Додати членство, не чіпаючи наявне: повторний вступ того самого рядка нічого
+ * не робить і не змінює роль.
+ *
+ * Роль тут — літерал `'member'`, а не параметр: власника заводить лише
+ * заведення проєкту, тож вступ не може стати шляхом до чужої ролі.
+ */
+export async function addTenantMember(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+): Promise<boolean> {
+  const result = await db
+    .prepare(
+      "INSERT OR IGNORE INTO tenant_members (tenant_id, user_id, role) VALUES (?, ?, 'member')",
+    )
+    .bind(tenantId, userId)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}
+
+/**
+ * Запам'ятати проєкт людини в боті (D28).
+ *
+ * `INSERT … ON CONFLICT`, а не `UPDATE`: рядка `users` може ще не бути, і тоді
+ * простий `UPDATE` тихо втратив би вибір. Цією самою дією людина, яка вступила
+ * на платформі, з'являється в проєкті й у чаті, а не лише в Mini App.
+ */
+export async function rememberTenantForUser(
+  db: D1Database,
+  userId: number,
+  tenantId: number,
+): Promise<void> {
+  await ensureTables(db, ["users"]);
+  await db
+    .prepare(
+      `INSERT INTO users (user_id, tenant_id, created_at) VALUES (?, ?, datetime('now'))
+       ON CONFLICT(user_id) DO UPDATE SET tenant_id = excluded.tenant_id`,
+    )
+    .bind(userId, tenantId)
+    .run();
+}
