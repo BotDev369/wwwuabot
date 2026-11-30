@@ -25,7 +25,7 @@ import {
   sanitizeAccessRequestText,
   type AccessRequestItem,
 } from "@wwwuabot/shared/access-requests";
-import { approveJoinRequest } from "../services/tenant-entry.service";
+import { approveJoinRequest, rejectJoinRequest } from "../services/tenant-entry.service";
 import { apiLog } from "../shared/logger";
 
 /**
@@ -220,6 +220,31 @@ async function approveItem(request: Request, db: D1Database): Promise<Response> 
   return json({ ok: false, error: "not_a_project_request" }, 400);
 }
 
+/**
+ * Відмова: прибрати прохання й сказати людині в чаті.
+ *
+ * Лише переклад результату сервісу в код відповіді. Прохання про продукт так
+ * не відхиляється — у нього немає проєкту, тож і відмови немає, лише видалення.
+ */
+async function rejectItem(request: Request, env: Env): Promise<Response> {
+  const body = await readRequestBody(request);
+  const id = requestId(body, new URL(request.url).searchParams);
+  if (id === null) return json({ ok: false, error: "Missing id" }, 400);
+
+  const result = await rejectJoinRequest(env, id);
+  if (result.ok) {
+    return json({
+      ok: true,
+      id,
+      tenant_id: result.tenantId,
+      user_id: result.userId,
+      notified: result.notified,
+    });
+  }
+  if (result.reason === "not_found") return json({ ok: false, error: "Not found" }, 404);
+  return json({ ok: false, error: "not_a_project_request" }, 400);
+}
+
 /** Спільна обгортка: `ensureTables` і єдиний шлях помилки в лог. */
 async function handle(action: (db: D1Database) => Promise<Response>, env: Env): Promise<Response> {
   try {
@@ -252,6 +277,11 @@ export function handleAccessRequestUpdate(request: Request, env: Env): Promise<R
 /** `POST /api/admin/access-requests/approve` — додати людину в проєкт прохання. */
 export function handleAccessRequestApprove(request: Request, env: Env): Promise<Response> {
   return handle((db) => approveItem(request, db), env);
+}
+
+/** `POST /api/admin/access-requests/reject` — відмовити й повідомити людину. */
+export function handleAccessRequestReject(request: Request, env: Env): Promise<Response> {
+  return handle(() => rejectItem(request, env), env);
 }
 
 /** `DELETE /api/admin/access-requests?id=…` — прибрати повідомлення. */

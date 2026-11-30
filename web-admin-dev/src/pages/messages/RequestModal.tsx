@@ -32,7 +32,7 @@ interface RequestModalProps {
 
 export function RequestModal({ item, onClose }: RequestModalProps) {
   const dialog = useDialog();
-  const { update, remove, approve } = useAccessRequests();
+  const { update, remove, approve, reject } = useAccessRequests();
   const [text, setText] = useState(item.text);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +77,25 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
     setError(null);
     try {
       await approve(item.id);
+      onClose();
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  // Відмова — не те саме, що видалення: людина дізнається про рішення в чаті,
+  // тому питаємо окремо й кажемо, що лист піде.
+  async function handleReject(): Promise<void> {
+    const ok = await dialog.confirm(labels.rejectConfirm, {
+      tone: "danger",
+      confirmText: labels.reject,
+    });
+    if (!ok) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await reject(item.id);
       onClose();
     } catch (e: unknown) {
       setError((e as Error).message);
@@ -142,6 +161,15 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
               disabled={busy}
             >
               {busy ? labels.approving : labels.approve}
+            </button>
+          ) : null}
+          {item.tenant_id ? (
+            <button
+              className="wb-btn wb-btn-secondary"
+              onClick={() => void handleReject()}
+              disabled={busy}
+            >
+              {labels.reject}
             </button>
           ) : null}
           <button

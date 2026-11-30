@@ -90,6 +90,7 @@
 | `POST` | `/api/admin/access-requests` | `handleAccessRequestCreate` |
 | `DELETE` | `/api/admin/access-requests` | `handleAccessRequestDelete` |
 | `POST` | `/api/admin/access-requests/approve` | `handleAccessRequestApprove` |
+| `POST` | `/api/admin/access-requests/reject` | `handleAccessRequestReject` |
 | `POST` | `/api/admin/access-requests/update` | `handleAccessRequestUpdate` |
 | `GET` | `/api/admin/bot-scenarios` | `handleBotScenariosList` |
 | `POST` | `/api/admin/bot-scenarios/create` | `handleBotScenarioCreate` |
@@ -150,4 +151,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **121**.
+Усього шляхів: **122**.

@@ -10,6 +10,7 @@ import type { Env } from "../shared/types";
 import {
   handleAccessRequestApprove,
   handleAccessRequestDelete,
+  handleAccessRequestReject,
 } from "./access-requests-admin.controller";
 
 const TENANT_ID = 7;
@@ -136,6 +137,35 @@ describe("підтвердження прохання", () => {
 
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ ok: false, error: "tenant_inactive" });
+    expect(membershipInserts(statements)).toHaveLength(0);
+  });
+
+  it("відмова: прибирає прохання й повідомляє (без токена — `notified: false`)", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleAccessRequestReject(approve({ id: 3 }), env);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      id: 3,
+      tenant_id: TENANT_ID,
+      user_id: USER_ID,
+      notified: false,
+    });
+    expect(
+      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
+    ).toHaveLength(1);
+    expect(membershipInserts(statements)).toHaveLength(0);
+  });
+
+  it("відмова на прохання про продукт — 400, без повідомлення й без членства", async () => {
+    const { env, statements } = makeDb({ requestRow: { user_id: USER_ID, tenant_id: null } });
+
+    const response = await handleAccessRequestReject(approve({ id: 3 }), env);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ ok: false, error: "not_a_project_request" });
     expect(membershipInserts(statements)).toHaveLength(0);
   });
 

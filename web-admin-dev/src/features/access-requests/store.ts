@@ -18,6 +18,7 @@ import {
   updateAccessRequest,
   deleteAccessRequest,
   approveAccessRequest,
+  rejectAccessRequest,
 } from "../../shared/api/access-requests.api";
 import { readListMemory, writeListMemory } from "../../shared/storage/list-memory";
 
@@ -35,6 +36,7 @@ interface AccessRequestsStore {
   update: (id: number, text: string) => Promise<void>;
   remove: (id: number) => Promise<void>;
   approve: (id: number) => Promise<void>;
+  reject: (id: number) => Promise<void>;
 }
 
 export const useAccessRequests = create<AccessRequestsStore>((set) => ({
@@ -76,6 +78,13 @@ export const useAccessRequests = create<AccessRequestsStore>((set) => ({
   // членом, тож читаємо список знову, а не вгадуємо рядок.
   approve: async (id) => {
     await approveAccessRequest(id);
+    await useAccessRequests.getState().load();
+  },
+
+  // Відмова теж прибирає рядок (людина отримує лист у чат), тож список
+  // перечитуємо — сервер міг відмовити в самому рядку, і вгадувати не варто.
+  reject: async (id) => {
+    await rejectAccessRequest(id);
     await useAccessRequests.getState().load();
   },
 }));

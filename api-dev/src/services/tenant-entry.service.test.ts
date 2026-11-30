@@ -5,8 +5,9 @@
  * @module api-dev/src/services/tenant-entry.service.test
  */
 
-import { describe, expect, it } from "vitest";
-import { approveJoinRequest, joinTenant } from "./tenant-entry.service";
+import { describe, expect, it, vi } from "vitest";
+import type { Env } from "../shared/types";
+import { approveJoinRequest, joinTenant, rejectJoinRequest } from "./tenant-entry.service";
 
 const TENANT_ID = 7;
 const USER_ID = 555;
@@ -20,7 +21,7 @@ interface Fixture {
   member?: boolean;
   existingRequest?: boolean;
   requestRow?: { user_id: number; tenant_id: number | null } | null;
-  tenantRow?: { id: number; status: string } | null;
+  tenantRow?: { id: number; status: string; name?: string } | null;
 }
 
 function makeDb(overrides: Fixture = {}) {
@@ -28,7 +29,7 @@ function makeDb(overrides: Fixture = {}) {
     member: false,
     existingRequest: false,
     requestRow: { user_id: USER_ID, tenant_id: TENANT_ID },
-    tenantRow: { id: TENANT_ID, status: "active" },
+    tenantRow: { id: TENANT_ID, status: "active", name: "Комора" },
     ...overrides,
   };
   const statements: Captured[] = [];
@@ -166,5 +167,65 @@ describe("підтвердження прохання", () => {
 
     expect(outcome).toEqual({ ok: false, reason: "tenant_inactive" });
     expect(membershipInserts(statements)).toHaveLength(0);
+  });
+});
+
+/** Telegram у тесті: без мережі, але з видимим тілом запиту. */
+function stubTelegram(ok = true) {
+  const calls: { url: string; body: Record<string, unknown> }[] = [];
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    calls.push({ url, body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown> });
+    return new Response(
+      JSON.stringify(ok ? { ok: true, result: { message_id: 9 } } : { ok: false }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return calls;
+}
+
+describe("відмова прохання", () => {
+  it("прибирає прохання й пише людині в чат назву проєкту", async () => {
+    const { db, statements } = makeDb();
+    const calls = stubTelegram();
+
+    const outcome = await rejectJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(outcome).toEqual({ ok: true, tenantId: TENANT_ID, userId: USER_ID, notified: true });
+    expect(
+      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
+    ).toHaveLength(1);
+    // Відмова — не членство: ні рядка в `tenant_members`, ні проєкту в боті.
+    expect(membershipInserts(statements)).toHaveLength(0);
+    expect(tenantRemembers(statements)).toHaveLength(0);
+    expect(calls[0].url).toContain("/sendMessage");
+    expect(calls[0].body.chat_id).toBe(USER_ID);
+    expect(String(calls[0].body.text)).toContain("Комора");
+  });
+
+  it("збій Telegram не скасовує відмову — лише `notified: false`", async () => {
+    const { db } = makeDb();
+    stubTelegram(false);
+
+    const outcome = await rejectJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(outcome).toMatchObject({ ok: true, notified: false });
+  });
+
+  it("прохання про продукт і неіснуюче не відхиляються", async () => {
+    const product = makeDb({ requestRow: { user_id: USER_ID, tenant_id: null } });
+    const missing = makeDb({ requestRow: null });
+
+    expect(await rejectJoinRequest({ DB: product.db } as unknown as Env, 3)).toEqual({
+      ok: false,
+      reason: "not_a_project_request",
+    });
+    expect(await rejectJoinRequest({ DB: missing.db } as unknown as Env, 9)).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
   });
 });

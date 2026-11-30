@@ -11,7 +11,11 @@ import {
   readTenantById,
   rememberTenantForUser,
 } from "@wwwuabot/shared/database/tenants";
+import { accessRequestRejectedText } from "@wwwuabot/shared/access-requests";
 import type { TenantJoinMode } from "@wwwuabot/shared/tenants";
+import type { Env } from "../shared/types";
+import { apiLog } from "../shared/logger";
+import { UsersService } from "./users.service";
 
 /** Чим закінчився вступ: членство вже є або прохання лягло. */
 export interface JoinOutcome {
@@ -89,4 +93,42 @@ export async function approveJoinRequest(db: D1Database, id: number): Promise<Ap
   await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
   return { ok: true, tenantId: tenant.id, userId };
+}
+
+/** Чим закінчилася відмова: прохання прибрано, людину повідомлено чи ні. */
+export type RejectOutcome =
+  | { ok: true; tenantId: number; userId: number; notified: boolean }
+  | { ok: false; reason: "not_found" | "not_a_project_request" };
+
+/**
+ * Відхилити прохання: прибрати рядок і **сказати людині** в чаті.
+ *
+ * Мовчазне видалення лишало людину перед кнопкою, яка більше не працює, — тож
+ * відмова без листа це зникнення. Лист іде наявним `sendUserMessage` (він же
+ * пише в переписку). Збій Telegram не скасовує відмову: `notified: false`.
+ */
+export async function rejectJoinRequest(env: Env, id: number): Promise<RejectOutcome> {
+  await ensureTables(env.DB, ["access_requests"]);
+
+  const row = await env.DB.prepare("SELECT user_id, tenant_id FROM access_requests WHERE id = ?")
+    .bind(id)
+    .first<{ user_id: number; tenant_id: number | null }>();
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.tenant_id === null) return { ok: false, reason: "not_a_project_request" };
+
+  const tenant = await readTenantById(env.DB, Number(row.tenant_id));
+  const userId = Number(row.user_id);
+  await env.DB.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
+
+  let notified = false;
+  if (tenant) {
+    try {
+      await new UsersService(env).sendUserMessage(userId, accessRequestRejectedText(tenant.name));
+      notified = true;
+    } catch (error: unknown) {
+      apiLog.error("reject notify failed", error);
+    }
+  }
+
+  return { ok: true, tenantId: Number(row.tenant_id), userId, notified };
 }

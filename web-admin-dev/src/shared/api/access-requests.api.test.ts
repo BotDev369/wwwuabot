@@ -15,6 +15,7 @@ const {
   updateAccessRequest,
   deleteAccessRequest,
   approveAccessRequest,
+  rejectAccessRequest,
 } = await import("./access-requests.api");
 
 beforeEach(() => {
@@ -67,5 +68,14 @@ describe("підтвердження прохання", () => {
     mocks.request.mockRejectedValue(new Error("HTTP 409"));
 
     await expect(approveAccessRequest(7)).rejects.toThrow("HTTP 409");
+  });
+
+  it("відмова — свій шлях із самим id, не видалення", async () => {
+    await rejectAccessRequest(7);
+
+    expect(mocks.request).toHaveBeenCalledWith("/api/admin/access-requests/reject", {
+      method: "POST",
+      body: JSON.stringify({ id: 7 }),
+    });
   });
 });

@@ -46,6 +46,14 @@ export async function approveAccessRequest(id: number): Promise<void> {
   });
 }
 
+/** Відхилити прохання про вступ: сервер прибирає рядок і пише людині в чат. */
+export async function rejectAccessRequest(id: number): Promise<void> {
+  await apiFetch("/api/admin/access-requests/reject", {
+    method: "POST",
+    body: JSON.stringify({ id }),
+  });
+}
+
 /** Прибрати звернення. */
 export async function deleteAccessRequest(id: number): Promise<void> {
   await apiFetch(`/api/admin/access-requests?id=${id}`, { method: "DELETE" });
