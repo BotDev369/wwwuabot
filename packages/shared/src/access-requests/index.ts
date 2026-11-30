@@ -30,6 +30,11 @@ export function accessRequestRejectedText(tenantName: string): string {
   return `Прохання вступити в проєкт «${tenantName}» відхилено. Можна попросити ще раз пізніше.`;
 }
 
+/** Слова згоди — та сама пара до відмови: людина чує і «так», і «ні». */
+export function accessRequestApprovedText(tenantName: string): string {
+  return `Вас прийнято в проєкт «${tenantName}». Натисніть кнопку ще раз або відкрийте /start.`;
+}
+
 /**
  * Текст повідомлення з тіла запиту: лише рядок, обрізаний по межі.
  *

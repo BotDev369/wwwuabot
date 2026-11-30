@@ -205,14 +205,20 @@ async function deleteItem(request: Request, db: D1Database): Promise<Response> {
  * Підтвердження прохання: `tenant_members` у тому проєкті, у який просилися.
  * Окремо від правки тексту — це право входити, а не слова людини.
  */
-async function approveItem(request: Request, db: D1Database): Promise<Response> {
+async function approveItem(request: Request, env: Env): Promise<Response> {
   const body = await readRequestBody(request);
   const id = requestId(body, new URL(request.url).searchParams);
   if (id === null) return json({ ok: false, error: "Missing id" }, 400);
 
-  const result = await approveJoinRequest(db, id);
+  const result = await approveJoinRequest(env, id);
   if (result.ok) {
-    return json({ ok: true, id, tenant_id: result.tenantId, user_id: result.userId });
+    return json({
+      ok: true,
+      id,
+      tenant_id: result.tenantId,
+      user_id: result.userId,
+      notified: result.notified,
+    });
   }
   if (result.reason === "not_found") return json({ ok: false, error: "Not found" }, 404);
   if (result.reason === "tenant_inactive")
@@ -276,7 +282,7 @@ export function handleAccessRequestUpdate(request: Request, env: Env): Promise<R
 
 /** `POST /api/admin/access-requests/approve` — додати людину в проєкт прохання. */
 export function handleAccessRequestApprove(request: Request, env: Env): Promise<Response> {
-  return handle((db) => approveItem(request, db), env);
+  return handle(() => approveItem(request, env), env);
 }
 
 /** `POST /api/admin/access-requests/reject` — відмовити й повідомити людину. */

@@ -131,13 +131,17 @@ describe("режим request", () => {
 });
 
 describe("підтвердження прохання", () => {
-  it("членство — у проєкті прохання, і прохання зникає", async () => {
+  it("членство — у проєкті прохання, і прохання зникає рівно раз", async () => {
     const { db, statements } = makeDb();
+    stubTelegram();
 
-    const outcome = await approveJoinRequest(db, 3);
+    const outcome = await approveJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
 
-    expect(outcome).toEqual({ ok: true, tenantId: TENANT_ID, userId: USER_ID });
+    // Лист перевіряють окремі тести: тут — рівно один захід кожного ефекту.
+    expect(outcome).toMatchObject({ ok: true, tenantId: TENANT_ID, userId: USER_ID });
+    expect(membershipInserts(statements)).toHaveLength(1);
     expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
+    expect(tenantRemembers(statements)).toHaveLength(1);
     const deleted = statements.filter((item) =>
       /^DELETE FROM access_requests/.test(item.sql.trim()),
     );
@@ -145,10 +149,35 @@ describe("підтвердження прохання", () => {
     expect(deleted[0].binds).toEqual([3]);
   });
 
+  it("пише людині в чат назву проєкту", async () => {
+    const { db } = makeDb();
+    const calls = stubTelegram();
+
+    await approveJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(calls[0].url).toContain("/sendMessage");
+    expect(calls[0].body.chat_id).toBe(USER_ID);
+    expect(String(calls[0].body.text)).toContain("Комора");
+  });
+
+  it("збій Telegram не скасовує доступ — лише `notified: false`", async () => {
+    const { db, statements } = makeDb();
+    stubTelegram(false);
+
+    const outcome = await approveJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(outcome).toMatchObject({ ok: true, notified: false });
+    // Доступ видано до листа: і членство, і прибирання прохання — на місці.
+    expect(membershipInserts(statements)).toHaveLength(1);
+    expect(
+      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
+    ).toHaveLength(1);
+  });
+
   it("прохання про продукт не дає членства", async () => {
     const { db, statements } = makeDb({ requestRow: { user_id: USER_ID, tenant_id: null } });
 
-    const outcome = await approveJoinRequest(db, 3);
+    const outcome = await approveJoinRequest({ DB: db } as unknown as Env, 3);
 
     expect(outcome).toEqual({ ok: false, reason: "not_a_project_request" });
     expect(membershipInserts(statements)).toHaveLength(0);
@@ -157,13 +186,16 @@ describe("підтвердження прохання", () => {
   it("неіснуюче прохання — відмова, а не виняток", async () => {
     const { db } = makeDb({ requestRow: null });
 
-    expect(await approveJoinRequest(db, 99)).toEqual({ ok: false, reason: "not_found" });
+    expect(await approveJoinRequest({ DB: db } as unknown as Env, 99)).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
   });
 
   it("вимкнений проєкт не приймає членів", async () => {
     const { db, statements } = makeDb({ tenantRow: { id: TENANT_ID, status: "archived" } });
 
-    const outcome = await approveJoinRequest(db, 3);
+    const outcome = await approveJoinRequest({ DB: db } as unknown as Env, 3);
 
     expect(outcome).toEqual({ ok: false, reason: "tenant_inactive" });
     expect(membershipInserts(statements)).toHaveLength(0);

@@ -5,7 +5,7 @@
  * @module api-dev/src/controllers/access-requests-approve.test
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Env } from "../shared/types";
 import {
   handleAccessRequestApprove,
@@ -23,13 +23,13 @@ interface Captured {
 
 interface Fixture {
   requestRow?: { user_id: number; tenant_id: number | null } | null;
-  tenantRow?: { id: number; status: string } | null;
+  tenantRow?: { id: number; status: string; name?: string } | null;
 }
 
 function makeDb(overrides: Fixture = {}) {
   const fixture: Fixture = {
     requestRow: { user_id: USER_ID, tenant_id: TENANT_ID },
-    tenantRow: { id: TENANT_ID, status: "active" },
+    tenantRow: { id: TENANT_ID, status: "active", name: "Комора" },
     ...overrides,
   };
   const statements: Captured[] = [];
@@ -59,6 +59,26 @@ function makeDb(overrides: Fixture = {}) {
   return { env: { DB: db } as unknown as Env, statements };
 }
 
+/** Telegram без мережі: бачимо лист і повертаємо вигаданий успіх/збій. */
+function stubTelegram(ok = true): { chatId: unknown; text: string }[] {
+  const sent: { chatId: unknown; text: string }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { chat_id?: unknown; text?: string };
+      sent.push({ chatId: body.chat_id, text: String(body.text ?? "") });
+      return new Response(
+        JSON.stringify(ok ? { ok: true, result: { message_id: 9 } } : { ok: false }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+    }),
+  );
+  return sent;
+}
+
 function approve(body: unknown): Request {
   return new Request("https://api.example.com/api/admin/access-requests/approve", {
     method: "POST",
@@ -81,11 +101,13 @@ describe("підтвердження прохання", () => {
     const response = await handleAccessRequestApprove(approve({ id: 3 }), env);
 
     expect(response.status).toBe(200);
+    // Без бот-токена в оточенні лист не йде, але доступ виданий.
     expect(await response.json()).toEqual({
       ok: true,
       id: 3,
       tenant_id: TENANT_ID,
       user_id: USER_ID,
+      notified: false,
     });
     expect(membershipInserts(statements)).toHaveLength(1);
     expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
@@ -138,6 +160,29 @@ describe("підтвердження прохання", () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({ ok: false, error: "tenant_inactive" });
     expect(membershipInserts(statements)).toHaveLength(0);
+  });
+
+  it("схвалене прохання пише людині в чат назву проєкту й каже `notified: true`", async () => {
+    const { env, statements } = makeDb();
+    const sent = stubTelegram();
+
+    const response = await handleAccessRequestApprove(approve({ id: 3 }), {
+      ...env,
+      BOT_TOKEN: "test",
+    } as Env);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      id: 3,
+      tenant_id: TENANT_ID,
+      user_id: USER_ID,
+      notified: true,
+    });
+    expect(sent).toHaveLength(1);
+    expect(sent[0].chatId).toBe(USER_ID);
+    expect(sent[0].text).toContain("Комора");
+    expect(membershipInserts(statements)).toHaveLength(1);
   });
 
   it("відмова: прибирає прохання й повідомляє (без токена — `notified: false`)", async () => {

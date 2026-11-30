@@ -11,7 +11,10 @@ import {
   readTenantById,
   rememberTenantForUser,
 } from "@wwwuabot/shared/database/tenants";
-import { accessRequestRejectedText } from "@wwwuabot/shared/access-requests";
+import {
+  accessRequestApprovedText,
+  accessRequestRejectedText,
+} from "@wwwuabot/shared/access-requests";
 import type { TenantJoinMode } from "@wwwuabot/shared/tenants";
 import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
@@ -61,18 +64,20 @@ export async function joinTenant(
   return { status: "requested", created: requested.created };
 }
 
-/** Чим закінчилося підтвердження прохання. */
+/** Чим закінчилося підтвердження: доступ надано, людину повідомлено чи ні. */
 export type ApproveOutcome =
-  | { ok: true; tenantId: number; userId: number }
+  | { ok: true; tenantId: number; userId: number; notified: boolean }
   | { ok: false; reason: "not_found" | "not_a_project_request" | "tenant_inactive" };
 
 /**
- * Підтвердити прохання: членство в тому проєкті, у який просилися.
+ * Підтвердити прохання: членство в тому проєкті, у який просилися, і лист.
  *
- * Прохання про продукт (`tenant_id` порожній) так не підтверджується — там
- * членства немає. Виконане прохання зникає зі списку: це робота, а не архів.
+ * Прохання про продукт (`tenant_id` порожній) не підтверджується — членства
+ * там немає. Доступ (членство, проєкт у боті, прибирання прохання) видається до
+ * Telegram і рівно раз, тож збій листа дає лише `notified: false`, як у відмови.
  */
-export async function approveJoinRequest(db: D1Database, id: number): Promise<ApproveOutcome> {
+export async function approveJoinRequest(env: Env, id: number): Promise<ApproveOutcome> {
+  const db = env.DB;
   await ensureTables(db, ["access_requests", "tenant_members"]);
 
   const row = await db
@@ -92,7 +97,15 @@ export async function approveJoinRequest(db: D1Database, id: number): Promise<Ap
   await rememberTenantForUser(db, userId, tenant.id);
   await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
-  return { ok: true, tenantId: tenant.id, userId };
+  let notified = false;
+  try {
+    await new UsersService(env).sendUserMessage(userId, accessRequestApprovedText(tenant.name));
+    notified = true;
+  } catch (error: unknown) {
+    apiLog.error("approve notify failed", error);
+  }
+
+  return { ok: true, tenantId: tenant.id, userId, notified };
 }
 
 /** Чим закінчилася відмова: прохання прибрано, людину повідомлено чи ні. */
