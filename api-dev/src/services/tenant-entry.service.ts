@@ -1,0 +1,95 @@
+/**
+ * Вступ у проєкт: два режими — одне місце рішення (`docs/ENTRY_MODES.md`).
+ *
+ * @module api-dev/src/services/tenant-entry.service
+ */
+
+import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { readTenantById } from "@wwwuabot/shared/database/tenants";
+import type { TenantJoinMode } from "@wwwuabot/shared/tenants";
+
+/** Чим закінчився вступ: членство вже є або прохання лягло. */
+export interface JoinOutcome {
+  status: "member" | "requested";
+  /** `false` — стан уже був такий: повторна дія нічого не змінила. */
+  created: boolean;
+}
+
+/**
+ * Впустити людину за режимом проєкту.
+ *
+ * Членство читається першим — інакше власник проєкту дістав би «прохання» — і
+ * повторне прохання не плодить рядків: ключ пари `(user_id, tenant_id)`.
+ */
+export async function joinTenant(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+  mode: TenantJoinMode,
+): Promise<JoinOutcome> {
+  await ensureTables(db, ["tenant_members", "access_requests"]);
+
+  const membership = await db
+    .prepare("SELECT 1 AS present FROM tenant_members WHERE tenant_id = ? AND user_id = ?")
+    .bind(tenantId, userId)
+    .first<{ present: number }>();
+  if (membership) return { status: "member", created: false };
+
+  if (mode === "open") {
+    const inserted = await db
+      .prepare(
+        "INSERT OR IGNORE INTO tenant_members (tenant_id, user_id, role) VALUES (?, ?, 'member')",
+      )
+      .bind(tenantId, userId)
+      .run();
+    return { status: "member", created: (inserted.meta?.changes ?? 0) > 0 };
+  }
+
+  const pending = await db
+    .prepare("SELECT id FROM access_requests WHERE user_id = ? AND tenant_id = ? LIMIT 1")
+    .bind(userId, tenantId)
+    .first<{ id: number }>();
+  if (pending) return { status: "requested", created: false };
+
+  await db
+    .prepare("INSERT INTO access_requests (user_id, text, tenant_id) VALUES (?, '', ?)")
+    .bind(userId, tenantId)
+    .run();
+  return { status: "requested", created: true };
+}
+
+/** Чим закінчилося підтвердження прохання. */
+export type ApproveOutcome =
+  | { ok: true; tenantId: number; userId: number }
+  | { ok: false; reason: "not_found" | "not_a_project_request" | "tenant_inactive" };
+
+/**
+ * Підтвердити прохання: членство в тому проєкті, у який просилися.
+ *
+ * Прохання про продукт (`tenant_id` порожній) так не підтверджується — там
+ * членства немає. Виконане прохання зникає зі списку: це робота, а не архів.
+ */
+export async function approveJoinRequest(db: D1Database, id: number): Promise<ApproveOutcome> {
+  await ensureTables(db, ["access_requests", "tenant_members"]);
+
+  const row = await db
+    .prepare("SELECT user_id, tenant_id FROM access_requests WHERE id = ?")
+    .bind(id)
+    .first<{ user_id: number; tenant_id: number | null }>();
+  if (!row) return { ok: false, reason: "not_found" };
+  if (row.tenant_id === null) return { ok: false, reason: "not_a_project_request" };
+
+  const tenant = await readTenantById(db, Number(row.tenant_id));
+  if (!tenant || tenant.status !== "active") return { ok: false, reason: "tenant_inactive" };
+
+  const userId = Number(row.user_id);
+  await db
+    .prepare(
+      "INSERT OR IGNORE INTO tenant_members (tenant_id, user_id, role) VALUES (?, ?, 'member')",
+    )
+    .bind(tenant.id, userId)
+    .run();
+  await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
+
+  return { ok: true, tenantId: tenant.id, userId };
+}

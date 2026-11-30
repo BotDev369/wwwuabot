@@ -17,6 +17,7 @@ import {
   createAccessRequest,
   updateAccessRequest,
   deleteAccessRequest,
+  approveAccessRequest,
 } from "../../shared/api/access-requests.api";
 import { readListMemory, writeListMemory } from "../../shared/storage/list-memory";
 
@@ -33,6 +34,7 @@ interface AccessRequestsStore {
   create: (userId: number, text: string) => Promise<void>;
   update: (id: number, text: string) => Promise<void>;
   remove: (id: number) => Promise<void>;
+  approve: (id: number) => Promise<void>;
 }
 
 export const useAccessRequests = create<AccessRequestsStore>((set) => ({
@@ -68,5 +70,12 @@ export const useAccessRequests = create<AccessRequestsStore>((set) => ({
   remove: async (id) => {
     await deleteAccessRequest(id);
     set((state) => ({ items: state.items.filter((row) => row.id !== id) }));
+  },
+
+  // Підтвердження змінює членство, а не текст: сервер міг додати людину вже
+  // членом, тож читаємо список знову, а не вгадуємо рядок.
+  approve: async (id) => {
+    await approveAccessRequest(id);
+    await useAccessRequests.getState().load();
   },
 }));

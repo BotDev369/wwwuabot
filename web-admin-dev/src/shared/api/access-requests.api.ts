@@ -38,6 +38,14 @@ export async function updateAccessRequest(id: number, text: string): Promise<voi
   });
 }
 
+/** Підтвердити прохання про вступ: людина стає членом свого проєкту. */
+export async function approveAccessRequest(id: number): Promise<void> {
+  await apiFetch("/api/admin/access-requests/approve", {
+    method: "POST",
+    body: JSON.stringify({ id }),
+  });
+}
+
 /** Прибрати звернення. */
 export async function deleteAccessRequest(id: number): Promise<void> {
   await apiFetch(`/api/admin/access-requests?id=${id}`, { method: "DELETE" });

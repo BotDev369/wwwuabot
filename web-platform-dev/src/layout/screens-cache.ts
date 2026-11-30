@@ -1,30 +1,34 @@
 /**
- * Кеш реєстру екранів на сесію: один запит на застосунок, збій мережі — порожньо.
+ * Кеш реєстру екранів на сесію: один запит на застосунок, збій мережі — не «порожньо».
  *
  * @module web-platform-dev/src/layout/screens-cache
  */
 
 import type { ScreenRow } from "@wwwuabot/shared/screens";
-import { fetchScreens } from "@/shared/api/screens.api";
+import { fetchScreens, type ScreensLoad } from "@/shared/api/screens.api";
 
 let cached: ScreenRow[] | null = null;
-let inFlight: Promise<ScreenRow[] | null> | null = null;
+let inFlight: Promise<ScreensLoad> | null = null;
+
+function loaded(rows: ScreenRow[]): ScreensLoad {
+  return { ok: true, rows, denied: false };
+}
 
 /**
- * Прочитати реєстр; збій мережі — `null`, не порожній список.
+ * Прочитати реєстр.
  *
- * Порожній список означав би «проєкт не бачить жодного екрана», і гейт
- * маршруту викидав би людину на головну через одну невдалу відповідь.
+ * Кешується **лише успіх**: відмова за членством мусить перевірятися знову,
+ * щойно людина вступила, інакше екран входу лишався б назавжди.
  */
-export function loadScreens(): Promise<ScreenRow[] | null> {
-  if (cached) return Promise.resolve(cached);
+export function loadScreens(): Promise<ScreensLoad> {
+  if (cached) return Promise.resolve(loaded(cached));
   if (!inFlight) {
     inFlight = fetchScreens()
-      .then((rows) => {
-        cached = rows;
-        return rows;
+      .then((result) => {
+        if (result.ok) cached = result.rows;
+        return result;
       })
-      .catch(() => null)
+      .catch((): ScreensLoad => ({ ok: false, rows: [], denied: false }))
       .finally(() => {
         inFlight = null;
       });
@@ -32,7 +36,7 @@ export function loadScreens(): Promise<ScreenRow[] | null> {
   return inFlight;
 }
 
-/** Забути прочитане: потрібно тестам і правці екрана без перезавантаження. */
+/** Забути прочитане: потрібно тестам, вступові й правці екрана без перезавантаження. */
 export function forgetScreens(): void {
   cached = null;
   inFlight = null;

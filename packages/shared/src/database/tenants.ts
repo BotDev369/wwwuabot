@@ -13,6 +13,8 @@ export interface TenantRow {
   key: string;
   name: string;
   status: string;
+  /** Режим входу; у рядку, створеному до колонки, — `null` (це `request`). */
+  join_mode?: string | null;
 }
 
 /** Головний проєкт уже перевірили в цьому інстансі — окремо для кожної бази. */
@@ -60,7 +62,7 @@ export function ensureDefaultTenant(db: D1Database): Promise<number> {
 /** Проєкт за ключем; `null` — такого немає. */
 export async function readTenantByKey(db: D1Database, key: string): Promise<TenantRow | null> {
   return db
-    .prepare("SELECT id, key, name, status FROM tenants WHERE key = ?")
+    .prepare("SELECT id, key, name, status, join_mode FROM tenants WHERE key = ?")
     .bind(key)
     .first<TenantRow>();
 }
@@ -68,7 +70,7 @@ export async function readTenantByKey(db: D1Database, key: string): Promise<Tena
 /** Проєкт за номером; `null` — такого немає. */
 export async function readTenantById(db: D1Database, id: number): Promise<TenantRow | null> {
   return db
-    .prepare("SELECT id, key, name, status FROM tenants WHERE id = ?")
+    .prepare("SELECT id, key, name, status, join_mode FROM tenants WHERE id = ?")
     .bind(id)
     .first<TenantRow>();
 }

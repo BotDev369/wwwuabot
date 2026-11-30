@@ -23,6 +23,7 @@ import { icons } from "@wwwuabot/shared";
 import { useDialog } from "@wwwuabot/ui/dialog";
 import { useAccessRequests } from "../../features/access-requests/store";
 import { formatWhen, whenTitle } from "./formatWhen";
+import labels from "./messages-labels.json";
 
 interface RequestModalProps {
   item: AccessRequestItem;
@@ -31,7 +32,7 @@ interface RequestModalProps {
 
 export function RequestModal({ item, onClose }: RequestModalProps) {
   const dialog = useDialog();
-  const { update, remove } = useAccessRequests();
+  const { update, remove, approve } = useAccessRequests();
   const [text, setText] = useState(item.text);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +70,20 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
     }
   }
 
+  // Підтвердження прохання про вступ — окрема дія: воно змінює членство, а не
+  // текст, тож не може жити в «Зберегти» (`docs/ENTRY_MODES.md`).
+  async function handleApprove(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      await approve(item.id);
+      onClose();
+    } catch (e: unknown) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="wb-modal-overlay" onClick={onClose}>
       <div className="wb-modal" onClick={(e) => e.stopPropagation()}>
@@ -93,6 +108,10 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
               Написано {formatWhen(item.created_at)}
             </span>
           </div>
+          <div className="wb-field">
+            <span className="wb-label">{labels.projectColumn}</span>
+            <div>{item.tenant_name ?? labels.platformScope}</div>
+          </div>
 
           <div className="wb-field">
             <label className="wb-label" htmlFor="access-request-text">
@@ -116,6 +135,15 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
         </div>
 
         <div className="wb-modal-footer">
+          {item.tenant_id ? (
+            <button
+              className="wb-btn wb-btn-secondary"
+              onClick={() => void handleApprove()}
+              disabled={busy}
+            >
+              {busy ? labels.approving : labels.approve}
+            </button>
+          ) : null}
           <button
             className="wb-btn wb-btn-danger"
             onClick={() => void handleDelete()}

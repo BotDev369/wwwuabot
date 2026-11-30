@@ -25,6 +25,7 @@ import {
   sanitizeAccessRequestText,
   type AccessRequestItem,
 } from "@wwwuabot/shared/access-requests";
+import { approveJoinRequest } from "../services/tenant-entry.service";
 import { apiLog } from "../shared/logger";
 
 /**
@@ -38,6 +39,8 @@ interface AccessRequestRow {
   id: number;
   user_id: number;
   text: string;
+  tenant_id: number | null;
+  tenant_name: string | null;
   created_at: string;
   first_name: string | null;
   last_name: string | null;
@@ -50,10 +53,16 @@ interface AccessRequestRow {
  * ні. Тоді автора видно як `—`, але звернення не зникає з огляду разом із
  * рядком людини: це рішення адміністратора, а не побічний ефект видалення.
  */
-const SELECT_ITEMS = `SELECT access_requests.id, access_requests.user_id,
-    access_requests.text, access_requests.created_at,
-    users.first_name, users.last_name, users.username, users.platform_username
-  FROM access_requests LEFT JOIN users ON users.user_id = access_requests.user_id
+const SELECT_COLUMNS = `access_requests.id, access_requests.user_id,
+    access_requests.text, access_requests.tenant_id, access_requests.created_at,
+    tenants.name AS tenant_name,
+    users.first_name, users.last_name, users.username, users.platform_username`;
+
+/** Проєкт приєднується ліворуч: прохання про продукт проєкту не має. */
+const SELECT_ITEMS = `SELECT ${SELECT_COLUMNS}
+  FROM access_requests
+  LEFT JOIN users ON users.user_id = access_requests.user_id
+  LEFT JOIN tenants ON tenants.id = access_requests.tenant_id
   ORDER BY access_requests.created_at DESC, access_requests.id DESC
   LIMIT ?`;
 
@@ -74,6 +83,8 @@ function toItem(row: AccessRequestRow): AccessRequestItem {
     last_name: row.last_name ?? null,
     username: row.username ?? null,
     platform_username: row.platform_username ?? null,
+    tenant_id: row.tenant_id === null ? null : Number(row.tenant_id),
+    tenant_name: row.tenant_name ?? null,
   };
 }
 
@@ -111,10 +122,10 @@ async function listItems(db: D1Database): Promise<AccessRequestItem[]> {
 async function readItem(db: D1Database, id: number): Promise<AccessRequestItem | null> {
   const row = await db
     .prepare(
-      `SELECT access_requests.id, access_requests.user_id,
-        access_requests.text, access_requests.created_at,
-        users.first_name, users.last_name, users.username, users.platform_username
-       FROM access_requests LEFT JOIN users ON users.user_id = access_requests.user_id
+      `SELECT ${SELECT_COLUMNS}
+       FROM access_requests
+       LEFT JOIN users ON users.user_id = access_requests.user_id
+       LEFT JOIN tenants ON tenants.id = access_requests.tenant_id
        WHERE access_requests.id = ?`,
     )
     .bind(id)
@@ -190,6 +201,25 @@ async function deleteItem(request: Request, db: D1Database): Promise<Response> {
   return json({ ok: true, id });
 }
 
+/**
+ * Підтвердження прохання: `tenant_members` у тому проєкті, у який просилися.
+ * Окремо від правки тексту — це право входити, а не слова людини.
+ */
+async function approveItem(request: Request, db: D1Database): Promise<Response> {
+  const body = await readRequestBody(request);
+  const id = requestId(body, new URL(request.url).searchParams);
+  if (id === null) return json({ ok: false, error: "Missing id" }, 400);
+
+  const result = await approveJoinRequest(db, id);
+  if (result.ok) {
+    return json({ ok: true, id, tenant_id: result.tenantId, user_id: result.userId });
+  }
+  if (result.reason === "not_found") return json({ ok: false, error: "Not found" }, 404);
+  if (result.reason === "tenant_inactive")
+    return json({ ok: false, error: "tenant_inactive" }, 409);
+  return json({ ok: false, error: "not_a_project_request" }, 400);
+}
+
 /** Спільна обгортка: `ensureTables` і єдиний шлях помилки в лог. */
 async function handle(action: (db: D1Database) => Promise<Response>, env: Env): Promise<Response> {
   try {
@@ -217,6 +247,11 @@ export function handleAccessRequestCreate(request: Request, env: Env): Promise<R
 /** `POST /api/admin/access-requests/update` — виправити текст. */
 export function handleAccessRequestUpdate(request: Request, env: Env): Promise<Response> {
   return handle((db) => updateItem(request, db), env);
+}
+
+/** `POST /api/admin/access-requests/approve` — додати людину в проєкт прохання. */
+export function handleAccessRequestApprove(request: Request, env: Env): Promise<Response> {
+  return handle((db) => approveItem(request, db), env);
 }
 
 /** `DELETE /api/admin/access-requests?id=…` — прибрати повідомлення. */

@@ -71,6 +71,8 @@
 | `ANY` | `/api/user/shop/products` | `handleUserShopProducts` |
 | `GET` | `/api/user/shop/statuses` | `handleUserShopStatuses` |
 | `GET` | `/api/user/tenant` | `handleCurrentTenant` |
+| `GET` | `/api/user/tenant/entry` | `handleTenantEntry` |
+| `POST` | `/api/user/tenant/join` | `handleTenantJoin` |
 | `ANY` | `/api/user/trackers` | `handleTrackers` |
 | `ANY` | `/api/user/trackers/entry` | `handleTrackerEntry` |
 | `ANY` | `/api/user/trackers/group` | `handleTrackerGroups` |
@@ -87,6 +89,7 @@
 | `GET` | `/api/admin/access-requests` | `handleAccessRequestsList` |
 | `POST` | `/api/admin/access-requests` | `handleAccessRequestCreate` |
 | `DELETE` | `/api/admin/access-requests` | `handleAccessRequestDelete` |
+| `POST` | `/api/admin/access-requests/approve` | `handleAccessRequestApprove` |
 | `POST` | `/api/admin/access-requests/update` | `handleAccessRequestUpdate` |
 | `GET` | `/api/admin/bot-scenarios` | `handleBotScenariosList` |
 | `POST` | `/api/admin/bot-scenarios/create` | `handleBotScenarioCreate` |
@@ -146,4 +149,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **117**.
+Усього шляхів: **120**.

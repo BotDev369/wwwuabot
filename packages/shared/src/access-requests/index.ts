@@ -48,6 +48,10 @@ export interface AccessRequestItem {
   username: string | null;
   /** Ім'я на платформі: `#…`, те саме, що бачить інша людина. */
   platform_username: string | null;
+  /** Проєкт, у який просяться; `null` — прохання про продукт узагалі. */
+  tenant_id?: number | null;
+  /** Назва того самого проєкту — щоб панель не шукала її другим запитом. */
+  tenant_name?: string | null;
 }
 
 /** Як звати людину в панелі: спершу платформа, потім Telegram, потім `—`. */

@@ -44,6 +44,7 @@
 | [`URL.md`](./URL.md) | контракт адреси: граматика сегмента, два сегменти й параметри, незмінність після публікації, `301` і `slug_aliases` |
 | [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) | **екран — рядок `platform_screens`**: ключ, батько для крох, меню, слова блоком `text`, `GET /api/screens`, гейти `check:screens` і `check:texts` |
 | [`FEATURES.md`](./FEATURES.md) | **фічі проєкту**: розділ платформи як одиниця вимкнення, реєстр `features.json`, `tenant_features` з типовим «увімкнено», три поверхні й гейт `check:features` |
+| [`UI_RULES.md`](./UI_RULES.md) | **що заборонено в UI**: емодзі замість `<Icon />`, стилі поза спільною папкою, дропдаун замість модалки меню, нативні діалоги; там же `useDialog()` і чому причина не стилістична |
 | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | **цикл одного запиту**: завдання + одна частина боргу + звіт про тригери; невизначене стає рядком у документах, а не пам'яттю |
 | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт**: два рівні, режим проєкту `request` / `open`, прохання про доступ і місце майбутнього тарифу |
 | [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді: 2028 одиниць по шарах, кирпичики, `public/*.html`, латиниця поза гейтом |
@@ -96,6 +97,7 @@
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
 | Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM.md`](./PLATFORM.md) «Сервіси, акаунт і замовлення» | — |
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
+| Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
 | Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |
 | Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці й власник, [`RECIPES.md`](./RECIPES.md) §1 — ендпоінт |
 | Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |

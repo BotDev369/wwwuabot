@@ -9,7 +9,13 @@
 
 import type { Env } from "./types";
 import { readVerifiedPayload } from "./identity";
-import { tenantKeyFromStartParam, DEFAULT_TENANT_KEY } from "@wwwuabot/shared/tenants";
+import { parseOwnerTelegramId } from "@wwwuabot/shared/security/access";
+import {
+  tenantKeyFromStartParam,
+  tenantJoinMode,
+  DEFAULT_TENANT_KEY,
+  type TenantJoinMode,
+} from "@wwwuabot/shared/tenants";
 import {
   ensureDefaultTenant,
   isTenantMember,
@@ -72,6 +78,59 @@ export function resolveTenant(request: Request, env: Env): Promise<TenantResolut
   resolved.set(request, task);
   task.catch(() => resolved.delete(request));
   return task;
+}
+
+/**
+ * Проєкт для екрана входу: те саме ключове правило, але без відмови за членством.
+ *
+ * Повертає «член чи ні», і вирішує вже виклик (`controllers/tenant-entry.controller.ts`):
+ * `request` → прохання, `open` → членство. Без підпису — `401`, без проєкту — `404`.
+ */
+export type EntryTenantResolution =
+  | {
+      ok: true;
+      userId: number;
+      tenant: Tenant;
+      mode: TenantJoinMode;
+      member: boolean;
+    }
+  | { ok: false; response: Response };
+
+/** Проєкт для входу; див. `EntryTenantResolution`. */
+export async function resolveEntryTenant(
+  request: Request,
+  env: Env,
+): Promise<EntryTenantResolution> {
+  const defaultId = await ensureDefaultTenant(env.DB);
+
+  const payload = await readVerifiedPayload(request, env);
+  if (!payload) return { ok: false, response: json({ error: "Unauthorized" }, 401) };
+
+  const key = tenantKeyFromStartParam(payload.params.start_param);
+  if (!key || key === DEFAULT_TENANT_KEY) {
+    const tenant = await readTenantById(env.DB, defaultId);
+    if (!tenant) throw new Error("D1: default tenant vanished after creation.");
+    // Головний проєкт членства не потребує (D26) — і «вступити» в нього нікуди.
+    return { ok: true, userId: payload.userId, tenant, mode: "request", member: true };
+  }
+
+  const tenant = await readTenantByKey(env.DB, key);
+  if (!tenant || tenant.status !== "active") {
+    return { ok: false, response: json({ error: "tenant_not_found" }, 404) };
+  }
+
+  const ownerId = parseOwnerTelegramId(env.ADMIN_TELEGRAM_ID);
+  const member =
+    (ownerId !== null && ownerId === payload.userId) ||
+    (await isTenantMember(env.DB, tenant.id, payload.userId));
+
+  return {
+    ok: true,
+    userId: payload.userId,
+    tenant,
+    mode: tenantJoinMode(tenant.join_mode),
+    member,
+  };
 }
 
 /**

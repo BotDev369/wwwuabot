@@ -1,0 +1,162 @@
+/**
+ * Вступ у проєкт: `open` створює членство, `request` — лише прохання;
+ * підтвердження додає людину саме в той проєкт, у який просилися.
+ *
+ * @module api-dev/src/services/tenant-entry.service.test
+ */
+
+import { describe, expect, it } from "vitest";
+import { approveJoinRequest, joinTenant } from "./tenant-entry.service";
+
+const TENANT_ID = 7;
+const USER_ID = 555;
+
+interface Captured {
+  sql: string;
+  binds: unknown[];
+}
+
+interface Fixture {
+  member?: boolean;
+  existingRequest?: boolean;
+  requestRow?: { user_id: number; tenant_id: number | null } | null;
+  tenantRow?: { id: number; status: string } | null;
+}
+
+function makeDb(overrides: Fixture = {}) {
+  const fixture: Fixture = {
+    member: false,
+    existingRequest: false,
+    requestRow: { user_id: USER_ID, tenant_id: TENANT_ID },
+    tenantRow: { id: TENANT_ID, status: "active" },
+    ...overrides,
+  };
+  const statements: Captured[] = [];
+
+  const db = {
+    prepare: (sql: string) => {
+      const record: Captured = { sql, binds: [] };
+      statements.push(record);
+      const statement = {
+        bind: (...args: unknown[]) => {
+          record.binds = args;
+          return statement;
+        },
+        first: async () => {
+          if (/PRAGMA/i.test(sql)) return null;
+          if (/FROM tenant_members WHERE tenant_id/.test(sql))
+            return fixture.member ? { present: 1 } : null;
+          if (/FROM access_requests WHERE user_id/.test(sql))
+            return fixture.existingRequest ? { id: 3 } : null;
+          if (/FROM access_requests WHERE id/.test(sql)) return fixture.requestRow;
+          if (/FROM tenants WHERE id/.test(sql)) return fixture.tenantRow;
+          return null;
+        },
+        all: async () => ({ results: [] }),
+        run: async () => ({ meta: { changes: 1 } }),
+      };
+      return statement;
+    },
+  };
+
+  return { db: db as unknown as D1Database, statements };
+}
+
+const membershipInserts = (statements: Captured[]) =>
+  statements.filter((item) => /^INSERT (OR IGNORE )?INTO tenant_members/.test(item.sql.trim()));
+
+const requestInserts = (statements: Captured[]) =>
+  statements.filter((item) => /^INSERT INTO access_requests/.test(item.sql.trim()));
+
+describe("режим open", () => {
+  it("створює членство одразу", async () => {
+    const { db, statements } = makeDb();
+
+    const outcome = await joinTenant(db, TENANT_ID, USER_ID, "open");
+
+    expect(outcome).toEqual({ status: "member", created: true });
+    expect(membershipInserts(statements)).toHaveLength(1);
+    expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
+    expect(requestInserts(statements)).toHaveLength(0);
+  });
+
+  it("для наявного члена нічого не пише — і не чіпає роль", async () => {
+    const { db, statements } = makeDb({ member: true });
+
+    const outcome = await joinTenant(db, TENANT_ID, USER_ID, "open");
+
+    expect(outcome).toEqual({ status: "member", created: false });
+    expect(membershipInserts(statements)).toHaveLength(0);
+  });
+});
+
+describe("режим request", () => {
+  it("членства не створює — лягає прохання з проєктом", async () => {
+    const { db, statements } = makeDb();
+
+    const outcome = await joinTenant(db, TENANT_ID, USER_ID, "request");
+
+    expect(outcome).toEqual({ status: "requested", created: true });
+    expect(membershipInserts(statements)).toHaveLength(0);
+    expect(requestInserts(statements)).toHaveLength(1);
+    expect(requestInserts(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
+  });
+
+  it("повторне прохання не плодить рядків", async () => {
+    const { db, statements } = makeDb({ existingRequest: true });
+
+    const outcome = await joinTenant(db, TENANT_ID, USER_ID, "request");
+
+    expect(outcome).toEqual({ status: "requested", created: false });
+    expect(requestInserts(statements)).toHaveLength(0);
+  });
+
+  it("член проєкту дістає «вже в проєкті», а не прохання", async () => {
+    const { db, statements } = makeDb({ member: true });
+
+    const outcome = await joinTenant(db, TENANT_ID, USER_ID, "request");
+
+    expect(outcome).toEqual({ status: "member", created: false });
+    expect(requestInserts(statements)).toHaveLength(0);
+  });
+});
+
+describe("підтвердження прохання", () => {
+  it("членство — у проєкті прохання, і прохання зникає", async () => {
+    const { db, statements } = makeDb();
+
+    const outcome = await approveJoinRequest(db, 3);
+
+    expect(outcome).toEqual({ ok: true, tenantId: TENANT_ID, userId: USER_ID });
+    expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
+    const deleted = statements.filter((item) =>
+      /^DELETE FROM access_requests/.test(item.sql.trim()),
+    );
+    expect(deleted).toHaveLength(1);
+    expect(deleted[0].binds).toEqual([3]);
+  });
+
+  it("прохання про продукт не дає членства", async () => {
+    const { db, statements } = makeDb({ requestRow: { user_id: USER_ID, tenant_id: null } });
+
+    const outcome = await approveJoinRequest(db, 3);
+
+    expect(outcome).toEqual({ ok: false, reason: "not_a_project_request" });
+    expect(membershipInserts(statements)).toHaveLength(0);
+  });
+
+  it("неіснуюче прохання — відмова, а не виняток", async () => {
+    const { db } = makeDb({ requestRow: null });
+
+    expect(await approveJoinRequest(db, 99)).toEqual({ ok: false, reason: "not_found" });
+  });
+
+  it("вимкнений проєкт не приймає членів", async () => {
+    const { db, statements } = makeDb({ tenantRow: { id: TENANT_ID, status: "archived" } });
+
+    const outcome = await approveJoinRequest(db, 3);
+
+    expect(outcome).toEqual({ ok: false, reason: "tenant_inactive" });
+    expect(membershipInserts(statements)).toHaveLength(0);
+  });
+});

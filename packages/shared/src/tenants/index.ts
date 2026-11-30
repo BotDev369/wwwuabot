@@ -58,3 +58,20 @@ export function tenantKeyFromStartParam(value: string | null | undefined): strin
 export function isTenantRole(value: string): value is TenantRole {
   return (TENANT_ROLES as readonly string[]).includes(value);
 }
+
+/**
+ * Режим входу: `request` — за проханням, `open` — безкоштовний вступ.
+ * Тарифу тут немає навмисно: поле без читача — борг (`docs/ENTRY_MODES.md`).
+ */
+export type TenantJoinMode = "request" | "open";
+
+/** Усі режими — одним списком, як ролі. */
+export const TENANT_JOIN_MODES: readonly TenantJoinMode[] = ["request", "open"];
+
+/**
+ * Режим із рядка бази; усе невідоме — `request`: колонка, додана наявній
+ * таблиці, приходить `NULL`, і «немає значення» мусить закривати вхід.
+ */
+export function tenantJoinMode(raw: unknown): TenantJoinMode {
+  return raw === "open" ? "open" : "request";
+}

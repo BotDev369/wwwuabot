@@ -12,6 +12,7 @@ import type { AccessRequestItem } from "@wwwuabot/shared/access-requests";
 import { accessRequestAuthor } from "@wwwuabot/shared/access-requests";
 import { DataTable, type DataTableColumn } from "@wwwuabot/ui/table";
 import { formatWhen, whenTitle } from "./formatWhen";
+import labels from "./messages-labels.json";
 
 interface RequestListProps {
   items: readonly AccessRequestItem[];
@@ -41,10 +42,20 @@ const COLUMNS: readonly DataTableColumn<AccessRequestItem>[] = [
     ),
   },
   {
+    key: "project",
+    header: labels.projectColumn,
+    width: 160,
+    render: (item) => (
+      <span className={item.tenant_name ? "wb-cell-title" : "wb-badge wb-badge-neutral"}>
+        {item.tenant_name ?? labels.platformScope}
+      </span>
+    ),
+  },
+  {
     key: "text",
     header: "Повідомлення",
     width: 320,
-    render: (item) => preview(item.text),
+    render: (item) => preview(item.text) || (item.tenant_id ? labels.joinRequest : ""),
   },
   {
     key: "when",
@@ -63,7 +74,7 @@ export function RequestList({ items, emptyText, onOpen }: RequestListProps) {
       rowKey={(item) => String(item.id)}
       onRowClick={(item) => onOpen(item.id)}
       empty={emptyText}
-      minWidth={680}
+      minWidth={840}
     />
   );
 }

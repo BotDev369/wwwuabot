@@ -154,12 +154,13 @@ export const TABLES = {
     name: "tenants",
     owner: "api-dev",
     purpose:
-      "Tenant (project): deep-link key, display name and status. One row = one client inside the shared core.",
+      "Tenant (project): deep-link key, display name, status and entry mode (`join_mode`: request needs approval, open joins at once). One row = one client inside the shared core.",
     create: `CREATE TABLE IF NOT EXISTS tenants (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         key TEXT NOT NULL UNIQUE,
         name TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'active',
+        join_mode TEXT NOT NULL DEFAULT 'request',
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`,
@@ -521,15 +522,17 @@ export const TABLES = {
     name: "access_requests",
     owner: "api-dev",
     purpose:
-      "Повідомлення, написані зі сторінки відмови: хто (`user_id` — обов'язковий, тільки з підписаного `initData`) і що він написав.",
+      "Повідомлення зі сторінки відмови або прохання вступити в проєкт: хто (`user_id` — обов'язковий, тільки з підписаного `initData`), що написав і в який проєкт проситься (`tenant_id`; `NULL` — про продукт узагалі).",
     create: `CREATE TABLE IF NOT EXISTS access_requests (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         text TEXT NOT NULL DEFAULT '',
+        tenant_id INTEGER,
         created_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`,
     indexes: [
       "CREATE INDEX IF NOT EXISTS idx_access_requests_user ON access_requests(user_id, id)",
+      "CREATE INDEX IF NOT EXISTS idx_access_requests_tenant ON access_requests(user_id, tenant_id)",
     ],
   },
 

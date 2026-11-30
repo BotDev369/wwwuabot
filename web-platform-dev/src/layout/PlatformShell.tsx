@@ -10,6 +10,7 @@
 import { useCallback, useContext, useEffect, useRef, useState, type ReactElement } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { matchScreen } from "@wwwuabot/shared/screens";
+import { TenantGate } from "@/app/TenantGate";
 import { AppBar, ScreenChromeContext, ScreenChromeProvider } from "@wwwuabot/ui/nav";
 import { JournalBridge } from "./JournalBridge";
 import { MENU_BREAD } from "./menu-bread";
@@ -190,7 +191,11 @@ export function PlatformShell(): ReactElement {
   return (
     <ScreensProvider>
       <ScreenChromeProvider>
-        <PlatformFrame />
+        {/* Гейт стоїть усередині провайдера реєстру: відмова за членством
+            видна лише з відповіді `/api/screens` (`app/TenantGate.tsx`). */}
+        <TenantGate>
+          <PlatformFrame />
+        </TenantGate>
       </ScreenChromeProvider>
     </ScreensProvider>
   );

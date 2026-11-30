@@ -20,6 +20,7 @@ import {
   handleAccessRequestCreate,
   handleAccessRequestUpdate,
   handleAccessRequestDelete,
+  handleAccessRequestApprove,
 } from "../controllers/access-requests-admin.controller";
 
 /**
@@ -38,6 +39,9 @@ export function matchAccessRequestAdminRoute(
   }
   if (request.method === "POST" && pathname === "/api/admin/access-requests/update") {
     return handleAccessRequestUpdate(request, env);
+  }
+  if (request.method === "POST" && pathname === "/api/admin/access-requests/approve") {
+    return handleAccessRequestApprove(request, env);
   }
   if (request.method === "DELETE" && pathname === "/api/admin/access-requests") {
     return handleAccessRequestDelete(request, env);

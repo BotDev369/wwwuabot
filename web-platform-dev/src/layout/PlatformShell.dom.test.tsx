@@ -15,7 +15,17 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 // `apiUpload` — сусід у тому ж клієнті: без нього смуга не імпортується взагалі.
-vi.mock("@/shared/api/client", () => ({ apiFetch: mocks.request, apiUpload: vi.fn() }));
+// `apiFetchRaw` читає той самий `/api/screens` (реєстр розрізняє відмову за
+// членством від збою мережі), тож делегує тому ж моку.
+vi.mock("@/shared/api/client", () => ({
+  apiFetch: mocks.request,
+  apiFetchRaw: async (url: string) => ({
+    ok: true,
+    status: 200,
+    json: async () => mocks.request(url),
+  }),
+  apiUpload: vi.fn(),
+}));
 
 const { PlatformShell } = await import("./PlatformShell");
 const { EntryPage } = await import("@/pages/entry/EntryPage");

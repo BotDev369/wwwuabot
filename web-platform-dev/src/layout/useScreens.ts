@@ -11,6 +11,10 @@ export interface ScreensState {
   rows: readonly ScreenRow[];
   ready: boolean;
   byKey: ReadonlyMap<string, ScreenRow>;
+  /** `403 tenant_forbidden`: проєкт закритий для цієї людини (не збій мережі). */
+  denied?: boolean;
+  /** Перечитати дерево — після вступу в проєкт відмова вже неправдива. */
+  reload?: () => void;
 }
 
 export const EMPTY_SCREENS: ScreensState = { rows: [], ready: false, byKey: new Map() };
