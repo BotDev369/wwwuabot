@@ -78,7 +78,7 @@ interface ContactListProps {
 /**
  * Хто це — одним рядком: лише хендл, який людина впізнає. Telegram-`id` сюди
  * не потрапляє — це номер із бази, а не підпис, і факт «уже є» каже стадія.
- * Порожньо буває в контакту без хендла. Див. `docs/PLATFORM.md`.
+ * Порожньо буває в контакту без хендла. Див. `docs/PLATFORM_BRICKS.md`.
  */
 function identity(contact: Contact): string {
   return contact.username ? `@${contact.username}` : "";

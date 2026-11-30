@@ -66,7 +66,10 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 
 ### Межа оболонок, єдиний дизайн, мобільний пріоритет
 
-> Власник цих трьох тем — [`docs/PLATFORM.md`](./docs/PLATFORM.md): таблиця «що спільне, а що лишається в оболонці», правило однакового вигляду й мобільні мірки (резинова верстка, `100dvh` з фолбеком, `var(--safe-*)`, drawer, `@media (hover: none)`, тап-таргети ≥ 44px) — там із причинами.
+> Власники цих трьох тем — [`docs/PLATFORM_SHELLS.md`](./docs/PLATFORM_SHELLS.md) (таблиця «що спільне, а що
+> лишається в оболонці») і [`docs/PLATFORM_MOBILE.md`](./docs/PLATFORM_MOBILE.md) (правило однакового вигляду й
+> мобільні мірки: резинова верстка, `100dvh` з фолбеком, `var(--safe-*)`, drawer, `@media (hover: none)`,
+> тап-таргети ≥ 44px) — там із причинами; карта теми — [`docs/PLATFORM.md`](./docs/PLATFORM.md).
 
 ### Кристалева ясність (Crystal Clarity Rule)
 
@@ -111,7 +114,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 
 **Групи доступу — три, і третя не має винятків.** Групу визначає **префікс** шляху: публічне — без авторизації, користувач — підписаний `initData` плюс перевірка власника, адмін — cookie `admin_session`. **Платформа закрита за запрошеннями**: гейт стоїть в `api-dev` перед маршрутизацією, новий ендпоїнт закритий за замовчуванням, а роль допуску не дає; виняток один — власник (`ADMIN_TELEGRAM_ID`, той самий для обох воркерів). Список — `docs/API.md` (генерований). Адмін-авторизація — у **двох місцях**: `web-admin-dev/src/worker.ts` (до проксі) і гейт у `api-dev/src/router.ts` (бо в `api-dev` є власний публічний URL).
 
-**web / web-admin:** однакова архітектура (`app/`, `layout/`, `pages/`, `shared/api/`, `features/`), каркас — спільні кирпичики `app-chrome.css`; auth, API і стори в кожної свої. Деталі — `docs/PLATFORM.md`.
+**web / web-admin:** однакова архітектура (`app/`, `layout/`, `pages/`, `shared/api/`, `features/`), каркас — спільні кирпичики `app-chrome.css`; auth, API і стори в кожної свої. Деталі — `docs/PLATFORM_SHELLS.md`, каркас — `docs/PLATFORM_BRICKS.md`.
 
 ---
 
@@ -163,7 +166,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 - **Тести:** Vitest; червоний тест блокує деплой. Покриття друкує `npm run test:coverage`, а межі (загальна й для нового коду) тримає `npm run check:coverage`. Під дотиком — `*.dom.test.*` (див. `docs/TEST_LAYERS.md`).
 - **Дані й контент:** усі таблиці — в одному реєстрі, поза ним таблиць немає; контент — `platform_pages` (`slug`), бот — `bot_scenarios` (`lookup`, без зв'язку). Карта — `docs/DATA_MODEL.md`, легасі-хвіст — `docs/DB_LEGACY.md`.
 - **Ідентичність і адмін:** єдине джерело користувача — підписаний Telegram `initData`; адмін-авторизація — тільки cookie `admin_session`. Секретів у заголовках і легасі-поверхонь (`/db-proxy`, `/setup-webhook`) не існує.
-- **Поверхні** описані власними документами — `docs/SURFACES.md` (аркуш і композер), `docs/MESSAGES.md` (повідомлення), `docs/PLATFORM.md` (екран, хром, сервіси, акаунт і замовлення), `docs/VISIBILITY.md`, `docs/ASSESSMENTS.md` + `specs/`, `docs/THEMES.md`, `docs/PAGES.md`, `docs/SHOPS.md` + `docs/SHOP_UI.md` + `docs/PRODUCTS.md`, `docs/ADS.md`, `docs/GAMES.md`, `docs/TRACKERS.md`, `docs/DATA_MODEL.md` + `docs/D1_OPS.md`, `docs/DESIGN_SYSTEM.md` + `docs/TOKENS.md`, `docs/MONITORING.md`. Тут лишається тільки те, що не має іншого дому.
+- **Поверхні** описані власними документами — `docs/SURFACES.md` (аркуш і композер), `docs/MESSAGES.md` (повідомлення), `docs/PLATFORM_CHROME.md` (екран і хром), `docs/PLATFORM_SCREENS.md` (сервіси, акаунт і замовлення), `docs/VISIBILITY.md`, `docs/ASSESSMENTS.md` + `specs/`, `docs/THEMES.md`, `docs/PAGES.md`, `docs/SHOPS.md` + `docs/SHOP_UI.md` + `docs/PRODUCTS.md`, `docs/ADS.md`, `docs/GAMES.md`, `docs/TRACKERS.md`, `docs/DATA_MODEL.md` + `docs/D1_OPS.md`, `docs/DESIGN_SYSTEM.md` + `docs/TOKENS.md`, `docs/MONITORING.md`. Тут лишається тільки те, що не має іншого дому.
 - **Моніторинг:** `/health` (liveness) і `/health/deep` (D1 + KV, **503** при деградації) — саме другий опитує зовнішній монітор; Sentry є в `api-dev` і `bot-dev`, без секрету він у no-op.
 - **Бюджети розміру — різні для коду й документації.** Код: `npm run check:quality` (файли-дані не рахуються), борг — `scripts/quality-baseline.mjs`; коментарі: `npm run check:comments`, борг — `scripts/comment-baseline.mjs`.
 - **Документація:** покажчик — `docs/README.md` (**один документ = одна тема = один власник**); терміни — `docs/GLOSSARY.md`; типові задачі — `docs/RECIPES.md`; ендпоїнти — `docs/API.md` (генерований).

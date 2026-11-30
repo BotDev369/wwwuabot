@@ -1,6 +1,6 @@
 /**
  * Верхівка екрана: назва й підпис на кольорі шапки — одна на всі екрани.
- * Сторінки не малюють власних заголовків (docs/PLATFORM.md).
+ * Сторінки не малюють власних заголовків (docs/PLATFORM_CHROME.md).
  *
  * @module web-platform-dev/src/layout/ScreenHead
  */

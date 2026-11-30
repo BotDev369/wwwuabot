@@ -140,7 +140,7 @@ const EDIT_LIMIT_DEBT = {};
 
 /* Порожньо — і це стан, а не намір: обидва файли, які тут стояли (`docs/SHOPS.md`
    і `docs/DESIGN_SYSTEM.md`), поділено на теми — товар поїхав у `docs/PRODUCTS.md`,
-   знаки — у `docs/ICONS.md`, каркас оболонки — у `docs/PLATFORM.md`. Леджер лишається
+   знаки — у `docs/ICONS.md`, каркас оболонки — у `docs/PLATFORM_BRICKS.md`. Леджер лишається
    живим: щойно якийсь документ переросте межу, він сюди повертається з причиною. */
 
 for (const { file } of sizes) {

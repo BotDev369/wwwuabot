@@ -27,7 +27,7 @@
 
 ## Порядок роботи
 
-1. **Власники фактів.** Пройти документи, що тримають факти про продукт ([`PLATFORM.md`](./PLATFORM.md),
+1. **Власники фактів.** Пройти документи, що тримають факти про продукт ([`PLATFORM_*.md`](./PLATFORM_CHROME.md),
    [`DATA_MODEL.md`](./DATA_MODEL.md), [`STORAGE.md`](./STORAGE.md), [`QUALITY_GATE.md`](./QUALITY_GATE.md),
    [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) + [`STYLE_*.md`](./STYLE_BASELINE.md), [`SHOPS.md`](./SHOPS.md), [`SPENDING.md`](./SPENDING.md),
    [`EVENTS.md`](./EVENTS.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md)), і звірити кожне

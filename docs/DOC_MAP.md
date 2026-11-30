@@ -17,7 +17,7 @@
 | Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) | [`API.md`](./API.md), [`DATA_MODEL.md`](./DATA_MODEL.md) |
 | Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) §10, [`GLOSSARY.md`](./GLOSSARY.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — правило 14 |
 | Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) — кирпичик чи стиль оболонки |
-| Екран платформи (TWA) | [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка й правила |
+| Екран платформи (TWA) | [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка |
 | Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) — терміни екрана |
 | Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md), [`TOKENS.md`](./TOKENS.md) | [`SURFACES.md`](./SURFACES.md) або [`MESSAGES.md`](./MESSAGES.md) — якщо це поверхня |
 | Колір, тема, позначення вибору | [`STYLE_COLOR.md`](./STYLE_COLOR.md), [`THEMES.md`](./THEMES.md) | [`TOKENS.md`](./TOKENS.md) — значення |
