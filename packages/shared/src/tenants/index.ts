@@ -60,8 +60,24 @@ export function isTenantRole(value: string): value is TenantRole {
 }
 
 /**
+ * Тариф учасника проєкту — значення наявної колонки `users.tariff`.
+ *
+ * Окремої таблиці тарифів немає навмисно: тариф — це поле людини, а не нова
+ * сутність. Керує ним власник проєкту (D42), і саме тому список значень живе
+ * поруч із ролями: гейт і підписи мусять знати ті самі рядки.
+ */
+export type TenantTariff = "free" | "pro";
+
+/** Усі тарифи — одним списком, як ролі й режими. */
+export const TENANT_TARIFFS: readonly TenantTariff[] = ["free", "pro"];
+
+/** Чи є рядок тарифом; усе інше не пишеться в колонку. */
+export function isTenantTariff(value: unknown): value is TenantTariff {
+  return typeof value === "string" && (TENANT_TARIFFS as readonly string[]).includes(value);
+}
+
+/**
  * Режим входу: `request` — за проханням, `open` — безкоштовний вступ.
- * Тарифу тут немає навмисно: поле без читача — борг (`docs/ENTRY_MODES.md`).
  */
 export type TenantJoinMode = "request" | "open";
 

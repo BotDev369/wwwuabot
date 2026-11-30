@@ -9,7 +9,7 @@
 
 import type { Env } from "../shared/types";
 import { resolveEntryTenant } from "../shared/tenant";
-import { joinTenant } from "../services/tenant-entry.service";
+import { joinTenant, notifyTenantOwners } from "../services/tenant-entry.service";
 import { apiLog } from "../shared/logger";
 
 function json(body: unknown, status = 200): Response {
@@ -50,6 +50,10 @@ export async function handleTenantJoin(request: Request, env: Env): Promise<Resp
 
   try {
     const outcome = await joinTenant(env.DB, resolved.tenant.id, resolved.userId, resolved.mode);
+    // Нове прохання — сигнал власнику проєкту (BACKLOG #15); повтор нічого не шле.
+    if (outcome.status === "requested" && outcome.created) {
+      await notifyTenantOwners(env, tenant);
+    }
     return json({ ok: true, ...outcome, tenant });
   } catch (error: unknown) {
     apiLog.error("tenant join failed", error);

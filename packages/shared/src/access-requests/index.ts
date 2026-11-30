@@ -19,6 +19,8 @@
  * @module @wwwuabot/shared/access-requests
  */
 
+import labels from "./labels.json";
+
 /** Скільки символів приймає одне повідомлення. */
 export const ACCESS_REQUEST_MAX = 6000;
 
@@ -33,6 +35,11 @@ export function accessRequestRejectedText(tenantName: string): string {
 /** Слова згоди — та сама пара до відмови: людина чує і «так», і «ні». */
 export function accessRequestApprovedText(tenantName: string): string {
   return `Вас прийнято в проєкт «${tenantName}». Натисніть кнопку ще раз або відкрийте /start.`;
+}
+
+/** Слова власнику проєкту про нове прохання (BACKLOG #15) — один текст на API і бота. */
+export function accessRequestOwnerText(tenantName: string): string {
+  return labels.ownerNewRequest.replace("{tenant}", tenantName);
 }
 
 /**

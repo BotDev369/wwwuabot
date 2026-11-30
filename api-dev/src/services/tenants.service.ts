@@ -10,6 +10,7 @@
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import {
   ensureDefaultTenant,
+  isTenantMember,
   readTenantById,
   readTenantByKey,
   type TenantRow,
@@ -18,6 +19,7 @@ import {
   tenantJoinMode,
   tenantKeyFromStartParam,
   type TenantJoinMode,
+  type TenantTariff,
 } from "@wwwuabot/shared/tenants";
 
 // Читання проєктів і членства — спільні з ботом: друга копія SQL розійшлася б
@@ -25,6 +27,8 @@ import {
 export {
   ensureDefaultTenant,
   isTenantMember,
+  isTenantOwner,
+  listTenantOwnerIds,
   readTenantById,
   readTenantByKey,
 } from "@wwwuabot/shared/database/tenants";
@@ -136,8 +140,7 @@ export async function createTenant(
   return { ok: true, tenant: toTenant(tenant) };
 }
 
-/** Результат зміни режиму: рядок проєкту або «такого проєкту немає». */
-export type SetJoinModeResult =
+/** Результат зміни режиму: рядок проєкту або «такого проєкту немає». */ export type SetJoinModeResult =
   { ok: true; tenant: TenantWithJoinMode } | { ok: false; reason: "not-found" };
 
 /**
@@ -157,4 +160,23 @@ export async function setTenantJoinMode(
 
   await db.prepare("UPDATE tenants SET join_mode = ? WHERE id = ?").bind(mode, id).run();
   return { ok: true, tenant: toTenantWithMode({ ...row, join_mode: mode }) };
+}
+
+/** Результат зміни тарифу: записано або ціль не є членом цього проєкту. */
+export type SetMemberTariffResult =
+  { ok: true; userId: number; tariff: TenantTariff } | { ok: false; reason: "not_a_member" };
+
+/** Записати тариф учаснику; не-член — відмова, а не мовчазний UPDATE. */
+export async function setMemberTariff(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+  tariff: TenantTariff,
+): Promise<SetMemberTariffResult> {
+  if (!(await isTenantMember(db, tenantId, userId))) {
+    return { ok: false, reason: "not_a_member" };
+  }
+
+  await db.prepare("UPDATE users SET tariff = ? WHERE user_id = ?").bind(tariff, userId).run();
+  return { ok: true, userId, tariff };
 }

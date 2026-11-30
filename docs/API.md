@@ -73,6 +73,7 @@
 | `GET` | `/api/user/tenant` | `handleCurrentTenant` |
 | `GET` | `/api/user/tenant/entry` | `handleTenantEntry` |
 | `POST` | `/api/user/tenant/join` | `handleTenantJoin` |
+| `POST` | `/api/user/tenant/tariff` | `handleTenantTariffUpdate` |
 | `ANY` | `/api/user/trackers` | `handleTrackers` |
 | `ANY` | `/api/user/trackers/entry` | `handleTrackerEntry` |
 | `ANY` | `/api/user/trackers/group` | `handleTrackerGroups` |
@@ -151,4 +152,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **122**.
+Усього шляхів: **123**.

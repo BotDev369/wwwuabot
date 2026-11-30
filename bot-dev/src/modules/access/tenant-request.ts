@@ -8,7 +8,12 @@
  */
 
 import { requestProjectAccess } from "@wwwuabot/shared/access-requests/project";
-import { isTenantMember, readTenantById } from "@wwwuabot/shared/database/tenants";
+import { accessRequestOwnerText } from "@wwwuabot/shared/access-requests";
+import {
+  isTenantMember,
+  listTenantOwnerIds,
+  readTenantById,
+} from "@wwwuabot/shared/database/tenants";
 import { TENANT_REQUEST } from "../../shared/config/texts";
 import { log } from "../../shared/utils/debug";
 import { rememberTenant, type BotTenant } from "../../shared/tenant-context";
@@ -81,6 +86,16 @@ export async function handleTenantRequestCallback(
 
   try {
     const requested = await requestProjectAccess(ctx.env.DB, userId, tenantId);
+    // Прохання з чату теж мусить дійти до власника проєкту, а не лише лягти в
+    // панель (BACKLOG #15): адресати — рядки `tenant_members.role = 'owner'`.
+    if (requested.created) {
+      const ownerIds = await listTenantOwnerIds(ctx.env.DB, tenantId);
+      for (const ownerId of ownerIds) {
+        await ctx.api
+          .sendMessage(ownerId, accessRequestOwnerText(tenant.name))
+          .catch((err) => log("ACCESS", "tenant owner notify failed", { error: String(err) }));
+      }
+    }
     await say(ctx, requested.created ? TENANT_REQUEST.created : TENANT_REQUEST.pending);
     log("ACCESS", "tenant request saved", {
       tenant_id: tenantId,

@@ -88,6 +88,30 @@ export async function isTenantMember(
   return Boolean(row);
 }
 
+/** Чи людина — власник проєкту (D42): роль читаємо там, де її пишуть, — `tenant_members`. */
+export async function isTenantOwner(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+): Promise<boolean> {
+  const row = await db
+    .prepare(
+      "SELECT 1 AS present FROM tenant_members WHERE tenant_id = ? AND user_id = ? AND role = 'owner'",
+    )
+    .bind(tenantId, userId)
+    .first<{ present: number }>();
+  return Boolean(row);
+}
+
+/** Власники проєкту — адресати сповіщень (BACKLOG #15). */
+export async function listTenantOwnerIds(db: D1Database, tenantId: number): Promise<number[]> {
+  const result = await db
+    .prepare("SELECT user_id FROM tenant_members WHERE tenant_id = ? AND role = 'owner'")
+    .bind(tenantId)
+    .all<{ user_id: number }>();
+  return (result.results ?? []).map((row) => Number(row.user_id));
+}
+
 /**
  * Додати членство, не чіпаючи наявне: повторний вступ того самого рядка нічого
  * не робить і не змінює роль.

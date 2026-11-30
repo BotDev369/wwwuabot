@@ -11,11 +11,13 @@ import {
 } from "@wwwuabot/shared/access-requests/project";
 import {
   addTenantMember,
+  listTenantOwnerIds,
   readTenantById,
   rememberTenantForUser,
 } from "@wwwuabot/shared/database/tenants";
 import {
   accessRequestApprovedText,
+  accessRequestOwnerText,
   accessRequestRejectedText,
 } from "@wwwuabot/shared/access-requests";
 import type { TenantJoinMode } from "@wwwuabot/shared/tenants";
@@ -65,6 +67,28 @@ export async function joinTenant(
   // не мають двох способів дедуплікації.
   const requested = await requestProjectAccess(db, userId, tenantId);
   return { status: "requested", created: requested.created };
+}
+
+/** Сказати власникам проєкту про нове прохання (BACKLOG #15); `sent` — скільком дійшло. */
+export async function notifyTenantOwners(
+  env: Env,
+  tenant: { id: number; name: string },
+): Promise<number> {
+  const ownerIds = await listTenantOwnerIds(env.DB, tenant.id);
+  if (ownerIds.length === 0) return 0;
+
+  const users = new UsersService(env);
+  const text = accessRequestOwnerText(tenant.name);
+  let sent = 0;
+  for (const ownerId of ownerIds) {
+    try {
+      await users.sendUserMessage(ownerId, text);
+      sent += 1;
+    } catch (error: unknown) {
+      apiLog.error("tenant owner notify failed", error);
+    }
+  }
+  return sent;
 }
 
 /** Хто вирішив: власник панелі з `ADMIN_TELEGRAM_ID`; невідомо — `null`. */
