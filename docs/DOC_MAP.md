@@ -38,6 +38,7 @@
 | Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
 | Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |
 | Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) |
+| Журнал дій: що пишеться і як читається | [`EVENTS.md`](./EVENTS.md) — карта | [`EVENTS_WRITE.md`](./EVENTS_WRITE.md), [`EVENTS_READ.md`](./EVENTS_READ.md), [`EVENTS_CHECKPOINTS.md`](./EVENTS_CHECKPOINTS.md), [`EVENTS_ADMIN.md`](./EVENTS_ADMIN.md) |
 | Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | [`CI_TRIAGE.md`](./CI_TRIAGE.md) — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) — час прогону |
 | Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) — що саме перевіряє деплой |
 | Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) — пороги й реєстр |
