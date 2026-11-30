@@ -1,5 +1,8 @@
 # Документація проєкту: покажчик
 
+**Куди йти з задачею** — [`DOC_MAP.md`](./DOC_MAP.md): який документ відкрити під конкретну
+роботу і куди писати нове. Тут — реєстр того, що є.
+
 **Один документ = одна тема = один власник факту.** Якщо число чи правило потрібне в двох
 місцях, його тримає один документ, а інші на нього посилаються.
 
@@ -11,6 +14,7 @@
 | Документ | Що це |
 |---|---|
 | [`../AGENTS.md`](../AGENTS.md) | **правила роботи**: архітектура, межі, доменні терміни, заборони, конвенції, гейти, відкрита робота. Єдиний документ, який читають повністю |
+| [`DOC_MAP.md`](./DOC_MAP.md) | **маршрут «задача → документ»**: що відкрити під роботу, куди писати нове правило, рецепт, рішення чи число |
 | [`STATE.md`](./STATE.md) | **що розійшлося з документацією і як це закривається**: відкриті розходження з доказами, порядок роботи, що чекає рішення власника |
 | [`SECURITY.md`](./SECURITY.md) | **заголовки безпеки, CORS, CSP**: що і чому, три винятки CSP, які не можна «полагодити»; ідентичність, вхід лише з Mini App і адмін-сесія |
 | [`TEST_ACCOUNTS.md`](./TEST_ACCOUNTS.md) | **тестові акаунти агента**: під ким Buffy перевіряє платформу й адмінку, правила, щоб не тестувати під власником |
@@ -20,7 +24,12 @@
 | [`RECIPES.md`](./RECIPES.md) | **як робити типові задачі**: новий ендпоїнт, колонка D1, кирпичик, екран платформи, екран бота, спільний код, тест |
 | [`GLOSSARY.md`](./GLOSSARY.md) | мова продукту: повні визначення доменних термінів (Scenario, Магазин, Тема, Замовлення…), поля й код теми |
 | [`DESIGN_AGREED.md`](./DESIGN_AGREED.md) | **погоджений вигляд A · Світанок**: 11 екранів макета, точні кольори й кеглі, стан кожного екрана в коді; код розходиться з ним — правий документ |
-| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | **наскрізні правила вигляду** (нумеровані — на них посилається код); токени — `TOKENS.md`, класи — CSS і `check:css` |
+| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | **карта нумерованих правил вигляду**: який номер де живе (тексти — `STYLE_*.md`); токени — `TOKENS.md`, класи — CSS і `check:css` |
+| [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) | правила 1, 2, 3, 7, 9, 10, 11, 14: класи, токени, знаки, спільний CSS, кирпичики, міра заголовка |
+| [`STYLE_COLOR.md`](./STYLE_COLOR.md) | правила 5, 6, 15, 19, 25: теми, колір, поверхня й волосина, вибір |
+| [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | правила 4, 8, 16, 17, 24: діалоги, поверхня, кнопка, сайдбар |
+| [`STYLE_TABLE.md`](./STYLE_TABLE.md) | правило 27: одна таблиця `DataTable` і кирпичики на весь продукт |
+| [`STYLE_CONTENT.md`](./STYLE_CONTENT.md) | правила 21, 22, 23: підписи, акаунт, обличчя контенту |
 | [`STYLE.md`](./STYLE.md) | **яким мусить бути стиль**: один, сучасний, дружній — без другого шару стилів, примітиви з бібліотеки, мірки токенами; порядок переїзду |
 | [`TOKENS.md`](./TOKENS.md) | токени вигляду: поверхні й текст, авторські теми, поля й хром Telegram, типографіка, мірки, рух |
 | [`ICONS.md`](./ICONS.md) | знаки: один знак = одне значення, перелік імен, близнюки футера — правило **26** |
@@ -77,74 +86,6 @@
 | [`CI_TRIAGE.md`](./CI_TRIAGE.md) | **розбір падінь деплою**: `workflow_run`, класи «причина + лікування», хвіст логу, одна нитка в issues, перезапуск лише транзієнтних на `main` |
 | [`MONITORING.md`](./MONITORING.md) | health, логи, Sentry, UptimeRobot; зрізи показників проєкту (код, GitHub) на `/monitoring`; що робити при падінні |
 | [`../bot-dev/README.md`](../bot-dev/README.md) | бот як система: конвеєр апдейта, `ctx.screen`, рендер, черга нотифікацій, контакти |
-
-## Який документ відкрити під задачу
-
-Покажчик вище — «що є»; ця таблиця — «що відкрити, коли я саме це роблю».
-Великі сховища (`CONTENT_MODEL`, `DATA_MODEL`, `DESIGN_SYSTEM`) читати з
-початку не потрібно: правило нижче каже, який саме розділ має сенс.
-
-| Задача | Спершу відкрити | Потім |
-|---|---|---|
-| Новий REST-ендпоінт | [`RECIPES.md`](./RECIPES.md) §1, валідація тіла — §1a, [`API.md`](./API.md) (група доступу) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
-| Нова таблиця або колонка D1 | [`RECIPES.md`](./RECIPES.md) §2, [`D1_OPS.md`](./D1_OPS.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) |
-| Перейменування / перебудова таблиці | [`RECIPES.md`](./RECIPES.md) §3, [`D1_OPS.md`](./D1_OPS.md) «Перебудова» | — |
-| Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) | [`API.md`](./API.md), [`DATA_MODEL.md`](./DATA_MODEL.md) |
-| Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) §10, [`GLOSSARY.md`](./GLOSSARY.md) | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — правило класу |
-| Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM.md`](./PLATFORM.md) — кирпичик чи стиль оболонки |
-| Екран платформи (TWA) | [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) |
-| Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) — терміни екрана |
-| Розмітка, токени, колір | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`TOKENS.md`](./TOKENS.md) | [`SURFACES.md`](./SURFACES.md) або [`MESSAGES.md`](./MESSAGES.md) — якщо це поверхня |
-| Тема: схема, шрифт, застосування | [`THEMES.md`](./THEMES.md) | [`VISIBILITY.md`](./VISIBILITY.md) — публічність |
-| Магазин: замовлення, статуси, оповіщення | [`SHOPS.md`](./SHOPS.md) | [`PRODUCTS.md`](./PRODUCTS.md), [`SHOP_UI.md`](./SHOP_UI.md) |
-| Сторінка з шаблону | [`PAGES.md`](./PAGES.md) | [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) — адреса й контент |
-| Видимість, профіль | [`VISIBILITY.md`](./VISIBILITY.md) | [`ADS.md`](./ADS.md), [`GAMES.md`](./GAMES.md) |
-| Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
-| Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
-| Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM.md`](./PLATFORM.md) «Сервіси, акаунт і замовлення» | — |
-| Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
-| Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
-| Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |
-| Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) — контракт джерела | [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) — збір і сховище, [`SPENDING_SET.md`](./SPENDING_SET.md) — набір і повнота, [`SPENDING_UI.md`](./SPENDING_UI.md) — екрани, [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці |
-| Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
-| Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |
-| Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) |
-| Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | [`CI_TRIAGE.md`](./CI_TRIAGE.md) — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) — час прогону |
-| Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) — що саме перевіряє деплой |
-| Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) — пороги й реєстр |
-| Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) | [`AGENTS.md`](../AGENTS.md) — адреса, не копія |
-| Написати коментар у коді | [`COMMENTS.md`](./COMMENTS.md) | — |
-| Зрозуміти, чому так | [`DECISIONS.md`](./DECISIONS.md) | — |
-
-## Куди писати нове
-
-| Що з'явилось | Куди |
-|---|---|
-| Нове правило, заборона, конвенція | `AGENTS.md` (відповідний §) |
-| Нова тема, яка заслуговує документа | новий маленький `.md` у `docs/` + рядок у таблиці вище |
-| Новий рецепт | [`RECIPES.md`](./RECIPES.md) |
-| Нове пояснення, яке проситься в код | стандарт — [`COMMENTS.md`](./COMMENTS.md), потім рядок у документі теми |
-| Ухвалене рішення, до якого треба повертатися | рядок у [`DECISIONS.md`](./DECISIONS.md) |
-| Тема, довша за три рядки, або секція `AGENTS.md`, що переросла | алгоритм винесення — [`DOC_GROWTH.md`](./DOC_GROWTH.md), потім тема і рядок у покажчику вище |
-| Новий гейт або поріг | [`QUALITY_GATE.md`](./QUALITY_GATE.md); якщо гейт про одну тему — документ цієї теми (напр. `check:db` — у [`DATA_MODEL.md`](./DATA_MODEL.md)) |
-| Новий шар перевірки або браузерний доказ | [`TEST_LAYERS.md`](./TEST_LAYERS.md) |
-| Зміна в розподілі роботи CI | [`CI_PIPELINE.md`](./CI_PIPELINE.md) |
-| Зміна в доказі деплою або замку пушу | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) |
-| Новий токен або наскрізне правило вигляду | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (номер правила не змінювати — на нього посилається код) |
-| Правило про товар магазину | [`PRODUCTS.md`](./PRODUCTS.md); §3 і §4 у [`SHOPS.md`](./SHOPS.md) — покажчики (номери не змінювати: на них посилається код) |
-| Новий блок сторінки | рецепт у [`RECIPES.md`](./RECIPES.md) §10; реєстр блоків — [`GLOSSARY.md`](./GLOSSARY.md) |
-| Правило про екран магазину | [`SHOP_UI.md`](./SHOP_UI.md); §9 у [`SHOPS.md`](./SHOPS.md) — покажчик |
-| Правило про самооцінку й інструмент | [`ASSESSMENTS.md`](./ASSESSMENTS.md); ліцензії та зміст інструментів — у `AssessmentTest.sources` (код) |
-| Правило про розподіл результатів між людьми | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
-| Правило про поверхню або колекцію | [`SURFACES.md`](./SURFACES.md), [`MESSAGES.md`](./MESSAGES.md) / [`COLLECTIONS.md`](./COLLECTIONS.md); номер правила — у [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) |
-| Новий клас | спочатку правило в `packages/shared/src/styles/`, тоді вжиток; перелік — `AGENTS.md` §3 |
-| Нова іконка | спершу правило 26 — [`ICONS.md`](./ICONS.md), тоді `packages/shared/src/components/icons.tsx` (перелік імен — у коді) |
-| Правило про джерело Є-data або його межі | [`SPENDING.md`](./SPENDING.md); збір і сховище — [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md); набір і повнота — [`SPENDING_SET.md`](./SPENDING_SET.md); екрани — [`SPENDING_UI.md`](./SPENDING_UI.md) |
-| Новий ендпоїнт | нікуди вручну: `npm run doc:api` перегенеровує [`API.md`](./API.md) |
-| Нова таблиця або колонка D1 | реєстр `packages/shared/src/database/tables.ts` + рядок у [`DATA_MODEL.md`](./DATA_MODEL.md) |
-| Видалений домен, що лишив сліди в базі | рядок у [`DB_LEGACY.md`](./DB_LEGACY.md) |
-| Правило адреси, діплінка чи параметрів URL | [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) + код `packages/shared/src/content/resolve.ts` |
-| Виміряне число | **нікуди**: його друкують самі гейти (`npm run check:css` / `check:docs` / `check:quality` / `npm test`) |
 
 ## Бюджет розміру — два різні, і в кожного є права
 

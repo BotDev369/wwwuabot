@@ -2,7 +2,7 @@
  * Page Builder — Hero Block: банер сторінки.
  *
  * Вигляд — у `components.css`, не інлайном: інлайн не бачить `data-theme`
- * (правило 14 `docs/DESIGN_SYSTEM.md`). Зовнішніх відступів немає
+ * (правило 14 `docs/STYLE_BASELINE.md`). Зовнішніх відступів немає
  * навмисно — просвіт між блоками належить зоні.
  * @module packages/ui/src/blocks/HeroBlock
  */
@@ -19,7 +19,7 @@ interface HeroButton {
 /**
  * Вирівнювання — перелік класів, а не склейка (`wb-block-hero--${align}`):
  * довільне значення з `props` інакше дало б клас без правила, який нічого не
- * робить (правило 11 `docs/DESIGN_SYSTEM.md`).
+ * робить (правило 11 `docs/STYLE_BASELINE.md`).
  */
 const ALIGN_CLASSES: Record<string, string> = {
   left: "wb-block-hero--left",

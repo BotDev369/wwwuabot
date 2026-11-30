@@ -9,7 +9,7 @@
   flex: 1;
   overflow: auto;
   /* Без верхнього відступу: він відсуває липку шапку таблиці від краю
-     прокрутки й лишає над нею смугу з рядками (docs/DESIGN_SYSTEM.md §27). */
+     прокрутки й лишає над нею смугу з рядками (docs/STYLE_TABLE.md правило 27). */
   padding: 0 var(--sp-5) var(--sp-5);
   display: flex;
   flex-direction: column;

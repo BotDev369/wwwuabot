@@ -2,8 +2,9 @@
 
 **Джерело правди — CSS:** `packages/shared/src/styles/tokens.css` (світла схема й мірки) і
 `themes.css` (темна). Тут **що означає** кожен токен, бо CSS цього не пояснює; перелік
-класів-кирпичиків не дублюється — сам CSS і `npm run check:css`. Нумеровані правила вигляду —
-[`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md).
+класів-кирпичиків не дублюється — сам CSS і `npm run check:css`. Карта нумерованих правил вигляду —
+[`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), їхні тексти — [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) і
+[`STYLE_COLOR.md`](./STYLE_COLOR.md).
 
 Яким мусить бути стиль (один, сучасний, дружній) — [`STYLE.md`](./STYLE.md).
 

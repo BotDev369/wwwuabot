@@ -29,7 +29,7 @@
 
 1. **Власники фактів.** Пройти документи, що тримають факти про продукт ([`PLATFORM.md`](./PLATFORM.md),
    [`DATA_MODEL.md`](./DATA_MODEL.md), [`STORAGE.md`](./STORAGE.md), [`QUALITY_GATE.md`](./QUALITY_GATE.md),
-   [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), [`SHOPS.md`](./SHOPS.md), [`SPENDING.md`](./SPENDING.md),
+   [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) + [`STYLE_*.md`](./STYLE_BASELINE.md), [`SHOPS.md`](./SHOPS.md), [`SPENDING.md`](./SPENDING.md),
    [`EVENTS.md`](./EVENTS.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md)), і звірити кожне
    твердження з кодом. Довгі документи поділити за [`DOC_GROWTH.md`](./DOC_GROWTH.md), числа
    замінити посиланням на гейт, який їх друкує.

@@ -1,7 +1,7 @@
 # Що заборонено в UI
 
 **Власник факту:** чотири наскрізні заборони інтерфейсу — і причина кожної. Токени й вигляд
-живуть у [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md), знаки — в [`ICONS.md`](./ICONS.md), гейти —
+живуть у [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) (карта номерів — [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)), знаки — в [`ICONS.md`](./ICONS.md), гейти —
 у [`QUALITY_GATE.md`](./QUALITY_GATE.md). Правило в [`../AGENTS.md`](../AGENTS.md) §4 — адреса сюди.
 
 ## Емодзі в UI
