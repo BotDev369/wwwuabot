@@ -11,13 +11,19 @@ import { z } from "zod";
 import type { Env } from "../shared/types";
 import { readBody } from "../shared/body";
 import { resolveTenant } from "../shared/tenant";
-import { createTenant, listTenants } from "../services/tenants.service";
+import { createTenant, listTenants, setTenantJoinMode } from "../services/tenants.service";
 
 /** Тіло заведення проєкту: ключ обов'язковий, назва — ні. */
 const createTenantBody = z.object({
   key: z.string(),
   name: z.string().optional(),
   owner_id: z.number().int().positive().optional(),
+});
+
+/** Тіло перемикання режиму: конкретний проєкт і одне з двох значень (D41). */
+const joinModeBody = z.object({
+  id: z.number().int().positive(),
+  join_mode: z.enum(["request", "open"]),
 });
 
 function json(data: unknown, status = 200): Response {
@@ -59,4 +65,20 @@ export async function handleTenantCreate(request: Request, env: Env): Promise<Re
   }
 
   return json({ tenant: result.tenant }, 201);
+}
+
+/**
+ * `PATCH /api/admin/tenants` — режим входу одного проєкту.
+ *
+ * Дія зворотна й рівня проєкту, тож відкрита обом сесіям: "стіл" не має права
+ * незворотних дій, а перемикання режиму не втрачає даних.
+ */
+export async function handleTenantJoinModeUpdate(request: Request, env: Env): Promise<Response> {
+  const parsed = await readBody(request, joinModeBody);
+  if (!parsed.ok) return parsed.response;
+
+  const result = await setTenantJoinMode(env.DB, parsed.body.id, parsed.body.join_mode);
+  if (!result.ok) return json({ error: "tenant_not_found" }, 404);
+
+  return json({ tenant: result.tenant });
 }

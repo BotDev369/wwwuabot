@@ -576,6 +576,17 @@
     "inMenu": false
   },
   {
+    "key": "admin.projects",
+    "surface": "admin",
+    "path": null,
+    "route": "/projects",
+    "parent": null,
+    "title": "Проєкти",
+    "icon": "folder",
+    "sort": 96,
+    "inMenu": false
+  },
+  {
     "key": "admin.bot",
     "surface": "admin",
     "path": null,

@@ -3,6 +3,7 @@ import { AppShell } from "../layout/AppShell";
 import { HomePage } from "../pages/home/HomePage";
 import { PlatformPagesPage } from "../pages/platform/PlatformPagesPage";
 import { FeaturesPage } from "../pages/features/FeaturesPage";
+import { ProjectsPage } from "../pages/projects/ProjectsPage";
 import { BotScenariosPage } from "../pages/bot/BotScenariosPage";
 import { UsersPage } from "../pages/users/UsersPage";
 import { AccessRequestsPage } from "../pages/messages/AccessRequestsPage";
@@ -35,6 +36,8 @@ import { DeskPage } from "../pages/desk/DeskPage";
  * /spending/codes     — КЕКВ, КПК і бюджетна програма
  * /spending/recipients — отримувачі: топ за сумою у вибраному вікні
  * /spending/sync      — стан збору: кроки, помилки, довідка джерела
+ * /projects           — Проєкти: список і режим входу кожного (за проханням чи
+ *                       відкритий) — властивість проєкту, а не платформи (D41)
  * /style              — Єдиний UI: перелік кирпичиків платформи зі справжніми
  *                       зразками, класами й присудом ужитку в оболонках
  * /bot-settings       — Налаштування бота
@@ -55,6 +58,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "platform", element: <PlatformPagesPage /> },
       { path: "features", element: <FeaturesPage /> },
+      { path: "projects", element: <ProjectsPage /> },
       { path: "bot", element: <BotScenariosPage /> },
       { path: "users", element: <UsersPage /> },
       { path: "messages", element: <AccessRequestsPage /> },

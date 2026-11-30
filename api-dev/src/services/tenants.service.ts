@@ -8,8 +8,17 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
-import { ensureDefaultTenant, readTenantByKey } from "@wwwuabot/shared/database/tenants";
-import { tenantKeyFromStartParam } from "@wwwuabot/shared/tenants";
+import {
+  ensureDefaultTenant,
+  readTenantById,
+  readTenantByKey,
+  type TenantRow,
+} from "@wwwuabot/shared/database/tenants";
+import {
+  tenantJoinMode,
+  tenantKeyFromStartParam,
+  type TenantJoinMode,
+} from "@wwwuabot/shared/tenants";
 
 // Читання проєктів і членства — спільні з ботом: друга копія SQL розійшлася б
 // на першій правці (D27).
@@ -28,9 +37,28 @@ export interface Tenant {
   status: string;
 }
 
+/**
+ * Проєкт із режимом входу — те, що бачить адмінка (D41).
+ *
+ * Окремий тип, а не поле в `Tenant`: резолверу проєкту режим не потрібен, а
+ * рядок бази несе `NULL`, який назова не має права показати як є.
+ */
+export interface TenantWithJoinMode extends Tenant {
+  join_mode: TenantJoinMode;
+}
+
 /** Проєкт разом із кількістю членів — для списку в панелі. */
-export interface TenantWithMembers extends Tenant {
+export interface TenantWithMembers extends TenantWithJoinMode {
   members: number;
+}
+
+function toTenant(row: TenantRow): Tenant {
+  return { id: row.id, key: row.key, name: row.name, status: row.status };
+}
+
+/** Рядок бази → те, що бачить адмінка: режим нормалізований, а не `NULL`. */
+function toTenantWithMode(row: TenantRow): TenantWithJoinMode {
+  return { ...toTenant(row), join_mode: tenantJoinMode(row.join_mode) };
 }
 
 /** Результат заведення: або рядок, або причина відмови. */
@@ -45,13 +73,13 @@ export async function listTenants(db: D1Database): Promise<TenantWithMembers[]> 
   await ensureDefaultTenant(db);
   const result = await db
     .prepare(
-      `SELECT t.id, t.key, t.name, t.status,
+      `SELECT t.id, t.key, t.name, t.status, t.join_mode,
               (SELECT COUNT(*) FROM tenant_members m WHERE m.tenant_id = t.id) AS members
          FROM tenants t
         ORDER BY t.id`,
     )
-    .all<TenantWithMembers>();
-  return result.results ?? [];
+    .all<TenantRow & { members: number }>();
+  return (result.results ?? []).map((row) => ({ ...toTenantWithMode(row), members: row.members }));
 }
 
 /** Проєкти, у яких людина справді є членом (головний сюди не входить). */
@@ -105,5 +133,28 @@ export async function createTenant(
       .bind(tenant.id, ownerId)
       .run();
   }
-  return { ok: true, tenant };
+  return { ok: true, tenant: toTenant(tenant) };
+}
+
+/** Результат зміни режиму: рядок проєкту або «такого проєкту немає». */
+export type SetJoinModeResult =
+  { ok: true; tenant: TenantWithJoinMode } | { ok: false; reason: "not-found" };
+
+/**
+ * Перемикає режим входу проєкту.
+ *
+ * Пише лише цю колонку — решта проєкту лишається як була, а відповідь уже несе
+ * нормалізований режим, щоб панель не тлумачила `NULL` власним правилом.
+ */
+export async function setTenantJoinMode(
+  db: D1Database,
+  id: number,
+  mode: TenantJoinMode,
+): Promise<SetJoinModeResult> {
+  await ensureTables(db, ["tenants"]);
+  const row = await readTenantById(db, id);
+  if (!row) return { ok: false, reason: "not-found" };
+
+  await db.prepare("UPDATE tenants SET join_mode = ? WHERE id = ?").bind(mode, id).run();
+  return { ok: true, tenant: toTenantWithMode({ ...row, join_mode: mode }) };
 }

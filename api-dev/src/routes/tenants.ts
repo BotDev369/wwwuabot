@@ -11,6 +11,7 @@ import type { Env } from "../shared/types";
 import {
   handleCurrentTenant,
   handleTenantCreate,
+  handleTenantJoinModeUpdate,
   handleTenantsList,
 } from "../controllers/tenants.controller";
 import { handleTenantEntry, handleTenantJoin } from "../controllers/tenant-entry.controller";
@@ -37,6 +38,10 @@ export function matchTenantsRoute(
   }
   if (pathname === "/api/admin/tenants" && request.method === "POST") {
     return handleTenantCreate(request, env);
+  }
+  // Режим входу — властивість проєкту, а не загальний прапорець (D41).
+  if (pathname === "/api/admin/tenants" && request.method === "PATCH") {
+    return handleTenantJoinModeUpdate(request, env);
   }
   return null;
 }

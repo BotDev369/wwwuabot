@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = { request: vi.fn() };
 vi.mock("./client", () => ({ apiFetch: mocks.request }));
-const { listActiveTenants, listAdminTenants } = await import("./tenants.api");
+const { listActiveTenants, listAdminTenants, updateTenantJoinMode } = await import("./tenants.api");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -39,5 +39,16 @@ describe("проєкти", () => {
     mocks.request.mockResolvedValueOnce({});
 
     expect(await listAdminTenants()).toEqual([]);
+  });
+
+  it("режим входу пише PATCH із id та одним із двох значень", async () => {
+    const tenant = { id: 7, key: "shop", name: "Shop", status: "active", join_mode: "open" };
+    mocks.request.mockResolvedValueOnce({ tenant });
+
+    expect(await updateTenantJoinMode(7, "open")).toEqual(tenant);
+    expect(mocks.request).toHaveBeenCalledWith("/api/admin/tenants", {
+      method: "PATCH",
+      body: JSON.stringify({ id: 7, join_mode: "open" }),
+    });
   });
 });

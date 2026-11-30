@@ -126,6 +126,7 @@
 | `ANY` | `/api/admin/spending<…>` | `—` |
 | `GET` | `/api/admin/tenants` | `handleTenantsList` |
 | `POST` | `/api/admin/tenants` | `handleTenantCreate` |
+| `PATCH` | `/api/admin/tenants` | `handleTenantJoinModeUpdate` |
 | `GET` | `/api/admin/users/<…>` | `handleUserMessages` |
 | `PATCH` | `/api/admin/users/<…>` | `handleEditUserMessage` |
 | `DELETE` | `/api/admin/users/<…>` | `handleDeleteUserMessage` |
@@ -149,4 +150,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **120**.
+Усього шляхів: **121**.

@@ -54,8 +54,8 @@
   },
   "summary": {
     "total": 210,
-    "both": 51,
-    "one": 75,
+    "both": 52,
+    "one": 74,
     "shared": 43,
     "builder": 38,
     "unused": 3
@@ -75,7 +75,7 @@
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
             "platform": 44,
-            "admin": 29,
+            "admin": 30,
             "ui": 16,
             "shared": 4
           },
@@ -105,7 +105,7 @@
           "note": "Дія поруч з основною, без акценту.",
           "usage": {
             "platform": 32,
-            "admin": 18,
+            "admin": 19,
             "ui": 13,
             "shared": 4
           },
@@ -792,7 +792,7 @@
           "note": "Пояснення під заголовком.",
           "usage": {
             "platform": 0,
-            "admin": 3,
+            "admin": 4,
             "ui": 11,
             "shared": 0
           },
@@ -837,7 +837,7 @@
           "note": "Те, що читають після головного.",
           "usage": {
             "platform": 31,
-            "admin": 6,
+            "admin": 7,
             "ui": 9,
             "shared": 1
           },
@@ -1767,11 +1767,11 @@
           "icon": "folder",
           "usage": {
             "platform": 4,
-            "admin": 0,
+            "admin": 1,
             "ui": 0,
             "shared": 1
           },
-          "verdict": "one"
+          "verdict": "both"
         },
         {
           "id": "icon-question",

@@ -13,6 +13,7 @@ import { create } from "zustand";
 import type { IconName } from "@wwwuabot/shared";
 import deskLabels from "../../pages/desk/desk-labels.json";
 import featuresLabels from "../../pages/features/features-labels.json";
+import projectsLabels from "../../pages/projects/projects-labels.json";
 
 // ── Types ────────────────────────────────────────────────────────
 
@@ -78,6 +79,9 @@ const DEFAULT_SECTIONS: AdminNavSection[] = [
       // Фічі — поруч із контентом: питання «що бачить цей проєкт» виникає
       // тоді ж, коли наповнюєш його екрани.
       { to: "/features", label: featuresLabels.nav, icon: "grid" },
+      // Проєкти — там само, бо режим входу відповідає на те саме питання «що
+      // бачить цей проєкт», лише з боку людини, яка ще не в ньому.
+      { to: "/projects", label: projectsLabels.nav, icon: "folder" },
       { to: "/bot", label: "Бот", icon: "bot" },
       { to: "/bot-settings", label: "Налаштування бота", icon: "settings" },
       { to: "/profile", label: "Профіль", icon: "user" },
