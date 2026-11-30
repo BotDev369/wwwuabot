@@ -2,7 +2,7 @@
 
 **Джерело правди про маршрути:** `web-platform-dev/src/app/router.tsx` · **адреси:** `app/routes.ts`
 · **сховище контенту:** [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) · **шаблони:** [`PAGES.md`](./PAGES.md)
-· **каркас:** [`PLATFORM.md`](./PLATFORM.md)
+· **каркас:** [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md)
 
 Питання цього документа одне: **що в екрані може бути написано в коді, а що мусить приходити
 даними.** Відповідь не «все в базу» й не «все в React» — екран буває трьох різних порід, і межа в

@@ -16,7 +16,7 @@
 | Перейменування / перебудова таблиці | [`RECIPES.md`](./RECIPES.md) §3, [`D1_OPS.md`](./D1_OPS.md) «Перебудова» | — |
 | Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) | [`API.md`](./API.md), [`DATA_MODEL.md`](./DATA_MODEL.md) |
 | Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) §10, [`GLOSSARY.md`](./GLOSSARY.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — правило 14 |
-| Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM.md`](./PLATFORM.md) — кирпичик чи стиль оболонки |
+| Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) — кирпичик чи стиль оболонки |
 | Екран платформи (TWA) | [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка й правила |
 | Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) — терміни екрана |
 | Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md), [`TOKENS.md`](./TOKENS.md) | [`SURFACES.md`](./SURFACES.md) або [`MESSAGES.md`](./MESSAGES.md) — якщо це поверхня |
@@ -30,7 +30,7 @@
 | Видимість, профіль | [`VISIBILITY.md`](./VISIBILITY.md) | [`ADS.md`](./ADS.md), [`GAMES.md`](./GAMES.md) |
 | Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
-| Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM.md`](./PLATFORM.md) «Сервіси, акаунт і замовлення» | — |
+| Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | — |
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
 | Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`STYLE_COLOR.md`](./STYLE_COLOR.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
 | Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |

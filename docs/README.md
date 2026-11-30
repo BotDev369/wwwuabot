@@ -97,7 +97,12 @@
 | [`GAMES.md`](./GAMES.md) | ігри |
 | [`D1_OPS.md`](./D1_OPS.md) | як міняти схему D1 |
 | [`DB_LEGACY.md`](./DB_LEGACY.md) | легасі-хвіст дев-бази |
-| [`PLATFORM.md`](./PLATFORM.md) | платформа й оболонки |
+| [`PLATFORM.md`](./PLATFORM.md) | платформа: карта |
+| [`PLATFORM_MOBILE.md`](./PLATFORM_MOBILE.md) | платформа: однаковість і мобільний |
+| [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) | платформа: екран і хром |
+| [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | платформа: дві оболонки й межа |
+| [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) | платформа: каркас із кирпичиків (правило 12) |
+| [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | платформа: сервіси, акаунт, замовлення |
 | [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI |
 | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | прогін гейтів |
 | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | доказ деплою |

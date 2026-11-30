@@ -49,7 +49,7 @@
 Файл, який її переріс, ділиться на теми — або, якщо поділ справді попереду, стає в `EDIT_LIMIT_DEBT`
 із причиною. Леджер живий: щойно файл вписується в межу, гейт вимагає прибрати рядок. Так поділено
 `docs/SHOPS.md` (товар — [`PRODUCTS.md`](./PRODUCTS.md)) і `docs/DESIGN_SYSTEM.md` (знаки —
-[`ICONS.md`](./ICONS.md), каркас оболонки — [`PLATFORM.md`](./PLATFORM.md), правила —
+[`ICONS.md`](./ICONS.md), каркас оболонки — [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md), правила —
 [`STYLE_BASELINE.md`](./STYLE_BASELINE.md), [`STYLE_COLOR.md`](./STYLE_COLOR.md),
 [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md), [`STYLE_TABLE.md`](./STYLE_TABLE.md),
 [`STYLE_CONTENT.md`](./STYLE_CONTENT.md)).
