@@ -3,7 +3,7 @@
  *
  * Окремо від компонентів: це чисті функції (AGENTS.md §3), і саме вони
  * вирішують, що прочитає людина. Головне з них — `totalsText`: нуль означає
- * **«не оприлюднено»**, а не «не платили» (`docs/SPENDING.md` §5).
+ * **«не оприлюднено»**, а не «не платили» (`docs/SPENDING.md` §3).
  * @module web-admin-dev/src/pages/spending/format
  */
 
@@ -155,7 +155,7 @@ export function periodsOf(rows: readonly SpendingSyncRow[]): string[] {
 /**
  * Дві сторони платежу — два різні числа, і сумувати їх не можна: коли
  * платник і отримувач обидва з громади, один платіж потрапив би в обидві
- * колонки (`docs/SPENDING.md` §5).
+ * колонки (`docs/SPENDING.md` §3).
  */
 export function totalsText(totals: SpendingTotals): string {
   if (totals.count === 0) return "не оприлюднено";

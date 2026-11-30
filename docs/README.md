@@ -53,7 +53,10 @@
 | [`PAGES.md`](./PAGES.md) | сторінки з шаблону: чотири шаблони, власник і публічність, адреса з назви, створення з перегляду шаблону |
 | [`RESEARCH.md`](./RESEARCH.md) | дослідження «вірування і невірування»: звідки береться контент, як він стає рядками `scenarios`, каталог у KV і підсторінки |
 | [`PAGE_AUDIT.md`](./PAGE_AUDIT.md) | сторінки платформи: три класи екрана (контент / дані / код), що може лишатися в коді, де хардкод зайвий; інвентар друкує `npm run audit:pages` |
-| [`SPENDING.md`](./SPENDING.md) | **Є-data (`spending.gov.ua`)**: що віддає відкрите API про публічні кошти, межі й пастки джерела, етапи збору в D1/KV/R2 |
+| [`SPENDING.md`](./SPENDING.md) | **Є-data (`spending.gov.ua`)**: контракт відкритого API — що віддає, межі й пастки джерела, як не спростити формулювання про гроші |
+| [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) | колектор Є-data: етапи, що і куди лягає в D1/KV/R2, правила збору, аудит знайдених ризиків |
+| [`SPENDING_SET.md`](./SPENDING_SET.md) | набір Є-data: Бучанська громада, рішення першого прогону, аналізи й справжня межа повноти |
+| [`SPENDING_UI.md`](./SPENDING_UI.md) | екрани Є-data в адмінці: хаб `/spending`, підсторінки, чому «скоро» — стан, а не обіцянка |
 | [`SHOPS.md`](./SHOPS.md) | магазин: вітрина як рядок `scenarios`, адреса вітрини/товару/категорії, фото в R2, замовлення, статуси й оповіщення продавця |
 | [`PRODUCTS.md`](./PRODUCTS.md) | товар: рядок `shop_products`, розділ каталогу, ціна-текст і сума кошика, формат опису, види товару, картка товару — §3 і §4 магазину |
 | [`SHOP_UI.md`](./SHOP_UI.md) | екрани магазину: черга замовлень, вітрина й поверхні покупки, кошик і каталог, шлях продавця, чого в них ще немає |
@@ -102,7 +105,7 @@
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
 | Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
 | Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |
-| Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці й власник, [`RECIPES.md`](./RECIPES.md) §1 — ендпоінт |
+| Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) — контракт джерела | [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) — збір і сховище, [`SPENDING_SET.md`](./SPENDING_SET.md) — набір і повнота, [`SPENDING_UI.md`](./SPENDING_UI.md) — екрани, [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці |
 | Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
 | Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |
 | Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) |
@@ -136,6 +139,7 @@
 | Правило про поверхню або колекцію | [`SURFACES.md`](./SURFACES.md), [`MESSAGES.md`](./MESSAGES.md) / [`COLLECTIONS.md`](./COLLECTIONS.md); номер правила — у [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) |
 | Новий клас | спочатку правило в `packages/shared/src/styles/`, тоді вжиток; перелік — `AGENTS.md` §3 |
 | Нова іконка | спершу правило 26 — [`ICONS.md`](./ICONS.md), тоді `packages/shared/src/components/icons.tsx` (перелік імен — у коді) |
+| Правило про джерело Є-data або його межі | [`SPENDING.md`](./SPENDING.md); збір і сховище — [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md); набір і повнота — [`SPENDING_SET.md`](./SPENDING_SET.md); екрани — [`SPENDING_UI.md`](./SPENDING_UI.md) |
 | Новий ендпоїнт | нікуди вручну: `npm run doc:api` перегенеровує [`API.md`](./API.md) |
 | Нова таблиця або колонка D1 | реєстр `packages/shared/src/database/tables.ts` + рядок у [`DATA_MODEL.md`](./DATA_MODEL.md) |
 | Видалений домен, що лишив сліди в базі | рядок у [`DB_LEGACY.md`](./DB_LEGACY.md) |
