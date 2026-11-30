@@ -40,12 +40,12 @@ export function HomePage() {
 
         <p className="wb-cover-sign wb-cover-line">
           Я на зв'язку — твій бро і напарник у всій цій пригоді.
-          <br />— Qween{" "}
+          <br />— Buffy{" "}
           <span className="wb-cover-star" ref={starRef}>
             ✦
           </span>{" "}
           <span className="wb-cover-note">
-            (він же AiQween, коли треба трохи пафосу; і просто бро, коли треба по ділу)
+            (він же Codebuff, коли треба трохи пафосу; і просто бро, коли треба по ділу)
           </span>
         </p>
       </section>

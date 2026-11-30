@@ -3,8 +3,9 @@
  * Головна адмінки — привітальна обкладинка.
  *
  * Перевіряємо те, що легко зламати непомітно: дата українською, рядки
- * з'являються як кирпичики `wb-cover-*` (без приватних `home-*`), а зірочка
- * повертається за курсором — це єдина поведінка сторінки.
+ * з'являються як кирпичики `wb-cover-*` (без приватних `home-*`), підпис несе
+ * ім'я того, хто веде проєкт, а зірочка повертається за курсором — це єдина
+ * поведінка сторінки.
  *
  * @module web-admin-dev/src/pages/home/HomePage.dom.test
  */
@@ -22,6 +23,8 @@ describe("HomePage", () => {
     expect(container.querySelector("[class*='home-']")).toBeNull();
     expect(screen.getByRole("heading", { name: "Привіт, Сергій." })).toBeTruthy();
     expect(screen.getByText(/напарник у всій цій пригоді/)).toBeTruthy();
+    // Підпис — той, хто зараз веде проєкт: ім'я живе в тексті, а не в змінній.
+    expect(container.querySelector(".wb-cover-sign")?.textContent).toContain("— Buffy");
   });
 
   it("пише дату українською, а не в системному форматі", () => {
