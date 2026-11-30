@@ -24,12 +24,15 @@ interface Captured {
 interface Fixture {
   requestRow?: { user_id: number; tenant_id: number | null } | null;
   tenantRow?: { id: number; status: string; name?: string } | null;
+  /** Чи зафіксувалося рішення: 0 — прохання вже вирішене. */
+  decisionChanges?: number;
 }
 
 function makeDb(overrides: Fixture = {}) {
   const fixture: Fixture = {
     requestRow: { user_id: USER_ID, tenant_id: TENANT_ID },
     tenantRow: { id: TENANT_ID, status: "active", name: "Комора" },
+    decisionChanges: 1,
     ...overrides,
   };
   const statements: Captured[] = [];
@@ -50,7 +53,13 @@ function makeDb(overrides: Fixture = {}) {
           return null;
         },
         all: async () => ({ results: [] }),
-        run: async () => ({ meta: { changes: 1 } }),
+        run: async () => ({
+          meta: {
+            changes: /^UPDATE access_requests SET status/.test(sql.trim())
+              ? (fixture.decisionChanges ?? 1)
+              : 1,
+          },
+        }),
       };
       return statement;
     },
@@ -111,12 +120,24 @@ describe("підтвердження прохання", () => {
     });
     expect(membershipInserts(statements)).toHaveLength(1);
     expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
-    expect(statements.some((item) => /^DELETE FROM access_requests/.test(item.sql.trim()))).toBe(
-      true,
+    // Рішення лишається в рядку прохання — це історія, а не черга.
+    const decision = statements.find((item) =>
+      /^UPDATE access_requests SET status/.test(item.sql.trim()),
     );
+    expect(decision?.binds).toEqual(["approved", 3]);
     // Схвалене прохання переносить людину в проєкт і в боті: чат і Mini App
     // бачать одне й те саме.
     expect(tenantRemembers(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
+  });
+
+  it("друге рішення по вже вирішеному — 409 `already_decided`, без членства", async () => {
+    const { env, statements } = makeDb({ decisionChanges: 0 });
+
+    const response = await handleAccessRequestApprove(approve({ id: 3 }), env);
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ ok: false, error: "already_decided" });
+    expect(membershipInserts(statements)).toHaveLength(0);
   });
 
   it("відхилення — це видалення прохання: ні членства, ні проєкту в боті", async () => {
@@ -185,7 +206,7 @@ describe("підтвердження прохання", () => {
     expect(membershipInserts(statements)).toHaveLength(1);
   });
 
-  it("відмова: прибирає прохання й повідомляє (без токена — `notified: false`)", async () => {
+  it("відмова: лишає рішення в рядку й повідомляє (без токена — `notified: false`)", async () => {
     const { env, statements } = makeDb();
 
     const response = await handleAccessRequestReject(approve({ id: 3 }), env);
@@ -198,9 +219,10 @@ describe("підтвердження прохання", () => {
       user_id: USER_ID,
       notified: false,
     });
-    expect(
-      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
-    ).toHaveLength(1);
+    const decision = statements.find((item) =>
+      /^UPDATE access_requests SET status/.test(item.sql.trim()),
+    );
+    expect(decision?.binds).toEqual(["rejected", 3]);
     expect(membershipInserts(statements)).toHaveLength(0);
   });
 

@@ -103,6 +103,10 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
     }
   }
 
+  // Рішення вже ухвалене: рядок лишається як історія, а не як робота, тож
+  // кнопки зникають — повторна дія повернула б 409 із сервера.
+  const decided = item.status !== "pending";
+
   return (
     <div className="wb-modal-overlay" onClick={onClose}>
       <div className="wb-modal" onClick={(e) => e.stopPropagation()}>
@@ -126,6 +130,13 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
             <span className="wb-label" title={whenTitle(item.created_at)}>
               Написано {formatWhen(item.created_at)}
             </span>
+          </div>
+          <div className="wb-field">
+            <span className="wb-label">{labels.statusColumn}</span>
+            <div>
+              {labels.statuses[item.status]}
+              {item.decided_at ? ` · ${labels.decidedAt} ${formatWhen(item.decided_at)}` : ""}
+            </div>
           </div>
           <div className="wb-field">
             <span className="wb-label">{labels.projectColumn}</span>
@@ -154,7 +165,7 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
         </div>
 
         <div className="wb-modal-footer">
-          {item.tenant_id ? (
+          {item.tenant_id && !decided ? (
             <button
               className="wb-btn wb-btn-secondary"
               onClick={() => void handleApprove()}
@@ -163,7 +174,7 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
               {busy ? labels.approving : labels.approve}
             </button>
           ) : null}
-          {item.tenant_id ? (
+          {item.tenant_id && !decided ? (
             <button
               className="wb-btn wb-btn-secondary"
               onClick={() => void handleReject()}
@@ -172,6 +183,7 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
               {labels.reject}
             </button>
           ) : null}
+          {decided ? <span className="wb-label">{labels.decidedHint}</span> : null}
           <button
             className="wb-btn wb-btn-danger"
             onClick={() => void handleDelete()}

@@ -19,6 +19,8 @@ const ITEM: AccessRequestItem = {
   last_name: "Гриценко",
   username: "oksana_g",
   platform_username: "#oksana",
+  status: "pending",
+  decided_at: null,
 };
 
 const LONG: AccessRequestItem = {

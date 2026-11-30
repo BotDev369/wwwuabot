@@ -36,6 +36,8 @@ function item(over: Partial<AccessRequestItem> = {}): AccessRequestItem {
     last_name: null,
     username: null,
     platform_username: null,
+    status: "pending",
+    decided_at: null,
     ...over,
   };
 }
@@ -57,6 +59,25 @@ describe("підтвердження прохання", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(mocks.approve).toHaveBeenCalledWith(42);
+  });
+
+  it("вирішене прохання — в історії: кнопок немає, видно коли вирішено", () => {
+    render(
+      <RequestModal
+        item={item({
+          tenant_id: 7,
+          tenant_name: "Shop",
+          status: "approved",
+          decided_at: "2026-11-02 12:30:00",
+        })}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: labels.approve })).toBeNull();
+    expect(screen.queryByRole("button", { name: labels.reject })).toBeNull();
+    expect(screen.getByText(labels.decidedHint)).toBeTruthy();
+    expect(screen.getByText(new RegExp(labels.statuses.approved))).toBeTruthy();
   });
 
   it("звернення про продукт: підтверджувати нічого", () => {

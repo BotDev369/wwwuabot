@@ -29,6 +29,13 @@ function preview(text: string): string {
   return flat.length > PREVIEW ? `${flat.slice(0, PREVIEW)}…` : flat;
 }
 
+/** Колір — лише з наявних класів shared: нового CSS-класу заради рядка не треба. */
+const BADGE: Record<AccessRequestItem["status"], string> = {
+  pending: "wb-badge-neutral",
+  approved: "wb-badge-green",
+  rejected: "wb-badge-red",
+};
+
 const COLUMNS: readonly DataTableColumn<AccessRequestItem>[] = [
   {
     key: "author",
@@ -49,6 +56,14 @@ const COLUMNS: readonly DataTableColumn<AccessRequestItem>[] = [
       <span className={item.tenant_name ? "wb-cell-title" : "wb-badge wb-badge-neutral"}>
         {item.tenant_name ?? labels.platformScope}
       </span>
+    ),
+  },
+  {
+    key: "status",
+    header: labels.statusColumn,
+    width: 120,
+    render: (item) => (
+      <span className={`wb-badge ${BADGE[item.status]}`}>{labels.statuses[item.status]}</span>
     ),
   },
   {

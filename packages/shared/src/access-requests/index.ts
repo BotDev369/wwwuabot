@@ -46,8 +46,19 @@ export function sanitizeAccessRequestText(value: unknown): string {
   return value.trim().slice(0, ACCESS_REQUEST_MAX);
 }
 
+/**
+ * Рішення про прохання. `pending` — ще не вирішено; рішення лишає рядок у
+ * базі назавжди (це історія, а не черга), тому `approved`/`rejected` не
+ * зникають — їх лише відфільтровує панель.
+ */
+export type AccessRequestStatus = "pending" | "approved" | "rejected";
+
 /** Повідомлення адміну в тому вигляді, в якому його читає панель. */
 export interface AccessRequestItem {
+  /** Рішення; `pending` — робота в черзі. */
+  status: AccessRequestStatus;
+  /** Коли вирішили (`YYYY-MM-DD HH:MM:SS`); `null` — ще не вирішено. */
+  decided_at: string | null;
   id: number;
   /** Telegram-id автора (`users.user_id`). */
   user_id: number;

@@ -22,6 +22,8 @@ interface Fixture {
   existingRequest?: boolean;
   requestRow?: { user_id: number; tenant_id: number | null } | null;
   tenantRow?: { id: number; status: string; name?: string } | null;
+  /** Чи вдалося зафіксувати рішення (0 — прохання вже вирішене). */
+  decisionChanges?: number;
 }
 
 function makeDb(overrides: Fixture = {}) {
@@ -30,6 +32,7 @@ function makeDb(overrides: Fixture = {}) {
     existingRequest: false,
     requestRow: { user_id: USER_ID, tenant_id: TENANT_ID },
     tenantRow: { id: TENANT_ID, status: "active", name: "Комора" },
+    decisionChanges: 1,
     ...overrides,
   };
   const statements: Captured[] = [];
@@ -54,7 +57,12 @@ function makeDb(overrides: Fixture = {}) {
           return null;
         },
         all: async () => ({ results: [] }),
-        run: async () => ({ meta: { changes: 1 } }),
+        run: async () => {
+          if (/^UPDATE access_requests SET status/.test(sql.trim())) {
+            return { meta: { changes: fixture.decisionChanges ?? 1 } };
+          }
+          return { meta: { changes: 1 } };
+        },
       };
       return statement;
     },
@@ -72,6 +80,13 @@ const requestInserts = (statements: Captured[]) =>
 /** Бот має знати проєкт людини (D28): інакше чат лишається в головному. */
 const tenantRemembers = (statements: Captured[]) =>
   statements.filter((item) => /INTO users \(user_id, tenant_id/.test(item.sql));
+
+/** Рішення лишається в рядку прохання, а не видаляє його. */
+const decisions = (statements: Captured[], status: "approved" | "rejected") =>
+  statements.filter((item) => {
+    if (!/^UPDATE access_requests SET status/.test(item.sql.trim())) return false;
+    return item.binds[0] === status;
+  });
 
 describe("режим open", () => {
   it("створює членство одразу", async () => {
@@ -142,11 +157,23 @@ describe("підтвердження прохання", () => {
     expect(membershipInserts(statements)).toHaveLength(1);
     expect(membershipInserts(statements)[0].binds).toEqual([TENANT_ID, USER_ID]);
     expect(tenantRemembers(statements)).toHaveLength(1);
-    const deleted = statements.filter((item) =>
-      /^DELETE FROM access_requests/.test(item.sql.trim()),
-    );
-    expect(deleted).toHaveLength(1);
-    expect(deleted[0].binds).toEqual([3]);
+    // Прохання не видаляється: у ньому тепер історія рішення.
+    expect(decisions(statements, "approved")).toHaveLength(1);
+    expect(decisions(statements, "approved")[0].binds).toEqual(["approved", 3]);
+    expect(
+      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
+    ).toHaveLength(0);
+  });
+
+  it("друге рішення по тому самому проханню не дає нічого", async () => {
+    const { db, statements } = makeDb({ decisionChanges: 0 });
+    stubTelegram();
+
+    const outcome = await approveJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(outcome).toEqual({ ok: false, reason: "already_decided" });
+    expect(membershipInserts(statements)).toHaveLength(0);
+    expect(tenantRemembers(statements)).toHaveLength(0);
   });
 
   it("пише людині в чат назву проєкту", async () => {
@@ -167,11 +194,9 @@ describe("підтвердження прохання", () => {
     const outcome = await approveJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
 
     expect(outcome).toMatchObject({ ok: true, notified: false });
-    // Доступ видано до листа: і членство, і прибирання прохання — на місці.
+    // Доступ видано до листа: членство й рішення в рядку — на місці.
     expect(membershipInserts(statements)).toHaveLength(1);
-    expect(
-      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
-    ).toHaveLength(1);
+    expect(decisions(statements, "approved")).toHaveLength(1);
   });
 
   it("прохання про продукт не дає членства", async () => {
@@ -227,9 +252,8 @@ describe("відмова прохання", () => {
     const outcome = await rejectJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
 
     expect(outcome).toEqual({ ok: true, tenantId: TENANT_ID, userId: USER_ID, notified: true });
-    expect(
-      statements.filter((item) => /^DELETE FROM access_requests/.test(item.sql.trim())),
-    ).toHaveLength(1);
+    expect(decisions(statements, "rejected")).toHaveLength(1);
+    expect(decisions(statements, "rejected")[0].binds).toEqual(["rejected", 3]);
     // Відмова — не членство: ні рядка в `tenant_members`, ні проєкту в боті.
     expect(membershipInserts(statements)).toHaveLength(0);
     expect(tenantRemembers(statements)).toHaveLength(0);
@@ -245,6 +269,16 @@ describe("відмова прохання", () => {
     const outcome = await rejectJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
 
     expect(outcome).toMatchObject({ ok: true, notified: false });
+  });
+
+  it("відмова по вже вирішеному проханню — `already_decided`, без листа", async () => {
+    const { db } = makeDb({ decisionChanges: 0 });
+    const calls = stubTelegram();
+
+    const outcome = await rejectJoinRequest({ DB: db, BOT_TOKEN: "test" } as unknown as Env, 3);
+
+    expect(outcome).toEqual({ ok: false, reason: "already_decided" });
+    expect(calls).toHaveLength(0);
   });
 
   it("прохання про продукт і неіснуюче не відхиляються", async () => {

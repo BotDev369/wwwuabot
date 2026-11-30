@@ -24,6 +24,7 @@ import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import {
   sanitizeAccessRequestText,
   type AccessRequestItem,
+  type AccessRequestStatus,
 } from "@wwwuabot/shared/access-requests";
 import { approveJoinRequest, rejectJoinRequest } from "../services/tenant-entry.service";
 import { apiLog } from "../shared/logger";
@@ -42,6 +43,8 @@ interface AccessRequestRow {
   tenant_id: number | null;
   tenant_name: string | null;
   created_at: string;
+  status: string | null;
+  decided_at: string | null;
   first_name: string | null;
   last_name: string | null;
   username: string | null;
@@ -55,6 +58,7 @@ interface AccessRequestRow {
  */
 const SELECT_COLUMNS = `access_requests.id, access_requests.user_id,
     access_requests.text, access_requests.tenant_id, access_requests.created_at,
+    COALESCE(access_requests.status, 'pending') AS status, access_requests.decided_at,
     tenants.name AS tenant_name,
     users.first_name, users.last_name, users.username, users.platform_username`;
 
@@ -85,6 +89,8 @@ function toItem(row: AccessRequestRow): AccessRequestItem {
     platform_username: row.platform_username ?? null,
     tenant_id: row.tenant_id === null ? null : Number(row.tenant_id),
     tenant_name: row.tenant_name ?? null,
+    status: (row.status ?? "pending") as AccessRequestStatus,
+    decided_at: row.decided_at ?? null,
   };
 }
 
@@ -221,6 +227,8 @@ async function approveItem(request: Request, env: Env): Promise<Response> {
     });
   }
   if (result.reason === "not_found") return json({ ok: false, error: "Not found" }, 404);
+  if (result.reason === "already_decided")
+    return json({ ok: false, error: "already_decided" }, 409);
   if (result.reason === "tenant_inactive")
     return json({ ok: false, error: "tenant_inactive" }, 409);
   return json({ ok: false, error: "not_a_project_request" }, 400);
@@ -248,6 +256,8 @@ async function rejectItem(request: Request, env: Env): Promise<Response> {
     });
   }
   if (result.reason === "not_found") return json({ ok: false, error: "Not found" }, 404);
+  if (result.reason === "already_decided")
+    return json({ ok: false, error: "already_decided" }, 409);
   return json({ ok: false, error: "not_a_project_request" }, 400);
 }
 

@@ -522,17 +522,20 @@ export const TABLES = {
     name: "access_requests",
     owner: "api-dev",
     purpose:
-      "Повідомлення зі сторінки відмови або прохання вступити в проєкт: хто (`user_id` — обов'язковий, тільки з підписаного `initData`), що написав і в який проєкт проситься (`tenant_id`; `NULL` — про продукт узагалі).",
+      "Повідомлення зі сторінки відмови або прохання вступити в проєкт: хто (`user_id` — обов'язковий, тільки з підписаного `initData`), що написав, у який проєкт проситься (`tenant_id`; `NULL` — про продукт узагалі) і рішення (`status`, `decided_at`).",
     create: `CREATE TABLE IF NOT EXISTS access_requests (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
         text TEXT NOT NULL DEFAULT '',
         tenant_id INTEGER,
-        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        status TEXT NOT NULL DEFAULT 'pending',
+        decided_at TEXT
       )`,
     indexes: [
       "CREATE INDEX IF NOT EXISTS idx_access_requests_user ON access_requests(user_id, id)",
       "CREATE INDEX IF NOT EXISTS idx_access_requests_tenant ON access_requests(user_id, tenant_id)",
+      "CREATE INDEX IF NOT EXISTS idx_access_requests_status ON access_requests(status, id)",
     ],
   },
 

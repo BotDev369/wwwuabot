@@ -5,7 +5,10 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
-import { requestProjectAccess } from "@wwwuabot/shared/access-requests/project";
+import {
+  claimAccessRequestDecision,
+  requestProjectAccess,
+} from "@wwwuabot/shared/access-requests/project";
 import {
   addTenantMember,
   readTenantById,
@@ -67,7 +70,10 @@ export async function joinTenant(
 /** Чим закінчилося підтвердження: доступ надано, людину повідомлено чи ні. */
 export type ApproveOutcome =
   | { ok: true; tenantId: number; userId: number; notified: boolean }
-  | { ok: false; reason: "not_found" | "not_a_project_request" | "tenant_inactive" };
+  | {
+      ok: false;
+      reason: "not_found" | "not_a_project_request" | "tenant_inactive" | "already_decided";
+    };
 
 /**
  * Підтвердити прохання: членство в тому проєкті, у який просилися, і лист.
@@ -90,12 +96,16 @@ export async function approveJoinRequest(env: Env, id: number): Promise<ApproveO
   const tenant = await readTenantById(db, Number(row.tenant_id));
   if (!tenant || tenant.status !== "active") return { ok: false, reason: "tenant_inactive" };
 
+  // Право на дію забираємо до побічних ефектів: друге рішення по тому самому
+  // проханню не створить другого членства (історія лишається в рядку).
+  const claim = await claimAccessRequestDecision(db, id, "approved");
+  if (!claim.ok) return { ok: false, reason: claim.reason };
+
   const userId = Number(row.user_id);
   await addTenantMember(db, tenant.id, userId);
   // Схвалено — людина тепер у проєкті й у боті: наступний вхід у чат і в Mini
   // App веде саме туди, а не в головний (D28).
   await rememberTenantForUser(db, userId, tenant.id);
-  await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
   let notified = false;
   try {
@@ -111,7 +121,7 @@ export async function approveJoinRequest(env: Env, id: number): Promise<ApproveO
 /** Чим закінчилася відмова: прохання прибрано, людину повідомлено чи ні. */
 export type RejectOutcome =
   | { ok: true; tenantId: number; userId: number; notified: boolean }
-  | { ok: false; reason: "not_found" | "not_a_project_request" };
+  | { ok: false; reason: "not_found" | "not_a_project_request" | "already_decided" };
 
 /**
  * Відхилити прохання: прибрати рядок і **сказати людині** в чаті.
@@ -130,8 +140,10 @@ export async function rejectJoinRequest(env: Env, id: number): Promise<RejectOut
   if (row.tenant_id === null) return { ok: false, reason: "not_a_project_request" };
 
   const tenant = await readTenantById(env.DB, Number(row.tenant_id));
+  const claim = await claimAccessRequestDecision(env.DB, id, "rejected");
+  if (!claim.ok) return { ok: false, reason: claim.reason };
+
   const userId = Number(row.user_id);
-  await env.DB.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
   let notified = false;
   if (tenant) {
