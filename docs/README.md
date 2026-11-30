@@ -9,102 +9,102 @@
 ## Де що лежить
 
 Таблиця — це **реєстр документів**: кожен `.md` із `docs/` мусить мати тут рядок, інакше документ не
-знайдуть. Стежить `npm run check:docs`. Дат і розмірів тут немає свідомо — чому, нижче.
+знайдуть (стежить `npm run check:docs`). Другий стовпчик — **тег**, а не опис: що документ тримає,
+каже його власна шапка «Власник факту», а покажчик лише адресує (адреса, не копія).
 
-| Документ | Що це |
+| Документ | Тег |
 |---|---|
-| [`../AGENTS.md`](../AGENTS.md) | **правила роботи**: архітектура, межі, доменні терміни, заборони, конвенції, гейти, відкрита робота. Єдиний документ, який читають повністю |
-| [`DOC_MAP.md`](./DOC_MAP.md) | **маршрут «задача → документ»**: що відкрити під роботу, куди писати нове правило, рецепт, рішення чи число |
-| [`STATE.md`](./STATE.md) | **що розійшлося з документацією і як це закривається**: відкриті розходження з доказами, порядок роботи, що чекає рішення власника |
-| [`SECURITY.md`](./SECURITY.md) | **заголовки безпеки, CORS, CSP**: що і чому, три винятки CSP, які не можна «полагодити»; ідентичність, вхід лише з Mini App і адмін-сесія |
-| [`TEST_ACCOUNTS.md`](./TEST_ACCOUNTS.md) | **тестові акаунти агента**: під ким Buffy перевіряє платформу й адмінку, правила, щоб не тестувати під власником |
-| [`COMMENTS.md`](./COMMENTS.md) | **коментарі в коді**: три рівні (інваріант / пастка / пояснення), що видаляти, що лишається завжди, мова; гейт `check:comments` |
-| [`DECISIONS.md`](./DECISIONS.md) | **журнал рішень — карта доменів**: що ухвалено, чому, що скасовує; самі рішення — у файлах `DECISIONS_*.md`, номер D не змінюється |
-| [`DECISIONS_DATA.md`](./DECISIONS_DATA.md) | рішення D1, D2, D4, D5, D16, D17: таблиці, розмови, непрочитані, Є-data |
-| [`DECISIONS_CONTENT.md`](./DECISIONS_CONTENT.md) | рішення D3, D6, D15, D27, D29, D32: контент, адреса, екрани |
-| [`DECISIONS_UI.md`](./DECISIONS_UI.md) | рішення D7–D9, D18–D22: кирпичики, мобільний, віджети, бренд |
-| [`DECISIONS_TENANCY.md`](./DECISIONS_TENANCY.md) | рішення D25, D26, D28, D33–D36: проєкти, бот, журнал подій |
-| [`DECISIONS_ADMIN.md`](./DECISIONS_ADMIN.md) | рішення D30, D31, D37–D41, D43: адмінка, фічі, вступ |
-| [`DECISIONS_QUALITY.md`](./DECISIONS_QUALITY.md) | рішення D10–D14, D23, D24: безпека запиту, якість, докази |
-| [`DOC_GROWTH.md`](./DOC_GROWTH.md) | **як ростити документацію**: три шари (правило / тема / крок), сигнали винесення, алгоритм |
-| [`RECIPES.md`](./RECIPES.md) | **як робити типові задачі**: новий ендпоїнт, колонка D1, кирпичик, екран платформи, екран бота, спільний код, тест |
-| [`GLOSSARY.md`](./GLOSSARY.md) | мова продукту: повні визначення доменних термінів (Scenario, Магазин, Тема, Замовлення…), поля й код теми |
-| [`DESIGN_AGREED.md`](./DESIGN_AGREED.md) | **погоджений вигляд A · Світанок**: 11 екранів макета, кольори й кеглі, стан екрана в коді; код розходиться — правий документ |
-| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | **карта нумерованих правил вигляду**: який номер де живе (тексти — `STYLE_*.md`); токени — `TOKENS.md`, класи — CSS і `check:css` |
-| [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) | правила 1, 2, 3, 7, 9, 10, 11, 14: класи, токени, знаки, спільний CSS, кирпичики, міра заголовка |
-| [`STYLE_COLOR.md`](./STYLE_COLOR.md) | правила 5, 6, 15, 19, 25: теми, колір, поверхня й волосина, вибір |
-| [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | правила 4, 8, 16, 17, 24: діалоги, поверхня, кнопка, сайдбар |
-| [`STYLE_TABLE.md`](./STYLE_TABLE.md) | правило 27: одна таблиця `DataTable` і кирпичики на весь продукт |
-| [`STYLE_CONTENT.md`](./STYLE_CONTENT.md) | правила 21, 22, 23: підписи, акаунт, обличчя контенту |
-| [`STYLE.md`](./STYLE.md) | **яким мусить бути стиль**: один, сучасний, дружній — без другого шару стилів, примітиви з бібліотеки, мірки токенами; порядок переїзду |
-| [`TOKENS.md`](./TOKENS.md) | токени вигляду: поверхні й текст, авторські теми, поля й хром Telegram, типографіка, мірки, рух |
-| [`ICONS.md`](./ICONS.md) | знаки: один знак = одне значення, перелік імен, близнюки футера — правило **26** |
-| [`SURFACES.md`](./SURFACES.md) | спільні правила поверхонь, аркуша й композера — правила **13** і **17** |
-| [`MESSAGES.md`](./MESSAGES.md) | повідомлення: зв'язок і доступ, модель D1, розмови, чернетки, фото й спільна поверхня |
-| [`FAVORITES.md`](./FAVORITES.md) | особисті лайки, обране, серверна перевірка доступу й місця кнопок |
-| [`EVENTS.md`](./EVENTS.md) | журнал дій людей: **карта** — що лягає в `user_events`, читання й екран «Аналітика» живуть у `EVENTS_*.md` |
-| [`EVENTS_WRITE.md`](./EVENTS_WRITE.md) | журнал дій: рядок `user_events` і правила запису |
-| [`EVENTS_READ.md`](./EVENTS_READ.md) | журнал дій: читання, діапазон, індекси, межі вибірки |
-| [`EVENTS_CHECKPOINTS.md`](./EVENTS_CHECKPOINTS.md) | журнал дій: чек-поінти й таблиця «місце × день» |
-| [`EVENTS_ADMIN.md`](./EVENTS_ADMIN.md) | журнал дій: екран «Аналітика» й прибирання |
-| [`COLLECTIONS.md`](./COLLECTIONS.md) | колекції: нотатки й контакти, спільна смуга керування — правила **18** і **20** |
-| [`VISIBILITY.md`](./VISIBILITY.md) | видимість: публічний профіль, вибір полів, що бачать інші; окремі екрани — в `ADS.md`, `THEMES.md`, `GAMES.md`, `PAGES.md` |
-| [`THEMES.md`](./THEMES.md) | тема: дві схеми — світла й темна, перемикач і правила зміни палітри |
-| [`STYLE_CATALOG.md`](./STYLE_CATALOG.md) | стиль: роль вигляду замість стилів у сторінці, категорії, колір даних і таблиця |
-| [`API.md`](./API.md) | усі шляхи `api-dev` із групами доступу. **Генерований** з роутера — правити не можна, оновлює `npm run doc:api` |
-| [`DATA_MODEL.md`](./DATA_MODEL.md) | **карта таблиць D1** (власник, читання, призначення); схема — `D1_OPS.md`, гейт `check:db` |
-| [`DATA_MODEL_CORE.md`](./DATA_MODEL_CORE.md) | таблиці: люди, проєкти, членство, доступ |
-| [`DATA_MODEL_CONTENT.md`](./DATA_MODEL_CONTENT.md) | таблиці: сторінки, екрани, сценарії, адреси, дошка |
-| [`DATA_MODEL_PEOPLE.md`](./DATA_MODEL_PEOPLE.md) | таблиці: обране, нотатки, контакти, трекери, дати, аналіз |
-| [`DATA_MODEL_MESSAGES.md`](./DATA_MODEL_MESSAGES.md) | таблиці переписки |
-| [`DATA_MODEL_BOT.md`](./DATA_MODEL_BOT.md) | таблиці бота: чат, віджети, звіти |
-| [`DATA_MODEL_SHOP.md`](./DATA_MODEL_SHOP.md) | таблиці магазину |
-| [`DATA_MODEL_OPS.md`](./DATA_MODEL_OPS.md) | таблиці журналу, моніторингу, Є-data, «Стола» |
+| [`../AGENTS.md`](../AGENTS.md) | **правила роботи** |
+| [`DOC_MAP.md`](./DOC_MAP.md) | **маршрут «задача → документ»** |
+| [`STATE.md`](./STATE.md) | **що розійшлося з документацією і як це закривається** |
+| [`SECURITY.md`](./SECURITY.md) | **заголовки безпеки, CORS, CSP** |
+| [`TEST_ACCOUNTS.md`](./TEST_ACCOUNTS.md) | **тестові акаунти агента** |
+| [`COMMENTS.md`](./COMMENTS.md) | **коментарі в коді** |
+| [`DECISIONS.md`](./DECISIONS.md) | **журнал рішень — карта доменів** |
+| [`DECISIONS_DATA.md`](./DECISIONS_DATA.md) | рішення: дані й D1 |
+| [`DECISIONS_CONTENT.md`](./DECISIONS_CONTENT.md) | рішення: контент і адреси |
+| [`DECISIONS_UI.md`](./DECISIONS_UI.md) | рішення: вигляд і кирпичики |
+| [`DECISIONS_TENANCY.md`](./DECISIONS_TENANCY.md) | рішення: проєкти й журнал |
+| [`DECISIONS_ADMIN.md`](./DECISIONS_ADMIN.md) | рішення: адмінка, фічі, вступ |
+| [`DECISIONS_QUALITY.md`](./DECISIONS_QUALITY.md) | рішення: безпека й докази |
+| [`DOC_GROWTH.md`](./DOC_GROWTH.md) | **як ростити документацію** |
+| [`RECIPES.md`](./RECIPES.md) | **як робити типові задачі** |
+| [`GLOSSARY.md`](./GLOSSARY.md) | мова продукту |
+| [`DESIGN_AGREED.md`](./DESIGN_AGREED.md) | **погоджений вигляд A · Світанок** |
+| [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | **карта нумерованих правил вигляду** |
+| [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) | вигляд: класи й кирпичики |
+| [`STYLE_COLOR.md`](./STYLE_COLOR.md) | вигляд: колір і вибір |
+| [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | вигляд: керування |
+| [`STYLE_TABLE.md`](./STYLE_TABLE.md) | вигляд: таблиця |
+| [`STYLE_CONTENT.md`](./STYLE_CONTENT.md) | вигляд: мова інтерфейсу |
+| [`STYLE.md`](./STYLE.md) | **яким мусить бути стиль** |
+| [`TOKENS.md`](./TOKENS.md) | токени вигляду |
+| [`ICONS.md`](./ICONS.md) | знаки |
+| [`SURFACES.md`](./SURFACES.md) | поверхні: аркуш і композер |
+| [`MESSAGES.md`](./MESSAGES.md) | повідомлення й медіа |
+| [`FAVORITES.md`](./FAVORITES.md) | обране |
+| [`EVENTS.md`](./EVENTS.md) | журнал дій: карта |
+| [`EVENTS_WRITE.md`](./EVENTS_WRITE.md) | журнал дій: запис |
+| [`EVENTS_READ.md`](./EVENTS_READ.md) | журнал дій: читання й індекси |
+| [`EVENTS_CHECKPOINTS.md`](./EVENTS_CHECKPOINTS.md) | журнал дій: чек-поінти |
+| [`EVENTS_ADMIN.md`](./EVENTS_ADMIN.md) | журнал дій: «Аналітика» й прибирання |
+| [`COLLECTIONS.md`](./COLLECTIONS.md) | колекції людини |
+| [`VISIBILITY.md`](./VISIBILITY.md) | видимість профілю |
+| [`THEMES.md`](./THEMES.md) | теми: світла й темна |
+| [`STYLE_CATALOG.md`](./STYLE_CATALOG.md) | каталог стилю |
+| [`API.md`](./API.md) | шляхи API й групи доступу |
+| [`DATA_MODEL.md`](./DATA_MODEL.md) | **карта таблиць D1** |
+| [`DATA_MODEL_CORE.md`](./DATA_MODEL_CORE.md) | таблиці: люди й доступ |
+| [`DATA_MODEL_CONTENT.md`](./DATA_MODEL_CONTENT.md) | таблиці: контент і адреси |
+| [`DATA_MODEL_PEOPLE.md`](./DATA_MODEL_PEOPLE.md) | таблиці: колекції людини |
+| [`DATA_MODEL_MESSAGES.md`](./DATA_MODEL_MESSAGES.md) | таблиці: переписка |
+| [`DATA_MODEL_BOT.md`](./DATA_MODEL_BOT.md) | таблиці: стан бота |
+| [`DATA_MODEL_SHOP.md`](./DATA_MODEL_SHOP.md) | таблиці: магазин |
+| [`DATA_MODEL_OPS.md`](./DATA_MODEL_OPS.md) | таблиці: журнал, моніторинг, Є-data |
 | [`DATA_MODEL_INDEXES.md`](./DATA_MODEL_INDEXES.md) | індекси й унікальність |
-| [`STORAGE.md`](./STORAGE.md) | **де живуть дані**: пристрій, Cache API, KV, D1, R2, інші ресурси — що в кожному шарі й чому; правило вибору |
-| [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | **реєстр витрат** (`npm run audit:spend`) і **план**: виміряна ціна запитів і порядок наступних кроків |
-| [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) | контент сторінок: одне сховище (`platform_pages`), адреса — одна сутність `slug`; бот від платформи не залежить |
-| [`WIDGETS.md`](./WIDGETS.md) | бот на віджетах: два типи повідомлень, ключ `lookup`, межі Bot API 10.4 і чому немає фолбеку на старий девайс |
-| [`SEARCH.md`](./SEARCH.md) | пошук у боті: обов'язкові слова, нормалізація, індекс `search:v2` у KV, перебудова по факту зміни, rich-відповідь і кошик у ній |
-| [`AGENT_REPORTS.md`](./AGENT_REPORTS.md) | **звіти агента**: `Deploy` → `POST /reports` → rich-звіт власникові; ключ, ліміти, шаблон у `/report`, історія в `agent_reports` |
-| [`BACKLOG.md`](./BACKLOG.md) | **борги й плани**, відкладені свідомо: службові екрани, нотифікації, візуал віджетів, питання до обговорення |
-| [`URL.md`](./URL.md) | контракт адреси: граматика сегмента, два сегменти й параметри, незмінність після публікації, `301` і `slug_aliases` |
-| [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) | **екран — рядок `platform_screens`**: ключ, батько для крох, меню, слова блоком `text`, `GET /api/screens`, гейти `check:screens` і `check:texts` |
-| [`FEATURES.md`](./FEATURES.md) | **фічі проєкту**: розділ платформи як одиниця вимкнення, реєстр `features.json`, `tenant_features` з типовим «увімкнено», три поверхні й гейт `check:features` |
-| [`UI_RULES.md`](./UI_RULES.md) | **що заборонено в UI**: емодзі, стилі поза спільною папкою, дропдаун замість модалки, нативні діалоги; там же `useDialog()` і причина |
-| [`AGENT_LOOP.md`](./AGENT_LOOP.md) | **цикл одного запиту**: завдання + одна частина боргу + звіт про тригери; невизначене стає рядком у документах, а не пам'яттю |
-| [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт**: два рівні, режим проєкту `request` / `open`, прохання про доступ і місце майбутнього тарифу |
-| [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді: 2028 одиниць по шарах, кирпичики, `public/*.html`, латиниця поза гейтом |
-| [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) | що коштує запит: розміри скриптів, витрати за тиждень, публічні мапи коду, заголовки повз воркер |
-| [`D1_QUERY_COST.md`](./D1_QUERY_COST.md) | що читає D1 за тиждень: `rows_read` за кожним запитом, пік від дашборда витрат, чому індекс не лікує й що лікує |
-| [`PAGES.md`](./PAGES.md) | сторінки з шаблону: чотири шаблони, власник і публічність, адреса з назви, створення з перегляду шаблону |
-| [`RESEARCH.md`](./RESEARCH.md) | дослідження «вірування і невірування»: звідки береться контент, як він стає рядками `scenarios`, каталог у KV і підсторінки |
-| [`PAGE_AUDIT.md`](./PAGE_AUDIT.md) | сторінки платформи: три класи екрана (контент / дані / код), що може лишатися в коді, де хардкод зайвий; інвентар друкує `npm run audit:pages` |
-| [`SPENDING.md`](./SPENDING.md) | **Є-data (`spending.gov.ua`)**: контракт відкритого API — що віддає, межі й пастки джерела, як не спростити формулювання про гроші |
-| [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) | колектор Є-data: етапи, що і куди лягає в D1/KV/R2, правила збору, аудит знайдених ризиків |
-| [`SPENDING_SET.md`](./SPENDING_SET.md) | набір Є-data: Бучанська громада, рішення першого прогону, аналізи й справжня межа повноти |
-| [`SPENDING_UI.md`](./SPENDING_UI.md) | екрани Є-data в адмінці: хаб `/spending`, підсторінки, чому «скоро» — стан, а не обіцянка |
-| [`SHOPS.md`](./SHOPS.md) | магазин: вітрина як рядок `scenarios`, адреса вітрини/товару/категорії, фото в R2, замовлення, статуси й оповіщення продавця |
-| [`PRODUCTS.md`](./PRODUCTS.md) | товар: рядок `shop_products`, розділ каталогу, ціна-текст і сума кошика, формат опису, види товару, картка товару — §3 і §4 магазину |
-| [`SHOP_UI.md`](./SHOP_UI.md) | екрани магазину: черга замовлень, вітрина й поверхні покупки, кошик і каталог, шлях продавця, чого в них ще немає |
-| [`ADS.md`](./ADS.md) | дошка оголошень: окрема таблиця `ads`, закритий список видів, ціна-текст, чернетки, рядок керування й розкладка стрічки |
-| [`TRACKERS.md`](./TRACKERS.md) | трекери: один ряд «день → число» на всі мірки, стандартний набір, графік і звіт за вікном |
-| [`ASSESSMENTS.md`](./ASSESSMENTS.md) | розділ «Розвиток»: самооцінка, інструменти, серверний рахунок, приватність результатів, межа «це не діагноз» |
-| [`ANALYSIS.md`](./ANALYSIS.md) | **аналіз людей та подій** (`/analysis`): головна, кроки, профіль, співставлення, підбір ролі, реєстр систем і два словники — людина й подія |
-| [`ANALYSIS_DECISIONS.md`](./ANALYSIS_DECISIONS.md) | **рішення фічі**: блоки співставлення, порожні якості, місце підбору ролі й часу, пріоритет виміряного над символічним |
-| [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) | блок «Ти не один»: анонімний розподіл результатів, один голос на людину, напрямок шкали, чому без відмови й без порогу |
-| [`GAMES.md`](./GAMES.md) | ігри платформи: п'ять ігор, чисті функції без сервера, екран партії, власні палітри як обмежений виняток зі спільних токенів |
-| [`D1_OPS.md`](./D1_OPS.md) | як міняти схему D1: виконання SQL, перебудова таблиці двома файлами, м'яка схема, додавання колонки, прибирання |
-| [`DB_LEGACY.md`](./DB_LEGACY.md) | легасі-хвіст дев-бази: що лишилося після видалення доменів, чому ще не прибрано |
-| [`PLATFORM.md`](./PLATFORM.md) | платформа: дві оболонки одного продукту, мобільний пріоритет, резинова верстка, safe-area, drawer, екран і хром |
-| [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI: чотири правила, бюджет розміру, реєстр гейтів, леджер боргу, підлога нового коду, команди |
-| [`CI_PIPELINE.md`](./CI_PIPELINE.md) | прогін гейтів: шість груп і замок `checks`, кеш залежностей, критичний шлях, шардинг покриття, швидкий цикл |
-| [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | доказ деплою: run `Deploy` або свіжість у Cloudflare, живі поверхні, штамп `verify` і замок пушу |
-| [`TEST_LAYERS.md`](./TEST_LAYERS.md) | шари перевірок: серверний рендер у `node`, дотик у jsdom, перший кадр і геометрія в Chromium |
-| [`CI_TRIAGE.md`](./CI_TRIAGE.md) | **розбір падінь деплою**: `workflow_run`, класи «причина + лікування», хвіст логу, одна нитка в issues, перезапуск лише транзієнтних на `main` |
-| [`MONITORING.md`](./MONITORING.md) | health, логи, Sentry, UptimeRobot; зрізи показників проєкту (код, GitHub) на `/monitoring`; що робити при падінні |
-| [`../bot-dev/README.md`](../bot-dev/README.md) | бот як система: конвеєр апдейта, `ctx.screen`, рендер, черга нотифікацій, контакти |
-
+| [`STORAGE.md`](./STORAGE.md) | **де живуть дані** |
+| [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | **реєстр витрат** |
+| [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) | контент сторінок |
+| [`WIDGETS.md`](./WIDGETS.md) | бот на віджетах |
+| [`SEARCH.md`](./SEARCH.md) | пошук у боті |
+| [`AGENT_REPORTS.md`](./AGENT_REPORTS.md) | **звіти агента** |
+| [`BACKLOG.md`](./BACKLOG.md) | **борги й плани** |
+| [`URL.md`](./URL.md) | контракт адреси |
+| [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) | **екран — рядок `platform_screens`** |
+| [`FEATURES.md`](./FEATURES.md) | **фічі проєкту** |
+| [`UI_RULES.md`](./UI_RULES.md) | **що заборонено в UI** |
+| [`AGENT_LOOP.md`](./AGENT_LOOP.md) | **цикл одного запиту** |
+| [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт** |
+| [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді |
+| [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) | що коштує запит |
+| [`D1_QUERY_COST.md`](./D1_QUERY_COST.md) | що читає D1 за тиждень |
+| [`PAGES.md`](./PAGES.md) | сторінки з шаблону |
+| [`RESEARCH.md`](./RESEARCH.md) | дослідження «вірування і невірування» |
+| [`PAGE_AUDIT.md`](./PAGE_AUDIT.md) | сторінки платформи |
+| [`SPENDING.md`](./SPENDING.md) | **Є-data (`spending.gov.ua`)** |
+| [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) | колектор Є-data |
+| [`SPENDING_SET.md`](./SPENDING_SET.md) | набір Є-data |
+| [`SPENDING_UI.md`](./SPENDING_UI.md) | екрани Є-data в адмінці |
+| [`SHOPS.md`](./SHOPS.md) | магазин |
+| [`PRODUCTS.md`](./PRODUCTS.md) | товар магазину |
+| [`SHOP_UI.md`](./SHOP_UI.md) | екрани магазину |
+| [`ADS.md`](./ADS.md) | дошка оголошень |
+| [`TRACKERS.md`](./TRACKERS.md) | трекери |
+| [`ASSESSMENTS.md`](./ASSESSMENTS.md) | розділ «Розвиток» |
+| [`ANALYSIS.md`](./ANALYSIS.md) | **аналіз людей та подій** |
+| [`ANALYSIS_DECISIONS.md`](./ANALYSIS_DECISIONS.md) | **рішення фічі** |
+| [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) | блок «Ти не один» |
+| [`GAMES.md`](./GAMES.md) | ігри |
+| [`D1_OPS.md`](./D1_OPS.md) | як міняти схему D1 |
+| [`DB_LEGACY.md`](./DB_LEGACY.md) | легасі-хвіст дев-бази |
+| [`PLATFORM.md`](./PLATFORM.md) | платформа й оболонки |
+| [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI |
+| [`CI_PIPELINE.md`](./CI_PIPELINE.md) | прогін гейтів |
+| [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | доказ деплою |
+| [`TEST_LAYERS.md`](./TEST_LAYERS.md) | шари перевірок |
+| [`CI_TRIAGE.md`](./CI_TRIAGE.md) | **розбір падінь деплою** |
+| [`MONITORING.md`](./MONITORING.md) | health, логи, Sentry |
+| [`../bot-dev/README.md`](../bot-dev/README.md) | бот як система |
 ## Бюджет розміру — два різні, і в кожного є права
 
 Код і документація — різні жанри, тому ліміт у кожного свій. Межі тримають гейти, а не пам'ять
