@@ -20,9 +20,11 @@ import { GlobalScopeBadge } from "../tenant/GlobalScopeBadge";
 import { RequestList } from "./RequestList";
 import { RequestModal } from "./RequestModal";
 import { RequestCreateModal } from "./RequestCreateModal";
+import labels from "./messages-labels.json";
 
 export function AccessRequestsPage() {
-  const { items, status, errorMsg, load, search, setSearch } = useAccessRequests();
+  const { items, status, errorMsg, load, search, setSearch, onlyPending, setOnlyPending } =
+    useAccessRequests();
   const [openId, setOpenId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -41,6 +43,21 @@ export function AccessRequestsPage() {
     );
   }, [items, search]);
 
+  // Отже, фільтр на клієнті: черга не є окремим запитом до сервера, бо історія
+  // вже приїхала одним списком, і друга копія правила була б другим місцем істини.
+  const pendingCount = useMemo(
+    () => filtered.filter((item) => item.status === "pending").length,
+    [filtered],
+  );
+  const visible = onlyPending ? filtered.filter((item) => item.status === "pending") : filtered;
+
+  let emptyText = `Нічого не знайдено за «${search}».`;
+  if (onlyPending) emptyText = labels.emptyPending;
+  if (items.length === 0) {
+    emptyText =
+      "Повідомлень ще немає — вони з'являться тут, щойно людина напише зі сторінки відмови.";
+  }
+
   const open = openId === null ? null : (items.find((item) => item.id === openId) ?? null);
 
   return (
@@ -52,6 +69,16 @@ export function AccessRequestsPage() {
           {items.length > 0 && <span className="wb-count">{items.length}</span>}
         </div>
         <div className="wb-topbar-right">
+          <button
+            type="button"
+            className={`wb-btn ${onlyPending ? "wb-btn-primary" : "wb-btn-secondary"}`}
+            title={labels.pendingHint}
+            aria-pressed={onlyPending}
+            onClick={() => setOnlyPending(!onlyPending)}
+          >
+            {labels.onlyPending}
+            {pendingCount > 0 && <span className="wb-count">{pendingCount}</span>}
+          </button>
           <input
             type="text"
             className="wb-input wb-search"
@@ -78,15 +105,7 @@ export function AccessRequestsPage() {
             </button>
           </div>
         ) : (
-          <RequestList
-            items={filtered}
-            emptyText={
-              items.length === 0
-                ? "Повідомлень ще немає — вони з'являться тут, щойно людина напише зі сторінки відмови."
-                : `Нічого не знайдено за «${search}».`
-            }
-            onOpen={setOpenId}
-          />
+          <RequestList items={visible} emptyText={emptyText} onOpen={setOpenId} />
         )}
       </div>
 

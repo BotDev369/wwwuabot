@@ -48,13 +48,37 @@ describe("пошук у «Повідомленнях»", () => {
     expect(useAccessRequests.getState().search).toBe("олен");
     expect(JSON.parse(localStorage.getItem("wb.admin.messages.view") ?? "null")).toEqual({
       search: "олен",
+      onlyPending: false,
     });
   });
 
-  it("без збереженого — порожній пошук", async () => {
+  it("перемикач «лише черга» переживає перезапуск і не губить пошук", async () => {
+    localStorage.setItem(
+      "wb.admin.messages.view",
+      JSON.stringify({ search: "сер", onlyPending: true }),
+    );
+    const { useAccessRequests } = await import("./store");
+
+    expect(useAccessRequests.getState().onlyPending).toBe(true);
+
+    useAccessRequests.getState().setSearch("олен");
+    expect(JSON.parse(localStorage.getItem("wb.admin.messages.view") ?? "null")).toEqual({
+      search: "олен",
+      onlyPending: true,
+    });
+
+    useAccessRequests.getState().setOnlyPending(false);
+    expect(JSON.parse(localStorage.getItem("wb.admin.messages.view") ?? "null")).toEqual({
+      search: "олен",
+      onlyPending: false,
+    });
+  });
+
+  it("без збереженого — порожній пошук і повний список", async () => {
     const { useAccessRequests } = await import("./store");
 
     expect(useAccessRequests.getState().search).toBe("");
+    expect(useAccessRequests.getState().onlyPending).toBe(false);
   });
 });
 

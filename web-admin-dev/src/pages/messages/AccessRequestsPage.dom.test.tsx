@@ -67,6 +67,8 @@ function state(overrides: Record<string, unknown> = {}) {
     load: vi.fn(),
     search: "",
     setSearch: vi.fn(),
+    onlyPending: false,
+    setOnlyPending: vi.fn(),
     ...overrides,
   };
 }
@@ -127,6 +129,32 @@ describe("AccessRequestsPage", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Записати" }));
     expect(screen.getByTestId("create-modal")).toBeTruthy();
+  });
+
+  it("«Лише черга» ховає вирішені й каже, коли черга порожня", () => {
+    const setOnlyPending = vi.fn();
+    store.state = state({
+      items: [
+        { ...ITEM, status: "pending" },
+        { ...ITEM, id: 2, status: "approved" },
+      ],
+      onlyPending: true,
+      setOnlyPending,
+    });
+    render(<AccessRequestsPage />);
+    expect(screen.getByTestId("count").textContent).toBe("1");
+
+    store.state = state({
+      items: [{ ...ITEM, status: "rejected" }],
+      onlyPending: true,
+      setOnlyPending,
+    });
+    render(<AccessRequestsPage />);
+    const empties = screen.getAllByTestId("empty");
+    expect(empties[empties.length - 1].textContent).toContain("У черзі порожньо");
+
+    fireEvent.click(screen.getAllByRole("button", { name: /Лише черга/ })[0]);
+    expect(setOnlyPending).toHaveBeenCalledWith(false);
   });
 
   it("рядок відкривається у модалці й закривається", () => {

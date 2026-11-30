@@ -30,8 +30,11 @@ interface AccessRequestsStore {
   errorMsg: string | null;
   /** Пошук за іменем, підписом і текстом — фільтр на клієнті, як у «Користувачах». */
   search: string;
+  /** «Лише черга»: вирішені рядки не топлять роботу; пам'ять — як у пошуку. */
+  onlyPending: boolean;
   load: () => Promise<void>;
   setSearch: (query: string) => void;
+  setOnlyPending: (value: boolean) => void;
   create: (userId: number, text: string) => Promise<void>;
   update: (id: number, text: string) => Promise<void>;
   remove: (id: number) => Promise<void>;
@@ -39,11 +42,18 @@ interface AccessRequestsStore {
   reject: (id: number) => Promise<void>;
 }
 
-export const useAccessRequests = create<AccessRequestsStore>((set) => ({
+/** Пам'ять екрана: пошук і перемикач живуть разом, тож пишуться одним ключем. */
+const memory = readListMemory("messages", (raw) => ({
+  search: typeof raw?.search === "string" ? raw.search : "",
+  onlyPending: raw?.onlyPending === true,
+}));
+
+export const useAccessRequests = create<AccessRequestsStore>((set, get) => ({
   items: [],
   status: "idle",
   errorMsg: null,
-  search: readListMemory("messages", (raw) => (typeof raw?.search === "string" ? raw.search : "")),
+  search: memory.search,
+  onlyPending: memory.onlyPending,
 
   load: async () => {
     set({ status: "loading", errorMsg: null });
@@ -55,8 +65,13 @@ export const useAccessRequests = create<AccessRequestsStore>((set) => ({
   },
 
   setSearch: (query) => {
-    writeListMemory("messages", { search: query });
+    writeListMemory("messages", { search: query, onlyPending: get().onlyPending });
     set({ search: query });
+  },
+
+  setOnlyPending: (value) => {
+    writeListMemory("messages", { search: get().search, onlyPending: value });
+    set({ onlyPending: value });
   },
 
   create: async (userId, text) => {
