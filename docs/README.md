@@ -44,6 +44,7 @@
 | [`URL.md`](./URL.md) | контракт адреси: граматика сегмента, два сегменти й параметри, незмінність після публікації, `301` і `slug_aliases` |
 | [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) | **екран — рядок `platform_screens`**: ключ, батько для крох, меню, слова блоком `text`, `GET /api/screens`, гейти `check:screens` і `check:texts` |
 | [`FEATURES.md`](./FEATURES.md) | **фічі проєкту**: розділ платформи як одиниця вимкнення, реєстр `features.json`, `tenant_features` з типовим «увімкнено», три поверхні й гейт `check:features` |
+| [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт**: два рівні, режим проєкту `request` / `open`, прохання про доступ і місце майбутнього тарифу |
 | [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді: 2028 одиниць по шарах, кирпичики, `public/*.html`, латиниця поза гейтом |
 | [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) | що коштує запит: розміри скриптів і джерел, витрати за тиждень, публічні мапи коду, заголовки повз воркер, сторінка, що читає всі сторінки |
 | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md) | що читає D1 за тиждень: `rows_read` за кожним запитом, пік від дашборда витрат, чому індекс не лікує й що лікує |
@@ -93,6 +94,7 @@
 | Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
 | Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM.md`](./PLATFORM.md) «Сервіси, акаунт і замовлення» | — |
+| Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
 | Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці й власник, [`RECIPES.md`](./RECIPES.md) §1 — ендпоінт |
 | Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
 | Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |

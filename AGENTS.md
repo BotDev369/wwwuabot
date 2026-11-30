@@ -127,7 +127,7 @@ const name = await dialog.prompt("Назва:", { validate: (v) => (v.trim() ? n
 | `user_id` для хендлера API | `api-dev/src/shared/identity.ts` — `resolveUserId()` / `tryResolveUserId()` |
 | Діалоги | `packages/ui/src/dialog` — `DialogProvider` + `useDialog()` |
 | Адмін-гейт (єдина точка входу) | `api-dev/src/shared/admin-gate.ts` — `ADMIN_PATH_PREFIXES` |
-| Гейт допуску (запрошення) | `api-dev/src/shared/platform-gate.ts` + правило `@wwwuabot/shared/security/access` |
+| Гейт допуску (запрошення) | `api-dev/src/shared/platform-gate.ts` + правило `@wwwuabot/shared/security/access`; [`ENTRY_MODES.md`](./docs/ENTRY_MODES.md) |
 
 Модулі в `security/` — **чисті функції**: секрет це аргумент, а «що робити при провалі» ухвалює виклик.
 
@@ -195,7 +195,7 @@ const name = await dialog.prompt("Назва:", { validate: (v) => (v.trim() ? n
 | Що | Де живий слід |
 |---|---|
 | Скорочення коментарів до абзацу документа | `scripts/comment-baseline.mjs`, стандарт — `docs/COMMENTS.md` |
-| Логіка оболонок без тестів (клієнти API, хуки, помічники сторінок) | прогалини показує `npm run test:coverage`; початок домену — `api-dev/src/services/messages/greeting.ts`, далі `web-admin-dev/src/shared/api/*`; хукам потрібен `*.dom.test.*` (див. `docs/QUALITY_GATE.md`) |
+| Логіка оболонок без тестів (клієнти API, хуки, помічники сторінок) | прогалини показує `npm run test:coverage`; наступний домен — `web-admin-dev/src/shared/api/*`; хукам потрібен `*.dom.test.*` (див. `docs/QUALITY_GATE.md`) |
 | Завантаження свого фото на платформі (`photo_url` уже є) | `docs/VISIBILITY.md`, «чого тут ще немає» |
 | Cloudflare Access на адмінці, окремі домени, прод | §1, «чого ще немає» |
 
