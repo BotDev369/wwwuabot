@@ -5,6 +5,7 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { requestProjectAccess } from "@wwwuabot/shared/access-requests/project";
 import {
   addTenantMember,
   readTenantById,
@@ -50,17 +51,10 @@ export async function joinTenant(
     return { status: "member", created };
   }
 
-  const pending = await db
-    .prepare("SELECT id FROM access_requests WHERE user_id = ? AND tenant_id = ? LIMIT 1")
-    .bind(userId, tenantId)
-    .first<{ id: number }>();
-  if (pending) return { status: "requested", created: false };
-
-  await db
-    .prepare("INSERT INTO access_requests (user_id, text, tenant_id) VALUES (?, '', ?)")
-    .bind(userId, tenantId)
-    .run();
-  return { status: "requested", created: true };
+  // Те саме правило й ту саму таблицю читає бот: прохання в чаті й у Mini App
+  // не мають двох способів дедуплікації.
+  const requested = await requestProjectAccess(db, userId, tenantId);
+  return { status: "requested", created: requested.created };
 }
 
 /** Чим закінчилося підтвердження прохання. */
@@ -89,6 +83,9 @@ export async function approveJoinRequest(db: D1Database, id: number): Promise<Ap
 
   const userId = Number(row.user_id);
   await addTenantMember(db, tenant.id, userId);
+  // Схвалено — людина тепер у проєкті й у боті: наступний вхід у чат і в Mini
+  // App веде саме туди, а не в головний (D28).
+  await rememberTenantForUser(db, userId, tenant.id);
   await db.prepare("DELETE FROM access_requests WHERE id = ?").bind(id).run();
 
   return { ok: true, tenantId: tenant.id, userId };

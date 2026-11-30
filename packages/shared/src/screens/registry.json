@@ -726,6 +726,19 @@
     }
   },
   {
+    "key": "bot.join",
+    "surface": "bot",
+    "path": null,
+    "parent": null,
+    "title": "Вхід у проєкт",
+    "icon": "globe",
+    "sort": 75,
+    "inMenu": false,
+    "bot": {
+      "callbacks": ["tjoin:"]
+    }
+  },
+  {
     "key": "bot.scenario",
     "surface": "bot",
     "path": null,

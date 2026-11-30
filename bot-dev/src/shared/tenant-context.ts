@@ -25,9 +25,16 @@ import type { Env } from "./types/env";
 /** Проєкт, у якому людина зараз працює. */
 export type BotTenant = Pick<TenantRow, "id" | "key" | "name">;
 
-/** Вибір за посиланням: або проєкт, або причина відмови. */
+/**
+ * Вибір за посиланням: проєкт або причина.
+ *
+ * `request` — проєкт за проханням: людина ще не член, але це не відмова — у неї
+ * є дія. Саме тому проєкт їде разом із причиною: екран прохання кличе його на ім'я.
+ */
 export type TenantPick =
-  { ok: true; tenant: BotTenant } | { ok: false; reason: "unknown" | "forbidden" };
+  | { ok: true; tenant: BotTenant }
+  | { ok: false; reason: "unknown" }
+  | { ok: false; reason: "request"; tenant: BotTenant };
 
 function brief(tenant: TenantRow): BotTenant {
   return { id: tenant.id, key: tenant.key, name: tenant.name };
@@ -88,7 +95,7 @@ export function isPlatformOwner(env: Env, userId: number): boolean {
  *
  * Відкритий проєкт (`open`) пускає зразу: вступ — та сама дія, що й кнопка на
  * платформі, тож «два входи — одне правило» лишається правдою (D41). Закритий
- * (`request`) віддає `forbidden`: прохання — не справа deep link'а.
+ * (`request`) віддає `request` — це стан із дією «попросити доступ», а не відмова.
  */
 export async function pickTenant(
   env: Env,
@@ -109,5 +116,5 @@ export async function pickTenant(
     await addTenantMember(env.DB, tenant.id, userId);
     return { ok: true, tenant: brief(tenant) };
   }
-  return { ok: false, reason: "forbidden" };
+  return { ok: false, reason: "request", tenant: brief(tenant) };
 }

@@ -24,6 +24,11 @@ import { handleContactFlow } from "../../modules/access/contact/reply";
 import { handleContactCallback } from "../../modules/access/contact/panel";
 import { handleReportCommand } from "../../modules/reports/history";
 import { splitInviteCode } from "../../modules/access/payload";
+import {
+  TENANT_REQUEST_PREFIX,
+  handleTenantRequestCallback,
+  showTenantRequest,
+} from "../../modules/access/tenant-request";
 import { handleCartCallback } from "../../modules/search/cart.handler";
 import { handleSearch } from "../../modules/search/search.handler";
 import { handleWords } from "../../modules/search/words.handler";
@@ -86,6 +91,16 @@ export async function botRouter(ctx: AppContext): Promise<void> {
     if (await handleReportCommand(ctx, "/reports")) return;
   }
 
+  // Кнопка прохання вступити в проєкт — дія, а не ключ сценарію: схвалене
+  // прохання одразу відкриває проєкт, не схвалене — лишає стан очікування.
+  if (ctx.callbackQuery?.data?.startsWith(TENANT_REQUEST_PREFIX)) {
+    ctx.screenHandled = true;
+    if ((await handleTenantRequestCallback(ctx)) === "open-project") {
+      await show(ctx, "/start", true);
+    }
+    return;
+  }
+
   if (ctx.callbackQuery) {
     await show(ctx, ctx.callbackQuery.data ?? "");
     return;
@@ -134,6 +149,16 @@ export async function botRouter(ctx: AppContext): Promise<void> {
     if (picked) {
       ctx.screenHandled = true;
       if (!picked.ok) {
+        // Прохання — стан із дією; решта причин — відмова. Без допуску в
+        // продукт дія не пропонується: спершу запрошення самим продуктом.
+        if (
+          picked.reason === "request" &&
+          hasAccess(ctx.user!, ctx.env.ADMIN_TELEGRAM_ID) &&
+          (await showTenantRequest(ctx, picked.tenant))
+        ) {
+          await deleteIncomingMessage(ctx);
+          return;
+        }
         if (await showAccessDenied(ctx)) await deleteIncomingMessage(ctx);
         return;
       }

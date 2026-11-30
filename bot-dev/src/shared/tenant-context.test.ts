@@ -102,12 +102,14 @@ describe("pickTenant", () => {
     expect(picked?.ok && picked.tenant.key).toBe("shop-a");
   });
 
-  it("⛔ не член — відмова, а не чужий простір", async () => {
+  it("не член проєкту за проханням — стан «можна попросити», а не тупик", async () => {
     const { env } = fakeEnv(fresh());
     const picked = await pickTenant(env, 43, "p_shop-a");
 
-    expect(picked?.ok).toBe(false);
-    expect(picked && !picked.ok && picked.reason).toBe("forbidden");
+    expect(picked && !picked.ok && picked.reason).toBe("request");
+    expect(picked && !picked.ok && picked.reason === "request" && picked.tenant.name).toBe(
+      "Магазин",
+    );
   });
 
   it("відкритий проєкт пускає зразу й заводить членство в чаті", async () => {
@@ -124,8 +126,9 @@ describe("pickTenant", () => {
     const { env, writes } = fakeEnv(fresh());
     const picked = await pickTenant(env, 43, "p_shop-a");
 
-    expect(picked && !picked.ok && picked.reason).toBe("forbidden");
+    expect(picked?.ok).toBe(false);
     expect(writes.filter((write) => /tenant_members/.test(write.sql))).toHaveLength(0);
+    expect(writes.filter((write) => /access_requests/.test(write.sql))).toHaveLength(0);
   });
 
   it("⛔ невідомий ключ відрізняється від чужого", async () => {

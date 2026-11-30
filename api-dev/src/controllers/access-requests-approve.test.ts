@@ -7,7 +7,10 @@
 
 import { describe, expect, it } from "vitest";
 import type { Env } from "../shared/types";
-import { handleAccessRequestApprove } from "./access-requests-admin.controller";
+import {
+  handleAccessRequestApprove,
+  handleAccessRequestDelete,
+} from "./access-requests-admin.controller";
 
 const TENANT_ID = 7;
 const USER_ID = 555;
@@ -66,6 +69,10 @@ function approve(body: unknown): Request {
 const membershipInserts = (statements: Captured[]) =>
   statements.filter((item) => /^INSERT (OR IGNORE )?INTO tenant_members/.test(item.sql.trim()));
 
+/** Бот має знати проєкт людини (D28); при відхиленні цього рядка немає. */
+const tenantRemembers = (statements: Captured[]) =>
+  statements.filter((item) => /INTO users \(user_id, tenant_id/.test(item.sql));
+
 describe("підтвердження прохання", () => {
   it("додає людину в проєкт прохання, а не «у продукт»", async () => {
     const { env, statements } = makeDb();
@@ -84,6 +91,22 @@ describe("підтвердження прохання", () => {
     expect(statements.some((item) => /^DELETE FROM access_requests/.test(item.sql.trim()))).toBe(
       true,
     );
+    // Схвалене прохання переносить людину в проєкт і в боті: чат і Mini App
+    // бачать одне й те саме.
+    expect(tenantRemembers(statements)[0].binds).toEqual([USER_ID, TENANT_ID]);
+  });
+
+  it("відхилення — це видалення прохання: ні членства, ні проєкту в боті", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleAccessRequestDelete(
+      new Request("https://api.example.com/api/admin/access-requests?id=3", { method: "DELETE" }),
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    expect(membershipInserts(statements)).toHaveLength(0);
+    expect(tenantRemembers(statements)).toHaveLength(0);
   });
 
   it("прохання про продукт не створює членства", async () => {

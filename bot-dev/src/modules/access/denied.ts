@@ -91,7 +91,7 @@ export async function showAccessDenied(ctx: AppContext): Promise<boolean> {
  * відповідав 400, помилка ковталась — і жоден старий екран не зникав ніколи, тож
  * у чаті копилися «Цей бот — за запрошеннями».
  */
-async function deletePreviousScreens(ctx: AppContext): Promise<void> {
+export async function deletePreviousScreens(ctx: AppContext): Promise<void> {
   const chatId = ctx.chat?.id;
   if (!chatId) return;
 
