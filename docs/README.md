@@ -86,6 +86,7 @@
 | [`SPENDING_SET.md`](./SPENDING_SET.md) | набір Є-data |
 | [`SPENDING_UI.md`](./SPENDING_UI.md) | екрани Є-data в адмінці |
 | [`SHOPS.md`](./SHOPS.md) | магазин |
+| [`SHOP_ORDERS.md`](./SHOP_ORDERS.md) | замовлення, статуси, оповіщення продавця |
 | [`PRODUCTS.md`](./PRODUCTS.md) | товар магазину |
 | [`SHOP_UI.md`](./SHOP_UI.md) | екрани магазину |
 | [`ADS.md`](./ADS.md) | дошка оголошень |

@@ -6,7 +6,7 @@
  * чіпає історію замовлень. Статус не видаляють, а вимикають (`isActive: false`):
  * підпис потрібен і для старих рядків, а для нових пропонує `activeOrderStatuses`.
  *
- * Розгорнуто — `docs/SHOPS.md` §7.
+ * Розгорнуто — `docs/SHOP_ORDERS.md` §7.
  *
  * @module @wwwuabot/shared/shop
  */

@@ -59,13 +59,13 @@ export function matchShopRoute(
   // Замовлення: `GET` — свого магазину (за `shop`), `POST` — правка (статус,
   // контакт, позиції, коментар), `DELETE` — прибрати з черги. Три шляхи в
   // одному контролері тому, що це один факт — замовлення, а бік у нього різний
-  // (docs/SHOPS.md §6).
+  // (docs/SHOP_ORDERS.md §6).
   if (pathname === "/api/user/shop/orders" || pathname === "/api/user/shop/orders/status") {
     return handleUserShopOrders(request, env);
   }
 
   // Статуси магазину — те, з чого вибирає екран продавця: типові з його
-  // правками, а не перелік у клієнті (docs/SHOPS.md §7).
+  // правками, а не перелік у клієнті (docs/SHOP_ORDERS.md §7).
   if (pathname === "/api/user/shop/statuses" && request.method === "GET") {
     return handleUserShopStatuses(request, env);
   }
@@ -100,7 +100,7 @@ export function matchShopRoute(
   }
 
   // Швидке замовлення — той самий покупець і та сама адреса магазину, але без
-  // анкети: контакт і фото бере сервер із Telegram (docs/SHOPS.md §8).
+  // анкети: контакт і фото бере сервер із Telegram (docs/SHOP_ORDERS.md §8).
   if (pathname === "/api/public/shop/orders/quick" && request.method === "POST") {
     return handlePublicShopQuickOrder(request, env);
   }
