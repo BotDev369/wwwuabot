@@ -31,6 +31,7 @@ export function ProjectPage(): ReactElement {
     failed: labels.failed,
     forbidden: labels.forbidden,
     removeFailed: labels.removeFailed,
+    transferFailed: labels.transferFailed,
   });
 
   async function confirmRemove(member: TenantMember): Promise<void> {
@@ -39,6 +40,15 @@ export function ProjectPage(): ReactElement {
       confirmText: labels.removeAction,
     });
     if (ok) await project.removeMember(member.user_id);
+  }
+
+  async function confirmTransfer(member: TenantMember): Promise<void> {
+    const name = memberName(member);
+    const ok = await dialog.confirm(labels.transferConfirm.replace("{name}", name), {
+      tone: "danger",
+      confirmText: labels.transferAction,
+    });
+    if (ok) await project.transferOwner(member.user_id);
   }
 
   if (project.status === "loading") {
@@ -110,14 +120,24 @@ export function ProjectPage(): ReactElement {
                 />
                 {/* Власника не прибирають видаленням — для нього є передавання. */}
                 {member.role !== "owner" && (
-                  <button
-                    type="button"
-                    className="wb-btn wb-btn-secondary"
-                    disabled={project.busyUserId === member.user_id}
-                    onClick={() => void confirmRemove(member)}
-                  >
-                    {labels.removeAction}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="wb-btn wb-btn-secondary"
+                      disabled={project.busyUserId === member.user_id}
+                      onClick={() => void confirmRemove(member)}
+                    >
+                      {labels.removeAction}
+                    </button>
+                    <button
+                      type="button"
+                      className="wb-btn wb-btn-secondary"
+                      disabled={project.busyUserId === member.user_id}
+                      onClick={() => void confirmTransfer(member)}
+                    >
+                      {labels.transferAction}
+                    </button>
+                  </>
                 )}
               </div>
             ))}

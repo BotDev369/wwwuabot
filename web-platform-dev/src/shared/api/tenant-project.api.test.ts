@@ -9,8 +9,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ raw: vi.fn() }));
 vi.mock("./client", () => ({ apiFetchRaw: mocks.raw }));
 
-const { fetchTenantMembers, setMemberTariff, TenantOwnerRequiredError } =
-  await import("./tenant-project.api");
+const {
+  fetchTenantMembers,
+  removeTenantMember,
+  setMemberTariff,
+  transferTenantOwnership,
+  TenantMembershipError,
+  TenantOwnerRequiredError,
+} = await import("./tenant-project.api");
 
 function response(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -67,5 +73,41 @@ describe("зміна тарифу", () => {
     mocks.raw.mockResolvedValue(response(400, { error: "invalid_tariff" }));
 
     await expect(setMemberTariff(2, "pro")).rejects.toThrow("invalid_tariff");
+  });
+});
+
+describe("членство", () => {
+  it("відкликання шле DELETE з номером учасника", async () => {
+    mocks.raw.mockResolvedValue(response(200, { ok: true }));
+
+    await removeTenantMember(2);
+
+    expect(mocks.raw).toHaveBeenCalledWith("/api/user/tenant/members", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: 2 }),
+    });
+  });
+
+  it("відмова несе код сервера, щоб екран назвав причину", async () => {
+    mocks.raw.mockResolvedValue(response(409, { error: "owner_cannot_remove" }));
+
+    await expect(removeTenantMember(5)).rejects.toMatchObject({
+      code: "owner_cannot_remove",
+    });
+  });
+
+  it("передавання власності шле PUT і не вдає успіх на відмові", async () => {
+    mocks.raw.mockResolvedValue(response(409, { error: "target_is_owner" }));
+
+    await expect(transferTenantOwnership(5)).rejects.toBeInstanceOf(TenantMembershipError);
+    expect(mocks.raw).toHaveBeenCalledWith("/api/user/tenant/owner", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: 5 }),
+    });
+
+    mocks.raw.mockResolvedValue(response(200, { ok: true }));
+    await expect(transferTenantOwnership(5)).resolves.toBeUndefined();
   });
 });

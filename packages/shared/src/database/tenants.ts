@@ -185,3 +185,27 @@ export async function removeTenantMember(
     .run();
   return (result.meta?.changes ?? 0) > 0;
 }
+
+/**
+ * Передати власність: власник стає учасником, учасник — власником.
+ *
+ * Один `UPDATE` на два рядки: D1 виконує його атомарно, тож стану «власників
+ * двоє» чи «власника немає» не існує навіть між двома запитами. `false` —
+ * рядків не два (когось прибрали між перевіркою і записом).
+ */
+export async function transferTenantOwner(
+  db: D1Database,
+  tenantId: number,
+  fromUserId: number,
+  toUserId: number,
+): Promise<boolean> {
+  const result = await db
+    .prepare(
+      `UPDATE tenant_members
+          SET role = CASE WHEN user_id = ? THEN 'owner' ELSE 'member' END
+        WHERE tenant_id = ? AND user_id IN (?, ?)`,
+    )
+    .bind(toUserId, tenantId, fromUserId, toUserId)
+    .run();
+  return (result.meta?.changes ?? 0) === 2;
+}

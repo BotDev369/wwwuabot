@@ -22,6 +22,7 @@ import {
 import {
   handleTenantLeave,
   handleTenantMemberRemove,
+  handleTenantOwnerTransfer,
 } from "../controllers/tenant-membership.controller";
 
 /** `null` — шлях не наш; інакше — готова відповідь. */
@@ -52,6 +53,10 @@ export function matchTenantsRoute(
   }
   if (pathname === "/api/user/tenant/members" && request.method === "DELETE") {
     return handleTenantMemberRemove(request, env);
+  }
+  // Власність — окрема дія, не «прибрати/додати»: передавання атомарне.
+  if (pathname === "/api/user/tenant/owner" && request.method === "PUT") {
+    return handleTenantOwnerTransfer(request, env);
   }
   if (pathname === "/api/user/tenant/tariff" && request.method === "POST") {
     return handleTenantTariffUpdate(request, env);

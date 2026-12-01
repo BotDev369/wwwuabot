@@ -15,6 +15,7 @@ import {
   readTenantByKey,
   readTenantMemberRole,
   removeTenantMember,
+  transferTenantOwner,
   type TenantRow,
 } from "@wwwuabot/shared/database/tenants";
 import {
@@ -35,6 +36,7 @@ export {
   readTenantByKey,
   readTenantMemberRole,
   removeTenantMember,
+  transferTenantOwner,
 } from "@wwwuabot/shared/database/tenants";
 
 /** Проєкт у тому вигляді, у якому його віддають назовні. */
@@ -283,4 +285,40 @@ async function dropMembership<R extends string>(
     .bind(mainTenantId, userId, tenantId)
     .run();
   return { ok: true };
+}
+
+/** Результат передавання власності: новий власник або причина відмови. */
+export type TransferOwnerResult =
+  | { ok: true; from: number; to: number }
+  | {
+      ok: false;
+      reason: "not_a_member" | "target_not_a_member" | "target_is_owner" | "same_user";
+    };
+
+/**
+ * Передати власність учаснику того самого проєкту.
+ *
+ * Джерело ролі — `tenant_members` (D42), тож перевіряємо обидва рядки й міняємо
+ * їх одним запитом: окремі `UPDATE` лишали б вікно, у якому власників двоє або
+ * жодного. Членства ніхто не втрачає — обидва рядки лишаються на місці.
+ */
+export async function transferOwner(
+  db: D1Database,
+  tenantId: number,
+  fromUserId: number,
+  toUserId: number,
+): Promise<TransferOwnerResult> {
+  if (fromUserId === toUserId) return { ok: false, reason: "same_user" };
+
+  const fromRole = await readTenantMemberRole(db, tenantId, fromUserId);
+  if (fromRole !== "owner") return { ok: false, reason: "not_a_member" };
+
+  const toRole = await readTenantMemberRole(db, tenantId, toUserId);
+  if (!toRole) return { ok: false, reason: "target_not_a_member" };
+  if (toRole === "owner") return { ok: false, reason: "target_is_owner" };
+
+  const moved = await transferTenantOwner(db, tenantId, fromUserId, toUserId);
+  // Рядки зникли між перевіркою і записом — це гонка, а не успіх.
+  if (!moved) return { ok: false, reason: "target_not_a_member" };
+  return { ok: true, from: fromUserId, to: toUserId };
 }

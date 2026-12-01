@@ -8,7 +8,11 @@
 import { describe, expect, it } from "vitest";
 import type { Env } from "../shared/types";
 import { INIT_DATA_HEADER } from "@wwwuabot/shared/security/telegram";
-import { handleTenantLeave, handleTenantMemberRemove } from "./tenant-membership.controller";
+import {
+  handleTenantLeave,
+  handleTenantMemberRemove,
+  handleTenantOwnerTransfer,
+} from "./tenant-membership.controller";
 
 const BOT_TOKEN = "123456:TEST-BOT-TOKEN";
 const TENANT_KEY = "shop";
@@ -68,7 +72,8 @@ function makeDb(overrides: Fixture = {}) {
           return null;
         },
         all: async () => ({ results: [] }),
-        run: async () => ({ meta: { changes: 1 } }),
+        // Передавання міняє рівно два рядки — інакше сервіс вважає це гонкою.
+        run: async () => ({ meta: { changes: /CASE WHEN/.test(sql) ? 2 : 1 } }),
       };
       return statement;
     },
@@ -115,7 +120,12 @@ async function signedInitData(userId: number, startParam?: string | null): Promi
 function request(
   path: string,
   userId: number,
-  options: { body?: unknown; initData?: string | null; startParam?: string | null } = {},
+  options: {
+    body?: unknown;
+    initData?: string | null;
+    startParam?: string | null;
+    method?: string;
+  } = {},
 ): Promise<Request> {
   const headers = new Headers({ "Content-Type": "application/json" });
   const signed =
@@ -125,7 +135,7 @@ function request(
   return signed.then((value) => {
     if (value) headers.set(INIT_DATA_HEADER, value);
     return new Request(`https://api.example.com${path}`, {
-      method: "DELETE",
+      method: options.method ?? "DELETE",
       headers,
       ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
     });
@@ -136,6 +146,8 @@ const deleteCalls = (statements: Captured[]) =>
   statements.filter((item) => /DELETE FROM tenant_members/.test(item.sql));
 const journalCalls = (statements: Captured[]) =>
   statements.filter((item) => item.sql.startsWith("INSERT INTO user_events"));
+const swaps = (statements: Captured[]) =>
+  statements.filter((item) => /UPDATE tenant_members/.test(item.sql) && /CASE WHEN/.test(item.sql));
 
 describe("вихід із проєкту", () => {
   it("член виходить: рядок зникає, вибір у боті скидається, журнал пише", async () => {
@@ -274,5 +286,113 @@ describe("відкликання членства власником", () => {
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "not_a_member" });
     expect(deleteCalls(statements)).toHaveLength(0);
+  });
+});
+
+describe("передавання власності", () => {
+  const transfer = (userId: number, body: unknown, options: { initData?: string | null } = {}) =>
+    request("/api/user/tenant/owner", userId, { method: "PUT", body, ...options });
+
+  it("власник передає власність: один атомарний обмін ролями і два рядки журналу", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(OWNER_ID, { user_id: MEMBER_ID }),
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, owner: MEMBER_ID, previous: OWNER_ID });
+    expect(swaps(statements)).toHaveLength(1);
+    expect(swaps(statements)[0].binds).toEqual([MEMBER_ID, 7, OWNER_ID, MEMBER_ID]);
+
+    const entries = journalCalls(statements);
+    expect(entries).toHaveLength(2);
+    expect(entries.map((entry) => entry.binds)).toEqual([
+      expect.arrayContaining([OWNER_ID, "PUT /api/user/tenant/owner"]),
+      expect.arrayContaining([MEMBER_ID, "tenant_owner_transferred"]),
+    ]);
+    expect(entries[1].binds).toContain(`from user:${OWNER_ID} @ ${TENANT_KEY}`);
+  });
+
+  it("не-власник передати не може — 403 і жодного UPDATE ролей", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(MEMBER_ID, { user_id: OWNER_ID }),
+      env,
+    );
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "tenant_owner_required" });
+    expect(swaps(statements)).toHaveLength(0);
+    expect(journalCalls(statements)).toHaveLength(0);
+  });
+
+  it("ціль не член проєкту — 404", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(OWNER_ID, { user_id: 4242 }),
+      env,
+    );
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "target_not_a_member" });
+    expect(swaps(statements)).toHaveLength(0);
+  });
+
+  it("ціль уже власник — 409", async () => {
+    const { env, statements } = makeDb({ roles: { [OWNER_ID]: "owner", [ADMIN_ID]: "owner" } });
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(OWNER_ID, { user_id: ADMIN_ID }),
+      env,
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "target_is_owner" });
+    expect(swaps(statements)).toHaveLength(0);
+  });
+
+  it("передати собі — 409, а не мовчазний успіх", async () => {
+    const { env, statements } = makeDb();
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(OWNER_ID, { user_id: OWNER_ID }),
+      env,
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "same_user" });
+    expect(swaps(statements)).toHaveLength(0);
+  });
+
+  it("у головному проєкті власності немає — 409", async () => {
+    const { env, statements } = makeDb({ key: "main" });
+
+    const response = await handleTenantOwnerTransfer(
+      await request("/api/user/tenant/owner", OWNER_ID, {
+        method: "PUT",
+        body: { user_id: MEMBER_ID },
+        startParam: null,
+      }),
+      env,
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: "cannot_transfer_main" });
+    expect(swaps(statements)).toHaveLength(0);
+  });
+
+  it("без підпису — 401", async () => {
+    const { env } = makeDb();
+
+    const response = await handleTenantOwnerTransfer(
+      await transfer(OWNER_ID, { user_id: MEMBER_ID }, { initData: null }),
+      env,
+    );
+
+    expect(response.status).toBe(401);
   });
 });

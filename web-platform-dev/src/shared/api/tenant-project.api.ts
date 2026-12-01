@@ -102,3 +102,20 @@ export function leaveTenant(): Promise<void> {
 export function removeTenantMember(userId: number): Promise<void> {
   return mutate("/api/user/tenant/members", userId);
 }
+
+/**
+ * Передати власність учаснику (лише чинний власник).
+ *
+ * `body` несе ціль, тому не `mutate`: та шле `DELETE`, а передавання — `PUT`,
+ * бо нічого не створює й не видаляє, а міняє ролі.
+ */
+export async function transferTenantOwnership(userId: number): Promise<void> {
+  const response = await apiFetchRaw("/api/user/tenant/owner", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: userId }),
+  });
+  if (response.ok) return;
+  const body = await readJson(response);
+  throw new TenantMembershipError(errorOf(body) || `HTTP ${response.status}`);
+}

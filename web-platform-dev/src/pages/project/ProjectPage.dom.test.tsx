@@ -15,6 +15,7 @@ const projectApi = {
   fetchTenantMembers: vi.fn(),
   setMemberTariff: vi.fn(),
   removeTenantMember: vi.fn(),
+  transferTenantOwnership: vi.fn(),
   TenantOwnerRequiredError: class TenantOwnerRequiredError extends Error {},
   TenantMembershipError: class TenantMembershipError extends Error {},
 };
@@ -27,6 +28,7 @@ vi.mock("@/shared/api/tenant-project.api", () => ({
   fetchTenantMembers: (...args: unknown[]) => projectApi.fetchTenantMembers(...args),
   setMemberTariff: (...args: unknown[]) => projectApi.setMemberTariff(...args),
   removeTenantMember: (...args: unknown[]) => projectApi.removeTenantMember(...args),
+  transferTenantOwnership: (...args: unknown[]) => projectApi.transferTenantOwnership(...args),
   TenantOwnerRequiredError: projectApi.TenantOwnerRequiredError,
   TenantMembershipError: projectApi.TenantMembershipError,
 }));
@@ -113,5 +115,32 @@ describe("екран «Проєкт»", () => {
 
     await screen.findByText(/Керувати тарифом може лише власник/);
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("власник передає власність: питає підтвердження, перечитує проєкт і стає учасником", async () => {
+    // Після передавання сервер віддає вже не власника — це і є новий стан екрана.
+    entryApi.fetchTenantEntry.mockResolvedValueOnce(owner).mockResolvedValue(member);
+    projectApi.transferTenantOwnership.mockResolvedValue(undefined);
+    render(<ProjectPage />);
+
+    const transfer = await screen.findByRole("button", { name: "Передати власність" });
+    transfer.click();
+
+    await waitFor(() => expect(projectApi.transferTenantOwnership).toHaveBeenCalledWith(2));
+    expect(hooks.confirm).toHaveBeenCalledTimes(1);
+    await screen.findByText(/Ви — учасник проєкту/);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Прибрати" })).toBeNull();
+  });
+
+  it("скасоване передавання не чіпає ролі", async () => {
+    hooks.confirm.mockResolvedValue(false);
+    render(<ProjectPage />);
+
+    (await screen.findByRole("button", { name: "Передати власність" })).click();
+
+    await waitFor(() => expect(hooks.confirm).toHaveBeenCalled());
+    expect(projectApi.transferTenantOwnership).not.toHaveBeenCalled();
+    expect(screen.getByRole("switch", { name: "Людина 2" })).toBeTruthy();
   });
 });

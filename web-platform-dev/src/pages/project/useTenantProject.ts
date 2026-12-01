@@ -11,6 +11,7 @@ import {
   fetchTenantMembers,
   removeTenantMember,
   setMemberTariff,
+  transferTenantOwnership,
   TenantMembershipError,
   TenantOwnerRequiredError,
   type TenantMember,
@@ -35,6 +36,7 @@ export function useTenantProject(labels: {
   failed: string;
   forbidden: string;
   removeFailed: string;
+  transferFailed: string;
 }) {
   const [state, setState] = useState<TenantProjectState>({
     status: "loading",
@@ -126,5 +128,24 @@ export function useTenantProject(labels: {
     [labels.failed, labels.removeFailed],
   );
 
-  return { ...state, retry, changeTariff, removeMember };
+  const transferOwner = useCallback(
+    async (userId: number) => {
+      setState((prev) => ({ ...prev, busyUserId: userId, error: null }));
+      try {
+        await transferTenantOwnership(userId);
+        // Ролі змінились у обох: перечитуємо проєкт, а не правимо список на око.
+        await load();
+      } catch (error: unknown) {
+        setState((prev) => ({
+          ...prev,
+          busyUserId: null,
+          forbidden: error instanceof TenantOwnerRequiredError,
+          error: error instanceof TenantMembershipError ? labels.transferFailed : labels.failed,
+        }));
+      }
+    },
+    [labels.failed, labels.transferFailed, load],
+  );
+
+  return { ...state, retry, changeTariff, removeMember, transferOwner };
 }
