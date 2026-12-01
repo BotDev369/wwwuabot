@@ -965,7 +965,7 @@ export const TABLES = {
     name: "contacts",
     owner: "api-dev",
     purpose:
-      "Контакти людини: ім'я, `@username`, хештеги, примітки й особистий лінк-запрошення (`code`) як поле. Створює й показує платформа; `bot-dev` пише вхід у бота (`joined_user_id`, `joined_bot_at`), `api-dev` — вхід на платформу (`joined_platform_at`).",
+      "Контакти людини: ім'я, `@username`, хештеги, примітки й особистий лінк-запрошення (`code`) як поле. `tenant_id` — спільнота, з якої лінк запрошує (слот із каталогу, P5), у звичайного контакту порожній. Створює й показує платформа; `bot-dev` пише вхід у бота (`joined_user_id`, `joined_bot_at`), `api-dev` — вхід на платформу (`joined_platform_at`).",
     create: `CREATE TABLE IF NOT EXISTS contacts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         owner_id INTEGER NOT NULL,
@@ -975,13 +975,17 @@ export const TABLES = {
         tags TEXT NOT NULL DEFAULT '[]',
         notes TEXT NOT NULL DEFAULT '',
         code TEXT UNIQUE,
+        tenant_id INTEGER,
         joined_user_id INTEGER,
         joined_bot_at TEXT,
         joined_platform_at TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`,
-    indexes: ["CREATE INDEX IF NOT EXISTS idx_contacts_owner ON contacts(owner_id)"],
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_contacts_owner ON contacts(owner_id)",
+      "CREATE INDEX IF NOT EXISTS idx_contacts_tenant ON contacts(owner_id, tenant_id)",
+    ],
   },
 
   /**

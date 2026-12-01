@@ -6,11 +6,14 @@
  * @module api-dev/src/services/communities.service
  */
 
+import { buildCommunityInviteLink } from "@wwwuabot/shared/contacts";
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import { ownerToggleableFeatures } from "@wwwuabot/shared/features";
 import { screenByKey } from "@wwwuabot/shared/screens";
 import { DEFAULT_TENANT_KEY, tenantJoinMode, type TenantJoinMode } from "@wwwuabot/shared/tenants";
+import { readBotUsername } from "../shared/bot-identity";
 import type { Env } from "../shared/types";
+import { createInviteSlot } from "./contacts-invite.service";
 
 /** Скільки вступів людина робить за годину — більше схоже на скрипт, ніж на вибір. */
 export const USER_JOIN_LIMIT = 5;
@@ -31,6 +34,8 @@ export interface CatalogCommunity {
   features: string[];
   /** Чи людина вже в ній — щоб не пропонувати вступити вдруге. */
   member: boolean;
+  /** Скільком запрошеним **цією** людиною вдалося зайти саме сюди (P5). */
+  invited: number;
 }
 
 interface CatalogRow {
@@ -88,6 +93,8 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
     off.set(Number(row.tenant_id), set);
   }
 
+  const invited = await invitedCounts(env, userId);
+
   return rows.map((row) => ({
     key: row.key,
     name: row.name,
@@ -97,7 +104,63 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
       .filter((feature) => !(off.get(row.id)?.has(feature.key) ?? false))
       .map((feature) => screenByKey(feature.key)?.title ?? feature.key),
     member: Number(row.member ?? 0) === 1,
+    invited: invited.get(row.id) ?? 0,
   }));
+}
+
+/**
+ * Скільки людей я запросив у кожну спільноту — одним запитом на весь каталог.
+ *
+ * Рахуємо **тих, хто зайшов** (`joined_user_id` заповнив бот) і **став членом**
+ * саме цієї спільноти: порожній слот і запрошення в іншу спільноту — не
+ * «запрошено». Кількість без цього правила росла б від кожного дотику.
+ */
+async function invitedCounts(env: Env, userId: number): Promise<Map<number, number>> {
+  await ensureTables(env.DB, ["contacts", "tenant_members"]);
+  const result = await env.DB.prepare(
+    `SELECT c.tenant_id AS tenant_id, COUNT(*) AS total
+       FROM contacts c
+       JOIN tenant_members m ON m.user_id = c.joined_user_id
+      WHERE c.owner_id = ? AND c.tenant_id IS NOT NULL
+      GROUP BY c.tenant_id`,
+  )
+    .bind(userId)
+    .all<{ tenant_id: number; total: number }>();
+
+  const counts = new Map<number, number>();
+  for (const row of result.results ?? []) {
+    counts.set(Number(row.tenant_id), Number(row.total));
+  }
+  return counts;
+}
+
+/** Що віддається на «Запросити друга»: лінк і те, скільком уже вдалося. */
+export interface CommunityInvite {
+  code: string;
+  deepLink: string;
+  invited: number;
+}
+
+/**
+ * Новий лінк-запрошення в спільноту.
+ *
+ * Кожен виклик — новий слот: лінк закріплює одну людину, і той самий код
+ * другого друга не впустив би (мовчки). Лінк несе і код, і ключ спільноти, тож
+ * бот і допуск у продукт, і членство бере з одного переходу (P5).
+ */
+export async function createInvite(
+  env: Env,
+  tenant: { id: number; key: string },
+  userId: number,
+): Promise<CommunityInvite | null> {
+  const slot = await createInviteSlot(env, userId, tenant.id);
+  if (!slot) return null;
+
+  const link = buildCommunityInviteLink(await readBotUsername(env), tenant.key, slot.code);
+  if (!link.deepLink) return null;
+
+  const invited = await invitedCounts(env, userId);
+  return { code: slot.code, deepLink: link.deepLink, invited: invited.get(tenant.id) ?? 0 };
 }
 
 /** Чия стеля вичерпана: людини, спільноти — чи нічия. */

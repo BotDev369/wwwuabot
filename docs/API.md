@@ -62,6 +62,7 @@
 | `ANY` | `/api/user/assessments` | `handleAssessments` |
 | `GET` | `/api/user/bot` | `handleBotUsername` |
 | `GET` | `/api/user/communities` | `handleCommunitiesCatalog` |
+| `POST` | `/api/user/communities/invite` | `handleCommunityInvite` |
 | `POST` | `/api/user/communities/join` | `handleCommunityJoin` |
 | `GET` | `/api/user/community` | `handleCommunityHome` |
 | `PUT` | `/api/user/community/announcement` | `handleCommunityAnnouncementUpdate` |
@@ -164,4 +165,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **135**.
+Усього шляхів: **136**.

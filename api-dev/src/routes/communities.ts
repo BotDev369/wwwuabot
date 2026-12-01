@@ -7,6 +7,7 @@
 import type { Env } from "../shared/types";
 import {
   handleCommunitiesCatalog,
+  handleCommunityInvite,
   handleCommunityJoin,
 } from "../controllers/communities.controller";
 
@@ -21,6 +22,9 @@ export function matchCommunitiesRoute(
   }
   if (pathname === "/api/user/communities/join" && request.method === "POST") {
     return handleCommunityJoin(request, env);
+  }
+  if (pathname === "/api/user/communities/invite" && request.method === "POST") {
+    return handleCommunityInvite(request, env);
   }
   return null;
 }

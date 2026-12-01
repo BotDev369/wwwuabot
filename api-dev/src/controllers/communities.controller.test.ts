@@ -5,10 +5,14 @@
  * @module api-dev/src/controllers/communities.controller.test
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { INIT_DATA_HEADER } from "@wwwuabot/shared/security/telegram";
 import type { Env } from "../shared/types";
-import { handleCommunitiesCatalog, handleCommunityJoin } from "./communities.controller";
+
+vi.mock("../shared/bot-identity", () => ({ readBotUsername: async () => "wwwuabot" }));
+
+const { handleCommunitiesCatalog, handleCommunityInvite, handleCommunityJoin } =
+  await import("./communities.controller");
 
 const BOT_TOKEN = "123456:TEST-BOT-TOKEN";
 const USER_ID = 777;
@@ -76,6 +80,9 @@ function makeDb(overrides: Fixture = {}) {
           return null;
         },
         all: async () => {
+          if (/FROM contacts c/.test(sql)) {
+            return { results: [{ tenant_id: TENANT_ID, total: 2 }] };
+          }
           if (/FROM tenant_features/.test(sql)) {
             return { results: [{ tenant_id: TENANT_ID, feature_key: "shops" }] };
           }
@@ -177,7 +184,7 @@ describe("каталог спільнот", () => {
     expect(community.member).toBe(true);
     // Поля рівно ті, що дозволені: ключі каталогу — без тексту й без даних людей.
     expect(Object.keys(community).sort()).toEqual(
-      ["features", "key", "member", "members", "mode", "name"].sort(),
+      ["features", "invited", "key", "member", "members", "mode", "name"].sort(),
     );
   });
 
@@ -290,6 +297,46 @@ describe("вступ одним дотиком", () => {
       main.env,
     );
     expect(mainSpace.status).toBe(404);
+  });
+
+  it("запрошення дає лише учасник — зовнішній не водить людей у чужий простір", async () => {
+    const { env, statements } = makeDb({ member: false });
+
+    const response = await handleCommunityInvite(
+      await request("/api/user/communities/invite", { body: { key: "shop" } }),
+      env,
+    );
+
+    expect(response.status).toBe(403);
+    expect(((await response.json()) as { error: string }).error).toBe("tenant_member_required");
+    expect(writes(statements, /INSERT INTO contacts/)).toHaveLength(0);
+  });
+
+  it("учасник дістає лінк із ключем спільноти й кількістю запрошених", async () => {
+    const { env } = makeDb({ member: true });
+
+    const response = await handleCommunityInvite(
+      await request("/api/user/communities/invite", { body: { key: "shop" } }),
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as { deepLink: string; invited: number; key: string };
+    expect(body.key).toBe("shop");
+    expect(body.deepLink).toMatch(/^https:\/\/t\.me\/wwwuabot\?start=p_shop_inv-/);
+    expect(body.invited).toBe(2);
+  });
+
+  it("запрошення в невідому спільноту — 404, а не порожній слот", async () => {
+    const { env, statements } = makeDb({ member: true, tenant: false });
+
+    const response = await handleCommunityInvite(
+      await request("/api/user/communities/invite", { body: { key: "nope" } }),
+      env,
+    );
+
+    expect(response.status).toBe(404);
+    expect(writes(statements, /INSERT INTO contacts/)).toHaveLength(0);
   });
 
   it("без підпису — 401, навіть із правильним ключем", async () => {

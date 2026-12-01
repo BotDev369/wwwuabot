@@ -55,8 +55,8 @@
   "summary": {
     "total": 210,
     "both": 52,
-    "one": 74,
-    "shared": 43,
+    "one": 75,
+    "shared": 42,
     "builder": 38,
     "unused": 3
   },
@@ -201,7 +201,7 @@
           "sampleText": "Значення",
           "note": "Однорядковий ввід із кільцем фокуса.",
           "usage": {
-            "platform": 10,
+            "platform": 11,
             "admin": 13,
             "ui": 8,
             "shared": 0
@@ -261,7 +261,7 @@
           "sampleText": "Назва поля",
           "note": "Підпис над контролом.",
           "usage": {
-            "platform": 10,
+            "platform": 11,
             "admin": 6,
             "ui": 8,
             "shared": 0
@@ -276,7 +276,7 @@
           "sampleText": "Назва поля",
           "note": "Підпис і контрол — один блок.",
           "usage": {
-            "platform": 10,
+            "platform": 11,
             "admin": 5,
             "ui": 3,
             "shared": 0
@@ -754,12 +754,12 @@
           "sampleText": "Зберегти",
           "note": "Дії правки, закріплені на екрані.",
           "usage": {
-            "platform": 0,
+            "platform": 1,
             "admin": 0,
             "ui": 0,
             "shared": 1
           },
-          "verdict": "shared"
+          "verdict": "one"
         }
       ]
     },

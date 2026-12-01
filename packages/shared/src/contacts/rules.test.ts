@@ -23,6 +23,7 @@ import {
   MAX_CONTACT_NAME,
   MAX_CONTACT_NOTES,
   MAX_CONTACT_USERNAME,
+  buildCommunityInviteLink,
   buildInviteLink,
   inviteCodeFromToken,
   isInviteCode,
@@ -116,6 +117,35 @@ describe("@username", () => {
 
   it("довгий хендл обрізається до стелі Telegram", () => {
     expect(sanitizeContactUsername("a".repeat(60))).toHaveLength(MAX_CONTACT_USERNAME);
+  });
+});
+
+describe("лінк у спільноту", () => {
+  const CODE = inviteCodeFromToken("8f3k2q")!;
+
+  it("несе і ключ спільноти, і код — код останнім сегментом", () => {
+    const link = buildCommunityInviteLink("wwwuabot", "shop", CODE);
+
+    // Останній сегмент — код: саме його бот читає як запрошення, а ключ перед
+    // ним лишається адресою для входу в спільноту.
+    expect(link.payload).toBe(`p_shop_${CODE}`);
+    expect(link.deepLink).toBe(`https://t.me/wwwuabot?start=p_shop_${CODE}`);
+    expect(link.reason).toBe("ok");
+  });
+
+  it("payload проходить перевірку бота — інакше Telegram мовчки обріже", () => {
+    const link = buildCommunityInviteLink("wwwuabot", "shop-2", CODE);
+    expect(isValidBotPayload(link.payload!)).toBe(true);
+  });
+
+  it("без ключа спільноти лінка немає: він впустив би в головну", () => {
+    expect(buildCommunityInviteLink("wwwuabot", "Shop", CODE).reason).toBe("invalid_tenant");
+    expect(buildCommunityInviteLink("wwwuabot", "main", CODE).deepLink).toContain("p_main_");
+  });
+
+  it("чужий код і відсутнє ім'я бота — свої причини", () => {
+    expect(buildCommunityInviteLink("wwwuabot", "shop", "invite").reason).toBe("invalid_code");
+    expect(buildCommunityInviteLink(null, "shop", CODE).reason).toBe("no_bot_username");
   });
 });
 

@@ -16,6 +16,7 @@
  */
 
 import { TELEGRAM_ORIGIN, isValidBotUsername, normalizeBotUsername } from "../content/bot-username";
+import { isValidTenantKey, tenantStartParam } from "../tenants";
 
 /** Префікс коду — щоб код запрошення не збігся з адресою сторінки на око. */
 export const INVITE_CODE_PREFIX = "inv-";
@@ -73,6 +74,48 @@ export interface InviteLinkResult {
   deepLink: string | null;
   /** Причина, чому лінка немає: інтерфейс каже її вголос, а не показує пусте. */
   reason: InviteLinkReason;
+}
+
+/**
+ * Чому лінка в спільноту немає: до причин контакту додається ключ спільноти.
+ * Ключ їде в тому самому payload, тож лінк без нього впустив би людину в
+ * головну — це не «інша причина», а інший шлях.
+ */
+export type CommunityInviteReason = InviteLinkReason | "invalid_tenant";
+
+export interface CommunityInviteLinkResult {
+  deepLink: string | null;
+  /** Те, що поїде в `?start=`: `p_<key>_<код>` — спільнота й запрошення разом. */
+  payload: string | null;
+  reason: CommunityInviteReason;
+}
+
+/**
+ * Лінк запрошення **в спільноту**: бот спершу закріплює людину за тим, хто
+ * запросив, а потім заводить у спільноту з ключа (P5).
+ *
+ * Порядок сегментів не випадковий: `inv-…` мусить бути **останнім**, бо саме
+ * останній сегмент бот читає як код (`splitInviteCode`); ключ спільноти стоїть
+ * перед ним і лишається адресою для `pickTenant`.
+ */
+export function buildCommunityInviteLink(
+  botUsername: string | null | undefined,
+  tenantKey: string,
+  code: string,
+): CommunityInviteLinkResult {
+  if (!isInviteCode(code)) return { deepLink: null, payload: null, reason: "invalid_code" };
+  if (!isValidTenantKey(tenantKey))
+    return { deepLink: null, payload: null, reason: "invalid_tenant" };
+  if (!isValidBotUsername(botUsername)) {
+    return { deepLink: null, payload: null, reason: "no_bot_username" };
+  }
+
+  const payload = `${tenantStartParam(tenantKey)}_${code.trim().toLowerCase()}`;
+  return {
+    deepLink: `${TELEGRAM_ORIGIN}/${normalizeBotUsername(botUsername)}?start=${payload}`,
+    payload,
+    reason: "ok",
+  };
 }
 
 /**

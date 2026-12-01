@@ -7,6 +7,7 @@
  * @module web-platform-dev/src/shared/api/communities.api
  */
 
+import { TENANT_KEY_HEADER } from "@wwwuabot/shared/tenants";
 import { apiFetchRaw } from "./client";
 
 /** Спільнота в каталозі: рівно безпечні поля, без тексту оголошення. */
@@ -17,6 +18,24 @@ export interface CatalogCommunity {
   members: number;
   features: string[];
   member: boolean;
+  /** Скільком запрошеним мною вдалося зайти саме сюди. */
+  invited: number;
+}
+
+/** Лінк-запрошення в спільноту: бот впускає і в продукт, і сюди. */
+export interface CommunityInvite {
+  key: string;
+  code: string;
+  deepLink: string;
+  invited: number;
+}
+
+/** Вихід не вдався з причини, яку знає сервер: власник, головний простір, не член. */
+export class CannotLeaveError extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+    this.name = "CannotLeaveError";
+  }
 }
 
 /** Чим закінчився вступ. */
@@ -74,4 +93,40 @@ export async function joinCommunity(key: string): Promise<JoinResult> {
     status: result.status === "requested" ? "requested" : "member",
     created: result.created === true,
   };
+}
+
+/** Новий лінк-запрошення; кожен виклик — новий слот на одну людину. */
+export async function createInvite(key: string): Promise<CommunityInvite> {
+  const response = await apiFetchRaw("/api/user/communities/invite", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key }),
+  });
+  const body = await readJson(response);
+  if (!response.ok) throw new Error(errorOf(body) || `HTTP ${response.status}`);
+  const invite = body as Partial<CommunityInvite>;
+  if (typeof invite.deepLink !== "string") throw new Error("invite_link_unavailable");
+  return {
+    key: typeof invite.key === "string" ? invite.key : key,
+    code: typeof invite.code === "string" ? invite.code : "",
+    deepLink: invite.deepLink,
+    invited: Number(invite.invited ?? 0),
+  };
+}
+
+/**
+ * Вихід із конкретної спільноти.
+ *
+ * Ключ їде заголовком, а не `start_param`: людина стоїть у каталозі, і вибір
+ * сесії може вказувати на іншу спільноту — виходити треба з тієї, на яку
+ * натиснули.
+ */
+export async function leaveCommunity(key: string): Promise<void> {
+  const response = await apiFetchRaw("/api/user/tenant/leave", {
+    method: "DELETE",
+    headers: { [TENANT_KEY_HEADER]: key },
+  });
+  if (response.ok) return;
+  const body = await readJson(response);
+  throw new CannotLeaveError(errorOf(body) || `HTTP ${response.status}`);
 }

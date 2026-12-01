@@ -21,13 +21,19 @@
 export {
   INVITE_CODE_PREFIX,
   MAX_CONTACT_NAME,
+  buildCommunityInviteLink,
   buildInviteLink,
   inviteCodeFromToken,
   isInviteCode,
   isInviteToken,
   sanitizeContactName,
 } from "./code";
-export type { InviteLinkReason, InviteLinkResult } from "./code";
+export type {
+  CommunityInviteLinkResult,
+  CommunityInviteReason,
+  InviteLinkReason,
+  InviteLinkResult,
+} from "./code";
 export {
   MAX_CONTACT_NOTES,
   MAX_CONTACT_USERNAME,

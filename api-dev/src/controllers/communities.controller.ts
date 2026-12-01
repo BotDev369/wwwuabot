@@ -17,6 +17,7 @@ import { isTenantMember, readTenantByKey } from "../services/tenants.service";
 import { joinTenant, notifyTenantOwners } from "../services/tenant-entry.service";
 import {
   JOIN_WINDOW_SECONDS,
+  createInvite,
   joinLimit,
   listCatalog,
   recordJoinAttempt,
@@ -95,6 +96,40 @@ export async function handleCommunityJoin(request: Request, env: Env): Promise<R
     return json({ ok: true, ...outcome, tenant: brief(tenant) });
   } catch (error: unknown) {
     apiLog.error("community join failed", error);
+    return json({ error: "Internal error" }, 500);
+  }
+}
+
+/**
+ * `POST /api/user/communities/invite` — новий лінк-запрошення в спільноту.
+ *
+ * Лінк дає **лише учасник**: зовнішній побачив би в ньому назву й отримав би
+ * спосіб водити людей у чужий простір (`403 tenant_member_required`). Кожен
+ * виклик — новий слот, бо один лінк закріплює одну людину (P5).
+ */
+export async function handleCommunityInvite(request: Request, env: Env): Promise<Response> {
+  const payload = await readVerifiedPayload(request, env);
+  if (!payload) return json({ error: "Unauthorized" }, 401);
+
+  const parsed = await readBody(request, joinBody);
+  if (!parsed.ok) return parsed.response;
+
+  const key = parseTenantKey(parsed.body.key);
+  if (!key || key === DEFAULT_TENANT_KEY) return json({ error: "tenant_not_found" }, 404);
+
+  const tenant = await readTenantByKey(env.DB, key);
+  if (!tenant || tenant.status !== "active") return json({ error: "tenant_not_found" }, 404);
+
+  if (!(await isTenantMember(env.DB, tenant.id, payload.userId))) {
+    return json({ error: "tenant_member_required" }, 403);
+  }
+
+  try {
+    const invite = await createInvite(env, tenant, payload.userId);
+    if (!invite) return json({ error: "invite_link_unavailable" }, 503);
+    return json({ ok: true, key: tenant.key, ...invite });
+  } catch (error: unknown) {
+    apiLog.error("community invite failed", error);
     return json({ error: "Internal error" }, 500);
   }
 }

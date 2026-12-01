@@ -175,6 +175,9 @@ export async function botRouter(ctx: AppContext): Promise<void> {
     if (inviteCode) {
       const contacted = await applyContactPayload(ctx, inviteCode);
       if (contacted.kind !== "unknown") {
+        // Лінк із каталогу (`p_<key>_inv-…`) несе й спільноту: спершу входимо в
+        // неї, а вітання показуємо лише тоді, коли зайти не вдалося (P5).
+        if (await enterCommunityFromPayload(ctx, chatUserId, pagePayload)) return;
         if (contacted.kind !== "invited" || !(await showInviteScreen(ctx, contacted.ownerId))) {
           await show(ctx, pagePayload || "/start", true);
         }
@@ -198,6 +201,45 @@ export async function botRouter(ctx: AppContext): Promise<void> {
   }
 
   log("ROUTER", "ignored | no actionable content");
+}
+
+/**
+ * Вхід у спільноту за payload'ом запрошення (`p_<key>` перед кодом).
+ *
+ * `false` — payload не про спільноту, і далі працює звичайний шлях. Режим
+ * `open` впускає одразу (`pickTenant` — та сама дія, що й кнопка на платформі),
+ * `request` показує прохання, а не глуху відмову: людину щойно запросили, і
+ * закрити їй єдиний наступний крок було б обманом.
+ */
+async function enterCommunityFromPayload(
+  ctx: AppContext,
+  chatUserId: number,
+  payload: string,
+): Promise<boolean> {
+  const trimmed = payload.trim();
+  if (!trimmed) return false;
+
+  const picked = await pickTenant(ctx.env, chatUserId, trimmed);
+  if (!picked) return false;
+
+  ctx.screenHandled = true;
+  if (!picked.ok) {
+    if (
+      picked.reason === "request" &&
+      hasAccess(ctx.user!, ctx.env.ADMIN_TELEGRAM_ID) &&
+      (await showTenantRequest(ctx, picked.tenant))
+    ) {
+      await deleteIncomingMessage(ctx);
+      return true;
+    }
+    if (await showAccessDenied(ctx)) await deleteIncomingMessage(ctx);
+    return true;
+  }
+
+  await rememberTenant(ctx.env, chatUserId, picked.tenant.id);
+  if (ctx.user) ctx.user.tenant_id = picked.tenant.id;
+  await show(ctx, "/start", true);
+  return true;
 }
 
 /** Показати сценарій за ключем; відмова — теж відповідь, а не помилка. */
