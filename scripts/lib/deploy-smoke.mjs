@@ -12,8 +12,20 @@
  * WebView лишається зі старим документом (binding `CF_VERSION_METADATA`).
  * В адмінки такої адреси немає — свіжість там тримає `no-store`.
  */
+/**
+ * `expect` — рядки, які **мусять** бути у відданому бандлі.
+ *
+ * `?v=` доводить, що документ свіжий, але не що в ньому новий пункт меню:
+ * каталог спільнот жив лише в базі й коді, а людина бачила старий екран (P4).
+ * Тепер зелений `check:deploy` означає «у бандлі на проді є «Спільноти»».
+ */
 export const SHELLS = [
-  { name: "платформа", url: "https://web-platform-dev.diskomate.workers.dev/", version: true },
+  {
+    name: "платформа",
+    url: "https://web-platform-dev.diskomate.workers.dev/",
+    version: true,
+    expect: ['"key":"communities"', "Спільноти"],
+  },
   { name: "адмінка", url: "https://web-admin-dev.diskomate.workers.dev/", version: false },
 ];
 
@@ -90,6 +102,7 @@ export async function smokeShell(shell) {
   ];
   if (assets.length === 0) problems.push("у документі немає жодного свого .js/.css");
 
+  let bundle = null;
   for (const asset of assets.slice(0, 3)) {
     const path = new URL(asset).pathname;
     let res;
@@ -101,11 +114,21 @@ export async function smokeShell(shell) {
     }
     const kind = path.endsWith(".css") ? "text/css" : "javascript";
     const assetType = res.headers.get("content-type") ?? "";
-    const size = (await res.arrayBuffer()).byteLength;
+    const text = await res.text();
+    const size = Buffer.byteLength(text);
     if (res.status !== 200) problems.push(`${path} → ${res.status}`);
     else if (!assetType.includes(kind))
       problems.push(`${path} типу «${assetType || "без типу"}», а не ${kind}`);
     else if (size === 0) problems.push(`${path} порожній`);
+    if (bundle === null && path.endsWith(".js") && res.status === 200) bundle = text;
+  }
+
+  // Що саме в бандлі: наявність файла ще не означає, що в ньому новий екран.
+  if (shell.expect?.length) {
+    if (bundle === null) problems.push("немає JS-бандла — пункти меню не перевірити");
+    else
+      for (const needle of shell.expect)
+        if (!bundle.includes(needle)) problems.push(`у бандлі немає «${needle}»`);
   }
 
   return { name: shell.name, problems, assets: assets.length };

@@ -23,6 +23,22 @@ export interface Env {
  * асети не кешуються ніде; це платформа, яку часто перезапускають, а не
  * бібліотека з далеко розставлених версій.
  */
+/**
+ * `no-store` на будь-яку відповідь API: джерело правди — сервер, а не кеш.
+ *
+ * Заголовок ставимо **тут**, а не лише в контролерах: один забутий ендпоінт
+ * конфігу повертав би старий стан після деплою, і побачити це можна було б лише
+ * в Telegram WebView.
+ */
+function withNoStore(res: Response): Response {
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  headers.set("Pragma", "no-cache");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 function fixAssetHeaders(res: Response, url: string): Response {
   const headers = new Headers(res.headers);
   headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
@@ -126,7 +142,10 @@ export default {
     // Проксі теж отримує заголовки: JSON безпеки не потребує, але
     // `X-Content-Type-Options` має бути й на ньому.
     if (url.pathname.startsWith("/api/")) {
-      return secureResponse(await env.API.fetch(request), { url: url.toString() });
+      // Дані людини й **конфіг меню** не кешуються ніде: `/api/screens` вирішує,
+      // які пункти існують, і застаріла відповідь у WebView означала б меню без
+      // змін назавжди — саме так «новий екран» ставав невидимим.
+      return secureResponse(withNoStore(await env.API.fetch(request)), { url: url.toString() });
     }
 
     // Адреса — контракт: переїзд сторінки лишає за собою 301, а не 404

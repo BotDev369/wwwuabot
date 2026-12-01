@@ -26,6 +26,14 @@ const WORKFLOW = "Deploy";
 const REQUIRED_JOBS = ["checks", "deploy-bot", "deploy-api", "deploy-web-admin", "deploy-web"];
 const HEALTH = "https://api-dev.diskomate.workers.dev/health";
 const GATED = "https://api-dev.diskomate.workers.dev/api/admin/spending/overview";
+/**
+ * Конфіг меню тим самим шляхом, яким його питає Mini App: крізь веб-воркер.
+ *
+ * Без підпису це 401 — і саме тому перевіряємо лише **заборону кешу**:
+ * закешована відповідь `screens` у WebView тримала б старий набір пунктів
+ * після деплою, незалежно від того, що в базі.
+ */
+const SCREENS = "https://web-platform-dev.diskomate.workers.dev/api/screens";
 
 const args = process.argv.slice(2);
 const shaArg = args.find((a) => a.startsWith("--sha="))?.slice(6);
@@ -195,6 +203,21 @@ async function confirmLive() {
     console.log(`  ${ok ? "✓" : "✗"} ${url} → ${res.status} (очікували ${expected})`);
     if (!ok) throw new DeployFailure("Воркер відповідає не так, як має після деплою.");
   }
+
+  const screens = await fetch(SCREENS, {
+    redirect: "manual",
+    headers: { Accept: "application/json" },
+  });
+  const screensCache = screens.headers.get("cache-control") ?? "";
+  const scoped = screens.status === 401 && screensCache.includes("no-store");
+  console.log(
+    `  ${scoped ? "✓" : "✗"} /api/screens → ${screens.status}, cache «${screensCache || "немає"}» ` +
+      "(очікували 401 і no-store)",
+  );
+  if (!scoped)
+    throw new DeployFailure(
+      "Конфіг меню віддається з кешем — Mini App міг показувати старий набір пунктів.",
+    );
 
   // Деградація D1/KV: `/health` її не бачить — воркер живий, а база ні.
   const deep = await smokeHealthDeep();

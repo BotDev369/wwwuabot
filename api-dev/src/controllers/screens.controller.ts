@@ -18,10 +18,17 @@ import { apiLog } from "../shared/logger";
 import { resolveTenant } from "../shared/tenant";
 import type { Env } from "../shared/types";
 
+/**
+ * Відповідь дерева екранів.
+ *
+ * `no-store` — не формальність: це **конфіг меню**, і закешована відповідь у
+ * WebView тримала б набір пунктів доти, доки хтось не почистить кеш. Новий екран
+ * тоді існує в базі й у коді, але не в людини (P4).
+ */
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 

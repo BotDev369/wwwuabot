@@ -111,6 +111,22 @@ describe("worker: старі адреси", () => {
     expect(assets).not.toHaveBeenCalled();
   });
 
+  it("відповідь API забороняє кеш — навіть якщо контролер забув заголовок", async () => {
+    const { env } = harness(async () =>
+      Response.json({ screens: [{ key: "communities", in_menu: 1 }] }),
+    );
+
+    const response = await worker.fetch(
+      new Request("https://platform.test/api/screens", {
+        headers: { "X-Telegram-Init-Data": "test" },
+      }),
+      env,
+    );
+
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(response.headers.get("CDN-Cache-Control")).toBe("no-store");
+  });
+
   it("документ із поточною версією віддає застосунок", async () => {
     const { env, assets } = harness(async () => Response.json({ ok: true, to: null }), "v42");
 
