@@ -9,7 +9,9 @@ import { useCallback, useEffect, useState } from "react";
 import { fetchTenantEntry, type TenantEntry } from "@/shared/api/tenant-entry.api";
 import {
   fetchTenantMembers,
+  removeTenantMember,
   setMemberTariff,
+  TenantMembershipError,
   TenantOwnerRequiredError,
   type TenantMember,
   type TenantTariff,
@@ -29,7 +31,11 @@ export interface TenantProjectState {
   error: string | null;
 }
 
-export function useTenantProject(labels: { failed: string; forbidden: string }) {
+export function useTenantProject(labels: {
+  failed: string;
+  forbidden: string;
+  removeFailed: string;
+}) {
   const [state, setState] = useState<TenantProjectState>({
     status: "loading",
     entry: null,
@@ -66,7 +72,6 @@ export function useTenantProject(labels: { failed: string; forbidden: string }) 
   }, [labels.failed]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- стан ставиться після await, а не в тілі ефекту
     void load();
   }, [load]);
 
@@ -99,5 +104,27 @@ export function useTenantProject(labels: { failed: string; forbidden: string }) 
     [labels.failed],
   );
 
-  return { ...state, retry, changeTariff };
+  const removeMember = useCallback(
+    async (userId: number) => {
+      setState((prev) => ({ ...prev, busyUserId: userId, error: null }));
+      try {
+        await removeTenantMember(userId);
+        setState((prev) => ({
+          ...prev,
+          busyUserId: null,
+          members: prev.members.filter((member) => member.user_id !== userId),
+        }));
+      } catch (error: unknown) {
+        setState((prev) => ({
+          ...prev,
+          busyUserId: null,
+          forbidden: error instanceof TenantOwnerRequiredError,
+          error: error instanceof TenantMembershipError ? labels.removeFailed : labels.failed,
+        }));
+      }
+    },
+    [labels.failed, labels.removeFailed],
+  );
+
+  return { ...state, retry, changeTariff, removeMember };
 }

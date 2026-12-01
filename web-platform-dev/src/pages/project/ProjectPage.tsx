@@ -9,6 +9,7 @@
 
 import type { ReactElement } from "react";
 import { Icon, SwitchRow } from "@wwwuabot/shared";
+import { useDialog } from "@wwwuabot/ui/dialog";
 import { useScreenChrome } from "@wwwuabot/ui/nav";
 import type { TenantMember } from "@/shared/api/tenant-project.api";
 import labels from "./project-labels.json";
@@ -25,7 +26,20 @@ function RoleLine({ role }: { role: string }): ReactElement {
 
 export function ProjectPage(): ReactElement {
   useScreenChrome({ title: labels.title });
-  const project = useTenantProject({ failed: labels.failed, forbidden: labels.forbidden });
+  const dialog = useDialog();
+  const project = useTenantProject({
+    failed: labels.failed,
+    forbidden: labels.forbidden,
+    removeFailed: labels.removeFailed,
+  });
+
+  async function confirmRemove(member: TenantMember): Promise<void> {
+    const ok = await dialog.confirm(labels.removeConfirm.replace("{name}", memberName(member)), {
+      tone: "danger",
+      confirmText: labels.removeAction,
+    });
+    if (ok) await project.removeMember(member.user_id);
+  }
 
   if (project.status === "loading") {
     return (
@@ -82,18 +96,30 @@ export function ProjectPage(): ReactElement {
         ) : (
           <div className="wb-switch-group">
             {project.members.map((member) => (
-              <SwitchRow
-                key={member.user_id}
-                label={memberName(member)}
-                hint={`${member.role === "owner" ? labels.ownerBadge : labels.memberBadge} · ${
-                  member.tariff === "pro" ? labels.proLabel : labels.freeLabel
-                }`}
-                checked={member.tariff === "pro"}
-                disabled={project.busyUserId === member.user_id}
-                onToggle={(next) =>
-                  void project.changeTariff(member.user_id, next ? "pro" : "free")
-                }
-              />
+              <div key={member.user_id}>
+                <SwitchRow
+                  label={memberName(member)}
+                  hint={`${member.role === "owner" ? labels.ownerBadge : labels.memberBadge} · ${
+                    member.tariff === "pro" ? labels.proLabel : labels.freeLabel
+                  }`}
+                  checked={member.tariff === "pro"}
+                  disabled={project.busyUserId === member.user_id}
+                  onToggle={(next) =>
+                    void project.changeTariff(member.user_id, next ? "pro" : "free")
+                  }
+                />
+                {/* Власника не прибирають видаленням — для нього є передавання. */}
+                {member.role !== "owner" && (
+                  <button
+                    type="button"
+                    className="wb-btn wb-btn-secondary"
+                    disabled={project.busyUserId === member.user_id}
+                    onClick={() => void confirmRemove(member)}
+                  >
+                    {labels.removeAction}
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         ))}

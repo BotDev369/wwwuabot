@@ -28,6 +28,7 @@ import { Tabs, tabId, tabPanelId } from "@wwwuabot/ui/tabs";
 import { useScreenChrome } from "@wwwuabot/ui/nav";
 import { ACCOUNT_TABS, DEFAULT_ACCOUNT_TAB, type AccountTab } from "./account-tabs";
 import { AccountPlatformSection } from "./AccountPlatformSection";
+import { AccountProjectSection } from "./AccountProjectSection";
 import { AccountTelegramSection } from "./AccountTelegramSection";
 import { useProfile } from "./useProfile";
 
@@ -73,6 +74,8 @@ export function ProfileAccountPage(): ReactElement {
               <AccountTelegramSection user={profile} onChangeVisibility={saveVisibility} />
             )}
           </div>
+
+          <AccountProjectSection />
         </>
       )}
     </div>

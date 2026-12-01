@@ -74,7 +74,7 @@
           "sampleText": "Кнопка",
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
-            "platform": 45,
+            "platform": 46,
             "admin": 30,
             "ui": 16,
             "shared": 4
@@ -104,7 +104,7 @@
           "sampleText": "Скасувати",
           "note": "Дія поруч з основною, без акценту.",
           "usage": {
-            "platform": 33,
+            "platform": 34,
             "admin": 19,
             "ui": 13,
             "shared": 4
@@ -709,7 +709,7 @@
           "sampleText": "Тут поки нічого немає",
           "note": "Знак, пояснення й наступний крок.",
           "usage": {
-            "platform": 21,
+            "platform": 22,
             "admin": 1,
             "ui": 5,
             "shared": 2
@@ -836,7 +836,7 @@
           "sampleText": "Другорядний текст",
           "note": "Те, що читають після головного.",
           "usage": {
-            "platform": 32,
+            "platform": 33,
             "admin": 7,
             "ui": 9,
             "shared": 1

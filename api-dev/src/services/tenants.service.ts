@@ -13,6 +13,8 @@ import {
   isTenantMember,
   readTenantById,
   readTenantByKey,
+  readTenantMemberRole,
+  removeTenantMember,
   type TenantRow,
 } from "@wwwuabot/shared/database/tenants";
 import {
@@ -31,6 +33,8 @@ export {
   listTenantOwnerIds,
   readTenantById,
   readTenantByKey,
+  readTenantMemberRole,
+  removeTenantMember,
 } from "@wwwuabot/shared/database/tenants";
 
 /** Проєкт у тому вигляді, у якому його віддають назовні. */
@@ -223,4 +227,60 @@ export async function listTenantMembers(db: D1Database, tenantId: number): Promi
     username: row.username ?? null,
     tariff: row.tariff === "pro" ? "pro" : "free",
   }));
+}
+
+/** Результат виходу: прибрано або причина відмови. */
+export type LeaveTenantResult =
+  { ok: true } | { ok: false; reason: "not_a_member" | "owner_cannot_leave" };
+
+/**
+ * Вихід із проєкту — людиною самою.
+ *
+ * Власник вийти не може: проєкт лишився б без того, хто ним керує (передавання
+ * власності — окрема робота, а тихо осиротілий проєкт — ні). Вибір людини в
+ * боті скидається на головний проєкт лише тоді, коли він вказував на цей.
+ */
+export async function leaveTenant(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+  mainTenantId: number,
+): Promise<LeaveTenantResult> {
+  return dropMembership(db, tenantId, userId, mainTenantId, "owner_cannot_leave");
+}
+
+/** Результат відкликання: прибрано або причина відмови. */
+export type RemoveMemberResult =
+  { ok: true; userId: number } | { ok: false; reason: "not_a_member" | "owner_cannot_remove" };
+
+/** Відкликання членства власником; власника проєкту прибрати не можна. */
+export async function removeTenantMemberByOwner(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+  mainTenantId: number,
+): Promise<RemoveMemberResult> {
+  const result = await dropMembership(db, tenantId, userId, mainTenantId, "owner_cannot_remove");
+  return result.ok ? { ok: true, userId } : result;
+}
+
+/** Спільний крок обох дій: роль → `DELETE` → скидання вибору в боті. */
+async function dropMembership<R extends string>(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+  mainTenantId: number,
+  ownerReason: R,
+): Promise<{ ok: true } | { ok: false; reason: "not_a_member" | R }> {
+  const role = await readTenantMemberRole(db, tenantId, userId);
+  if (!role) return { ok: false, reason: "not_a_member" };
+  if (role === "owner") return { ok: false, reason: ownerReason };
+
+  await removeTenantMember(db, tenantId, userId);
+  await ensureTables(db, ["users"]);
+  await db
+    .prepare("UPDATE users SET tenant_id = ? WHERE user_id = ? AND tenant_id = ?")
+    .bind(mainTenantId, userId, tenantId)
+    .run();
+  return { ok: true };
 }

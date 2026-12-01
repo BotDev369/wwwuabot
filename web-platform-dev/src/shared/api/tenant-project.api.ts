@@ -22,6 +22,14 @@ export interface TenantMember {
   tariff: TenantTariff;
 }
 
+/** Відмова сервера на дію з членством: код — це стан, який показує екран. */
+export class TenantMembershipError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = "TenantMembershipError";
+  }
+}
+
 /** `403 tenant_owner_required` — очікувана відмова, а не поломка. */
 export class TenantOwnerRequiredError extends Error {
   constructor() {
@@ -68,4 +76,29 @@ export async function setMemberTariff(userId: number, tariff: TenantTariff): Pro
     throw new Error(error || `HTTP ${response.status}`);
   }
   return body as TariffUpdate;
+}
+
+async function mutate(path: string, userId?: number): Promise<void> {
+  const response = await apiFetchRaw(path, {
+    method: "DELETE",
+    ...(userId === undefined
+      ? {}
+      : {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId }),
+        }),
+  });
+  if (response.ok) return;
+  const body = await readJson(response);
+  throw new TenantMembershipError(errorOf(body) || `HTTP ${response.status}`);
+}
+
+/** Вийти з проєкту, у якому я член; власник і головний проєкт — відмова. */
+export function leaveTenant(): Promise<void> {
+  return mutate("/api/user/tenant/leave");
+}
+
+/** Відкликати членство (лише власник проєкту). */
+export function removeTenantMember(userId: number): Promise<void> {
+  return mutate("/api/user/tenant/members", userId);
 }

@@ -14,8 +14,11 @@ const entryApi = { fetchTenantEntry: vi.fn() };
 const projectApi = {
   fetchTenantMembers: vi.fn(),
   setMemberTariff: vi.fn(),
+  removeTenantMember: vi.fn(),
   TenantOwnerRequiredError: class TenantOwnerRequiredError extends Error {},
+  TenantMembershipError: class TenantMembershipError extends Error {},
 };
+const hooks = { confirm: vi.fn() };
 
 vi.mock("@/shared/api/tenant-entry.api", () => ({
   fetchTenantEntry: (...args: unknown[]) => entryApi.fetchTenantEntry(...args),
@@ -23,9 +26,12 @@ vi.mock("@/shared/api/tenant-entry.api", () => ({
 vi.mock("@/shared/api/tenant-project.api", () => ({
   fetchTenantMembers: (...args: unknown[]) => projectApi.fetchTenantMembers(...args),
   setMemberTariff: (...args: unknown[]) => projectApi.setMemberTariff(...args),
+  removeTenantMember: (...args: unknown[]) => projectApi.removeTenantMember(...args),
   TenantOwnerRequiredError: projectApi.TenantOwnerRequiredError,
+  TenantMembershipError: projectApi.TenantMembershipError,
 }));
 vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {} }));
+vi.mock("@wwwuabot/ui/dialog", () => ({ useDialog: () => ({ confirm: hooks.confirm }) }));
 
 const { ProjectPage } = await import("./ProjectPage");
 
@@ -50,6 +56,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   entryApi.fetchTenantEntry.mockResolvedValue(owner);
   projectApi.fetchTenantMembers.mockResolvedValue([person(2, "free")]);
+  hooks.confirm.mockResolvedValue(true);
 });
 
 describe("екран «Проєкт»", () => {
@@ -73,6 +80,29 @@ describe("екран «Проєкт»", () => {
     await screen.findByText(/Ви — учасник проєкту/);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(projectApi.fetchTenantMembers).not.toHaveBeenCalled();
+  });
+
+  it("власник прибирає учасника: питає підтвердження і рядок зникає", async () => {
+    projectApi.removeTenantMember.mockResolvedValue(undefined);
+    render(<ProjectPage />);
+
+    const remove = await screen.findByRole("button", { name: "Прибрати" });
+    remove.click();
+
+    await waitFor(() => expect(projectApi.removeTenantMember).toHaveBeenCalledWith(2));
+    expect(hooks.confirm).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("switch", { name: "Людина 2" })).toBeNull());
+  });
+
+  it("скасоване підтвердження нічого не прибирає", async () => {
+    hooks.confirm.mockResolvedValue(false);
+    render(<ProjectPage />);
+
+    (await screen.findByRole("button", { name: "Прибрати" })).click();
+
+    await waitFor(() => expect(hooks.confirm).toHaveBeenCalled());
+    expect(projectApi.removeTenantMember).not.toHaveBeenCalled();
+    expect(screen.getByRole("switch", { name: "Людина 2" })).toBeTruthy();
   });
 
   it("403 від сервера — очікуваний стан, а не порожній екран", async () => {

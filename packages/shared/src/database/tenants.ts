@@ -154,3 +154,34 @@ export async function rememberTenantForUser(
     .bind(userId, tenantId)
     .run();
 }
+
+/** Роль людини в проєкті; `null` — вона не член. Потрібна, щоб не прибрати власника. */
+export async function readTenantMemberRole(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+): Promise<string | null> {
+  const row = await db
+    .prepare("SELECT role FROM tenant_members WHERE tenant_id = ? AND user_id = ?")
+    .bind(tenantId, userId)
+    .first<{ role: string }>();
+  return row?.role ?? null;
+}
+
+/**
+ * Прибрати членство; `false` — рядка не було.
+ *
+ * Одна дія на два входи (вихід людини й відкликання власником): друга копія
+ * `DELETE` розійшлася б із першою на першій же зміні схеми.
+ */
+export async function removeTenantMember(
+  db: D1Database,
+  tenantId: number,
+  userId: number,
+): Promise<boolean> {
+  const result = await db
+    .prepare("DELETE FROM tenant_members WHERE tenant_id = ? AND user_id = ?")
+    .bind(tenantId, userId)
+    .run();
+  return (result.meta?.changes ?? 0) > 0;
+}

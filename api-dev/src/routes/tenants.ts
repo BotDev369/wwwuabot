@@ -19,6 +19,10 @@ import {
   handleTenantMembersList,
   handleTenantTariffUpdate,
 } from "../controllers/tenant-tariff.controller";
+import {
+  handleTenantLeave,
+  handleTenantMemberRemove,
+} from "../controllers/tenant-membership.controller";
 
 /** `null` — шлях не наш; інакше — готова відповідь. */
 export function matchTenantsRoute(
@@ -40,6 +44,14 @@ export function matchTenantsRoute(
   // Тариф — дія власника проєкту, а не адміна платформи (D42).
   if (pathname === "/api/user/tenant/members" && request.method === "GET") {
     return handleTenantMembersList(request, env);
+  }
+  // Членство: вийти самому або прибрати учасника (власник). Обидві дії
+  // пишуть журнал і не чіпають власника проєкту (`docs/ENTRY_MODES.md`).
+  if (pathname === "/api/user/tenant/leave" && request.method === "DELETE") {
+    return handleTenantLeave(request, env);
+  }
+  if (pathname === "/api/user/tenant/members" && request.method === "DELETE") {
+    return handleTenantMemberRemove(request, env);
   }
   if (pathname === "/api/user/tenant/tariff" && request.method === "POST") {
     return handleTenantTariffUpdate(request, env);
