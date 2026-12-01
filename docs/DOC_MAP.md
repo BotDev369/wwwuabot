@@ -32,6 +32,7 @@
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
 | Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | — |
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
+| Шари продукту: спільнота, простір, фічі, акаунт | [`COMMUNITIES.md`](./COMMUNITIES.md) | [`FEATURES.md`](./FEATURES.md) — фічі, [`BACKLOG.md`](./BACKLOG.md) — черга |
 | Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`STYLE_COLOR.md`](./STYLE_COLOR.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
 | Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |
 | Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) — контракт джерела | [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) — збір і сховище, [`SPENDING_SET.md`](./SPENDING_SET.md) — набір і повнота, [`SPENDING_UI.md`](./SPENDING_UI.md) — екрани, [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці |
