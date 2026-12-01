@@ -6,6 +6,7 @@ import { DialogProvider } from "@wwwuabot/ui/dialog";
 import "./index.css";
 import App from "./App.tsx";
 import { installPreviewSession } from "./preview-session";
+import { adoptStartParamTenant } from "./layout/tenant-selection";
 
 // Гейт першого кадру стоїть в `index.html`; тут лише не малюємо продукт, якщо
 // він сказав «це не Mini App». Поза Telegram — жодного запиту й жодного кадру.
@@ -19,6 +20,8 @@ if (!isWebEntryBlocked(document.documentElement)) {
   // першому кадрі, тож пізніша ідентичність дала б порожній екран. Поза `dev`
   // запит віддає 404 і нічого не змінюється.
   void installPreviewSession().finally(() => {
+    // Deep link сильніший за запам'ятований вибір: до першого запиту реєстру.
+    adoptStartParamTenant();
     createRoot(document.getElementById("root")!).render(
       <StrictMode>
         {/* DialogProvider — нативні alert/confirm/prompt не працюють у Telegram

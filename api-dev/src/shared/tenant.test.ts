@@ -17,6 +17,8 @@ const SHOP = { id: 2, key: "shop-a", name: "Магазин", status: "active" };
 interface State {
   tenants: Array<typeof MAIN>;
   members: Array<{ tenant_id: number; user_id: number }>;
+  /** Проєкт, який людина обрала минулого разу (`users.tenant_id`). */
+  saved?: number | null;
 }
 
 /** D1, який відповідає на ті запити, які робить резолвер і сервіс проєктів. */
@@ -38,6 +40,9 @@ function fakeDb(state: State): D1Database {
           }
           if (/FROM tenants WHERE key/.test(sql)) {
             return state.tenants.find((tenant) => tenant.key === args[0]) ?? null;
+          }
+          if (/SELECT tenant_id FROM users/.test(sql)) {
+            return { tenant_id: state.saved ?? null };
           }
           if (/FROM tenant_members/.test(sql)) {
             const [tenantId, userId] = args as number[];
@@ -103,9 +108,10 @@ async function makeInitData(userId: number, startParam?: string): Promise<string
   return params.toString();
 }
 
-function request(initData?: string): Request {
+function request(initData?: string, tenantKey?: string): Request {
   const headers = new Headers();
   if (initData) headers.set("X-Telegram-Init-Data", initData);
+  if (tenantKey) headers.set("X-Tenant-Key", tenantKey);
   return new Request("https://api.example.com/api/user/tenant", { headers });
 }
 
@@ -170,6 +176,64 @@ describe("резолвер проєкту", () => {
       );
       expect(result.ok && result.tenant.key, startParam).toBe("main");
     }
+  });
+
+  it("заголовок вибору відкриває мою спільноту", async () => {
+    const result = await resolveTenant(
+      request(await makeInitData(42), "shop-a"),
+      makeEnv({
+        tenants: [MAIN, SHOP],
+        members: [{ tenant_id: SHOP.id, user_id: 42 }],
+      }),
+    );
+
+    expect(result.ok && result.tenant.key).toBe("shop-a");
+    expect(result.ok && result.tenant.source).toBe("selected");
+  });
+
+  it("⛔ заголовок чужої спільноти ігнорується, а не відкриває її", async () => {
+    const result = await resolveTenant(
+      request(await makeInitData(42), "shop-a"),
+      makeEnv({ tenants: [MAIN, SHOP], members: [] }),
+    );
+
+    expect(result.ok && result.tenant.key).toBe("main");
+  });
+
+  it("вибір минулого разу відкривається без посилання", async () => {
+    const result = await resolveTenant(
+      request(await makeInitData(42)),
+      makeEnv({
+        tenants: [MAIN, SHOP],
+        members: [{ tenant_id: SHOP.id, user_id: 42 }],
+        saved: SHOP.id,
+      }),
+    );
+
+    expect(result.ok && result.tenant.key).toBe("shop-a");
+    expect(result.ok && result.tenant.source).toBe("saved");
+  });
+
+  it("⛔ вибір спільноти, з якої прибрали, не показується", async () => {
+    const result = await resolveTenant(
+      request(await makeInitData(42)),
+      makeEnv({ tenants: [MAIN, SHOP], members: [], saved: SHOP.id }),
+    );
+
+    expect(result.ok && result.tenant.key).toBe("main");
+  });
+
+  it("deep link сильніший за вибір минулого разу", async () => {
+    const result = await resolveTenant(
+      request(await makeInitData(42, "p_main")),
+      makeEnv({
+        tenants: [MAIN, SHOP],
+        members: [{ tenant_id: SHOP.id, user_id: 42 }],
+        saved: SHOP.id,
+      }),
+    );
+
+    expect(result.ok && result.tenant.key).toBe("main");
   });
 
   it("⛔ без підпису явний ключ не відкривається", async () => {

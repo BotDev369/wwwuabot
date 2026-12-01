@@ -155,6 +155,20 @@ export async function rememberTenantForUser(
     .run();
 }
 
+/**
+ * Проєкт, який людина обрала останнім; `null` — не обирала (рядка немає).
+ *
+ * Читає те саме поле, що пише `rememberTenantForUser` (D28): у боті й у Mini App
+ * один вибір, тож спільнота, у якій людина працювала, відкривається знову.
+ */
+export async function readUserTenantId(db: D1Database, userId: number): Promise<number | null> {
+  const row = await db
+    .prepare("SELECT tenant_id FROM users WHERE user_id = ?")
+    .bind(userId)
+    .first<{ tenant_id: number | null }>();
+  return row?.tenant_id ?? null;
+}
+
 /** Роль людини в проєкті; `null` — вона не член. Потрібна, щоб не прибрати власника. */
 export async function readTenantMemberRole(
   db: D1Database,

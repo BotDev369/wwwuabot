@@ -22,6 +22,7 @@ import {
   tenantJoinMode,
   tenantKeyFromStartParam,
   type TenantJoinMode,
+  type TenantRole,
   type TenantTariff,
 } from "@wwwuabot/shared/tenants";
 
@@ -35,6 +36,8 @@ export {
   readTenantById,
   readTenantByKey,
   readTenantMemberRole,
+  readUserTenantId,
+  rememberTenantForUser,
   removeTenantMember,
   transferTenantOwner,
 } from "@wwwuabot/shared/database/tenants";
@@ -105,6 +108,31 @@ export async function listUserTenants(db: D1Database, userId: number): Promise<T
     .bind(userId)
     .all<Tenant>();
   return result.results ?? [];
+}
+
+/** Спільнота людини разом із роллю — те, що бачить перемикач у хедері. */
+export interface MyCommunity extends Tenant {
+  role: TenantRole;
+}
+
+/**
+ * Активні спільноти людини: власницькі першими, далі — за назвою.
+ *
+ * Головний проєкт сюди не входить: він простір над спільнотами (D26), і його
+ * перемикач показує окремим пунктом.
+ */
+export async function listMyCommunities(db: D1Database, userId: number): Promise<MyCommunity[]> {
+  const result = await db
+    .prepare(
+      `SELECT t.id, t.key, t.name, t.status, m.role
+         FROM tenants t
+         JOIN tenant_members m ON m.tenant_id = t.id
+        WHERE m.user_id = ? AND t.status = 'active'
+        ORDER BY CASE m.role WHEN 'owner' THEN 0 ELSE 1 END, t.name, t.id`,
+    )
+    .bind(userId)
+    .all<TenantRow & { role: TenantRole }>();
+  return (result.results ?? []).map((row) => ({ ...toTenant(row), role: row.role }));
 }
 
 /**

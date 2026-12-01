@@ -104,7 +104,7 @@ export function UsersTable({ onMessage }: Props) {
       <span
         className="wb-th-sortable"
         onClick={() => setSort(field)}
-        title={`Сортувати за ${label}`}
+        title={`Сортувати за стовпцем «${label}»`}
       >
         {label}
         {arrow && <span className="wb-sort-arrow">{arrow}</span>}

@@ -204,12 +204,22 @@ async function seed(cookie) {
   }
   applySql(SEED_SQL);
 
-  const summary = await fetch(`http://127.0.0.1:${API_PORT}/api/admin/events/summary`, {
-    headers: { cookie },
-  });
-  const body = await summary.json();
-  check(summary.status === 200, `сіялка: зведення після сіяння — ${summary.status}`);
-  check(body.total === 8, `сіялка: у зведенні ${body.total} подій, а не 8`);
+  // `wrangler d1 execute` пише в ту саму локальну D1, яку тримає відкритою
+  // workerd: перший запит після сіяння іноді ловить обрив з'єднання або стару
+  // схему. Чекаємо саме на сіяні дані — далі це той самий гейт.
+  const total = await until(
+    "сіялка: зведення після сіяння",
+    async () => {
+      const response = await fetch(`http://127.0.0.1:${API_PORT}/api/admin/events/summary`, {
+        headers: { cookie },
+      });
+      if (!response.ok) return false;
+      const body = await response.json();
+      return typeof body.total === "number" ? body.total : false;
+    },
+    20_000,
+  );
+  check(total === 8, `сіялка: у зведенні ${total} подій, а не 8`);
 }
 
 /** Зібрана адмінка + проксі `/api` й `/auth` до локального API (та сама origin). */

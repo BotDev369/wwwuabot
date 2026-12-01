@@ -77,7 +77,9 @@
 | `GET` | `/api/user/tenant/members` | `handleTenantMembersList` |
 | `DELETE` | `/api/user/tenant/members` | `handleTenantMemberRemove` |
 | `PUT` | `/api/user/tenant/owner` | `handleTenantOwnerTransfer` |
+| `POST` | `/api/user/tenant/select` | `handleTenantSelect` |
 | `POST` | `/api/user/tenant/tariff` | `handleTenantTariffUpdate` |
+| `GET` | `/api/user/tenants` | `handleMyTenants` |
 | `ANY` | `/api/user/trackers` | `handleTrackers` |
 | `ANY` | `/api/user/trackers/entry` | `handleTrackerEntry` |
 | `ANY` | `/api/user/trackers/group` | `handleTrackerGroups` |
@@ -156,4 +158,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **127**.
+Усього шляхів: **129**.

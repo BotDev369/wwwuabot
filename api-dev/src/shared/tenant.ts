@@ -13,7 +13,9 @@ import { parseOwnerTelegramId } from "@wwwuabot/shared/security/access";
 import {
   tenantKeyFromStartParam,
   tenantJoinMode,
+  parseTenantKey,
   DEFAULT_TENANT_KEY,
+  TENANT_KEY_HEADER,
   type TenantJoinMode,
 } from "@wwwuabot/shared/tenants";
 import {
@@ -22,11 +24,17 @@ import {
   isTenantOwner,
   readTenantById,
   readTenantByKey,
+  readUserTenantId,
   type Tenant,
 } from "../services/tenants.service";
 
-/** Звідки взято проєкт — для відповіді й для діагностики. */
-export type TenantSource = "start" | "default";
+/**
+ * Звідки взято проєкт — для відповіді й для діагностики.
+ *
+ * `selected` — вибір у перемикачі цієї сесії (заголовок), `saved` — той самий
+ * вибір, але збережений у `users.tenant_id` минулого разу.
+ */
+export type TenantSource = "start" | "selected" | "saved" | "default";
 
 /** Проєкт запиту разом із тим, як його обрано. */
 export interface TenantContext extends Tenant {
@@ -156,32 +164,95 @@ export async function resolveEntryTenant(
   };
 }
 
+/** Головний проєкт як відповідь; кидає, якщо рядок зник після гарантії. */
+async function mainTenant(
+  env: Env,
+  defaultId: number,
+  source: TenantSource,
+): Promise<TenantContext> {
+  const tenant = await readTenantById(env.DB, defaultId);
+  if (!tenant) throw new Error("D1: default tenant vanished after creation.");
+  return { ...tenant, source };
+}
+
+/**
+ * Проєкт, обраний у цій сесії (заголовок), якщо він справді мій.
+ *
+ * Немає членабо проєкт вимкнено — `null`, і резолвер іде далі: заголовок —
+ * прохання, а не право. Чужий ключ не можна ні відкрити, ні дізнатися ним
+ * про існування проєкту.
+ */
+async function selectedTenant(
+  request: Request,
+  env: Env,
+  userId: number,
+  defaultId: number,
+): Promise<TenantContext | null> {
+  const key = parseTenantKey(request.headers.get(TENANT_KEY_HEADER));
+  if (!key) return null;
+  if (key === DEFAULT_TENANT_KEY) return mainTenant(env, defaultId, "selected");
+
+  const tenant = await readTenantByKey(env.DB, key);
+  if (!tenant || tenant.status !== "active") return null;
+  if (!(await isTenantMember(env.DB, tenant.id, userId))) return null;
+  return { ...tenant, source: "selected" };
+}
+
+/**
+ * Проєкт, який людина обрала минулого разу (`users.tenant_id`, D28).
+ *
+ * Членство перевіряється знову: вибір міг пережити саме членство, і тоді
+ * показувати спільноту, з якої людину прибрали, не можна.
+ */
+async function savedTenant(
+  env: Env,
+  userId: number,
+  defaultId: number,
+): Promise<TenantContext | null> {
+  const savedId = await readUserTenantId(env.DB, userId);
+  if (!savedId || savedId === defaultId) return null;
+
+  const tenant = await readTenantById(env.DB, savedId);
+  if (!tenant || tenant.status !== "active") return null;
+  if (!(await isTenantMember(env.DB, tenant.id, userId))) return null;
+  return { ...tenant, source: "saved" };
+}
+
 /**
  * Визначає проєкт запиту.
  *
- * Порядок навмисний: спершу головний проєкт (він є завжди), потім — явний
- * ключ. Невідомий ключ — `404`, а не тихий відкат на головний: інакше друкарська
- * помилка в посиланні відкривала б чужий (хай і спільний) простір.
+ * Порядок навмисний: живий вибір у перемикачі → явний ключ у посиланні → вибір
+ * минулого разу → головний простір. Невідомий ключ **у посиланні** — `404`, а
+ * не тихий відкат: інакше друкарська помилка відкривала б чужий простір.
  */
 async function resolveTenantUncached(request: Request, env: Env): Promise<TenantResolution> {
   const defaultId = await ensureDefaultTenant(env.DB);
 
   const payload = await readVerifiedPayload(request, env);
+  if (payload) {
+    const chosen = await selectedTenant(request, env, payload.userId, defaultId);
+    if (chosen) return { ok: true, tenant: chosen };
+  }
+
   const key = tenantKeyFromStartParam(payload?.params.start_param);
-
-  if (!key || key === DEFAULT_TENANT_KEY) {
-    const tenant = await readTenantById(env.DB, defaultId);
-    if (!tenant) throw new Error("D1: default tenant vanished after creation.");
-    return { ok: true, tenant: { ...tenant, source: "default" } };
+  // Посилання на сам простір — теж явний вибір: він сильніший за пам'ять.
+  if (key === DEFAULT_TENANT_KEY) {
+    return { ok: true, tenant: await mainTenant(env, defaultId, "start") };
+  }
+  if (key) {
+    const tenant = await readTenantByKey(env.DB, key);
+    if (!tenant) return { ok: false, response: json({ error: "tenant_not_found" }, 404) };
+    if (!payload) return { ok: false, response: json({ error: "Unauthorized" }, 401) };
+    if (!(await isTenantMember(env.DB, tenant.id, payload.userId))) {
+      return { ok: false, response: json({ error: "tenant_forbidden" }, 403) };
+    }
+    return { ok: true, tenant: { ...tenant, source: "start" } };
   }
 
-  const tenant = await readTenantByKey(env.DB, key);
-  if (!tenant) return { ok: false, response: json({ error: "tenant_not_found" }, 404) };
-
-  if (!payload) return { ok: false, response: json({ error: "Unauthorized" }, 401) };
-  if (!(await isTenantMember(env.DB, tenant.id, payload.userId))) {
-    return { ok: false, response: json({ error: "tenant_forbidden" }, 403) };
+  if (payload) {
+    const saved = await savedTenant(env, payload.userId, defaultId);
+    if (saved) return { ok: true, tenant: saved };
   }
 
-  return { ok: true, tenant: { ...tenant, source: "start" } };
+  return { ok: true, tenant: await mainTenant(env, defaultId, "default") };
 }

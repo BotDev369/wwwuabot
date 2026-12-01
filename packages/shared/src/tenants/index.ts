@@ -33,6 +33,23 @@ export function isValidTenantKey(value: string): boolean {
   return TENANT_KEY_RE.test(value);
 }
 
+/**
+ * Заголовок вибору спільноти на час сесії Mini App.
+ *
+ * `initData` везе `start_param` незмінним, тож без цього заголовка перемикання
+ * всередині застосунку повертало б людину в спільноту, з якої вона прийшла.
+ * Заголовок — прохання, а не право: сервер звіряє його з членством.
+ */
+export const TENANT_KEY_HEADER = "X-Tenant-Key";
+
+/** Голий ключ (заголовок чи тіло) → нормалізований ключ; `null` — не ключ. */
+export function parseTenantKey(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const key = value.trim().toLowerCase();
+  if (key === DEFAULT_TENANT_KEY) return key;
+  return isValidTenantKey(key) ? key : null;
+}
+
 /** Ключ → те, що ставиться в `?startapp=`. */
 export function tenantStartParam(key: string): string {
   return `${TENANT_START_PREFIX}${key}`;

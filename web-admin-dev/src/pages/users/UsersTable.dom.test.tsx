@@ -145,7 +145,7 @@ describe("UsersTable", () => {
     expect(screen.getByText("Сергій Дискант")).toBeTruthy();
     expect(screen.queryByText("Олена")).toBeNull();
 
-    fireEvent.click(screen.getByTitle("Сортувати за Спільнота"));
+    fireEvent.click(screen.getByTitle("Сортувати за стовпцем «Спільнота»"));
     expect(setSort).toHaveBeenCalledWith("tenant_key");
   });
 

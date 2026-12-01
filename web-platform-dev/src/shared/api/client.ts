@@ -13,6 +13,7 @@ import { apiFetch as sharedApiFetch } from "@wwwuabot/shared";
 import { shouldRecordPlatformAction } from "@wwwuabot/shared/events";
 import { telegramAuthHeaders } from "@wwwuabot/shared/security/telegram";
 import { cancelHeldClick } from "@/layout/platform-journal";
+import { tenantSelectionHeaders } from "@/layout/tenant-selection";
 
 /**
  * Дотик, що став зміною стану, не пише себе ще раз: журнал уже матиме рядок
@@ -29,6 +30,7 @@ export function apiFetchRaw(path: string, init: RequestInit = {}): Promise<Respo
     ...init,
     headers: {
       ...telegramAuthHeaders(),
+      ...tenantSelectionHeaders(),
       ...(init.headers as Record<string, string> | undefined),
     },
   });
@@ -41,7 +43,7 @@ export async function apiFetch<T = unknown>(
 ): Promise<T> {
   settleHeldClick(endpoint, options.method);
   return sharedApiFetch<T>(endpoint, {
-    headers: telegramAuthHeaders(),
+    headers: { ...telegramAuthHeaders(), ...tenantSelectionHeaders() },
     fetchOptions: options,
   });
 }
