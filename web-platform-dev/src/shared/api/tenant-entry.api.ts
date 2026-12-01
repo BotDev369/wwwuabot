@@ -10,11 +10,12 @@ import { apiFetch, apiFetchRaw } from "./client";
 /** Режим входу так, як його бачить клієнт. */
 export type TenantJoinMode = "request" | "open";
 
-/** Стан входу: проєкт за посиланням і чи людина вже в ньому. */
+/** Стан входу: проєкт за посиланням, чи людина в ньому і чи вона його власник (D42). */
 export interface TenantEntry {
   tenant: { id: number; key: string; name: string };
   mode: TenantJoinMode;
   member: boolean;
+  owner: boolean;
 }
 
 interface JoinResponse {

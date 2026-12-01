@@ -1,0 +1,102 @@
+/**
+ * «Проєкт» — хто я в проєкті й тариф його учасників.
+ *
+ * Керування тарифом бачить лише власник, і це не приховування кнопки замість
+ * перевірки: сервер відповідає `403` (`isTenantOwner`, D42), а екран показує
+ * відмову як стан, а не як поломку.
+ * @module web-platform-dev/src/pages/project/ProjectPage
+ */
+
+import type { ReactElement } from "react";
+import { Icon, SwitchRow } from "@wwwuabot/shared";
+import { useScreenChrome } from "@wwwuabot/ui/nav";
+import type { TenantMember } from "@/shared/api/tenant-project.api";
+import labels from "./project-labels.json";
+import { useTenantProject } from "./useTenantProject";
+
+function memberName(member: TenantMember): string {
+  const name = [member.first_name, member.last_name].filter(Boolean).join(" ").trim();
+  return name || (member.username ? `@${member.username}` : `#${member.user_id}`);
+}
+
+function RoleLine({ role }: { role: string }): ReactElement {
+  return <p className="wb-text-muted">{role === "owner" ? labels.ownerLead : labels.memberLead}</p>;
+}
+
+export function ProjectPage(): ReactElement {
+  useScreenChrome({ title: labels.title });
+  const project = useTenantProject({ failed: labels.failed, forbidden: labels.forbidden });
+
+  if (project.status === "loading") {
+    return (
+      <div className="wb-page">
+        <div className="wb-empty">
+          <div className="wb-skeleton" style={{ width: 160, height: 20 }} />
+          <p className="wb-text-muted">{labels.loading}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.status === "missing") {
+    return (
+      <div className="wb-page">
+        <div className="wb-empty">
+          <span className="wb-empty-icon">
+            <Icon name="warning" size={32} />
+          </span>
+          <p className="wb-text-muted">{labels.missing}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.status === "failed") {
+    return (
+      <div className="wb-page">
+        <div className="wb-empty">
+          <span className="wb-empty-icon">
+            <Icon name="warning" size={32} />
+          </span>
+          <p className="wb-text-red">{project.error ?? labels.failed}</p>
+          <button type="button" className="wb-btn wb-btn-secondary" onClick={project.retry}>
+            {labels.retry}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const owner = project.entry?.owner === true && !project.forbidden;
+
+  return (
+    <div className="wb-page">
+      <RoleLine role={owner ? "owner" : "member"} />
+
+      {project.forbidden && <p className="wb-text-muted">{labels.forbidden}</p>}
+      {project.error && <p className="wb-text-red">{project.error}</p>}
+
+      {owner &&
+        (project.members.length === 0 ? (
+          <p className="wb-text-muted">{labels.empty}</p>
+        ) : (
+          <div className="wb-switch-group">
+            {project.members.map((member) => (
+              <SwitchRow
+                key={member.user_id}
+                label={memberName(member)}
+                hint={`${member.role === "owner" ? labels.ownerBadge : labels.memberBadge} · ${
+                  member.tariff === "pro" ? labels.proLabel : labels.freeLabel
+                }`}
+                checked={member.tariff === "pro"}
+                disabled={project.busyUserId === member.user_id}
+                onToggle={(next) =>
+                  void project.changeTariff(member.user_id, next ? "pro" : "free")
+                }
+              />
+            ))}
+          </div>
+        ))}
+    </div>
+  );
+}

@@ -180,3 +180,47 @@ export async function setMemberTariff(
   await db.prepare("UPDATE users SET tariff = ? WHERE user_id = ?").bind(tariff, userId).run();
   return { ok: true, userId, tariff };
 }
+
+/** Учасник проєкту в тому вигляді, у якому його бачить власник. */
+export interface TenantMember {
+  user_id: number;
+  role: string;
+  first_name: string;
+  last_name: string;
+  username: string | null;
+  tariff: TenantTariff;
+}
+
+/** Учасники проєкту з тарифом; власник першим, далі — за номером. */
+export async function listTenantMembers(db: D1Database, tenantId: number): Promise<TenantMember[]> {
+  await ensureTables(db, ["tenant_members", "users"]);
+  const result = await db
+    .prepare(
+      `SELECT m.user_id, m.role,
+              COALESCE(u.first_name, '') AS first_name,
+              COALESCE(u.last_name, '') AS last_name,
+              u.username,
+              COALESCE(u.tariff, 'free') AS tariff
+         FROM tenant_members m
+         LEFT JOIN users u ON u.user_id = m.user_id
+        WHERE m.tenant_id = ?
+        ORDER BY CASE m.role WHEN 'owner' THEN 0 ELSE 1 END, m.user_id`,
+    )
+    .bind(tenantId)
+    .all<{
+      user_id: number;
+      role: string;
+      first_name: string;
+      last_name: string;
+      username: string | null;
+      tariff: string;
+    }>();
+  return (result.results ?? []).map((row) => ({
+    user_id: Number(row.user_id),
+    role: row.role,
+    first_name: row.first_name,
+    last_name: row.last_name,
+    username: row.username ?? null,
+    tariff: row.tariff === "pro" ? "pro" : "free",
+  }));
+}

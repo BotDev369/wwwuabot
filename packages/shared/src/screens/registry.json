@@ -41,6 +41,16 @@
     "surface": "platform"
   },
   {
+    "key": "project",
+    "path": "/project",
+    "parent": null,
+    "title": "Проєкт",
+    "icon": "crown",
+    "sort": 35,
+    "inMenu": true,
+    "surface": "platform"
+  },
+  {
     "key": "account",
     "path": "/account",
     "parent": null,

@@ -19,6 +19,7 @@ import {
 import {
   ensureDefaultTenant,
   isTenantMember,
+  isTenantOwner,
   readTenantById,
   readTenantByKey,
   type Tenant,
@@ -93,8 +94,22 @@ export type EntryTenantResolution =
       tenant: Tenant;
       mode: TenantJoinMode;
       member: boolean;
+      /** Роль у проєкті — `owner` (D42): саме це вирішує, чи є керування тарифом. */
+      owner: boolean;
     }
   | { ok: false; response: Response };
+
+/**
+ * Чи людина — власник проєкту для цього входу (D42).
+ *
+ * Ті самі джерела, що й у гейта тарифу: роль у `tenant_members` плюс власник
+ * платформи як безпечний дефолт для проєктів, заведених до появи ролі.
+ */
+async function isEntryOwner(env: Env, tenantId: number, userId: number): Promise<boolean> {
+  const platformOwnerId = parseOwnerTelegramId(env.ADMIN_TELEGRAM_ID);
+  if (platformOwnerId === userId) return true;
+  return isTenantOwner(env.DB, tenantId, userId);
+}
 
 /** Проєкт для входу; див. `EntryTenantResolution`. */
 export async function resolveEntryTenant(
@@ -111,7 +126,14 @@ export async function resolveEntryTenant(
     const tenant = await readTenantById(env.DB, defaultId);
     if (!tenant) throw new Error("D1: default tenant vanished after creation.");
     // Головний проєкт членства не потребує (D26) — і «вступити» в нього нікуди.
-    return { ok: true, userId: payload.userId, tenant, mode: "request", member: true };
+    return {
+      ok: true,
+      userId: payload.userId,
+      tenant,
+      mode: "request",
+      member: true,
+      owner: await isEntryOwner(env, tenant.id, payload.userId),
+    };
   }
 
   const tenant = await readTenantByKey(env.DB, key);
@@ -130,6 +152,7 @@ export async function resolveEntryTenant(
     tenant,
     mode: tenantJoinMode(tenant.join_mode),
     member,
+    owner: await isEntryOwner(env, tenant.id, payload.userId),
   };
 }
 

@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+/**
+ * «Проєкт»: власник бачить і перемикає тариф, учасник не бачить керування, а
+ * `403` від сервера читається як стан, а не як поломка.
+ *
+ * @module web-platform-dev/src/pages/project/ProjectPage.dom.test
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor } from "@testing-library/react";
+import type { TenantEntry } from "@/shared/api/tenant-entry.api";
+
+const entryApi = { fetchTenantEntry: vi.fn() };
+const projectApi = {
+  fetchTenantMembers: vi.fn(),
+  setMemberTariff: vi.fn(),
+  TenantOwnerRequiredError: class TenantOwnerRequiredError extends Error {},
+};
+
+vi.mock("@/shared/api/tenant-entry.api", () => ({
+  fetchTenantEntry: (...args: unknown[]) => entryApi.fetchTenantEntry(...args),
+}));
+vi.mock("@/shared/api/tenant-project.api", () => ({
+  fetchTenantMembers: (...args: unknown[]) => projectApi.fetchTenantMembers(...args),
+  setMemberTariff: (...args: unknown[]) => projectApi.setMemberTariff(...args),
+  TenantOwnerRequiredError: projectApi.TenantOwnerRequiredError,
+}));
+vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {} }));
+
+const { ProjectPage } = await import("./ProjectPage");
+
+const owner: TenantEntry = {
+  tenant: { id: 7, key: "shop", name: "Крамниця" },
+  mode: "open",
+  member: true,
+  owner: true,
+};
+const member: TenantEntry = { ...owner, owner: false };
+
+const person = (id: number, tariff: "free" | "pro") => ({
+  user_id: id,
+  role: "member",
+  first_name: `Людина ${id}`,
+  last_name: "",
+  username: null,
+  tariff,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  entryApi.fetchTenantEntry.mockResolvedValue(owner);
+  projectApi.fetchTenantMembers.mockResolvedValue([person(2, "free")]);
+});
+
+describe("екран «Проєкт»", () => {
+  it("власник бачить перемикач і після зміни — новий стан без перезавантаження", async () => {
+    projectApi.setMemberTariff.mockResolvedValue({ user_id: 2, tariff: "pro" });
+    render(<ProjectPage />);
+
+    const toggle = await screen.findByRole("switch", { name: "Людина 2" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+
+    toggle.click();
+
+    await waitFor(() => expect(toggle.getAttribute("aria-checked")).toBe("true"));
+    expect(projectApi.setMemberTariff).toHaveBeenCalledWith(2, "pro");
+  });
+
+  it("учасник не бачить керування тарифом і списку учасників", async () => {
+    entryApi.fetchTenantEntry.mockResolvedValue(member);
+    render(<ProjectPage />);
+
+    await screen.findByText(/Ви — учасник проєкту/);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(projectApi.fetchTenantMembers).not.toHaveBeenCalled();
+  });
+
+  it("403 від сервера — очікуваний стан, а не порожній екран", async () => {
+    projectApi.fetchTenantMembers.mockRejectedValue(
+      new projectApi.TenantOwnerRequiredError("tenant_owner_required"),
+    );
+    render(<ProjectPage />);
+
+    await screen.findByText(/Керувати тарифом може лише власник/);
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+});

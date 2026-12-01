@@ -28,6 +28,8 @@ interface Fixture {
     join_mode: string | null;
   } | null;
   member?: boolean;
+  /** Роль людини в проєкті — `owner` (D42). */
+  owner?: boolean;
   existingRequest?: boolean;
 }
 
@@ -53,6 +55,7 @@ function makeDb(overrides: Fixture = {}) {
           if (/PRAGMA/i.test(sql)) return null;
           if (/SELECT id FROM tenants WHERE key/.test(sql)) return { id: 1 };
           if (/FROM tenants WHERE key/.test(sql)) return fixture.tenant;
+          if (/role = 'owner'/.test(sql)) return fixture.owner ? { present: 1 } : null;
           if (/FROM tenant_members WHERE tenant_id/.test(sql))
             return fixture.member ? { present: 1 } : null;
           if (/FROM access_requests WHERE user_id/.test(sql))
@@ -135,6 +138,7 @@ describe("стан входу", () => {
       tenant: { id: 7, key: TENANT_KEY, name: "Shop" },
       mode: "open",
       member: true,
+      owner: false,
     });
   });
 
@@ -153,7 +157,20 @@ describe("стан входу", () => {
       tenant: { id: 7, key: TENANT_KEY, name: "Shop" },
       mode: "request",
       member: false,
+      owner: false,
     });
+  });
+
+  it("власник проєкту бачить owner: true у стані входу (D42)", async () => {
+    const { env } = makeDb({ owner: true });
+
+    const response = await handleTenantEntry(
+      request("/api/user/tenant/entry", "GET", await signedInitData(`p_${TENANT_KEY}`, USER_ID)),
+      env,
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ owner: true });
   });
 
   it("вимкнений проєкт — той самий 404, а не членство", async () => {

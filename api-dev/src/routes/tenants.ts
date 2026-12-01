@@ -15,7 +15,10 @@ import {
   handleTenantsList,
 } from "../controllers/tenants.controller";
 import { handleTenantEntry, handleTenantJoin } from "../controllers/tenant-entry.controller";
-import { handleTenantTariffUpdate } from "../controllers/tenant-tariff.controller";
+import {
+  handleTenantMembersList,
+  handleTenantTariffUpdate,
+} from "../controllers/tenant-tariff.controller";
 
 /** `null` — шлях не наш; інакше — готова відповідь. */
 export function matchTenantsRoute(
@@ -35,6 +38,9 @@ export function matchTenantsRoute(
     return handleTenantJoin(request, env);
   }
   // Тариф — дія власника проєкту, а не адміна платформи (D42).
+  if (pathname === "/api/user/tenant/members" && request.method === "GET") {
+    return handleTenantMembersList(request, env);
+  }
   if (pathname === "/api/user/tenant/tariff" && request.method === "POST") {
     return handleTenantTariffUpdate(request, env);
   }

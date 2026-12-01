@@ -12,7 +12,7 @@ import type { Env } from "../shared/types";
 import { readBody } from "../shared/body";
 import { resolveEntryTenant } from "../shared/tenant";
 import { parseOwnerTelegramId } from "@wwwuabot/shared/security/access";
-import { isTenantOwner, setMemberTariff } from "../services/tenants.service";
+import { isTenantOwner, listTenantMembers, setMemberTariff } from "../services/tenants.service";
 import { apiLog } from "../shared/logger";
 
 /** Тіло зміни тарифу: кому й на що. */
@@ -26,6 +26,30 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { "Content-Type": "application/json" },
   });
+}
+
+/**
+ * `GET /api/user/tenant/members` — учасники проєкту з тарифами (лише власник).
+ *
+ * Той самий гейт, що й у зміни тарифу: список потрібен рівно для того, щоб було
+ * кого перемикати, і не-власник не має бачити навіть його.
+ */
+export async function handleTenantMembersList(request: Request, env: Env): Promise<Response> {
+  const resolved = await resolveEntryTenant(request, env);
+  if (!resolved.ok) return resolved.response;
+  if (!resolved.owner) return json({ error: "tenant_owner_required" }, 403);
+
+  try {
+    const members = await listTenantMembers(env.DB, resolved.tenant.id);
+    return json({
+      ok: true,
+      tenant: { id: resolved.tenant.id, name: resolved.tenant.name },
+      members,
+    });
+  } catch (error: unknown) {
+    apiLog.error("tenant members list failed", error);
+    return json({ error: "Internal error" }, 500);
+  }
 }
 
 /**

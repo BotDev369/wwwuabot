@@ -74,7 +74,7 @@ describe("перемикачі фіч в адмінці", () => {
       features: Array<{ key: string; title: string; enabled: boolean }>;
     };
     expect(data.tenant.key).toBe("shop-a");
-    expect(data.features).toHaveLength(15);
+    expect(data.features).toHaveLength(16);
     expect(data.features.find((feature) => feature.key === "shops")).toMatchObject({
       title: "Крамниці",
       enabled: false,

@@ -54,6 +54,7 @@ describe("головна", () => {
       "Замовлення",
       "Обране",
       "Гурт",
+      "Проєкт",
       "Повідомлення",
       "Контакти",
       "Оголошення",
@@ -71,7 +72,7 @@ describe("головна", () => {
       node.getAttribute("data-tone"),
     );
 
-    expect(tones).toHaveLength(15);
+    expect(tones).toHaveLength(16);
     expect(new Set(tones).size).toBeGreaterThan(3);
     for (const tone of tones) expect(Number(tone)).toBeGreaterThanOrEqual(1);
   });

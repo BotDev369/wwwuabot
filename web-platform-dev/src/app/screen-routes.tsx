@@ -14,6 +14,7 @@ import { MessagesPage } from "@/pages/MessagesPage";
 import { MyDayPage } from "@/pages/day/MyDayPage";
 import { NotesPage } from "@/pages/NotesPage";
 import { ProfileAccountPage } from "@/pages/ProfileAccountPage";
+import { ProjectPage } from "@/pages/project/ProjectPage";
 import { ProfileOrdersPage } from "@/pages/ProfileOrdersPage";
 import { ResearchPage } from "@/pages/research/ResearchPage";
 import { ServicesPage } from "@/pages/ServicesPage";
@@ -57,6 +58,7 @@ const COMPONENTS: Record<string, () => ReactElement> = {
   games: () => <GamesPage />,
   "games.play": () => <GamePage />,
   users: () => <UsersPage />,
+  project: () => <ProjectPage />,
   analysis: () => <AnalysisHub />,
   "analysis.hub.1": () => <AnalysisHub variant={1} />,
   "analysis.hub.2": () => <AnalysisHub variant={2} />,

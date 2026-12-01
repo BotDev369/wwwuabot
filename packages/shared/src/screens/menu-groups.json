@@ -1,7 +1,11 @@
 [
   { "key": "everyday", "title": "Щоденне", "screens": ["day", "analysis", "trackers", "notes"] },
   { "key": "shopping", "title": "Крамниці", "screens": ["shops", "orders", "favorites"] },
-  { "key": "community", "title": "Спільнота", "screens": ["users", "messages", "contacts", "ads"] },
+  {
+    "key": "community",
+    "title": "Спільнота",
+    "screens": ["users", "project", "messages", "contacts", "ads"]
+  },
   { "key": "leisure", "title": "Дозвілля", "screens": ["games", "research"] },
   { "key": "cabinet", "title": "Кабінет", "screens": ["services", "account"] }
 ]

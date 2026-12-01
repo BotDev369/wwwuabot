@@ -56,6 +56,7 @@ describe("гейт входу", () => {
       tenant: { id: 7, key: "shop", name: "Shop" },
       mode: "open",
       member: false,
+      owner: false,
     });
     join.mockResolvedValue("member");
 
@@ -76,6 +77,7 @@ describe("гейт входу", () => {
       tenant: { id: 7, key: "shop", name: "Shop" },
       mode: "request",
       member: false,
+      owner: false,
     });
     join.mockResolvedValue("requested");
 

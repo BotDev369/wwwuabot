@@ -32,6 +32,7 @@ export async function handleTenantEntry(request: Request, env: Env): Promise<Res
     tenant: brief(resolved.tenant),
     mode: resolved.mode,
     member: resolved.member,
+    owner: resolved.owner,
   });
 }
 

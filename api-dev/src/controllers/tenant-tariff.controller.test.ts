@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import type { Env } from "../shared/types";
 import { INIT_DATA_HEADER } from "@wwwuabot/shared/security/telegram";
-import { handleTenantTariffUpdate } from "./tenant-tariff.controller";
+import { handleTenantMembersList, handleTenantTariffUpdate } from "./tenant-tariff.controller";
 
 const BOT_TOKEN = "123456:TEST-BOT-TOKEN";
 const TENANT_KEY = "shop";
@@ -22,6 +22,15 @@ interface Fixture {
   actorMember?: boolean;
   /** Чи ціль тарифу є членом проєкту. */
   targetMember?: boolean;
+  /** Учасники для списку власника. */
+  members?: Array<{
+    user_id: number;
+    role: string;
+    first_name: string;
+    last_name: string;
+    username: string | null;
+    tariff: string;
+  }>;
   tenant?: {
     id: number;
     key: string;
@@ -68,7 +77,7 @@ function makeDb(overrides: Fixture = {}) {
           }
           return null;
         },
-        all: async () => ({ results: [] }),
+        all: async () => ({ results: fixture.members ?? [] }),
         run: async () => ({ meta: { changes: 1 } }),
       };
       return statement;
@@ -225,5 +234,66 @@ describe("тариф учасника проєкту", () => {
 
     expect(response.status).toBe(401);
     expect(tariffWrites(statements)).toHaveLength(0);
+  });
+});
+
+describe("список учасників проєкту", () => {
+  const members = [
+    {
+      user_id: OWNER_ID,
+      role: "owner",
+      first_name: "Власник",
+      last_name: "",
+      username: "owner",
+      tariff: "pro",
+    },
+    {
+      user_id: MEMBER_ID,
+      role: "member",
+      first_name: "Член",
+      last_name: "",
+      username: null,
+      tariff: "free",
+    },
+  ];
+
+  async function getMembers(userId: number) {
+    const headers = new Headers();
+    if (userId > 0) headers.set(INIT_DATA_HEADER, await signedInitData(userId));
+    return new Request("https://api.example.com/api/user/tenant/members", { headers });
+  }
+
+  it("власник бачить учасників із тарифами", async () => {
+    const { env } = makeDb({ owner: true, members });
+
+    const response = await handleTenantMembersList(await getMembers(OWNER_ID), env);
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      tenant: { id: 7, name: "Shop" },
+      members,
+    });
+  });
+
+  it("звичайний член не бачить списку — 403 без даних", async () => {
+    const { env, statements } = makeDb({ owner: false, members });
+
+    const response = await handleTenantMembersList(await getMembers(MEMBER_ID), env);
+
+    expect(response.status).toBe(403);
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body).toEqual({ error: "tenant_owner_required" });
+    expect(body.members).toBeUndefined();
+    // Гейт стоїть до читання списку: жодного SELECT по учасниках.
+    expect(statements.some((item) => /FROM tenant_members m/.test(item.sql))).toBe(false);
+  });
+
+  it("без підпису список не віддається", async () => {
+    const { env } = makeDb({ owner: true, members });
+
+    const response = await handleTenantMembersList(await getMembers(-1), env);
+
+    expect(response.status).toBe(401);
   });
 });
