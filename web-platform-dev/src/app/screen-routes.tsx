@@ -7,6 +7,7 @@
 import type { ReactElement } from "react";
 import { SCREENS } from "@wwwuabot/shared/screens";
 import { AdsPage } from "@/pages/AdsPage";
+import { CommunitiesPage } from "@/pages/communities/CommunitiesPage";
 import { ContactsPage } from "@/pages/ContactsPage";
 import { EntryPage } from "@/pages/entry/EntryPage";
 import { FavoritesPage } from "@/pages/favorites/FavoritesPage";
@@ -43,6 +44,7 @@ import { ScreenGate } from "@/layout/ScreenGate";
 
 /** Компонент екрана за ключем реєстру. */
 const COMPONENTS: Record<string, () => ReactElement> = {
+  communities: () => <CommunitiesPage />,
   day: () => <MyDayPage />,
   services: () => <ServicesPage />,
   favorites: () => <FavoritesPage />,

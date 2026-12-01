@@ -15,6 +15,17 @@ ON CONFLICT(key) DO UPDATE SET
   updated_at = excluded.updated_at;
 INSERT INTO platform_screens
   (key, parent_key, title, icon, sort_order, in_menu, is_active, updated_at)
+VALUES ('communities', NULL, 'Спільноти',
+        'users', 5, 0, 1, datetime('now'))
+ON CONFLICT(key) DO UPDATE SET
+  parent_key = excluded.parent_key,
+  title = excluded.title,
+  icon = excluded.icon,
+  sort_order = excluded.sort_order,
+  in_menu = excluded.in_menu,
+  updated_at = excluded.updated_at;
+INSERT INTO platform_screens
+  (key, parent_key, title, icon, sort_order, in_menu, is_active, updated_at)
 VALUES ('day', NULL, 'Мій день',
         'sun', 10, 1, 1, datetime('now'))
 ON CONFLICT(key) DO UPDATE SET

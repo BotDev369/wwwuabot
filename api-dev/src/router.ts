@@ -69,6 +69,7 @@ import { handleUserEvent } from "./controllers/user-event.controller";
 import { matchTenantsRoute } from "./routes/tenants";
 import { matchFeaturesRoute } from "./routes/features";
 import { matchCommunityRoute } from "./routes/community";
+import { matchCommunitiesRoute } from "./routes/communities";
 
 /**
  * Central router for the API worker.
@@ -140,6 +141,10 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   // Головна спільноти й фічі, які власник вмикає сам (P2–P3).
   const community = matchCommunityRoute(request, env, pathname);
   if (community) return community;
+
+  // Каталог спільнот і вступ одним дотиком (P4).
+  const communities = matchCommunitiesRoute(request, env, pathname);
+  if (communities) return communities;
 
   // MyDate — одним модулем (`routes/mydate.ts`), як трекери й переписка.
   const mydate = matchMyDateRoute(request, env, pathname);

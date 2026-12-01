@@ -1,5 +1,10 @@
 [
   {
+    "key": "communities",
+    "api": ["/api/user/communities"],
+    "bot": []
+  },
+  {
     "key": "day",
     "api": ["/api/my-dates"],
     "bot": []

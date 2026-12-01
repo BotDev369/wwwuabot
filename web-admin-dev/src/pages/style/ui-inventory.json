@@ -74,7 +74,7 @@
           "sampleText": "Кнопка",
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
-            "platform": 47,
+            "platform": 48,
             "admin": 30,
             "ui": 16,
             "shared": 4
@@ -104,7 +104,7 @@
           "sampleText": "Скасувати",
           "note": "Дія поруч з основною, без акценту.",
           "usage": {
-            "platform": 34,
+            "platform": 35,
             "admin": 19,
             "ui": 13,
             "shared": 4
@@ -343,7 +343,7 @@
           "sampleText": "Заголовок картки",
           "note": "Плита з тінню й волосяною межею.",
           "usage": {
-            "platform": 5,
+            "platform": 6,
             "admin": 4,
             "ui": 0,
             "shared": 0
@@ -358,7 +358,7 @@
           "sampleText": "Заголовок картки",
           "note": "Смуга тону блока над тілом.",
           "usage": {
-            "platform": 5,
+            "platform": 6,
             "admin": 4,
             "ui": 0,
             "shared": 0
@@ -373,7 +373,7 @@
           "sampleText": "Вміст картки",
           "note": "Береги картки й міра рядка.",
           "usage": {
-            "platform": 5,
+            "platform": 6,
             "admin": 1,
             "ui": 0,
             "shared": 0
@@ -709,7 +709,7 @@
           "sampleText": "Тут поки нічого немає",
           "note": "Знак, пояснення й наступний крок.",
           "usage": {
-            "platform": 22,
+            "platform": 23,
             "admin": 1,
             "ui": 5,
             "shared": 2
@@ -836,7 +836,7 @@
           "sampleText": "Другорядний текст",
           "note": "Те, що читають після головного.",
           "usage": {
-            "platform": 34,
+            "platform": 35,
             "admin": 7,
             "ui": 9,
             "shared": 1
@@ -2262,7 +2262,7 @@
           "note": "",
           "icon": "warning",
           "usage": {
-            "platform": 17,
+            "platform": 18,
             "admin": 1,
             "ui": 0,
             "shared": 1

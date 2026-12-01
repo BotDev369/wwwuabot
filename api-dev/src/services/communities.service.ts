@@ -1,0 +1,148 @@
+/**
+ * Каталог спільнот і ліміт спроб вступу (`docs/COMMUNITIES.md`, P4). Каталог
+ * віддає лише безпечні поля — без тексту оголошення, який бачить учасник (P2).
+ * Ліміт рахує людину й спільноту окремо; слід спроби — рядок `join_attempts`.
+ *
+ * @module api-dev/src/services/communities.service
+ */
+
+import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { ownerToggleableFeatures } from "@wwwuabot/shared/features";
+import { screenByKey } from "@wwwuabot/shared/screens";
+import { DEFAULT_TENANT_KEY, tenantJoinMode, type TenantJoinMode } from "@wwwuabot/shared/tenants";
+import type { Env } from "../shared/types";
+
+/** Скільки вступів людина робить за годину — більше схоже на скрипт, ніж на вибір. */
+export const USER_JOIN_LIMIT = 5;
+
+/** Скільки вступів спільнота приймає за годину — стеля потоку з одного посилання. */
+export const TENANT_JOIN_LIMIT = 50;
+
+/** Вікно ліміту: година, як у поясненні відмови. */
+export const JOIN_WINDOW_SECONDS = 3600;
+
+/** Одна спільнота в каталозі — рівно те, що можна показувати будь-кому. */
+export interface CatalogCommunity {
+  key: string;
+  name: string;
+  mode: TenantJoinMode;
+  members: number;
+  /** Назви підключених фіч; ключі лишаються в API, підписи — для людей. */
+  features: string[];
+  /** Чи людина вже в ній — щоб не пропонувати вступити вдруге. */
+  member: boolean;
+}
+
+interface CatalogRow {
+  id: number;
+  key: string;
+  name: string;
+  join_mode: string | null;
+  members: number;
+  member: number;
+}
+
+/** Скільки спільнот каталог показує: більше — це вже не вибір, а стрічка. */
+const CATALOG_LIMIT = 100;
+
+/**
+ * Спільноти, у які можна вступити: активні, крім головного простору.
+ *
+ * Головний простір — не спільнота (D26), тож у каталозі його немає. Кількість
+ * людей рахує SQL, а не клієнт: інакше кожна картка тягнула б свій список.
+ */
+export async function listCatalog(env: Env, userId: number): Promise<CatalogCommunity[]> {
+  await ensureTables(env.DB, ["tenants", "tenant_members", "tenant_features"]);
+
+  const result = await env.DB.prepare(
+    `SELECT t.id, t.key, t.name, t.join_mode,
+            (SELECT COUNT(*) FROM tenant_members m WHERE m.tenant_id = t.id) AS members,
+            EXISTS (
+              SELECT 1 FROM tenant_members mine
+               WHERE mine.tenant_id = t.id AND mine.user_id = ?
+            ) AS member
+       FROM tenants t
+      WHERE t.status = 'active' AND t.key <> ?
+      ORDER BY t.name, t.id LIMIT ?`,
+  )
+    .bind(userId, DEFAULT_TENANT_KEY, CATALOG_LIMIT)
+    .all<CatalogRow>();
+
+  const rows = result.results ?? [];
+  if (rows.length === 0) return [];
+
+  // Вимкнені фічі — одним запитом на весь каталог: N+1 тут коштував би більше,
+  // ніж сам список.
+  const placeholders = rows.map(() => "?").join(", ");
+  const disabled = await env.DB.prepare(
+    `SELECT tenant_id, feature_key FROM tenant_features
+      WHERE enabled = 0 AND tenant_id IN (${placeholders})`,
+  )
+    .bind(...rows.map((row) => row.id))
+    .all<{ tenant_id: number; feature_key: string }>();
+
+  const off = new Map<number, Set<string>>();
+  for (const row of disabled.results ?? []) {
+    const set = off.get(Number(row.tenant_id)) ?? new Set<string>();
+    set.add(row.feature_key);
+    off.set(Number(row.tenant_id), set);
+  }
+
+  return rows.map((row) => ({
+    key: row.key,
+    name: row.name,
+    mode: tenantJoinMode(row.join_mode),
+    members: Number(row.members ?? 0),
+    features: ownerToggleableFeatures()
+      .filter((feature) => !(off.get(row.id)?.has(feature.key) ?? false))
+      .map((feature) => screenByKey(feature.key)?.title ?? feature.key),
+    member: Number(row.member ?? 0) === 1,
+  }));
+}
+
+/** Чия стеля вичерпана: людини, спільноти — чи нічия. */
+export type JoinLimitScope = "user" | "community";
+
+/**
+ * Перевірити ліміт перед вступом.
+ *
+ * Рахуємо **спроби**, а не успіхи: інакше невдалі вступи (закрита спільнота,
+ * чужий ключ) не коштували б нічого, і перебір ключів лишався б безкоштовним.
+ * Старші за добу рядки прибираються тут же — окремого розкладу немає.
+ */
+export async function joinLimit(
+  env: Env,
+  tenantId: number,
+  userId: number,
+): Promise<JoinLimitScope | null> {
+  await ensureTables(env.DB, ["join_attempts"]);
+  await env.DB.prepare(
+    "DELETE FROM join_attempts WHERE created_at < datetime('now', '-1 day')",
+  ).run();
+
+  const mine = await env.DB.prepare(
+    `SELECT COUNT(*) AS attempts FROM join_attempts
+      WHERE user_id = ? AND created_at >= datetime('now', '-1 hour')`,
+  )
+    .bind(userId)
+    .first<{ attempts: number }>();
+  if (Number(mine?.attempts ?? 0) >= USER_JOIN_LIMIT) return "user";
+
+  const theirs = await env.DB.prepare(
+    `SELECT COUNT(*) AS attempts FROM join_attempts
+      WHERE tenant_id = ? AND created_at >= datetime('now', '-1 hour')`,
+  )
+    .bind(tenantId)
+    .first<{ attempts: number }>();
+  if (Number(theirs?.attempts ?? 0) >= TENANT_JOIN_LIMIT) return "community";
+
+  return null;
+}
+
+/** Записати спробу: ліміт рахує саме їх. */
+export async function recordJoinAttempt(env: Env, tenantId: number, userId: number): Promise<void> {
+  await ensureTables(env.DB, ["join_attempts"]);
+  await env.DB.prepare("INSERT INTO join_attempts (user_id, tenant_id) VALUES (?, ?)")
+    .bind(userId, tenantId)
+    .run();
+}

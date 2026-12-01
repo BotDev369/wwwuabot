@@ -30,7 +30,12 @@ const BY_KEY = new Map(FEATURES.map((feature) => [feature.key, feature]));
  * (`day` — головна з оголошенням, `project` — де власник умикає решту, `account`).
  * Це та сама межа, що в адмінці: платформа дозволяє перелік, а власник вибирає з нього.
  */
-export const OWNER_LOCKED_FEATURES: readonly string[] = ["day", "project", "account"];
+export const OWNER_LOCKED_FEATURES: readonly string[] = [
+  "communities",
+  "day",
+  "project",
+  "account",
+];
 
 /**
  * Чи може власник спільноти перемикати цю фічу.

@@ -11,6 +11,16 @@
     "surface": "platform"
   },
   {
+    "key": "communities",
+    "path": "/communities",
+    "parent": null,
+    "title": "Спільноти",
+    "icon": "users",
+    "sort": 5,
+    "inMenu": false,
+    "surface": "platform"
+  },
+  {
     "key": "day",
     "path": "/day",
     "parent": null,

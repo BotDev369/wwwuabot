@@ -7,11 +7,16 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { FEATURES, isOwnerToggleable, ownerToggleableFeatures } from "./index";
+import {
+  FEATURES,
+  OWNER_LOCKED_FEATURES,
+  isOwnerToggleable,
+  ownerToggleableFeatures,
+} from "./index";
 
 describe("перелік фіч власника спільноти", () => {
-  it("головна, керування й акаунт лишаються ввімкненими завжди", () => {
-    for (const key of ["day", "project", "account"]) {
+  it("каталог, головна, керування й акаунт лишаються ввімкненими завжди", () => {
+    for (const key of ["communities", "day", "project", "account"]) {
       expect(isOwnerToggleable(key)).toBe(false);
     }
   });
@@ -21,8 +26,10 @@ describe("перелік фіч власника спільноти", () => {
     expect(toggled).toContain("shops");
     expect(toggled).toContain("trackers");
     expect(toggled).not.toContain("day");
-    // Перелік власника — підмножина реєстру, а не другий список розділів.
-    expect(toggled.length).toBe(FEATURES.length - 3);
+    // Перелік власника — підмножина реєстру, а не другий список розділів:
+    // різниця рівно закріплені, і жоден закріплений не перемикається.
+    expect(toggled.length).toBe(FEATURES.length - OWNER_LOCKED_FEATURES.length);
+    for (const key of OWNER_LOCKED_FEATURES) expect(toggled).not.toContain(key);
   });
 
   it("невідомий ключ не стає перемикачем", () => {

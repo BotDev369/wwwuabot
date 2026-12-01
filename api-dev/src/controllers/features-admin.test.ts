@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { FEATURES } from "@wwwuabot/shared/features";
 import { handleFeaturesList, handleFeatureUpdate } from "./features-admin.controller";
 import type { Env } from "../shared/types";
 
@@ -74,7 +75,9 @@ describe("перемикачі фіч в адмінці", () => {
       features: Array<{ key: string; title: string; enabled: boolean }>;
     };
     expect(data.tenant.key).toBe("shop-a");
-    expect(data.features).toHaveLength(16);
+    // Реєстр — джерело правди: новий розділ не має ламати цей тест числом, але
+    // й не має права випасти зі списку.
+    expect(data.features).toHaveLength(FEATURES.length);
     expect(data.features.find((feature) => feature.key === "shops")).toMatchObject({
       title: "Крамниці",
       enabled: false,

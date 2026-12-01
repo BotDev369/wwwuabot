@@ -204,6 +204,28 @@ export const TABLES = {
       )`,
   },
 
+  /**
+   * Спроби вступу в спільноту — лічильник антиспаму (`docs/COMMUNITIES.md`, P4).
+   * Ліміт рахує і людину, і спільноту; старші за добу прибираються, щоб таблиця
+   * не росла вічно.
+   */
+  join_attempts: {
+    name: "join_attempts",
+    owner: "api-dev",
+    purpose:
+      "Join attempts per user and per community within an hour — the anti-spam limit (BACKLOG #18). Rows older than a day are pruned.",
+    create: `CREATE TABLE IF NOT EXISTS join_attempts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        tenant_id INTEGER NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`,
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_join_attempts_user ON join_attempts(user_id, created_at)",
+      "CREATE INDEX IF NOT EXISTS idx_join_attempts_tenant ON join_attempts(tenant_id, created_at)",
+    ],
+  },
+
   // ── api-dev ────────────────────────────────────────────────────────────
 
   /**
