@@ -183,6 +183,26 @@ describe("каркас", () => {
     delete window.Telegram;
   });
 
+  it("холодний старт: доки `/api/screens` мовчить, назва екрана вже з реєстру", async () => {
+    // Перший кадр deep link'а в спільноту: відповіді ще немає (не помилка, а
+    // очікування), а каркас мусить знати, де людина стоїть, — інакше екран
+    // виглядає порожнім.
+    mocks.request.mockImplementation(() => new Promise(() => {}));
+
+    render(
+      <MemoryRouter initialEntries={["/communities"]}>
+        <Routes>
+          <Route element={<PlatformShell />}>
+            <Route path="*" element={<p>каталог</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(document.querySelector(".wb-appbar__trail")?.textContent).toBe("Спільноти");
+    expect(document.querySelector(".wb-screen-head__title")?.textContent).toBe("Спільноти");
+  });
+
   it("підсвічує пункт, у якому людина стоїть", async () => {
     renderShell();
 

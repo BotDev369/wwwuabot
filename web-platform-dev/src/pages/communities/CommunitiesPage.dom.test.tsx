@@ -15,6 +15,9 @@ const api = {
   leaveCommunity: vi.fn(),
 };
 const dialog = { confirm: vi.fn(async () => true) };
+const nav = { navigate: vi.fn() };
+
+vi.mock("react-router-dom", () => ({ useNavigate: () => nav.navigate }));
 
 const limited = class JoinRateLimitedError extends Error {
   constructor(
@@ -46,6 +49,9 @@ const { CommunitiesPage } = await import("./CommunitiesPage");
 const shop = {
   key: "shop",
   name: "Крамниця",
+  description: "Товари для дому та саду",
+  price: 0,
+  cover: "",
   mode: "open" as const,
   members: 3,
   features: ["Трекери", "Нотатки"],
@@ -65,7 +71,9 @@ describe("екран каталогу", () => {
 
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
     expect(screen.getByText("3 людини")).toBeTruthy();
-    expect(screen.getByText("Трекери · Нотатки")).toBeTruthy();
+    // Фічі — окремі теги картки: так вони не злипаються в один рядок тексту.
+    expect(screen.getByText("Трекери")).toBeTruthy();
+    expect(screen.getByText("Нотатки")).toBeTruthy();
     expect(screen.getByText("Вступити")).toBeTruthy();
   });
 
@@ -121,6 +129,21 @@ describe("екран каталогу", () => {
     expect(screen.getByText("Запрошено: 2")).toBeTruthy();
     expect(screen.getByText("Запросити друга")).toBeTruthy();
     expect(screen.getByText("Вийти")).toBeTruthy();
+  });
+
+  it("зі спільноти, де вже член, є куди зайти — і вибір запам'ятовується", async () => {
+    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
+    localStorage.clear();
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Відкрити")).toBeTruthy());
+
+    fireEvent.click(screen.getByText("Відкрити"));
+
+    // Дерево екранів належить спільноті: без зміни вибору «Відкрити» відкривало
+    // б ту саму сторінку, з якої людина прийшла.
+    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
+    expect(nav.navigate).toHaveBeenCalledWith("/");
   });
 
   it("нуль запрошених — це не порожнє місце", async () => {

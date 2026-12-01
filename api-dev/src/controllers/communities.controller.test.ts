@@ -182,9 +182,21 @@ describe("каталог спільнот", () => {
     expect(community.mode).toBe("open");
     expect(community.members).toBe(3);
     expect(community.member).toBe(true);
-    // Поля рівно ті, що дозволені: ключі каталогу — без тексту й без даних людей.
+    // Поля рівно ті, що дозволені: дані картки (опис, ціна, обкладинка) — так,
+    // текст оголошення й дані людей — ні.
     expect(Object.keys(community).sort()).toEqual(
-      ["features", "invited", "key", "member", "members", "mode", "name"].sort(),
+      [
+        "cover",
+        "description",
+        "features",
+        "invited",
+        "key",
+        "member",
+        "members",
+        "mode",
+        "name",
+        "price",
+      ].sort(),
     );
   });
 

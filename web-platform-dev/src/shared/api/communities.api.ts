@@ -14,6 +14,12 @@ import { apiFetchRaw } from "./client";
 export interface CatalogCommunity {
   key: string;
   name: string;
+  /** Опис для картки; `""` — власник ще не написав. */
+  description: string;
+  /** Ціна за місяць у копійках; `0` — безкоштовно. */
+  price: number;
+  /** Обкладинка (`/media/…`); `""` — картка малює градієнт. */
+  cover: string;
   mode: "open" | "request";
   members: number;
   features: string[];

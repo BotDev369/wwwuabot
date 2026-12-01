@@ -28,6 +28,12 @@ export const JOIN_WINDOW_SECONDS = 3600;
 export interface CatalogCommunity {
   key: string;
   name: string;
+  /** Опис для картки; `""` — власник ще не написав. */
+  description: string;
+  /** Ціна за місяць у копійках; `0` — безкоштовно. */
+  price: number;
+  /** Обкладинка: шлях у нас же (`/media/…`); `""` — картка малює градієнт. */
+  cover: string;
   mode: TenantJoinMode;
   members: number;
   /** Назви підключених фіч; ключі лишаються в API, підписи — для людей. */
@@ -43,6 +49,9 @@ interface CatalogRow {
   key: string;
   name: string;
   join_mode: string | null;
+  description: string | null;
+  price_cents: number | null;
+  cover: string | null;
   members: number;
   member: number;
 }
@@ -61,6 +70,9 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
 
   const result = await env.DB.prepare(
     `SELECT t.id, t.key, t.name, t.join_mode,
+            COALESCE(t.description, '') AS description,
+            COALESCE(t.price_cents, 0) AS price_cents,
+            COALESCE(t.cover, '') AS cover,
             (SELECT COUNT(*) FROM tenant_members m WHERE m.tenant_id = t.id) AS members,
             EXISTS (
               SELECT 1 FROM tenant_members mine
@@ -98,6 +110,9 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
   return rows.map((row) => ({
     key: row.key,
     name: row.name,
+    description: String(row.description ?? "").trim(),
+    price: Number(row.price_cents ?? 0),
+    cover: String(row.cover ?? "").trim(),
     mode: tenantJoinMode(row.join_mode),
     members: Number(row.members ?? 0),
     features: ownerToggleableFeatures()

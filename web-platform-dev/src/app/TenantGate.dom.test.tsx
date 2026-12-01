@@ -8,6 +8,7 @@
 
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import type { ScreensState } from "@/layout/useScreens";
 import { ScreensContext } from "@/layout/useScreens";
 import { TenantGate } from "./TenantGate";
@@ -27,13 +28,15 @@ function state(denied: boolean): ScreensState {
   return { rows: [], ready: false, byKey: new Map(), denied, reload };
 }
 
-function renderGate(denied: boolean): void {
+function renderGate(denied: boolean, path = "/"): void {
   render(
-    <ScreensContext.Provider value={state(denied)}>
-      <TenantGate>
-        <p>platform shell</p>
-      </TenantGate>
-    </ScreensContext.Provider>,
+    <MemoryRouter initialEntries={[path]}>
+      <ScreensContext.Provider value={state(denied)}>
+        <TenantGate>
+          <p>platform shell</p>
+        </TenantGate>
+      </ScreensContext.Provider>
+    </MemoryRouter>,
   );
 }
 
@@ -88,6 +91,33 @@ describe("гейт входу", () => {
     expect(await screen.findByText("Прохання надіслано.")).toBeTruthy();
     expect(screen.queryByText("platform shell")).toBeNull();
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("каталог доступний і без членства — це вихід із глухого кута", async () => {
+    fetchEntry.mockResolvedValue({
+      tenant: { id: 7, key: "shop", name: "Shop" },
+      mode: "request",
+      member: false,
+      owner: false,
+    });
+
+    renderGate(true, "/communities");
+
+    expect(screen.getByText("platform shell")).toBeTruthy();
+    expect(screen.queryByText("Запросити доступ")).toBeNull();
+  });
+
+  it("з екрана входу є шлях до каталогу, а не лише одна кнопка", async () => {
+    fetchEntry.mockResolvedValue({
+      tenant: { id: 7, key: "shop", name: "Shop" },
+      mode: "request",
+      member: false,
+      owner: false,
+    });
+
+    renderGate(true, "/");
+
+    expect(await screen.findByText("Інші спільноти")).toBeTruthy();
   });
 
   it("неіснуючий проєкт каже про це, а не малює порожній каркас", async () => {

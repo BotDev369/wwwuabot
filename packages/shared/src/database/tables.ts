@@ -161,6 +161,9 @@ export const TABLES = {
         name TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'active',
         join_mode TEXT NOT NULL DEFAULT 'request',
+        description TEXT,
+        price_cents INTEGER,
+        cover TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
         updated_at TEXT NOT NULL DEFAULT (datetime('now'))
       )`,

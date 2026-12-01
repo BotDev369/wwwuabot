@@ -15,6 +15,7 @@ import { AppBar, ScreenChromeContext, ScreenChromeProvider } from "@wwwuabot/ui/
 import { JournalBridge } from "./JournalBridge";
 import { MENU_BREAD } from "./menu-bread";
 import { PlatformSidebar } from "./PlatformSidebar";
+import { REGISTRY_ROWS } from "./registry-rows";
 import { ScreenHead } from "./ScreenHead";
 import { TenantSwitcher } from "./TenantSwitcher";
 import { ScreensProvider } from "./ScreensProvider";
@@ -35,7 +36,7 @@ function PlatformFrame(): ReactElement {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const chrome = useContext(ScreenChromeContext)?.chrome;
-  const { rows } = useScreens();
+  const { rows, ready } = useScreens();
   // Один лічильник на весь хром: те саме число бачать кнопка меню й пункт
   // «Повідомлення», а сервер опитується один раз, а не двічі.
   const unread = useUnreadBadge();
@@ -68,8 +69,12 @@ function PlatformFrame(): ReactElement {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeNav, navOpen]);
 
+  // Перший кадр холодного старту: доки `/api/screens` не відповів, меню й крохи
+  // будуються з реєстру. Інакше deep link у спільноту відкривався б порожнім
+  // каркасом без жодного пункту — і «Спільнот» у ньому теж не було б.
+  const menuRows = ready ? rows : REGISTRY_ROWS;
   // Назву й крохи дає реєстр; екран лише уточнює назву з даних (трекер, товар).
-  const shellChrome = shellChromeFor(chrome, rows, pathname);
+  const shellChrome = shellChromeFor(chrome, menuRows, pathname);
   // Ведучий рядок верхівки — з тієї самої адреси, що й назва: підпис не може
   // відстати від екрана, бо береться з реєстру, а не з розмітки сторінки.
   // Адреси поза реєстром (товар, замовлення, крок проходження) успадковують
@@ -152,7 +157,7 @@ function PlatformFrame(): ReactElement {
       <PlatformSidebar
         open={navOpen}
         onClose={closeNav}
-        screens={rows}
+        screens={menuRows}
         pathname={pathname}
         unread={unread}
       />

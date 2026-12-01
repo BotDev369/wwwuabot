@@ -12,21 +12,10 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
-import { SCREENS, type ScreenRow } from "@wwwuabot/shared/screens";
 import { PlatformNavList } from "@/layout/PlatformNavList";
+import { REGISTRY_ROWS } from "@/layout/registry-rows";
 import { platformNav } from "@/layout/screen-nav";
 import { useScreens } from "@/layout/useScreens";
-
-/** Реєстр у формі рядків: та сама форма, що приходить із `/api/screens`. */
-const REGISTRY_ROWS: readonly ScreenRow[] = SCREENS.map((screen) => ({
-  key: screen.key,
-  parentKey: screen.parent,
-  title: screen.title,
-  icon: screen.icon,
-  sortOrder: screen.sort,
-  inMenu: screen.inMenu,
-  texts: {},
-}));
 
 /**
  * Скільки зірок-спалахів і відблисків у бульбашках живе на обкладинці. Вони

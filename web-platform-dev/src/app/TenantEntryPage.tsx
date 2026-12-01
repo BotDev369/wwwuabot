@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useState, type ReactElement } from "react";
+import { useNavigate } from "react-router-dom";
 import { fetchTenantEntry, joinTenant, type TenantEntry } from "@/shared/api/tenant-entry.api";
 import labels from "./tenant-entry-labels.json";
 
@@ -19,6 +20,7 @@ interface TenantEntryPageProps {
 }
 
 export function TenantEntryPage({ onJoined }: TenantEntryPageProps): ReactElement {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<Status>("loading");
   const [entry, setEntry] = useState<TenantEntry | null>(null);
   const [busy, setBusy] = useState(false);
@@ -106,6 +108,16 @@ export function TenantEntryPage({ onJoined }: TenantEntryPageProps): ReactElemen
               </button>
             </>
           )}
+          {/* Глухий кут — це коли з цього екрана немає жодного шляху. Каталог є
+              завжди: там видно інші спільноти людини й можна відкрити ту, де
+              вона вже член. */}
+          <button
+            type="button"
+            className="wb-btn wb-btn-secondary"
+            onClick={() => navigate("/communities")}
+          >
+            {labels.otherCommunities}
+          </button>
         </form>
       </div>
     </div>

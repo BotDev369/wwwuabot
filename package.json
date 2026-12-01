@@ -57,6 +57,7 @@
     "test:watch": "vitest",
     "check:bundle": "node scripts/check-bundle.mjs",
     "check:deploy": "node scripts/check-deploy.mjs",
+    "check:prod-screens": "node scripts/check-prod-screens.mjs",
     "deploy:wait": "node scripts/watch-deploy.mjs",
     "push": "node scripts/push.mjs",
     "shots": "node scripts/shots.mjs",

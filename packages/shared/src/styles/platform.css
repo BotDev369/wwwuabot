@@ -969,3 +969,159 @@
   font-size: var(--text-sm);
   color: var(--red);
 }
+
+/* Каталог спільнот: обкладинка 16:9, під нею назва, опис, люди й ціна. */
+.wb-disc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.wb-disc-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.wb-disc-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.wb-disc-lead {
+  margin: 0;
+  font-size: var(--text-base);
+  opacity: 0.72;
+}
+.wb-disc-search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+.wb-disc-search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  outline: none;
+}
+.wb-disc-chips {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+}
+.wb-disc-chip {
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--card-border);
+}
+.wb-disc-chip.is-active {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #ffffff;
+}
+.wb-disc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+.wb-disc-card {
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+}
+.wb-disc-cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #1f2937, #0b1120);
+}
+.wb-disc-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wb-disc-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: var(--text-6xl);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.82);
+}
+.wb-disc-badge {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--radius-full);
+  background: rgba(17, 24, 39, 0.72);
+  color: #ffffff;
+  font-size: var(--text-xs);
+}
+.wb-disc-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+}
+.wb-disc-name {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.wb-disc-desc {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  opacity: 0.75;
+}
+.wb-disc-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  font-size: var(--text-sm);
+}
+.wb-disc-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  opacity: 0.75;
+}
+.wb-disc-price {
+  font-weight: 700;
+}
+.wb-disc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.wb-disc-tag {
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  border: 1px solid var(--card-border);
+}
+.wb-disc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+.wb-disc-actions .wb-btn {
+  flex: 1 1 auto;
+}
