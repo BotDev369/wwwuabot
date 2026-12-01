@@ -970,7 +970,8 @@
   color: var(--red);
 }
 
-/* Каталог спільнот: обкладинка 16:9, під нею назва, опис, люди й ціна. */
+/* Вітрина спільнот: пошук, теги й картки edge-to-edge — як у Skool.
+   Дій на картці немає: дотик по ній і є вхід, тож кнопка — сама картка. */
 .wb-disc {
   display: flex;
   flex-direction: column;
@@ -981,15 +982,24 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+.wb-disc-brand {
+  margin: 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
 .wb-disc-title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
+  text-align: center;
 }
 .wb-disc-lead {
   margin: 0;
   font-size: var(--text-base);
+  text-align: center;
   opacity: 0.72;
 }
 .wb-disc-search {
@@ -1007,6 +1017,7 @@
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: var(--text-md);
   color: inherit;
   outline: none;
 }
@@ -1014,9 +1025,11 @@
   display: flex;
   gap: var(--sp-2);
   overflow-x: auto;
+  padding-bottom: var(--sp-1);
 }
 .wb-disc-chip {
-  padding: var(--sp-2) var(--sp-3);
+  flex: 0 0 auto;
+  padding: var(--sp-2) var(--sp-4);
   border-radius: var(--radius-full);
   white-space: nowrap;
   cursor: pointer;
@@ -1027,25 +1040,68 @@
   border: 1px solid var(--card-border);
 }
 .wb-disc-chip.is-active {
-  background: #22c55e;
-  border-color: #22c55e;
+  background: #3f3f46;
+  border-color: #3f3f46;
   color: #ffffff;
+}
+.wb-disc-chip-icon {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-2);
+}
+.wb-disc-filters {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+.wb-disc-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.wb-disc-filter-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  padding: 0;
+}
+.wb-disc-option {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+}
+.wb-disc-notice {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 .wb-disc-list {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-4);
 }
+/* Картка — кнопка: свої рамки, відступ і вирівнювання, бо браузер дає свої. */
 .wb-disc-card {
-  overflow: hidden;
-  border-radius: var(--card-radius);
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--card-border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .wb-disc-cover {
+  display: block;
   position: relative;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
   background: linear-gradient(135deg, #1f2937, #0b1120);
 }
 .wb-disc-cover-img {
@@ -1063,65 +1119,58 @@
   font-weight: 800;
   color: rgba(255, 255, 255, 0.82);
 }
-.wb-disc-badge {
-  position: absolute;
-  top: var(--sp-2);
-  left: var(--sp-2);
-  padding: var(--sp-1) var(--sp-3);
-  border-radius: var(--radius-full);
-  background: rgba(17, 24, 39, 0.72);
-  color: #ffffff;
-  font-size: var(--text-xs);
+.wb-disc-info {
+  display: block;
+  padding: var(--sp-4) 0;
 }
-.wb-disc-body {
+.wb-disc-ident {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4);
+  align-items: center;
+  gap: var(--sp-3);
 }
-.wb-disc-name {
-  margin: 0;
+.wb-disc-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: #111827;
+  color: #ffffff;
   font-size: var(--text-lg);
   font-weight: 700;
 }
+.wb-disc-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wb-disc-name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.25;
+}
 .wb-disc-desc {
-  margin: 0;
-  font-size: var(--text-sm);
+  display: block;
+  margin-top: var(--sp-2);
+  font-size: var(--text-base);
   line-height: 1.45;
-  opacity: 0.75;
 }
 .wb-disc-meta {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  font-size: var(--text-sm);
+  margin-top: var(--sp-3);
+  font-size: var(--text-base);
 }
 .wb-disc-meta-item {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  opacity: 0.75;
+  opacity: 0.8;
 }
 .wb-disc-price {
   font-weight: 700;
-}
-.wb-disc-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-}
-.wb-disc-tag {
-  padding: var(--sp-1) var(--sp-2);
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  border: 1px solid var(--card-border);
-}
-.wb-disc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-1);
-}
-.wb-disc-actions .wb-btn {
-  flex: 1 1 auto;
 }

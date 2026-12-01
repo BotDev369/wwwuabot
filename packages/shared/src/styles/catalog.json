@@ -1,5 +1,5 @@
 {
-  "version": "60b30c1",
+  "version": "f9d9528",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 84
+      "classes": 89
     },
     {
       "file": "research.css",
@@ -6103,29 +6103,34 @@
         "section": "Перемикач спільнот",
         "names": [
           "is-active",
-          "wb-btn",
           "wb-disc",
-          "wb-disc-actions",
-          "wb-disc-badge",
-          "wb-disc-body",
+          "wb-disc-avatar",
+          "wb-disc-avatar-img",
+          "wb-disc-brand",
           "wb-disc-card",
           "wb-disc-chip",
+          "wb-disc-chip-icon",
           "wb-disc-chips",
           "wb-disc-cover",
           "wb-disc-cover-fallback",
           "wb-disc-cover-img",
           "wb-disc-desc",
+          "wb-disc-filter",
+          "wb-disc-filter-title",
+          "wb-disc-filters",
           "wb-disc-head",
+          "wb-disc-ident",
+          "wb-disc-info",
           "wb-disc-lead",
           "wb-disc-list",
           "wb-disc-meta",
           "wb-disc-meta-item",
           "wb-disc-name",
+          "wb-disc-notice",
+          "wb-disc-option",
           "wb-disc-price",
           "wb-disc-search",
           "wb-disc-search-input",
-          "wb-disc-tag",
-          "wb-disc-tags",
           "wb-disc-title",
           "wb-tenant-switch",
           "wb-tenant-switch__error",

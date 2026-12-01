@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 /**
- * Каталог: картки, вступ одним дотиком, лінк-запрошення й вихід.
+ * Головна — вітрина спільнот: картки без кнопок, теги-чіпи й фільтри.
+ * Дотик по картці — єдина дія: член заходить у спільноту, відкрита впускає
+ * одразу, приватна лишає прохання словами.
  *
  * @module web-platform-dev/src/pages/communities/CommunitiesPage.dom.test
  */
@@ -14,8 +16,8 @@ const api = {
   createInvite: vi.fn(),
   leaveCommunity: vi.fn(),
 };
-const dialog = { confirm: vi.fn(async () => true) };
 const nav = { navigate: vi.fn() };
+const screens = { reload: vi.fn(), rows: [], ready: true };
 
 vi.mock("react-router-dom", () => ({ useNavigate: () => nav.navigate }));
 
@@ -42,7 +44,7 @@ vi.mock("@/shared/api/communities.api", () => ({
   CannotLeaveError: cannotLeave,
 }));
 vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {} }));
-vi.mock("@wwwuabot/ui/dialog", () => ({ useDialog: () => dialog }));
+vi.mock("@/layout/useScreens", () => ({ useScreens: () => screens }));
 
 const { CommunitiesPage } = await import("./CommunitiesPage");
 
@@ -59,53 +61,148 @@ const shop = {
   invited: 0,
 };
 
+const garden = {
+  key: "garden",
+  name: "Сад",
+  description: "Грядки й сезони",
+  price: 49000,
+  cover: "",
+  mode: "request" as const,
+  members: 8,
+  features: ["Нотатки"],
+  member: false,
+  invited: 0,
+};
+
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   api.fetchCatalog.mockResolvedValue([shop]);
-  dialog.confirm.mockResolvedValue(true);
 });
 
-describe("екран каталогу", () => {
-  it("показує назву, кількість людей і підключені фічі", async () => {
+describe("вітрина спільнот", () => {
+  it("показує обкладинку, назву, опис, людей і ціну — без жодної кнопки дії", async () => {
     render(<CommunitiesPage />);
 
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+    expect(screen.getByText("Товари для дому та саду")).toBeTruthy();
     expect(screen.getByText("3 людини")).toBeTruthy();
-    // Фічі — окремі теги картки: так вони не злипаються в один рядок тексту.
-    expect(screen.getByText("Трекери")).toBeTruthy();
-    expect(screen.getByText("Нотатки")).toBeTruthy();
-    expect(screen.getByText("Вступити")).toBeTruthy();
+    expect(screen.getByText("Безкоштовно")).toBeTruthy();
+    // Картка — це і є вхід, тож окремих кнопок «Вступити»/«Відкрити» немає.
+    expect(screen.queryByText("Вступити")).toBeNull();
+    expect(screen.queryByText("Відкрити")).toBeNull();
+    expect(screen.queryByText("Запросити друга")).toBeNull();
+    // Уся картка — одна кнопка з назвою спільноти в підписі.
+    expect(screen.getByRole("button", { name: /Крамниця/ })).toBeTruthy();
   });
 
-  it("режим прохання змінює слово на кнопці", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, mode: "request" }]);
+  it("ціна за місяць стоїть у рядку картки, а не в кнопці", async () => {
+    api.fetchCatalog.mockResolvedValue([garden]);
 
     render(<CommunitiesPage />);
 
-    await waitFor(() => expect(screen.getByText("Запросити доступ")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("490 ₴/міс")).toBeTruthy());
+    expect(screen.getByText("8 людей")).toBeTruthy();
   });
 
-  it("дотик вступає саме в цю спільноту й показує результат", async () => {
+  it("член заходить у спільноту дотиком по картці", async () => {
+    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: /Крамниця/ }));
+
+    // Вибір спільноти запам'ятовується, дерево перечитується, і людина йде
+    // на перший екран спільноти — не в каталог.
+    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
+    expect(screens.reload).toHaveBeenCalled();
+    expect(nav.navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/[a-z]/));
+  });
+
+  it("відкрита спільнота впускає й одразу відкриває", async () => {
     api.joinCommunity.mockResolvedValue({ status: "member", created: true });
 
     render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Вступити")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
 
-    fireEvent.click(screen.getByText("Вступити"));
+    fireEvent.click(screen.getByRole("button", { name: /Крамниця/ }));
 
-    await waitFor(() => expect(screen.getByText(/Ви в спільноті «Крамниця»/)).toBeTruthy());
+    await waitFor(() => expect(nav.navigate).toHaveBeenCalled());
     expect(api.joinCommunity).toHaveBeenCalledWith("shop");
+    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
+  });
+
+  it("приватна лишає прохання й каже це словами замість переходу", async () => {
+    api.fetchCatalog.mockResolvedValue([garden]);
+    api.joinCommunity.mockResolvedValue({ status: "requested", created: true });
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Сад")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: /Сад/ }));
+
+    await waitFor(() => expect(screen.getByText(/Прохання надіслано/)).toBeTruthy());
+    expect(nav.navigate).not.toHaveBeenCalled();
   });
 
   it("ліміт людини пояснюється словами, а не «помилка»", async () => {
     api.joinCommunity.mockRejectedValue(new limited("user", 3600));
 
     render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Вступити")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
 
-    fireEvent.click(screen.getByText("Вступити"));
+    fireEvent.click(screen.getByRole("button", { name: /Крамниця/ }));
 
     await waitFor(() => expect(screen.getByText(/Забагато спроб за годину/)).toBeTruthy());
+  });
+
+  it("теги зібрані з фіч спільнот і фільтрують вітрину", async () => {
+    api.fetchCatalog.mockResolvedValue([shop, garden]);
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: "Трекери" }));
+
+    expect(screen.getByText("Крамниця")).toBeTruthy();
+    expect(screen.queryByText("Сад")).toBeNull();
+  });
+
+  it("пошук шукає за назвою, описом і фічами", async () => {
+    api.fetchCatalog.mockResolvedValue([shop, garden]);
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+
+    fireEvent.change(screen.getByLabelText("Пошук спільнот"), { target: { value: "грядки" } });
+
+    expect(screen.getByText("Сад")).toBeTruthy();
+    expect(screen.queryByText("Крамниця")).toBeNull();
+  });
+
+  it("фільтри відкриваються кнопкою й мають ціну, тип і порядок", async () => {
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: "Фільтри" }));
+
+    expect(screen.getByText("Ціна")).toBeTruthy();
+    expect(screen.getByText("Тип")).toBeTruthy();
+    expect(screen.getByText("Порядок")).toBeTruthy();
+  });
+
+  it("фільтр «Платні» лишає тільки платні спільноти", async () => {
+    api.fetchCatalog.mockResolvedValue([shop, garden]);
+
+    render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+
+    fireEvent.click(screen.getByRole("button", { name: "Фільтри" }));
+    fireEvent.click(screen.getByLabelText("Платні"));
+
+    expect(screen.getByText("Сад")).toBeTruthy();
+    expect(screen.queryByText("Крамниця")).toBeNull();
   });
 
   it("порожній каталог каже це прямо", async () => {
@@ -118,104 +215,14 @@ describe("екран каталогу", () => {
     );
   });
 
-  it("уже член — без кнопки вступу, але зі своїми діями", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true, invited: 2 }]);
+  it("збій мережі дає спробувати ще", async () => {
+    api.fetchCatalog.mockRejectedValueOnce(new Error("down")).mockResolvedValueOnce([shop]);
 
     render(<CommunitiesPage />);
+    await waitFor(() => expect(screen.getByText("Спробувати ще")).toBeTruthy());
 
-    await waitFor(() => expect(screen.getByText("Ви вже тут")).toBeTruthy());
-    expect(screen.queryByText("Вступити")).toBeNull();
-    // Кількість запрошених — факт, а не кнопка: нуль теж кажеться вголос.
-    expect(screen.getByText("Запрошено: 2")).toBeTruthy();
-    expect(screen.getByText("Запросити друга")).toBeTruthy();
-    expect(screen.getByText("Вийти")).toBeTruthy();
-  });
+    fireEvent.click(screen.getByText("Спробувати ще"));
 
-  it("зі спільноти, де вже член, є куди зайти — і вибір запам'ятовується", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-    localStorage.clear();
-
-    render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Відкрити")).toBeTruthy());
-
-    fireEvent.click(screen.getByText("Відкрити"));
-
-    // Дерево екранів належить спільноті: без зміни вибору «Відкрити» відкривало
-    // б ту саму сторінку, з якої людина прийшла.
-    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
-    expect(nav.navigate).toHaveBeenCalledWith("/");
-  });
-
-  it("нуль запрошених — це не порожнє місце", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-
-    render(<CommunitiesPage />);
-
-    await waitFor(() => expect(screen.getByText("Ще нікого не запрошували")).toBeTruthy());
-  });
-
-  it("запрошення показує готовий лінк, а не «скопіюйте десь»", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-    api.createInvite.mockResolvedValue({
-      key: "shop",
-      code: "inv-8f3k2q",
-      deepLink: "https://t.me/wwwuabot?start=p_shop_inv-8f3k2q",
-      invited: 0,
-    });
-
-    render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Запросити друга")).toBeTruthy());
-
-    fireEvent.click(screen.getByText("Запросити друга"));
-
-    await waitFor(() =>
-      expect(
-        screen.getByDisplayValue("https://t.me/wwwuabot?start=p_shop_inv-8f3k2q"),
-      ).toBeTruthy(),
-    );
-    expect(api.createInvite).toHaveBeenCalledWith("shop");
-  });
-
-  it("вихід питає підтвердження й виходить саме з цієї спільноти", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-    api.leaveCommunity.mockResolvedValue(undefined);
-
-    render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Вийти")).toBeTruthy());
-
-    fireEvent.click(screen.getByText("Вийти"));
-
-    await waitFor(() => expect(api.leaveCommunity).toHaveBeenCalledWith("shop"));
-    expect(dialog.confirm).toHaveBeenCalledWith(
-      expect.stringContaining("Крамниця"),
-      expect.objectContaining({ tone: "danger" }),
-    );
-    // Після виходу картка знову пропонує вступ — стан не лишається «я тут».
-    await waitFor(() => expect(screen.getByText("Вступити")).toBeTruthy());
-  });
-
-  it("скасоване підтвердження не виходить", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-    dialog.confirm.mockResolvedValue(false);
-
-    render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Вийти")).toBeTruthy());
-
-    fireEvent.click(screen.getByText("Вийти"));
-
-    await waitFor(() => expect(dialog.confirm).toHaveBeenCalled());
-    expect(api.leaveCommunity).not.toHaveBeenCalled();
-  });
-
-  it("власнику сервер каже причину — екран її повторює", async () => {
-    api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
-    api.leaveCommunity.mockRejectedValue(new cannotLeave("owner_cannot_leave"));
-
-    render(<CommunitiesPage />);
-    await waitFor(() => expect(screen.getByText("Вийти")).toBeTruthy());
-
-    fireEvent.click(screen.getByText("Вийти"));
-
-    await waitFor(() => expect(screen.getByText(/Ви власник цієї спільноти/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
   });
 });

@@ -83,8 +83,12 @@ export function useCommunities(labels: CommunitiesLabels) {
     setState((prev) => ({ ...prev, busyKey: key, notice: null, invite: null }));
   }, []);
 
+  /**
+   * Вступ. Повертає, чим закінчилось: вітрина без кнопок відкриває спільноту
+   * лише тоді, коли людина справді стала членом, а не подала прохання.
+   */
   const join = useCallback(
-    async (community: CatalogCommunity) => {
+    async (community: CatalogCommunity): Promise<"member" | "requested" | null> => {
       begin(community.key);
       try {
         const result = await joinCommunity(community.key);
@@ -99,8 +103,10 @@ export function useCommunities(labels: CommunitiesLabels) {
             item.key === community.key ? { ...item, member: result.status === "member" } : item,
           ),
         }));
+        return result.status;
       } catch (error: unknown) {
         setState((prev) => ({ ...prev, busyKey: null, notice: limitOrFail(error, labels) }));
+        return null;
       }
     },
     [begin, labels],
