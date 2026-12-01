@@ -16,7 +16,7 @@ ON CONFLICT(key) DO UPDATE SET
 INSERT INTO platform_screens
   (key, parent_key, title, icon, sort_order, in_menu, is_active, updated_at)
 VALUES ('communities', NULL, 'Спільноти',
-        'users', 5, 0, 1, datetime('now'))
+        'users', 5, 1, 1, datetime('now'))
 ON CONFLICT(key) DO UPDATE SET
   parent_key = excluded.parent_key,
   title = excluded.title,

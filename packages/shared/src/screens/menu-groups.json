@@ -4,7 +4,7 @@
   {
     "key": "community",
     "title": "Спільнота",
-    "screens": ["users", "project", "messages", "contacts", "ads"]
+    "screens": ["communities", "users", "project", "messages", "contacts", "ads"]
   },
   { "key": "leisure", "title": "Дозвілля", "screens": ["games", "research"] },
   { "key": "cabinet", "title": "Кабінет", "screens": ["services", "account"] }

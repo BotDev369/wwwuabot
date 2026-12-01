@@ -17,7 +17,7 @@
     "title": "Спільноти",
     "icon": "users",
     "sort": 5,
-    "inMenu": false,
+    "inMenu": true,
     "surface": "platform"
   },
   {

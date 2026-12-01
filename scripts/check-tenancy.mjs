@@ -35,6 +35,8 @@ const ALLOWED = new Set([
   "api-dev/src/services/pages.service.ts",
   // Оголошення спільноти: `platform_pages` зі службовим `slug`, обидва запити — з `tenant_id`.
   "api-dev/src/services/community.service.ts",
+  // Дерево екранів нової спільноти: копія рядків із `tenant_id` в `tenant_id`, без читань без проєкту.
+  "api-dev/src/services/screens-seed.service.ts",
   "api-dev/src/services/aliases.service.ts",
   "api-dev/src/services/research.service.ts",
   "api-dev/src/services/search/index.ts",

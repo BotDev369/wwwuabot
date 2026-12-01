@@ -8,6 +8,8 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { seedTenantScreens } from "./screens-seed.service";
+import { apiLog } from "../shared/logger";
 import {
   ensureDefaultTenant,
   isTenantMember,
@@ -171,6 +173,16 @@ export async function createTenant(
       .bind(tenant.id, ownerId)
       .run();
   }
+
+  // Дерево екранів: спільнота без нього відкриває порожній застосунок. Збій
+  // копіювання не скасовує створення (рядок уже є), але й не мовчить: причина
+  // йде в лог, а порожнє меню видно одразу.
+  try {
+    await seedTenantScreens(db, tenant.id, await ensureDefaultTenant(db));
+  } catch (error: unknown) {
+    apiLog.error("tenant screens seed failed", error);
+  }
+
   return { ok: true, tenant: toTenant(tenant) };
 }
 
