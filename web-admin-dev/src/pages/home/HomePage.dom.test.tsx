@@ -27,6 +27,16 @@ describe("HomePage", () => {
     expect(container.querySelector(".wb-cover-sign")?.textContent).toContain("— Buffy");
   });
 
+  it("не представляє «АІ Квін» / «Квін» як асистента — веде Buffy", () => {
+    const { container } = render(<HomePage />);
+    const visible = container.textContent ?? "";
+
+    // Квін починав проєкт, але на головній він не асистент: брендинг — Buffy.
+    expect(visible).not.toMatch(/квін|qween|queen/i);
+    expect(visible).toMatch(/— Buffy/);
+    expect(visible).toMatch(/напарник/);
+  });
+
   it("пише дату українською, а не в системному форматі", () => {
     render(<HomePage />);
     const date = document.querySelector(".wb-cover-date");
