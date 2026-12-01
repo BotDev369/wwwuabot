@@ -31,6 +31,7 @@
  */
 
 export { RESERVED_PAGE_SLUGS } from "./address";
+export { COMMUNITY_HOME_SLUG, SERVICE_PAGE_SLUGS, isServicePageSlug } from "./service-pages";
 export { pageBotText } from "./bot";
 export {
   PAGE_ADMINS_MAX,

@@ -7,7 +7,7 @@ import {
   resolveContentRoute,
   type ScenarioContentRow,
 } from "@wwwuabot/shared/content";
-import { pageViewerIds, pageVisibleTo } from "@wwwuabot/shared/pages";
+import { isServicePageSlug, pageViewerIds, pageVisibleTo } from "@wwwuabot/shared/pages";
 import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
 import { tryResolveUserId } from "../shared/identity";
@@ -108,16 +108,21 @@ async function visiblePages(
     )
     .bind(tenantId, ...slugs)
     .all<GatedScenarioRow>();
-  return ((rows.results ?? []) as GatedScenarioRow[])
-    .filter((row) =>
-      pageVisibleTo(
-        row.owner_id ?? null,
-        row.is_public === 1,
-        pageViewerIds(row.viewer_ids),
-        viewerId,
-      ),
-    )
-    .map(contentPageFromScenario);
+  return (
+    ((rows.results ?? []) as GatedScenarioRow[])
+      // Службовий рядок не має адреси в продукті: оголошення спільноти читають із
+      // `platform_pages` напряму, а не вітриною сторінки (`docs/COMMUNITIES.md`).
+      .filter((row) => !isServicePageSlug(row.slug))
+      .filter((row) =>
+        pageVisibleTo(
+          row.owner_id ?? null,
+          row.is_public === 1,
+          pageViewerIds(row.viewer_ids),
+          viewerId,
+        ),
+      )
+      .map(contentPageFromScenario)
+  );
 }
 
 /** Головна сторінка, якщо вона є й видима цьому глядачу. */

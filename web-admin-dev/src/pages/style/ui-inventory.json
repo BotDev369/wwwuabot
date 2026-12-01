@@ -74,7 +74,7 @@
           "sampleText": "Кнопка",
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
-            "platform": 46,
+            "platform": 47,
             "admin": 30,
             "ui": 16,
             "shared": 4
@@ -89,7 +89,7 @@
           "sampleText": "Зберегти",
           "note": "Одна основна дія на екран.",
           "usage": {
-            "platform": 26,
+            "platform": 27,
             "admin": 16,
             "ui": 13,
             "shared": 4
@@ -201,7 +201,7 @@
           "sampleText": "Значення",
           "note": "Однорядковий ввід із кільцем фокуса.",
           "usage": {
-            "platform": 9,
+            "platform": 10,
             "admin": 13,
             "ui": 8,
             "shared": 0
@@ -231,7 +231,7 @@
           "sampleText": "Кілька рядків тексту",
           "note": "Той самий вигляд, інша висота.",
           "usage": {
-            "platform": 4,
+            "platform": 5,
             "admin": 9,
             "ui": 4,
             "shared": 0
@@ -261,7 +261,7 @@
           "sampleText": "Назва поля",
           "note": "Підпис над контролом.",
           "usage": {
-            "platform": 9,
+            "platform": 10,
             "admin": 6,
             "ui": 8,
             "shared": 0
@@ -276,7 +276,7 @@
           "sampleText": "Назва поля",
           "note": "Підпис і контрол — один блок.",
           "usage": {
-            "platform": 9,
+            "platform": 10,
             "admin": 5,
             "ui": 3,
             "shared": 0
@@ -291,7 +291,7 @@
           "sampleText": "Коротке пояснення під полем",
           "note": "Тихе пояснення, не другий підпис.",
           "usage": {
-            "platform": 1,
+            "platform": 2,
             "admin": 0,
             "ui": 0,
             "shared": 0
@@ -343,7 +343,7 @@
           "sampleText": "Заголовок картки",
           "note": "Плита з тінню й волосяною межею.",
           "usage": {
-            "platform": 3,
+            "platform": 5,
             "admin": 4,
             "ui": 0,
             "shared": 0
@@ -358,7 +358,7 @@
           "sampleText": "Заголовок картки",
           "note": "Смуга тону блока над тілом.",
           "usage": {
-            "platform": 3,
+            "platform": 5,
             "admin": 4,
             "ui": 0,
             "shared": 0
@@ -373,7 +373,7 @@
           "sampleText": "Вміст картки",
           "note": "Береги картки й міра рядка.",
           "usage": {
-            "platform": 3,
+            "platform": 5,
             "admin": 1,
             "ui": 0,
             "shared": 0
@@ -836,7 +836,7 @@
           "sampleText": "Другорядний текст",
           "note": "Те, що читають після головного.",
           "usage": {
-            "platform": 33,
+            "platform": 34,
             "admin": 7,
             "ui": 9,
             "shared": 1

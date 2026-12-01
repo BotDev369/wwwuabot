@@ -7,7 +7,10 @@
 
 export {
   FEATURES,
+  OWNER_LOCKED_FEATURES,
   featureByKey,
+  isOwnerToggleable,
+  ownerToggleableFeatures,
   featureOfApiPath,
   featureOfBotScreen,
   featureOfScreen,

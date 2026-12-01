@@ -8,6 +8,7 @@
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import { toWebPath } from "@wwwuabot/shared/content";
+import { isServicePageSlug } from "@wwwuabot/shared/pages";
 import { mediaUrl } from "@wwwuabot/shared/shop";
 import { searchTermsFrom, type SearchEntry, type SearchIndex } from "@wwwuabot/shared/search";
 import type { Env } from "../../shared/types";
@@ -179,20 +180,23 @@ export async function buildSearchIndex(
     .bind(tenantId)
     .all<PageRow>();
 
-  const pages: SearchEntry[] = (pagesResult.results ?? []).map((row) => {
-    const title = row.title ?? row.slug;
-    const photo = ownPhoto(row.photo_url) ?? absolute(base, mediaUrl(DEFAULT_PAGE_PHOTO));
-    return {
-      kind: "page",
-      slug: row.slug,
-      title,
-      subtitle: TEMPLATE_LABELS[row.template_key ?? ""] ?? "Сторінка",
-      description: pageDescription(row.page_data),
-      photo,
-      terms: terms(row.search_terms, title, row.slug),
-      href: toWebPath(row.slug),
-    };
-  });
+  const pages: SearchEntry[] = (pagesResult.results ?? [])
+    // Службові рядки не індексуються: пошук веде до сторінок, а не до оголошень.
+    .filter((row) => !isServicePageSlug(row.slug))
+    .map((row) => {
+      const title = row.title ?? row.slug;
+      const photo = ownPhoto(row.photo_url) ?? absolute(base, mediaUrl(DEFAULT_PAGE_PHOTO));
+      return {
+        kind: "page",
+        slug: row.slug,
+        title,
+        subtitle: TEMPLATE_LABELS[row.template_key ?? ""] ?? "Сторінка",
+        description: pageDescription(row.page_data),
+        photo,
+        terms: terms(row.search_terms, title, row.slug),
+        href: toWebPath(row.slug),
+      };
+    });
 
   const productsResult = await env.DB.prepare(
     `SELECT p.id, p.slug, p.title, p.summary, p.price, p.images, p.search_terms,

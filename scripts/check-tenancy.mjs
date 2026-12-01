@@ -33,6 +33,8 @@ const ALLOWED = new Set([
   "api-dev/src/controllers/research.controller.ts",
   "api-dev/src/controllers/shop.controller.ts",
   "api-dev/src/services/pages.service.ts",
+  // Оголошення спільноти: `platform_pages` зі службовим `slug`, обидва запити — з `tenant_id`.
+  "api-dev/src/services/community.service.ts",
   "api-dev/src/services/aliases.service.ts",
   "api-dev/src/services/research.service.ts",
   "api-dev/src/services/search/index.ts",

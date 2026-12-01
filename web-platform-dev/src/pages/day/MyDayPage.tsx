@@ -22,11 +22,14 @@ import {
   streakNote,
   waitingNote,
 } from "./day-rhythm";
+import { useCommunityHome } from "./useCommunityHome";
 
 export function MyDayPage(): ReactElement {
   useScreenChrome({ title: "Мій день" });
   const navigate = useNavigate();
   const { trackers, entries, loading, error } = useTrackers();
+  // Головна спільноти починається з оголошення власника (P2), а не з меню.
+  const announcement = useCommunityHome();
 
   // Година й дата — **один раз на монтування**: інакше привітання мінялося б під
   // час читання, і «Доброго ранку» раптом ставало б «Доброго дня» без причини.
@@ -45,6 +48,21 @@ export function MyDayPage(): ReactElement {
       <p className="wb-day-date">
         {head.weekday} · {head.date}
       </p>
+
+      {announcement && (
+        <section className="wb-card">
+          {announcement.title && (
+            <div className="wb-card-header">
+              <p className="wb-card-title">{announcement.title}</p>
+            </div>
+          )}
+          {announcement.body && (
+            <div className="wb-card-body">
+              <p>{announcement.body}</p>
+            </div>
+          )}
+        </section>
+      )}
 
       {loading && (
         <div className="wb-empty">

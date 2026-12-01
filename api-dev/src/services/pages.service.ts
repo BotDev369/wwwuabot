@@ -29,7 +29,12 @@
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
 import { peerLabel, type MessagePeer } from "@wwwuabot/shared/messages";
-import { isPageManager, pageAdminIds, type ManagedScenario } from "@wwwuabot/shared/pages";
+import {
+  isPageManager,
+  isServicePageSlug,
+  pageAdminIds,
+  type ManagedScenario,
+} from "@wwwuabot/shared/pages";
 import type { Env } from "../shared/types";
 import { PAGE_COLUMNS, ownerOf, pageStaffIdList, toManagedPage, type PageRow } from "./pages-rows";
 
@@ -88,9 +93,10 @@ export class PagesService {
       .bind(this.tenantId, userId, `%${userId}%`, MANAGED_LIMIT)
       .all<PageRow>();
 
-    const rows = (result.results ?? []).filter((row) =>
-      isPageManager(ownerOf(row), pageAdminIds(row.admin_ids), userId),
-    );
+    // Службові рядки власник не «веде»: оголошення спільноти не сторінка в списку.
+    const rows = (result.results ?? [])
+      .filter((row) => !isServicePageSlug(row.slug))
+      .filter((row) => isPageManager(ownerOf(row), pageAdminIds(row.admin_ids), userId));
     const names = await this.staffNames(rows);
 
     return rows

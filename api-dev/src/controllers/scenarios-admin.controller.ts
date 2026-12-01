@@ -9,6 +9,7 @@
  */
 
 import { ensureTables } from "@wwwuabot/shared/database/ensure-tables";
+import { isServicePageSlug } from "@wwwuabot/shared/pages";
 import { formatSqliteDatetime } from "@wwwuabot/shared/utils/datetime";
 import type { Env } from "../shared/types";
 import { apiLog } from "../shared/logger";
@@ -246,8 +247,10 @@ export async function handlePlatformPagesList(request: Request, env: Env): Promi
          FROM platform_pages WHERE tenant_id = ? ORDER BY id LIMIT ?`,
     )
       .bind(tenant.tenant.id, LIST_LIMIT)
-      .all();
-    return json({ ok: true, items: result.results ?? [] });
+      .all<{ slug: string }>();
+    // Службові рядки — не сторінки: їх не ведуть і не правлять у панелі.
+    const items = (result.results ?? []).filter((item) => !isServicePageSlug(item.slug));
+    return json({ ok: true, items });
   } catch (error: unknown) {
     apiLog.error("platform pages list error", error);
     return json({ ok: false, error: "Internal error" }, 500);

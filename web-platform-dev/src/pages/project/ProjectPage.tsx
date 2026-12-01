@@ -13,6 +13,7 @@ import { useDialog } from "@wwwuabot/ui/dialog";
 import { useScreenChrome } from "@wwwuabot/ui/nav";
 import type { TenantMember } from "@/shared/api/tenant-project.api";
 import labels from "./project-labels.json";
+import { CommunityAdminPanel } from "./CommunityAdminPanel";
 import { useTenantProject } from "./useTenantProject";
 
 function memberName(member: TenantMember): string {
@@ -99,6 +100,9 @@ export function ProjectPage(): ReactElement {
 
       {project.forbidden && <p className="wb-text-muted">{labels.forbidden}</p>}
       {project.error && <p className="wb-text-red">{project.error}</p>}
+
+      {/* Власник веде спільноту: оголошення й фічі — тут, а не в адмінці. */}
+      {owner && <CommunityAdminPanel />}
 
       {owner &&
         (project.members.length === 0 ? (

@@ -25,6 +25,28 @@ export const FEATURES: readonly FeatureDef[] = data as readonly FeatureDef[];
 
 const BY_KEY = new Map(FEATURES.map((feature) => [feature.key, feature]));
 
+/**
+ * Розділи, які власник спільноти **не** вимикає: без них спільнота не керується
+ * (`day` — головна з оголошенням, `project` — де власник умикає решту, `account`).
+ * Це та сама межа, що в адмінці: платформа дозволяє перелік, а власник вибирає з нього.
+ */
+export const OWNER_LOCKED_FEATURES: readonly string[] = ["day", "project", "account"];
+
+/**
+ * Чи може власник спільноти перемикати цю фічу.
+ *
+ * Невідомий ключ — `false`: дозвіл перелічує, а не виключає, тож одрук у
+ * реєстрі не відкриває новий перемикач.
+ */
+export function isOwnerToggleable(feature: string): boolean {
+  return BY_KEY.has(feature) && !OWNER_LOCKED_FEATURES.includes(feature);
+}
+
+/** Перелік фіч, які власник спільноти вмикає сам — у порядку реєстру. */
+export function ownerToggleableFeatures(): readonly FeatureDef[] {
+  return FEATURES.filter((feature) => !OWNER_LOCKED_FEATURES.includes(feature.key));
+}
+
 /** Фіча за ключем; `null` — такого розділу немає. */
 export function featureByKey(key: string): FeatureDef | null {
   return BY_KEY.get(key) ?? null;

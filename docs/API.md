@@ -61,6 +61,10 @@
 | `ANY` | `/api/user/ads` | `handleUserAds` |
 | `ANY` | `/api/user/assessments` | `handleAssessments` |
 | `GET` | `/api/user/bot` | `handleBotUsername` |
+| `GET` | `/api/user/community` | `handleCommunityHome` |
+| `PUT` | `/api/user/community/announcement` | `handleCommunityAnnouncementUpdate` |
+| `GET` | `/api/user/community/features` | `handleCommunityFeatures` |
+| `PUT` | `/api/user/community/features` | `handleCommunityFeatureUpdate` |
 | `POST` | `/api/user/event` | `handleUserEvent` |
 | `ANY` | `/api/user/pages` | `handleUserPages` |
 | `GET` | `/api/user/profile` | `handleUserProfile` |
@@ -158,4 +162,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **129**.
+Усього шляхів: **133**.
