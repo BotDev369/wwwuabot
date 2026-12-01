@@ -54,13 +54,13 @@ describe("перехід між екранами", () => {
     render(<BotScenariosPage />);
     await waitFor(() => expect(content.listScenarios).toHaveBeenCalledWith("main"));
 
-    fireEvent.change(await screen.findByLabelText("Проєкт"), { target: { value: "shop-a" } });
+    fireEvent.change(await screen.findByLabelText("Спільнота"), { target: { value: "shop-a" } });
     await waitFor(() => expect(content.listScenarios).toHaveBeenLastCalledWith("shop-a"));
 
     cleanup();
     render(<PlatformPagesPage />);
 
     await waitFor(() => expect(content.listPages).toHaveBeenCalledWith("shop-a"));
-    expect(screen.getByLabelText("Проєкт")).toHaveProperty("value", "shop-a");
+    expect(screen.getByLabelText("Спільнота")).toHaveProperty("value", "shop-a");
   });
 });

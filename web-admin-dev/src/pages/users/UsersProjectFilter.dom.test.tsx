@@ -36,10 +36,10 @@ describe("UsersProjectFilter", () => {
   it("показує всі проєкти з даними й головний", () => {
     render(<UsersProjectFilter />);
 
-    const select = screen.getByLabelText("Проєкт") as HTMLSelectElement;
+    const select = screen.getByLabelText("Спільнота") as HTMLSelectElement;
     const options = [...select.options].map((option) => option.textContent);
 
-    expect(options).toEqual(["Усі проєкти", "main — Головний", "shop-a — Магазин"]);
+    expect(options).toEqual(["Усі спільноти", "main — Головний", "shop-a — Магазин"]);
   });
 
   it("вибір проєкту пише його ключ у стан, «усі» — null", () => {
@@ -47,10 +47,10 @@ describe("UsersProjectFilter", () => {
     store.state = state({ setTenantFilter });
     render(<UsersProjectFilter />);
 
-    fireEvent.change(screen.getByLabelText("Проєкт"), { target: { value: "shop-a" } });
+    fireEvent.change(screen.getByLabelText("Спільнота"), { target: { value: "shop-a" } });
     expect(setTenantFilter).toHaveBeenCalledWith("shop-a");
 
-    fireEvent.change(screen.getByLabelText("Проєкт"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Спільнота"), { target: { value: "" } });
     expect(setTenantFilter).toHaveBeenLastCalledWith(null);
   });
 
@@ -58,6 +58,6 @@ describe("UsersProjectFilter", () => {
     store.state = state({ items: [] });
     render(<UsersProjectFilter />);
 
-    expect(screen.queryByLabelText("Проєкт")).toBeNull();
+    expect(screen.queryByLabelText("Спільнота")).toBeNull();
   });
 });

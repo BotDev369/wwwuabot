@@ -130,7 +130,7 @@ describe("BotScenariosPage", () => {
     await screen.findByText("/start");
     expect(api.list).toHaveBeenCalledWith("main");
 
-    fireEvent.change(await screen.findByLabelText("Проєкт"), { target: { value: "shop-a" } });
+    fireEvent.change(await screen.findByLabelText("Спільнота"), { target: { value: "shop-a" } });
 
     await waitFor(() => expect(api.list).toHaveBeenCalledWith("shop-a"));
     expect(localStorage.getItem("wb.admin.tenant")).toBe("shop-a");
@@ -178,7 +178,7 @@ describe("BotScenariosPage", () => {
     fireEvent.change(screen.getByLabelText("HTML екрана"), { target: { value: "<b>є</b>" } });
     fireEvent.click(screen.getByRole("button", { name: "Створити" }));
 
-    expect(await screen.findByText(/Такий ключ уже є в цьому проєкті/)).toBeTruthy();
+    expect(await screen.findByText(/Такий ключ уже є в цій спільноті/)).toBeTruthy();
   });
 
   it("недоступний проєкт показує пояснення, а не порожній список", async () => {
@@ -186,7 +186,7 @@ describe("BotScenariosPage", () => {
 
     render(<BotScenariosPage />);
 
-    expect(await screen.findByText(/Проєкт недоступний/)).toBeTruthy();
+    expect(await screen.findByText(/Спільнота недоступна/)).toBeTruthy();
   });
 
   it("⛔ не вдалося завантажити — показує причину й дає повторити", async () => {

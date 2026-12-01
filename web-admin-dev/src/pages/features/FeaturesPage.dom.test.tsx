@@ -76,7 +76,7 @@ describe("FeaturesPage", () => {
     render(<FeaturesPage />);
     await screen.findByRole("switch", { name: "Крамниці" });
 
-    await userEvent.selectOptions(await screen.findByLabelText("Проєкт"), "shop-a");
+    await userEvent.selectOptions(await screen.findByLabelText("Спільнота"), "shop-a");
 
     await waitFor(() => expect(api.list).toHaveBeenLastCalledWith("shop-a"));
   });
@@ -88,7 +88,7 @@ describe("FeaturesPage", () => {
     const shops = await screen.findByRole("switch", { name: "Крамниці" });
     await userEvent.click(shops);
 
-    expect(await screen.findByText(/Проєкт недоступний/)).toBeTruthy();
+    expect(await screen.findByText(/Спільнота недоступна/)).toBeTruthy();
     expect(shops).toHaveProperty("ariaChecked", "false");
   });
 

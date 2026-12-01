@@ -117,7 +117,7 @@ describe("PlatformPagesPage", () => {
     await screen.findByText("Про нас");
     expect(api.list).toHaveBeenCalledWith("main");
 
-    await userEvent.selectOptions(await screen.findByLabelText("Проєкт"), "shop-a");
+    await userEvent.selectOptions(await screen.findByLabelText("Спільнота"), "shop-a");
     await waitFor(() => expect(api.list).toHaveBeenCalledWith("shop-a"));
 
     await userEvent.click(screen.getByRole("button", { name: "Перебудувати пошук" }));
@@ -129,7 +129,7 @@ describe("PlatformPagesPage", () => {
 
     render(<PlatformPagesPage />);
 
-    expect(await screen.findByText(/Проєкт недоступний/)).toBeTruthy();
+    expect(await screen.findByText(/Спільнота недоступна/)).toBeTruthy();
   });
 
   it("⛔ не вдалося завантажити — показує причину й дає повторити", async () => {

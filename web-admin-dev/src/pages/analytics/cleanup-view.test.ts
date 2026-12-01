@@ -67,13 +67,13 @@ describe("прибирання журналу", () => {
   it("описує словами те, що зникне", () => {
     expect(cleanupTargetLabel({ all: true })).toBe("усі події журналу");
     expect(cleanupTargetLabel({ tenant: "second" }, "Другий проєкт")).toBe(
-      "проєкт Другий проєкт · за весь час",
+      "спільнота Другий проєкт · за весь час",
     );
     const scoped = cleanupTargetLabel({ tenant: "second", kind: "view" }, "Другий проєкт");
-    expect(scoped).toContain("проєкт Другий проєкт");
+    expect(scoped).toContain("спільнота Другий проєкт");
     expect(scoped).toContain("Сторінка");
     // Без проєкту видалення йде на всі — і підтвердження каже це першим словом.
-    expect(cleanupTargetLabel({ from: RANGE.from, to: RANGE.to })).toContain("усі проєкти");
+    expect(cleanupTargetLabel({ from: RANGE.from, to: RANGE.to })).toContain("усі спільноти");
     expect(
       cleanupTargetLabel({ userId: 7, from: RANGE.from, to: RANGE.to, surface: "bot" }),
     ).toContain("користувач #7");

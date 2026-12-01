@@ -79,7 +79,7 @@ describe("екран «Проєкт»", () => {
     entryApi.fetchTenantEntry.mockResolvedValue(member);
     render(<ProjectPage />);
 
-    await screen.findByText(/Ви — учасник проєкту/);
+    await screen.findByText(/Ви — учасник спільноти/);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(projectApi.fetchTenantMembers).not.toHaveBeenCalled();
   });
@@ -128,7 +128,7 @@ describe("екран «Проєкт»", () => {
 
     await waitFor(() => expect(projectApi.transferTenantOwnership).toHaveBeenCalledWith(2));
     expect(hooks.confirm).toHaveBeenCalledTimes(1);
-    await screen.findByText(/Ви — учасник проєкту/);
+    await screen.findByText(/Ви — учасник спільноти/);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByRole("button", { name: "Прибрати" })).toBeNull();
   });

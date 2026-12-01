@@ -95,7 +95,7 @@ describe("гейт входу", () => {
 
     renderGate(true);
 
-    expect(await screen.findByText("Такого проєкту немає.")).toBeTruthy();
+    expect(await screen.findByText("Такої спільноти немає.")).toBeTruthy();
     expect(screen.queryByText("platform shell")).toBeNull();
   });
 });

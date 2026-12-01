@@ -42,12 +42,12 @@ describe("вихід із проєкту в акаунті", () => {
   it("член виходить: підтвердження, запит і перечитування екранів", async () => {
     render(<AccountProjectSection />);
 
-    const button = await screen.findByRole("button", { name: "Вийти з проєкту" });
+    const button = await screen.findByRole("button", { name: "Вийти зі спільноти" });
     button.click();
 
     await waitFor(() => expect(projectApi.leaveTenant).toHaveBeenCalledTimes(1));
     expect(hooks.confirm).toHaveBeenCalledTimes(1);
-    await screen.findByText("Ви вийшли з проєкту.");
+    await screen.findByText("Ви вийшли зі спільноти.");
     expect(hooks.reload).toHaveBeenCalledTimes(1);
   });
 
@@ -55,7 +55,7 @@ describe("вихід із проєкту в акаунті", () => {
     hooks.confirm.mockResolvedValue(false);
     render(<AccountProjectSection />);
 
-    (await screen.findByRole("button", { name: "Вийти з проєкту" })).click();
+    (await screen.findByRole("button", { name: "Вийти зі спільноти" })).click();
 
     await waitFor(() => expect(hooks.confirm).toHaveBeenCalled());
     expect(projectApi.leaveTenant).not.toHaveBeenCalled();
@@ -65,8 +65,8 @@ describe("вихід із проєкту в акаунті", () => {
     entryApi.fetchTenantEntry.mockResolvedValue({ ...member, owner: true });
     render(<AccountProjectSection />);
 
-    await screen.findByText("Ви власник проєкту — вийти не можна.");
-    expect(screen.queryByRole("button", { name: "Вийти з проєкту" })).toBeNull();
+    await screen.findByText("Ви власник спільноти — вийти не можна.");
+    expect(screen.queryByRole("button", { name: "Вийти зі спільноти" })).toBeNull();
   });
 
   it("у головному проєкті секції немає", async () => {

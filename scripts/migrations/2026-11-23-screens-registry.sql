@@ -48,7 +48,7 @@ ON CONFLICT(key) DO UPDATE SET
   updated_at = excluded.updated_at;
 INSERT INTO platform_screens
   (key, parent_key, title, icon, sort_order, in_menu, is_active, updated_at)
-VALUES ('project', NULL, 'Проєкт',
+VALUES ('project', NULL, 'Спільнота',
         'crown', 35, 1, 1, datetime('now'))
 ON CONFLICT(key) DO UPDATE SET
   parent_key = excluded.parent_key,

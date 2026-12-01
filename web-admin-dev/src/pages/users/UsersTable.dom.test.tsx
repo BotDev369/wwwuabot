@@ -145,7 +145,7 @@ describe("UsersTable", () => {
     expect(screen.getByText("Сергій Дискант")).toBeTruthy();
     expect(screen.queryByText("Олена")).toBeNull();
 
-    fireEvent.click(screen.getByTitle("Сортувати за Проєкт"));
+    fireEvent.click(screen.getByTitle("Сортувати за Спільнота"));
     expect(setSort).toHaveBeenCalledWith("tenant_key");
   });
 
@@ -153,7 +153,7 @@ describe("UsersTable", () => {
     store.state = state({ tenantFilter: "nope" });
     render(<UsersTable onMessage={vi.fn()} />);
 
-    expect(screen.getByText("У цьому проєкті ще немає людей.")).toBeTruthy();
+    expect(screen.getByText("У цій спільноті ще немає людей.")).toBeTruthy();
   });
 
   it("меню дій веде у картку, правку й повідомлення", () => {

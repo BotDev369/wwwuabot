@@ -483,7 +483,7 @@ describe("екран «Аналітика»", () => {
     });
     render(<AnalyticsPage />);
 
-    await userEvent.click(screen.getByRole("tab", { name: "Проєкти" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Спільноти" }));
     const project = await screen.findByRole("button", { name: /Головний/ });
     expect(project.textContent).toContain("3");
 
@@ -568,13 +568,13 @@ describe("екран «Аналітика»", () => {
     );
     await screen.findByText("Сергій Дискант");
 
-    const filter = screen.getByLabelText("Проєкт") as HTMLSelectElement;
+    const filter = screen.getByLabelText("Спільнота") as HTMLSelectElement;
     expect([...filter.options].map((one) => one.text)).toContain("Порожній — немає подій");
 
     // Та сама картина в модалці прибирання: нуль подій — стан, а не відсутність.
     await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
     const modal = document.querySelector(".wb-modal") as HTMLElement;
-    const scoped = within(modal).getByLabelText("Проєкт") as HTMLSelectElement;
+    const scoped = within(modal).getByLabelText("Спільнота") as HTMLSelectElement;
     expect([...scoped.options].map((one) => one.text)).toContain("Порожній — немає подій");
   });
 
@@ -630,11 +630,11 @@ describe("екран «Аналітика»", () => {
     );
     await screen.findByText("Сергій Дискант");
 
-    fireEvent.change(screen.getByLabelText("Проєкт"), { target: { value: "main" } });
+    fireEvent.change(screen.getByLabelText("Спільнота"), { target: { value: "main" } });
     await userEvent.click(screen.getByRole("button", { name: /Очистити журнал/ }));
     // Усередині модалки проєкт уже вибраний — той самий, що у фільтрі.
     const modal = document.querySelector(".wb-modal") as HTMLElement;
-    expect((within(modal).getByLabelText("Проєкт") as HTMLSelectElement).value).toBe("main");
+    expect((within(modal).getByLabelText("Спільнота") as HTMLSelectElement).value).toBe("main");
 
     await userEvent.click(screen.getByRole("button", { name: "За весь час" }));
     await userEvent.click(screen.getByRole("button", { name: "Очистити" }));

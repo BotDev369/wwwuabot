@@ -15,7 +15,7 @@ describe("підпис скоупу", () => {
     render(<GlobalScopeBadge />);
 
     const badge = screen.getByText("Уся платформа");
-    expect(badge.getAttribute("title")).toMatch(/не залежить від вибраного проєкту/);
+    expect(badge.getAttribute("title")).toMatch(/не залежить від вибраної спільноти/);
   });
 
   it("профіль підписаний як особисте, а не проєктне", () => {
