@@ -971,14 +971,20 @@
 }
 
 /* Вітрина спільнот: смуга, заголовок, пошук, теги й картки edge-to-edge — як
-   у Skool. Дій на картці немає: дотик по ній і є вхід, тож кнопка — картка. */
-.wb-disc {
+   у Skool. Дій на картці немає: дотик по ній і є вхід, тож кнопка — картка.
+
+   Поле сторінки тут знято: `.wb-page` дає 20px з боків, а в Skool обкладинка
+   картки доходить до краю екрана, і саме тому наші картки виглядали вужчими.
+   Кожен блок дає своє поле сам — заголовок і пошук по 16px, картки нуль. */
+.wb-page.wb-disc {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+  padding: 0 0 calc(var(--sp-8) + var(--safe-bottom));
 }
-/* Смуга вітрини: меню й назва продукту, як верхня смуга Skool — липне до верху
-   під час прокрутки каталогу. */
+/* Смуга вітрини: меню й тихий знак продукту, як верхня смуга Skool — липне до
+   верху під час прокрутки каталогу. Висота одна з хедером Skool (56px), а не
+   на власний смак: інакше смуга з'їдає перший рядок каталогу. */
 .wb-disc-bar {
   position: sticky;
   top: 0;
@@ -986,49 +992,65 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
+  min-height: 56px;
+  padding: 0 var(--sp-4);
   background: var(--bg-page);
   border-bottom: 1px solid var(--card-border);
 }
 .wb-disc-bar-menu {
   display: inline-flex;
   align-items: center;
-  padding: var(--sp-1);
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: calc(var(--sp-1) * -1);
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
+/* Знак у смузі — не гасло: у Skool логотип маленький і не перекрикує сторінку.
+   Тому не 26px/800, а 17px/700 у брендовому тоні: його видно, але він не
+   дублює назву з рідної шапки Telegram другим криком. */
 .wb-disc-bar-logo {
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-size: var(--text-md);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--brand-bread);
 }
+/* Шапка каталогу: відступ зверху — 24px (у Skool 21–24 від хедера), з боків —
+   16px; проміжки між блоками не однакові, тож задані кожному окремо. */
 .wb-disc-head {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  padding: var(--sp-6) var(--sp-6) 0;
 }
 .wb-disc-title {
   margin: 0;
   font-size: var(--text-2xl);
   font-weight: 800;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   text-align: center;
 }
 .wb-disc-create {
-  margin: 0;
+  margin: var(--sp-2) 0 0;
   font-size: var(--text-md);
   font-weight: 600;
   text-align: center;
   color: var(--accent);
 }
+/* Пошук — 48px заввишки й 12px радіуса: у Skool це не «поле форми», а широка
+   смуга зі знаком, і на 16px радіуса вона читалася як кнопка. */
 .wb-disc-search {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--radius-lg);
+  min-height: 48px;
+  margin-top: calc(var(--sp-6) + var(--sp-1));
+  padding: 0 var(--sp-4);
+  border-radius: var(--radius-md);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
 }
@@ -1045,23 +1067,27 @@
 .wb-disc-chips {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-4);
+  margin-top: var(--sp-3);
 }
 .wb-disc-chips-scroll {
   display: flex;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
   min-width: 0;
   overflow-x: auto;
   padding-bottom: var(--sp-1);
 }
 .wb-disc-chip {
   flex: 0 0 auto;
-  padding: var(--sp-2) var(--sp-4);
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--sp-4);
   border-radius: var(--radius-full);
   white-space: nowrap;
   cursor: pointer;
   font: inherit;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   color: inherit;
   background: transparent;
   border: 1px solid var(--card-border);
@@ -1076,8 +1102,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-full);
   background: transparent;
   border: 1px solid var(--card-border);
@@ -1120,9 +1146,20 @@
   margin: 0;
   font-size: var(--text-sm);
 }
+/* Між чіпами й першою карткою — 32px (у Skool 30): 12px тут, ще 16px дає `gap`
+   вітрини, плюс 4px відступу самого ряду чіпів. */
 .wb-disc-list {
   display: flex;
   flex-direction: column;
+  margin-top: var(--sp-3);
+}
+/* Службові рядки (завантаження, порожнеча, збій) — на полі сторінки, бо сама
+   вітрина його більше не дає: картки мусять бути edge-to-edge. */
+.wb-disc > .wb-disc-notice,
+.wb-disc > .wb-text-muted,
+.wb-disc > .wb-text-red,
+.wb-disc > .wb-empty {
+  margin-inline: var(--sp-4);
 }
 /* Картка — кнопка: свої рамки, відступ і вирівнювання, бо браузер дає свої. */
 .wb-disc-card {
@@ -1166,7 +1203,7 @@
 .wb-disc-ident {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
 }
 .wb-disc-avatar {
   display: inline-flex;
@@ -1174,8 +1211,8 @@
   justify-content: center;
   overflow: hidden;
   flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-md);
   background: #111827;
   color: #ffffff;
@@ -1194,8 +1231,8 @@
 }
 .wb-disc-desc {
   display: block;
-  margin-top: var(--sp-2);
-  font-size: var(--text-base);
+  margin-top: var(--sp-3);
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 .wb-disc-meta {
@@ -1203,7 +1240,7 @@
   align-items: center;
   gap: var(--sp-4);
   margin-top: var(--sp-3);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
 }
 .wb-disc-meta-item {
   display: inline-flex;

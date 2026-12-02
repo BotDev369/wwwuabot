@@ -1,5 +1,5 @@
 {
-  "version": "b9ab1e0",
+  "version": "29a9eeb",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 92
+      "classes": 96
     },
     {
       "file": "research.css",
@@ -6135,10 +6135,14 @@
           "wb-disc-search",
           "wb-disc-search-input",
           "wb-disc-title",
+          "wb-empty",
+          "wb-page",
           "wb-tenant-switch",
           "wb-tenant-switch__error",
           "wb-tenant-switch__label",
-          "wb-tenant-switch__select"
+          "wb-tenant-switch__select",
+          "wb-text-muted",
+          "wb-text-red"
         ]
       }
     ],

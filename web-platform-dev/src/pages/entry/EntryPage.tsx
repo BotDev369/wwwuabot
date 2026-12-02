@@ -60,9 +60,18 @@ export function EntryPage(): ReactElement {
 
   // Обкладинка на весь екран не каже, що під нею спільноти: підказка веде туди
   // ж, куди й прокрутка, і не змушує вгадувати, чи каталог узагалі є.
+  //
+  // Ціль — смуга каталогу, а не сам каталог: смуга липка й стоїть над ним, тож
+  // прокрутка до каталогу ставила заголовок «Відкрийте спільноти» їй під низ,
+  // і перший екран каталогу починався з «або створіть власну». Смуга — перший
+  // рядок каталогу, тож після прокрутки заголовок одразу під нею.
   const toCommunities = () => {
-    const list = page.current?.querySelector<HTMLElement>(".wb-disc");
-    list?.scrollIntoView({ behavior: calmMotion() ? "auto" : "smooth", block: "start" });
+    const root = page.current;
+    const target =
+      root?.querySelector<HTMLElement>(".wb-disc-bar") ??
+      root?.querySelector<HTMLElement>(".wb-disc-head") ??
+      root?.querySelector<HTMLElement>(".wb-disc");
+    target?.scrollIntoView({ behavior: calmMotion() ? "auto" : "smooth", block: "start" });
   };
 
   return (
