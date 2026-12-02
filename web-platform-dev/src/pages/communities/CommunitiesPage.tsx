@@ -96,7 +96,7 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
     );
 
   const page = (
-    <div className={`wb-page wb-disc${embedded ? "" : " wb-page-scroll"}`}>
+    <div className={`wb-page wb-disc${embedded ? " is-embedded" : " wb-page-scroll"}`}>
       <div className="wb-disc-inner">
         <header className="wb-disc-head">
           <h1 className="wb-disc-title">{labels.title}</h1>
@@ -321,7 +321,24 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
     </div>
   );
 
-  if (embedded) return page;
+  // Під обкладинкою головної вітрина не має власної верхньої смуги Skool:
+  // її роль грає липка смуга каталогу з гамбургером.
+  if (embedded)
+    return (
+      <>
+        <header className="wb-disc-bar">
+          <button
+            type="button"
+            className="wb-disc-bar-menu"
+            aria-label={MENU_LABEL}
+            onClick={() => openMenu?.()}
+          >
+            <Icon name="menu" size={22} />
+          </button>
+        </header>
+        {page}
+      </>
+    );
 
   // Смуга головної як у Skool: біла, 64 px, зі знаком продукту й тим самим
   // контейнером, що й вітрина, — вона липка від самого верху екрана.

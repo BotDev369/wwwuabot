@@ -115,9 +115,11 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             <span className="wb-comm-bar-name">{community.name}</span>
           </>
         ) : null}
-        {community ? (
+        {/* У Skool у смузі стоїть лише вхід для гостя; учаснику там нічого не
+            дублює кнопку під обкладинкою. */}
+        {community && !community.member ? (
           <button type="button" className="wb-comm-bar-action" onClick={commerceAction}>
-            {community.member ? labels.barOpen : labels.loginAction}
+            {labels.loginAction}
           </button>
         ) : null}
       </header>

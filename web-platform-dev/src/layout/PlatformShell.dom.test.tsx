@@ -110,17 +110,17 @@ describe("каркас", () => {
   it("вітрина `/` живе в тому самому каркасі, але без крошок і бренду в хедері", () => {
     renderEntry();
 
-    // Перший екран головної — Skool Discover, а не брендова обкладинка.
+    // Перший екран головної — брендова обкладинка з назвою продукту.
+    expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
+    expect(document.querySelector(".wb-showcase-hero")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Відкрийте спільноти" })).toBeTruthy();
-    expect(document.querySelector(".wb-showcase-hero")).toBeNull();
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();
     // Нашого хедера на головній немає зовсім: її верх — власна біла смуга
     // вітрини, як у Skool, а рідний хедер Telegram фарбується кольором.
     expect(document.querySelector(".wb-appbar")).toBeNull();
-    // Меню відкриває гамбургер у смузі вітрини — він стоїть у ній зверху.
+    // Меню відкриває гамбургер у липкій смузі каталогу під обкладинкою.
     expect(screen.getByRole("button", { name: "Меню" })).toBeTruthy();
-    expect(document.querySelector(".wb-disc-top-mark")?.textContent).toBe("ПАЛЯНИЦЯ");
     expect(document.documentElement.getAttribute("data-chrome")).toBe("hero");
     // У розділу тону немає — обкладинка фарбує хром сама.
     expect(document.documentElement.getAttribute("data-tone")).toBeNull();

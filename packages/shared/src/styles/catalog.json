@@ -1,5 +1,5 @@
 {
-  "version": "0833c33",
+  "version": "146e741",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 154
+      "classes": 155
     },
     {
       "file": "research.css",
@@ -6279,6 +6279,7 @@
         "section": "Перемикач спільнот",
         "names": [
           "is-active",
+          "is-embedded",
           "wb-disc",
           "wb-disc-avatar",
           "wb-disc-avatar-img",

@@ -1063,6 +1063,11 @@
   padding-top: calc(var(--sp-16) + var(--sp-8));
   padding-bottom: var(--sp-8);
 }
+/* Під обкладинкою головної зверху стоїть липка смуга каталогу, а не смуга
+   Skool: 64 px відступу там дали б порожню смугу під нею. */
+.wb-disc.is-embedded .wb-disc-inner {
+  padding-top: 0;
+}
 /* Шапка каталогу: у Skool це 32 px від смуги до заголовка й 45/700 по центру. */
 .wb-disc-head {
   display: flex;
@@ -1215,7 +1220,8 @@
 @media (min-width: 1024px) {
   .wb-disc-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--sp-6);
+    /* Проміжок Skool на 1440 — 32, а не 24: картки стоять ширше. */
+    gap: var(--sp-8);
   }
 }
 /* Службові рядки (завантаження, порожнеча, збій) — на полі сторінки, бо сама
