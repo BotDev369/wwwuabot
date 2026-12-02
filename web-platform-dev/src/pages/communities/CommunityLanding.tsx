@@ -1,136 +1,21 @@
 /**
  * Головна спільноти з розкладкою Skool (`docs/COMMUNITIES.md`, P7): смуга з
  * поверненням, назва, зірки, обкладинка, факти, кнопка входу, опис, відгуки.
- * Стоїть на `/`, коли людину вже обрано в спільноту; каталог — окремий екран.
+ * Живе на `/c/<key>`; каталог — на головній платформи й окремим екраном.
  *
  * @module web-platform-dev/src/pages/communities/CommunityLanding
  */
 
-import { useState, type FormEvent, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { useScreenChrome } from "@wwwuabot/ui/nav";
 import { rememberTenantSelection } from "@/layout/tenant-selection";
 import { useScreens } from "@/layout/useScreens";
-import { REVIEW_BODY_MAX, type CommunityReview } from "@/shared/api/communities.api";
 import labels from "./community-labels.json";
+import { ReviewCard, ReviewForm, Stars } from "./CommunityReviews";
 import { peopleLabel, priceLabel, ratingValue } from "./community-format";
 import { useCommunityLanding } from "./useCommunityLanding";
-
-/** П'ять зірок: залиті за оцінкою, решта — контуром, як у Skool. */
-function Stars({ value }: { value: number }): ReactElement {
-  return (
-    <span className="wb-comm-stars" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, index) => (
-        <Icon
-          key={index}
-          name="star"
-          size={16}
-          className={`wb-comm-star${index < Math.round(value) ? " is-on" : ""}`}
-        />
-      ))}
-    </span>
-  );
-}
-
-/** Дата відгуку: «грудень 2026» — так само коротко, як «Oct 2026» у Skool. */
-function reviewDate(value: string): string {
-  const date = new Date(value.includes("T") ? value : `${value.replace(" ", "T")}Z`);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("uk-UA", { month: "long", year: "numeric" });
-}
-
-function ReviewCard({ review }: { review: CommunityReview }): ReactElement {
-  return (
-    <article className="wb-comm-review">
-      <span className="wb-comm-review-avatar" aria-hidden="true">
-        {review.author.photo ? (
-          <img className="wb-comm-review-photo" src={review.author.photo} alt="" loading="lazy" />
-        ) : (
-          review.author.name.slice(0, 1).toUpperCase()
-        )}
-      </span>
-      <div className="wb-comm-review-body">
-        <div className="wb-comm-review-head">
-          <span className="wb-comm-review-name">{review.author.name}</span>
-          <Stars value={review.rating} />
-        </div>
-        {review.body ? <p className="wb-comm-review-text">{review.body}</p> : null}
-        <span className="wb-comm-review-date">{reviewDate(review.createdAt)}</span>
-      </div>
-    </article>
-  );
-}
-
-/**
- * Свій відгук учасника: зірки обираються дотиком, текст — необов'язковий.
- * Кнопка мовчить, поки оцінки немає: без зірок відгук не має сенсу.
- */
-function ReviewForm({
-  onSave,
-}: {
-  onSave: (rating: number, body: string) => Promise<"saved" | "failed">;
-}): ReactElement {
-  const [rating, setRating] = useState(0);
-  const [text, setText] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState<"" | "saved" | "failed">("");
-
-  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
-    event.preventDefault();
-    if (!rating || saving) return;
-    setSaving(true);
-    const result = await onSave(rating, text.trim());
-    setSaving(false);
-    setNotice(result);
-  };
-
-  return (
-    <form className="wb-comm-form" onSubmit={(event) => void submit(event)}>
-      <h3 className="wb-comm-form-title">{labels.formTitle}</h3>
-      <p className="wb-comm-form-hint">{labels.formHint}</p>
-      <div className="wb-comm-picker" role="group" aria-label={labels.formStars}>
-        {Array.from({ length: 5 }, (_, index) => {
-          const value = index + 1;
-          return (
-            <button
-              key={value}
-              type="button"
-              className={`wb-comm-pick${value <= rating ? " is-on" : ""}`}
-              aria-label={labels.formStar.replace("{value}", String(value))}
-              aria-pressed={value <= rating}
-              onClick={() => setRating(value)}
-            >
-              <Icon name="star" size={26} />
-            </button>
-          );
-        })}
-      </div>
-      <label className="wb-label" htmlFor="wb-comm-review-body">
-        {labels.formBody}
-      </label>
-      <textarea
-        id="wb-comm-review-body"
-        className="wb-textarea"
-        rows={3}
-        maxLength={REVIEW_BODY_MAX}
-        placeholder={labels.formBodyPlaceholder}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <div className="wb-comm-form-actions">
-        <button type="submit" className="wb-btn wb-btn-primary" disabled={!rating || saving}>
-          {saving ? labels.formSaving : labels.formSave}
-        </button>
-        {notice ? (
-          <p className={notice === "saved" ? "wb-comm-form-saved" : "wb-text-red"}>
-            {notice === "saved" ? labels.formSaved : labels.formFailed}
-          </p>
-        ) : null}
-      </div>
-    </form>
-  );
-}
 
 export interface CommunityLandingProps {
   /** Ключ спільноти, обраної в каталозі. */
@@ -166,6 +51,7 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
   const [joining, setJoining] = useState(false);
   const [notice, setNotice] = useState("");
   const [liked, setLiked] = useState(() => readFavorite(communityKey));
+  const [sort, setSort] = useState<"new" | "top">("new");
 
   useScreenChrome({ title: state.community?.name ?? labels.fallbackTitle });
 
@@ -352,16 +238,35 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
           <section className="wb-comm-reviews" aria-label={labels.reviewsLabel}>
             {state.count > 0 ? (
               <>
-                <h2 className="wb-comm-reviews-title">
-                  <Icon name="star" size={18} className="wb-comm-star is-on" />
-                  {labels.reviewsTitle
-                    .replace("{rating}", ratingValue(state.average ?? 0))
-                    .replace("{count}", String(state.count))}
-                </h2>
+                <div className="wb-comm-reviews-head">
+                  <h2 className="wb-comm-reviews-title">
+                    <Icon name="star" size={22} className="wb-comm-star is-on" />
+                    {labels.reviewsTitle
+                      .replace("{rating}", ratingValue(state.average ?? 0))
+                      .replace("{count}", String(state.count))}
+                  </h2>
+                  <button
+                    type="button"
+                    className="wb-comm-filter"
+                    aria-label={labels.filterLabel}
+                    aria-pressed={sort === "top"}
+                    onClick={() => setSort((was) => (was === "new" ? "top" : "new"))}
+                  >
+                    <Icon name="filter" size={18} />
+                  </button>
+                </div>
+                <p className="wb-comm-sort">{sort === "new" ? labels.sortNew : labels.sortTop}</p>
                 <div className="wb-comm-reviews-list">
-                  {state.reviews.map((review) => (
-                    <ReviewCard key={review.id} review={review} />
-                  ))}
+                  {[...state.reviews]
+                    .sort((left, right) =>
+                      sort === "top"
+                        ? right.rating - left.rating ||
+                          right.createdAt.localeCompare(left.createdAt)
+                        : right.createdAt.localeCompare(left.createdAt),
+                    )
+                    .map((review) => (
+                      <ReviewCard key={review.id} review={review} />
+                    ))}
                 </div>
               </>
             ) : (

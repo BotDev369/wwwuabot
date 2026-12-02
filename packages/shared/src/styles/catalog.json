@@ -1,5 +1,5 @@
 {
-  "version": "0bed2f1",
+  "version": "dc11de0",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 142
+      "classes": 147
     },
     {
       "file": "research.css",
@@ -6269,6 +6269,7 @@
       {
         "section": "Головна спільноти",
         "names": [
+          "is-clamped",
           "is-on",
           "wb-btn-primary",
           "wb-comm",
@@ -6288,6 +6289,7 @@
           "wb-comm-fact",
           "wb-comm-fact-text",
           "wb-comm-facts",
+          "wb-comm-filter",
           "wb-comm-form",
           "wb-comm-form-actions",
           "wb-comm-form-hint",
@@ -6304,13 +6306,16 @@
           "wb-comm-review-body",
           "wb-comm-review-date",
           "wb-comm-review-head",
+          "wb-comm-review-more",
           "wb-comm-review-name",
           "wb-comm-review-photo",
           "wb-comm-review-text",
           "wb-comm-reviews",
+          "wb-comm-reviews-head",
           "wb-comm-reviews-list",
           "wb-comm-reviews-title",
           "wb-comm-skeleton",
+          "wb-comm-sort",
           "wb-comm-star",
           "wb-comm-stars",
           "wb-comm-title",

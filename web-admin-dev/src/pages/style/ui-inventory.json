@@ -1,5 +1,5 @@
 {
-  "version": "0bed2f1",
+  "version": "dc11de0",
   "page": {
     "title": "Єдиний UI",
     "intro": "Справжній зразок, клас і присуд ужитку. Розділи згорнуті — відкривай потрібний.",
@@ -74,7 +74,7 @@
           "sampleText": "Кнопка",
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
-            "platform": 49,
+            "platform": 50,
             "admin": 30,
             "ui": 16,
             "shared": 4
@@ -2118,7 +2118,7 @@
           "note": "",
           "icon": "filter",
           "usage": {
-            "platform": 2,
+            "platform": 3,
             "admin": 0,
             "ui": 1,
             "shared": 2
@@ -2646,7 +2646,7 @@
           "note": "",
           "icon": "star",
           "usage": {
-            "platform": 3,
+            "platform": 4,
             "admin": 0,
             "ui": 0,
             "shared": 2

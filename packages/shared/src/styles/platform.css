@@ -1466,21 +1466,68 @@
   color: var(--skool-ink);
   white-space: pre-line;
 }
+/* Роздільник у Skool іде від краю до краю, тож блок відривається від полів
+   сторінки і повертає їх сам — інакше лінія коротша за екран. */
 .wb-comm-reviews {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  margin-top: var(--sp-5);
-  padding-top: var(--sp-5);
+  margin: var(--sp-5) calc(var(--skool-gutter) * -1) 0;
+  padding: var(--sp-5) var(--skool-gutter) 0;
   border-top: 1px solid var(--skool-line);
+}
+.wb-comm-reviews-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
 }
 .wb-comm-reviews-title {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin: 0 0 var(--sp-1);
+  margin: 0;
   font-size: var(--skool-title-size);
   font-weight: 700;
+}
+.wb-comm-filter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--skool-line);
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: var(--skool-ink);
+  cursor: pointer;
+}
+.wb-comm-filter[aria-pressed="true"] {
+  border-color: var(--skool-ink);
+}
+.wb-comm-sort {
+  margin: 0;
+  font-size: var(--skool-meta-size);
+  color: var(--skool-muted);
+}
+.wb-comm-review-text.is-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.wb-comm-review-more {
+  align-self: flex-start;
+  margin: 0 0 var(--sp-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--skool-muted);
+  font-family: inherit;
+  font-size: var(--skool-date-size);
+  font-weight: 700;
+  cursor: pointer;
 }
 .wb-comm-reviews-list {
   display: flex;
@@ -1533,7 +1580,7 @@
   font-weight: 500;
 }
 .wb-comm-review-text {
-  margin: var(--sp-1) 0 var(--sp-2);
+  margin: var(--sp-1) 0 0;
   font-size: var(--skool-body-size);
   line-height: 1.5;
   color: var(--skool-ink);
