@@ -1211,6 +1211,28 @@
   gap: var(--sp-4);
   margin-top: var(--sp-4);
 }
+/* Телефон — список Skool: обкладинка від краю до краю, без рамки й радіуса,
+   картки розділені смужкою тла, аватар 48 стоїть на одній лінії з назвою. */
+@media (max-width: 679px) {
+  .wb-disc-list {
+    margin-inline: calc(var(--sp-4) * -1);
+    gap: var(--sp-2);
+  }
+  .wb-disc-card {
+    border: 0;
+    border-radius: 0;
+  }
+  /* Селектор сильніший за базове `display: none`: на телефоні Skool показує
+     логотип 48 поруч із назвою. */
+  .wb-disc .wb-disc-avatar {
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+  }
+  .wb-disc-info {
+    gap: var(--sp-3);
+  }
+}
 @media (min-width: 680px) {
   .wb-disc-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1325,6 +1347,12 @@
 .wb-disc-meta svg {
   color: var(--skool-muted);
 }
+/* Зірка в рядку метаданих лишається золотою: сірий колір іконок до неї не йде. */
+.wb-disc-meta svg.wb-disc-star,
+.wb-disc-star svg {
+  color: var(--skool-star);
+  fill: currentColor;
+}
 .wb-disc-desc {
   display: -webkit-box;
   overflow: hidden;
@@ -1345,7 +1373,7 @@
   opacity: 1;
 }
 .wb-disc-star {
-  color: var(--star);
+  color: var(--skool-star);
 }
 .wb-disc-star svg {
   fill: currentColor;
