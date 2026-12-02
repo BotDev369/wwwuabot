@@ -1155,11 +1155,15 @@
   margin-inline: var(--sp-4);
 }
 /* Картка — кнопка: свої рамки, відступ і вирівнювання, бо браузер дає свої. */
+/* Картка на білому полі тримається межею, а не кольором: без неї вона
+   зливається зі сторінкою так само, як раніше з кремовою. */
 .wb-disc-card {
   display: block;
+  overflow: hidden;
   width: 100%;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
   background: var(--card-bg);
   color: inherit;
   font: inherit;
@@ -1255,15 +1259,25 @@
 }
 
 /* ── Головна спільноти ─────────────────────────────────────────────────────
-   Розкладка Skool: смуга з поверненням і знаком, назва, зірки, обкладинка,
-   факти в два стовпці, велика кнопка входу, опис і відгуки. Живе на `/`, коли
-   людину вже обрано в спільноту; каталог тоді — окремий екран меню. */
+   Палітра й розкладка Skool: білий екран, майже чорний текст, тонкі межі,
+   золоті зірки, сіра картка відгуку й жовта кнопка. Своя смуга — назад · знак ·
+   назва · «Увійти»: хлібних крихт платформи тут немає, сторінка спільноти
+   малює власний верх, як і Skool. */
 .wb-comm {
+  --comm-ink: #101828;
+  --comm-muted: #667085;
+  --comm-faint: #98a2b3;
+  --comm-line: #e4e7ec;
+  --comm-card: #f7f8fa;
+  --comm-gold: #f5b301;
+  --comm-cta: #ffd75e;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--bg-page);
-  color: var(--text-primary);
+  padding-bottom: calc(var(--sp-16) + var(--sp-8));
+  background: #ffffff;
+  color: var(--comm-ink);
+  font-family: var(--font-ui);
 }
 .wb-comm-bar {
   position: sticky;
@@ -1274,8 +1288,8 @@
   gap: var(--sp-3);
   min-height: 56px;
   padding: 0 var(--sp-4);
-  background: var(--bg-page);
-  border-bottom: 1px solid var(--card-border);
+  background: #ffffff;
+  border-bottom: 1px solid var(--comm-line);
 }
 .wb-comm-bar-back,
 .wb-comm-bar-menu {
@@ -1287,27 +1301,28 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--comm-ink);
   cursor: pointer;
 }
 .wb-comm-bar-back {
-  margin-left: calc(var(--sp-1) * -1);
+  margin-left: calc(var(--sp-2) * -1);
 }
 .wb-comm-bar-menu {
   margin-left: auto;
-  margin-right: calc(var(--sp-1) * -1);
+  margin-right: calc(var(--sp-2) * -1);
 }
 .wb-comm-bar-logo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
   border-radius: var(--radius-sm);
-  background: #111827;
+  background: #101828;
   color: #ffffff;
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 700;
 }
 .wb-comm-bar-logo-img {
@@ -1316,32 +1331,46 @@
   object-fit: cover;
 }
 .wb-comm-bar-name {
+  overflow: hidden;
   font-size: var(--text-md);
   font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wb-comm-bar-action {
+  margin-left: auto;
+  margin-right: calc(var(--sp-2) * -1);
+  padding: var(--sp-2);
+  border: 0;
+  background: transparent;
+  color: var(--comm-faint);
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
 }
 .wb-comm-body {
   display: flex;
   flex-direction: column;
-  padding: var(--sp-5) var(--sp-4) calc(var(--sp-8) + var(--safe-bottom));
+  padding: var(--sp-4);
 }
 .wb-comm-title {
-  margin: 0;
-  font-size: var(--text-2xl);
+  margin: 0 0 var(--sp-2);
+  font-size: var(--text-xl);
   font-weight: 800;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 .wb-comm-stars {
   display: inline-flex;
   gap: 2px;
 }
 .wb-comm-star {
-  color: var(--text-muted);
-  opacity: 0.35;
+  color: #d0d5dd;
 }
 .wb-comm-star.is-on {
-  color: var(--star);
-  opacity: 1;
+  color: var(--comm-gold);
 }
 .wb-comm-star.is-on svg {
   fill: currentColor;
@@ -1350,20 +1379,37 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin: var(--sp-2) 0 var(--sp-4);
-  font-size: var(--text-base);
-  color: var(--text-muted);
+  margin: 0 0 var(--sp-4);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--comm-muted);
+}
+.wb-comm-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--comm-faint);
+  cursor: pointer;
+}
+.wb-comm-heart.is-on {
+  color: #f04438;
+}
+.wb-comm-heart.is-on svg {
+  fill: currentColor;
 }
 .wb-comm-cover {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 9;
-  margin-bottom: var(--sp-5);
+  margin-bottom: var(--sp-4);
   border-radius: var(--radius-sm);
-  background: linear-gradient(135deg, #1f2937, #0b1120);
+  background: var(--comm-card);
 }
 .wb-comm-cover-img {
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1372,23 +1418,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   height: 100%;
-  font-size: var(--text-6xl);
+  color: var(--comm-faint);
+  font-size: var(--text-5xl);
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.82);
 }
 .wb-comm-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: var(--sp-3) var(--sp-4);
-  margin-bottom: var(--sp-5);
-  font-size: var(--text-md);
+  margin-bottom: var(--sp-4);
 }
 .wb-comm-fact {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
+  font-size: var(--text-md);
+  line-height: 1.3;
+  color: var(--comm-ink);
+}
+.wb-comm-fact svg {
+  flex: 0 0 auto;
+}
+.wb-comm-fact-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .wb-comm-join {
   width: 100%;
@@ -1396,40 +1453,43 @@
   padding: 0 var(--sp-4);
   border: 0;
   border-radius: var(--radius-sm);
-  background: #f4c95d;
-  color: #2b2118;
-  font: inherit;
+  background: var(--comm-cta);
+  color: #101828;
+  font-family: inherit;
   font-size: var(--text-md);
   font-weight: 700;
   cursor: pointer;
 }
+.wb-comm-join:disabled {
+  opacity: 0.7;
+}
 .wb-comm-join:active {
-  filter: brightness(0.96);
+  transform: none;
 }
 .wb-comm-notice {
-  margin: var(--sp-3) 0 0;
-  font-size: var(--text-base);
-  color: var(--text-muted);
+  margin: var(--sp-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--comm-muted);
 }
 .wb-comm-desc {
-  margin: var(--sp-5) 0 0;
+  margin: var(--sp-4) 0 0;
   font-size: var(--text-md);
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-line;
 }
 .wb-comm-reviews {
   display: flex;
   flex-direction: column;
-  margin-top: var(--sp-6);
-  gap: var(--sp-4);
+  gap: var(--sp-3);
+  margin-top: var(--sp-5);
 }
 .wb-comm-reviews-title {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin: 0;
+  margin: 0 0 var(--sp-1);
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 800;
 }
 .wb-comm-reviews-list {
   display: flex;
@@ -1441,18 +1501,20 @@
   flex-direction: column;
   gap: var(--sp-3);
   padding: var(--sp-4);
+  border: 1px solid var(--comm-line);
   border-radius: var(--radius-md);
-  background: var(--card-bg);
+  background: #ffffff;
 }
 .wb-comm-form-title {
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: 700;
+  font-weight: 800;
 }
 .wb-comm-form-hint {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--text-muted);
+  line-height: 1.4;
+  color: var(--comm-muted);
 }
 .wb-comm-picker {
   display: flex;
@@ -1463,16 +1525,30 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
-  opacity: 0.35;
+  color: #d0d5dd;
   cursor: pointer;
 }
 .wb-comm-pick.is-on {
-  color: var(--star);
-  opacity: 1;
+  color: var(--comm-gold);
 }
 .wb-comm-pick.is-on svg {
   fill: currentColor;
+}
+.wb-comm-form .wb-textarea {
+  border: 1px solid var(--comm-line);
+  background: #ffffff;
+  color: var(--comm-ink);
+}
+.wb-comm-form .wb-textarea:focus {
+  border-color: var(--comm-ink);
+}
+/* Кнопка форми — того самого жовтого, що й головна: дві дії одного екрана не
+   мусять мати двох характерів. */
+.wb-comm-form .wb-btn-primary {
+  border: 0;
+  background: var(--comm-cta);
+  color: #101828;
+  font-weight: 700;
 }
 .wb-comm-form-actions {
   display: flex;
@@ -1485,14 +1561,14 @@
   font-size: var(--text-sm);
 }
 .wb-comm-form-saved {
-  color: var(--text-muted);
+  color: var(--comm-muted);
 }
 .wb-comm-review {
   display: flex;
   gap: var(--sp-3);
   padding: var(--sp-4);
   border-radius: var(--radius-md);
-  background: var(--card-bg);
+  background: var(--comm-card);
 }
 .wb-comm-review-avatar {
   display: inline-flex;
@@ -1500,11 +1576,11 @@
   justify-content: center;
   overflow: hidden;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
-  background: #111827;
-  color: #ffffff;
+  background: #e4e7ec;
+  color: #344054;
   font-size: var(--text-base);
   font-weight: 700;
 }
@@ -1526,20 +1602,32 @@
   flex-wrap: wrap;
 }
 .wb-comm-review-name {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   font-weight: 700;
 }
 .wb-comm-review-text {
   margin: 0;
-  font-size: var(--text-base);
-  line-height: 1.45;
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: #101828;
 }
 .wb-comm-review-date {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
+  font-size: var(--text-sm);
+  color: var(--comm-faint);
+}
+/* Нижня кнопка, як у Skool: та сама дія, завжди під рукою під час гортання. */
+.wb-comm-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background: #ffffff;
+  border-top: 1px solid var(--comm-line);
 }
 .wb-comm-skeleton {
   height: 220px;
   border-radius: var(--radius-md);
-  background: var(--yellow-dim);
+  background: var(--comm-card);
 }

@@ -1,5 +1,5 @@
 {
-  "version": "fb5794e",
+  "version": "e2ba601",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -178,8 +178,8 @@
     },
     {
       "file": "platform.css",
-      "tokens": 25,
-      "classes": 137
+      "tokens": 32,
+      "classes": 142
     },
     {
       "file": "research.css",
@@ -241,7 +241,7 @@
     {
       "name": "--accent",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#5741d1",
+      "light": "#101828",
       "dark": "#b0a2ff",
       "palette": "",
       "paletteDark": ""
@@ -249,7 +249,7 @@
     {
       "name": "--accent-dim",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "rgba(91, 70, 214, 0.1)",
+      "light": "rgba(16, 24, 40, 0.08)",
       "dark": "rgba(176, 162, 255, 0.14)",
       "palette": "",
       "paletteDark": ""
@@ -257,7 +257,7 @@
     {
       "name": "--accent-hover",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#4a37c4",
+      "light": "#1d2939",
       "dark": "#c6bbff",
       "palette": "",
       "paletteDark": ""
@@ -265,7 +265,7 @@
     {
       "name": "--accent-soft",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "rgba(91, 70, 214, 0.14)",
+      "light": "rgba(16, 24, 40, 0.12)",
       "dark": "rgba(176, 162, 255, 0.16)",
       "palette": "",
       "paletteDark": ""
@@ -281,7 +281,7 @@
     {
       "name": "--bg-0",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#fff7f1",
+      "light": "#ffffff",
       "dark": "#1b1928",
       "palette": "",
       "paletteDark": ""
@@ -289,7 +289,7 @@
     {
       "name": "--bg-1",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "var(--bg-home, #fff8f2)",
+      "light": "var(--bg-home, #ffffff)",
       "dark": "#221e36",
       "palette": "",
       "paletteDark": ""
@@ -297,7 +297,7 @@
     {
       "name": "--bg-2",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#f8f4fc",
+      "light": "#f8f9fb",
       "dark": "#221e36",
       "palette": "",
       "paletteDark": ""
@@ -305,7 +305,7 @@
     {
       "name": "--bg-3",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#f1edf8",
+      "light": "#f2f4f7",
       "dark": "#272242",
       "palette": "",
       "paletteDark": ""
@@ -313,7 +313,7 @@
     {
       "name": "--bg-4",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#e8e4f1",
+      "light": "#eef1f5",
       "dark": "#2e2848",
       "palette": "",
       "paletteDark": ""
@@ -361,7 +361,7 @@
     {
       "name": "--border",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#dbd4e8",
+      "light": "#d0d5dd",
       "dark": "#3b3454",
       "palette": "",
       "paletteDark": ""
@@ -369,7 +369,7 @@
     {
       "name": "--border-hover",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#b9aed2",
+      "light": "#98a2b3",
       "dark": "#554a78",
       "palette": "",
       "paletteDark": ""
@@ -377,7 +377,7 @@
     {
       "name": "--border-subtle",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#ede8f6",
+      "light": "#eaecf0",
       "dark": "#2c2642",
       "palette": "",
       "paletteDark": ""
@@ -449,7 +449,7 @@
     {
       "name": "--card-border",
       "section": "Глибина поверхонь",
-      "light": "rgba(69, 62, 92, 0.06)",
+      "light": "#eaecf0",
       "dark": "rgba(220, 214, 238, 0.08)",
       "palette": "",
       "paletteDark": ""
@@ -1017,7 +1017,7 @@
     {
       "name": "--hairline",
       "section": "Глибина поверхонь",
-      "light": "rgba(69, 62, 92, 0.08)",
+      "light": "#eaecf0",
       "dark": "rgba(220, 214, 238, 0.08)",
       "palette": "",
       "paletteDark": ""
@@ -1385,7 +1385,7 @@
     {
       "name": "--shadow-card",
       "section": "Глибина поверхонь",
-      "light": "0 1px 2px rgba(69, 62, 92, 0.05), 0 8px 24px -16px rgba(69, 62, 92, 0.22)",
+      "light": "0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -16px rgba(16, 24, 40, 0.18)",
       "dark": "0 1px 1px rgba(0, 0, 0, 0.4), 0 14px 34px -22px rgba(0, 0, 0, 0.85)",
       "palette": "",
       "paletteDark": ""
@@ -1593,7 +1593,7 @@
     {
       "name": "--star",
       "section": "Спектр",
-      "light": "#f2b01e",
+      "light": "#f5b301",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1609,7 +1609,7 @@
     {
       "name": "--surface",
       "section": "Спектр",
-      "light": "var(--bg-home, #fff8f2)",
+      "light": "var(--bg-home, #ffffff)",
       "dark": "var(--bg-home, #1b1928)",
       "palette": "",
       "paletteDark": ""
@@ -1617,7 +1617,7 @@
     {
       "name": "--surface-active",
       "section": "Спектр",
-      "light": "#ebe5f6",
+      "light": "#f2f4f7",
       "dark": "#322c4c",
       "palette": "",
       "paletteDark": ""
@@ -1625,7 +1625,7 @@
     {
       "name": "--surface-hover",
       "section": "Спектр",
-      "light": "#f4effb",
+      "light": "#f9fafb",
       "dark": "#2a2640",
       "palette": "",
       "paletteDark": ""
@@ -1737,7 +1737,7 @@
     {
       "name": "--text-muted",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#625a80",
+      "light": "#59677d",
       "dark": "#a79fc0",
       "palette": "",
       "paletteDark": ""
@@ -1753,7 +1753,7 @@
     {
       "name": "--text-primary",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#4e4763",
+      "light": "#101828",
       "dark": "#dcd6ee",
       "palette": "",
       "paletteDark": ""
@@ -1761,7 +1761,7 @@
     {
       "name": "--text-secondary",
       "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#635c7e",
+      "light": "#344054",
       "dark": "#b0a8c6",
       "palette": "",
       "paletteDark": ""
@@ -2116,6 +2116,55 @@
       "selector": ".wb-collection--cols-2",
       "value": "2",
       "section": "Вигляд колекції (спільний кирпичик)"
+    },
+    {
+      "name": "--comm-card",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#f7f8fa",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-cta",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#ffd75e",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-faint",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#98a2b3",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-gold",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#f5b301",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-ink",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#101828",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-line",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#e4e7ec",
+      "section": "Головна спільноти"
+    },
+    {
+      "name": "--comm-muted",
+      "file": "platform.css",
+      "selector": ".wb-comm",
+      "value": "#667085",
+      "section": "Головна спільноти"
     },
     {
       "name": "--composer-cell",
@@ -6158,8 +6207,10 @@
         "section": "Головна спільноти",
         "names": [
           "is-on",
+          "wb-btn-primary",
           "wb-comm",
           "wb-comm-bar",
+          "wb-comm-bar-action",
           "wb-comm-bar-back",
           "wb-comm-bar-logo",
           "wb-comm-bar-logo-img",
@@ -6170,13 +6221,16 @@
           "wb-comm-cover-fallback",
           "wb-comm-cover-img",
           "wb-comm-desc",
+          "wb-comm-dock",
           "wb-comm-fact",
+          "wb-comm-fact-text",
           "wb-comm-facts",
           "wb-comm-form",
           "wb-comm-form-actions",
           "wb-comm-form-hint",
           "wb-comm-form-saved",
           "wb-comm-form-title",
+          "wb-comm-heart",
           "wb-comm-join",
           "wb-comm-notice",
           "wb-comm-pick",
@@ -6196,7 +6250,8 @@
           "wb-comm-skeleton",
           "wb-comm-star",
           "wb-comm-stars",
-          "wb-comm-title"
+          "wb-comm-title",
+          "wb-textarea"
         ]
       }
     ],

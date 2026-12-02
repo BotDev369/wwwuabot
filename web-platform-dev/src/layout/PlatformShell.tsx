@@ -84,6 +84,9 @@ function PlatformFrame(): ReactElement {
   // Головна — обкладинка від самого верху: нашого хедера на ній немає зовсім,
   // а рідний хедер Telegram фарбується кольором верхньої смуги графіки.
   const isHome = pathname === "/";
+  // Сторінка спільноти — теж свій верх: у Skool над нею немає ні наших хлібних
+  // крихт, ні перемикача спільнот, лише власна смуга з «назад» і назвою.
+  const isBare = isHome || pathname.startsWith("/c/");
   // Глибина — це й «сутність» сторінки: розділ, підрозділ чи сторінка в ньому.
   const depth = Math.min(
     MAX_DEPTH,
@@ -99,6 +102,13 @@ function PlatformFrame(): ReactElement {
       root.setAttribute("data-chrome", "hero");
       root.removeAttribute("data-tone");
       root.style.removeProperty("--chrome-section-bg");
+    } else if (pathname.startsWith("/c/")) {
+      // Шапка клієнта на сторінці спільноти біла, як і сама сторінка: кремовий
+      // тон розділу тут читався б як інший продукт.
+      root.removeAttribute("data-chrome");
+      root.removeAttribute("data-tone");
+      root.style.setProperty("--chrome-section-bg", "#ffffff");
+      root.style.setProperty("--head-hue", "0deg");
     } else {
       root.removeAttribute("data-chrome");
       root.setAttribute("data-tone", String(sectionTone(pathname)));
@@ -167,7 +177,7 @@ function PlatformFrame(): ReactElement {
       <MenuOpenContext.Provider value={toggleNav}>
         <div className="wb-platform-main" inert={navOpen}>
           <div className="wb-screen" data-depth={depth} data-tone={sectionTone(pathname)}>
-            {!isHome && (
+            {!isBare && (
               <AppBar
                 chrome={shellChrome}
                 onMenu={toggleNav}
@@ -182,10 +192,10 @@ function PlatformFrame(): ReactElement {
             )}
             {/* Перемикач спільнот — між хедером і підписом: це частина шапки,
               а не пункт меню, і на обкладинці його немає (там інший шар). */}
-            {!isHome && <TenantSwitcher />}
+            {!isBare && <TenantSwitcher />}
             {/* Назва й підпис — на тому самому кольорі, що й хедер: три смуги
               (шапка Telegram, наш хедер, початок тла) — одна поверхня. */}
-            {!isHome && <ScreenHead title={shellChrome.title} lead={lead} />}
+            {!isBare && <ScreenHead title={shellChrome.title} lead={lead} />}
             <Outlet />
           </div>
         </div>

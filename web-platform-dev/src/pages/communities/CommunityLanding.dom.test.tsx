@@ -63,7 +63,8 @@ describe("головна спільноти", () => {
     render(<CommunityLanding communityKey="mandry" />);
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Мандрівники" })).toBeTruthy());
-    expect(screen.getByText("4,9 (332)")).toBeTruthy();
+    // Та сама цифра стоїть у шапці відгуків: рядок оцінки й заголовок збігаються.
+    expect(screen.getAllByText("4,9 · відгуків: 332").length).toBeGreaterThan(0);
     expect(screen.getByText("Приватна")).toBeTruthy();
     expect(screen.getByText("63 учасників")).toBeTruthy();
     expect(screen.getByText("490 ₴/міс")).toBeTruthy();
@@ -74,8 +75,10 @@ describe("головна спільноти", () => {
   it("веде члена в спільноту, а не в каталог", async () => {
     render(<CommunityLanding communityKey="mandry" />);
 
-    await waitFor(() => expect(screen.getByText("Відкрити спільноту")).toBeTruthy());
-    fireEvent.click(screen.getByText("Відкрити спільноту"));
+    await waitFor(() =>
+      expect(screen.getAllByText("Відкрити спільноту").length).toBeGreaterThan(0),
+    );
+    fireEvent.click(screen.getAllByText("Відкрити спільноту")[0]);
 
     // Вибір сесії ставить саме вхід — дотик по картці ще не вхід.
     expect(localStorage.getItem("wb.platform.tenant")).toBe("mandry");
@@ -120,8 +123,8 @@ describe("головна спільноти", () => {
 
     render(<CommunityLanding communityKey="mandry" />);
 
-    await waitFor(() => expect(screen.getByText("Приєднатися")).toBeTruthy());
-    fireEvent.click(screen.getByText("Приєднатися"));
+    await waitFor(() => expect(screen.getAllByText(/Приєднатися/).length).toBeGreaterThan(0));
+    fireEvent.click(screen.getAllByText(/Приєднатися/)[0]);
 
     await waitFor(() => expect(api.joinCommunity).toHaveBeenCalledWith("mandry"));
     expect(screens.reload).toHaveBeenCalled();
@@ -174,7 +177,7 @@ describe("головна спільноти", () => {
 
     render(<CommunityLanding communityKey="mandry" />);
 
-    await waitFor(() => expect(screen.getByText("Приєднатися")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/Приєднатися/).length).toBeGreaterThan(0));
     expect(screen.queryByText("Ваш відгук")).toBeNull();
   });
 
@@ -185,6 +188,8 @@ describe("головна спільноти", () => {
     render(<CommunityLanding communityKey="mandry" />);
 
     await waitFor(() => expect(screen.getByText(/ще не писали відгуків/)).toBeTruthy());
-    expect(document.querySelector(".wb-comm-rating")).toBeNull();
+    // Зірок немає, але рядок оцінки лишається: у ньому серце й слова замість цифр.
+    expect(screen.getByText("Ще без оцінки")).toBeTruthy();
+    expect(document.querySelectorAll(".wb-comm-star.is-on")).toHaveLength(0);
   });
 });

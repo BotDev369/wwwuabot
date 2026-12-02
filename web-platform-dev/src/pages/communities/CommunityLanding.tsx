@@ -9,13 +9,12 @@
 import { useState, type FormEvent, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
-import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
-import { useMenuOpen } from "@/layout/menu-open";
+import { useScreenChrome } from "@wwwuabot/ui/nav";
 import { rememberTenantSelection } from "@/layout/tenant-selection";
 import { useScreens } from "@/layout/useScreens";
 import { REVIEW_BODY_MAX, type CommunityReview } from "@/shared/api/communities.api";
 import labels from "./community-labels.json";
-import { peopleLabel, priceLabel, ratingLine, ratingValue } from "./community-format";
+import { peopleLabel, priceLabel, ratingValue } from "./community-format";
 import { useCommunityLanding } from "./useCommunityLanding";
 
 /** П'ять зірок: залиті за оцінкою, решта — контуром, як у Skool. */
@@ -138,13 +137,35 @@ export interface CommunityLandingProps {
   communityKey: string;
 }
 
+const FAVORITES_KEY = "wb.platform.community-favorites";
+
+/** Обране — лише на цьому пристрої: смайлик-серце в Skool теж не обіцяє сервера. */
+function readFavorite(key: string): boolean {
+  try {
+    return (localStorage.getItem(FAVORITES_KEY) ?? "").split(",").includes(key);
+  } catch {
+    return false;
+  }
+}
+
+function writeFavorite(key: string, on: boolean): void {
+  try {
+    const keys = new Set((localStorage.getItem(FAVORITES_KEY) ?? "").split(","));
+    if (on) keys.add(key);
+    else keys.delete(key);
+    localStorage.setItem(FAVORITES_KEY, [...keys].filter(Boolean).join(","));
+  } catch {
+    // Сховище недоступне — серце живе до перезавантаження.
+  }
+}
+
 export function CommunityLanding({ communityKey }: CommunityLandingProps): ReactElement {
   const navigate = useNavigate();
-  const openMenu = useMenuOpen();
   const screens = useScreens();
   const state = useCommunityLanding(communityKey);
   const [joining, setJoining] = useState(false);
   const [notice, setNotice] = useState("");
+  const [liked, setLiked] = useState(() => readFavorite(communityKey));
 
   useScreenChrome({ title: state.community?.name ?? labels.fallbackTitle });
 
@@ -171,6 +192,20 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
     else void join();
   };
 
+  /** Та сама дія, що й у великої кнопки: верхня смуга лише повторює її словами. */
+  const commerceAction = (): void => enter();
+
+  const ctaLabel = community?.member
+    ? labels.openAction
+    : labels.joinWithPrice.replace("{price}", priceLabel(community?.price ?? 0));
+
+  const toggleLike = (): void => {
+    setLiked((was) => {
+      writeFavorite(communityKey, !was);
+      return !was;
+    });
+  };
+
   return (
     <main className="wb-comm">
       <header className="wb-comm-bar">
@@ -194,14 +229,11 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             <span className="wb-comm-bar-name">{community.name}</span>
           </>
         ) : null}
-        <button
-          type="button"
-          className="wb-comm-bar-menu"
-          aria-label={MENU_LABEL}
-          onClick={() => openMenu?.()}
-        >
-          <Icon name="menu" size={22} />
-        </button>
+        {community ? (
+          <button type="button" className="wb-comm-bar-action" onClick={commerceAction}>
+            {community.member ? labels.barOpen : labels.loginAction}
+          </button>
+        ) : null}
       </header>
 
       {state.status === "loading" && (
@@ -243,17 +275,34 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
         <div className="wb-comm-body">
           <h1 className="wb-comm-title">{community.name}</h1>
 
-          {state.count > 0 && (
-            <p
-              className="wb-comm-rating"
-              aria-label={labels.ratingOf
-                .replace("{rating}", ratingValue(state.average ?? 0))
-                .replace("{count}", String(state.count))}
+          <p
+            className="wb-comm-rating"
+            aria-label={labels.ratingOf
+              .replace("{rating}", ratingValue(state.average ?? 0))
+              .replace("{count}", String(state.count))}
+          >
+            {state.count > 0 ? (
+              <>
+                <Stars value={state.average ?? 0} />
+                <span>
+                  {labels.reviewsTitle
+                    .replace("{rating}", ratingValue(state.average ?? 0))
+                    .replace("{count}", String(state.count))}
+                </span>
+              </>
+            ) : (
+              <span>{labels.noRatingYet}</span>
+            )}
+            <button
+              type="button"
+              className={`wb-comm-heart${liked ? " is-on" : ""}`}
+              aria-label={liked ? labels.favoriteRemove : labels.favoriteAdd}
+              aria-pressed={liked}
+              onClick={toggleLike}
             >
-              <Stars value={state.average ?? 0} />
-              <span>{ratingLine(state.average, state.count)}</span>
-            </p>
-          )}
+              <Icon name="heart" size={24} />
+            </button>
+          </p>
 
           <div className="wb-comm-cover">
             {community.cover ? (
@@ -268,26 +317,32 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
           <div className="wb-comm-facts">
             <span className="wb-comm-fact">
               <Icon name={community.mode === "request" ? "lock" : "unlock"} size={20} />
-              {community.mode === "request" ? labels.privateMode : labels.openMode}
+              <span className="wb-comm-fact-text">
+                {community.mode === "request" ? labels.privateMode : labels.openMode}
+              </span>
             </span>
             <span className="wb-comm-fact">
               <Icon name="users" size={20} />
-              {labels.members.replace("{count}", peopleLabel(community.members))}
+              <span className="wb-comm-fact-text">
+                {labels.members.replace("{count}", peopleLabel(community.members))}
+              </span>
             </span>
             <span className="wb-comm-fact">
               <Icon name="tag" size={20} />
-              {priceLabel(community.price)}
+              <span className="wb-comm-fact-text">{priceLabel(community.price)}</span>
             </span>
             {community.owner ? (
               <span className="wb-comm-fact">
                 <Icon name="user" size={20} />
-                {labels.byOwner} {community.owner}
+                <span className="wb-comm-fact-text">
+                  {labels.byOwner} {community.owner}
+                </span>
               </span>
             ) : null}
           </div>
 
           <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
-            {community.member ? labels.openAction : labels.joinAction}
+            {ctaLabel}
           </button>
 
           {notice && <p className="wb-comm-notice">{notice}</p>}
@@ -314,6 +369,14 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             )}
             {community.member ? <ReviewForm onSave={state.save} /> : null}
           </section>
+        </div>
+      )}
+
+      {community && state.status === "ready" && (
+        <div className="wb-comm-dock">
+          <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
+            {ctaLabel}
+          </button>
         </div>
       )}
     </main>
