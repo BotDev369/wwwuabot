@@ -53,6 +53,7 @@ const mandry = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
   api.fetchCatalog.mockResolvedValue([mandry]);
   api.fetchReviews.mockResolvedValue({ average: 4.9, count: 332, reviews: [] });
 });
@@ -76,7 +77,19 @@ describe("головна спільноти", () => {
     await waitFor(() => expect(screen.getByText("Відкрити спільноту")).toBeTruthy());
     fireEvent.click(screen.getByText("Відкрити спільноту"));
 
+    // Вибір сесії ставить саме вхід — дотик по картці ще не вхід.
+    expect(localStorage.getItem("wb.platform.tenant")).toBe("mandry");
+    expect(screens.reload).toHaveBeenCalled();
     expect(nav.navigate).toHaveBeenCalledWith("/day");
+  });
+
+  it("назад веде на головну платформи, а не в каталог", async () => {
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Мандрівники" })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "На головну" }));
+
+    expect(nav.navigate).toHaveBeenCalledWith("/");
   });
 
   it("показує відгуки з іменем, зірками й текстом", async () => {
@@ -112,6 +125,7 @@ describe("головна спільноти", () => {
 
     await waitFor(() => expect(api.joinCommunity).toHaveBeenCalledWith("mandry"));
     expect(screens.reload).toHaveBeenCalled();
+    await waitFor(() => expect(nav.navigate).toHaveBeenCalledWith("/day"));
   });
 
   it("збій каталогу дає спробувати ще", async () => {

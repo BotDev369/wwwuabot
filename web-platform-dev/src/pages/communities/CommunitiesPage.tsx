@@ -12,8 +12,6 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
-import { rememberTenantSelection } from "@/layout/tenant-selection";
-import { useScreens } from "@/layout/useScreens";
 import type { CatalogCommunity } from "@/shared/api/communities.api";
 import { peopleLabel, priceLabel, ratingLine } from "./community-format";
 import labels from "./communities-labels.json";
@@ -51,7 +49,6 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
   useScreenChrome({ title: labels.title });
   const navigate = useNavigate();
   const openMenu = useMenuOpen();
-  const screens = useScreens();
   const catalog = useCommunities(TEXTS);
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState<string | null>(null);
@@ -63,15 +60,12 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
   const tags = useMemo(() => catalogTags(catalog.communities), [catalog.communities]);
 
   /**
-   * Вхід: вибір спільноти запам'ятовується, дерево перечитується, далі її дім.
-   * Дім — `/`: там головна спільноти, а не каталог. Раніше тут стояв перший
-   * екран реєстру (`/communities`), і дотик по картці відкривав той самий
-   * каталог зі шапкою — людина не бачила спільноти взагалі.
+   * Дотик по картці відкриває головну спільноти за її адресою — саму спільноту,
+   * а не каталог. Вибір сесії тут не ставимо: глянути спільноту можна, ще не
+   * входячи; вступ із головної ставить вибір і веде в дім спільноти.
    */
   const open = (key: string): void => {
-    rememberTenantSelection(key);
-    screens.reload?.();
-    navigate("/");
+    navigate(`/c/${encodeURIComponent(key)}`);
   };
 
   /** Дотик по картці: уже член — заходимо; відкрита — вступаємо й заходимо. */

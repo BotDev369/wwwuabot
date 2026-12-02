@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
  * Головна — вітрина спільнот: картки без кнопок, теги-чіпи й фільтри.
- * Дотик по картці — єдина дія: член заходить у спільноту, відкрита впускає
- * одразу, приватна лишає прохання словами.
+ * Дотик по картці — єдина дія: відкриває головну спільноти за її адресою.
+ * Відкрита спільнота впускає одразу, приватна лишає прохання словами.
  *
  * @module web-platform-dev/src/pages/communities/CommunitiesPage.dom.test
  */
@@ -127,7 +127,7 @@ describe("вітрина спільнот", () => {
     expect(within(screen.getByRole("button", { name: /Сад/ })).getByText("8")).toBeTruthy();
   });
 
-  it("член заходить у спільноту дотиком по картці", async () => {
+  it("дотик по картці відкриває головну спільноти", async () => {
     api.fetchCatalog.mockResolvedValue([{ ...shop, member: true }]);
 
     render(<CommunitiesPage />);
@@ -135,13 +135,11 @@ describe("вітрина спільнот", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Крамниця/ }));
 
-    // Вибір спільноти запам'ятовується, дерево перечитується, і людина йде
-    // на перший екран спільноти — не в каталог.
-    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
-    expect(screens.reload).toHaveBeenCalled();
-    // Дім спільноти — головна на `/`, а не каталог: раніше тут стояв перший
-    // екран реєстру, і дотик по картці відкривав той самий каталог.
-    expect(nav.navigate).toHaveBeenCalledWith("/");
+    // Глянути спільноту можна, ще не входячи: сесію ставить кнопка на її
+    // головній, а дерево екранів тоді й перечитується.
+    expect(nav.navigate).toHaveBeenCalledWith("/c/shop");
+    expect(localStorage.getItem("wb.platform.tenant")).toBeNull();
+    expect(screens.reload).not.toHaveBeenCalled();
   });
 
   it("відкрита спільнота впускає й одразу відкриває", async () => {
@@ -152,9 +150,8 @@ describe("вітрина спільнот", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /Крамниця/ }));
 
-    await waitFor(() => expect(nav.navigate).toHaveBeenCalled());
+    await waitFor(() => expect(nav.navigate).toHaveBeenCalledWith("/c/shop"));
     expect(api.joinCommunity).toHaveBeenCalledWith("shop");
-    expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
   });
 
   it("приватна лишає прохання й каже це словами замість переходу", async () => {

@@ -9,9 +9,7 @@
 
 import { useEffect, useRef, type ReactElement } from "react";
 import { Icon } from "@wwwuabot/shared";
-import { readTenantSelection } from "@/layout/tenant-selection";
 import { CommunitiesPage } from "@/pages/communities/CommunitiesPage";
-import { CommunityLanding } from "@/pages/communities/CommunityLanding";
 
 /**
  * Скільки зірок-спалахів і відблисків у бульбашках живе на обкладинці. Вони
@@ -33,15 +31,14 @@ function calmMotion(): boolean {
 }
 
 /**
- * Головна платформи: обкладинка, а під нею каталог.
- *
- * Коли людину вже обрано в спільноту, `/` показує її головну — як Skool
- * показує обрану спільноту замість каталогу. Каталог тоді живе окремим
- * екраном `/communities` у меню, а не другим шаром під обкладинкою.
+ * Головна платформи: обкладинка з назвою продукту, а під нею каталог. Вона
+ * лишається головною завжди, навіть коли людину вже обрано в спільноту:
+ * брендовий екран — це вхід у продукт, а не екран спільноти. Головна
+ * спільноти живе на своїй адресі (`/c/<key>`) і відкривається дотиком по
+ * картці.
  */
 export function EntryPage(): ReactElement {
-  const selected = readTenantSelection();
-  return selected ? <CommunityLanding communityKey={selected} /> : <PlatformEntry />;
+  return <PlatformEntry />;
 }
 
 function PlatformEntry(): ReactElement {

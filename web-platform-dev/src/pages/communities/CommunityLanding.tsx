@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
+import { rememberTenantSelection } from "@/layout/tenant-selection";
 import { useScreens } from "@/layout/useScreens";
 import { REVIEW_BODY_MAX, type CommunityReview } from "@/shared/api/communities.api";
 import labels from "./community-labels.json";
@@ -149,17 +150,24 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
 
   const community = state.community;
 
+  /** Дім спільноти: без вибору сесії `/day` показав би не її, тому вибір ставимо тут. */
+  const enterHome = (key: string): void => {
+    rememberTenantSelection(key);
+    screens.reload?.();
+    navigate("/day");
+  };
+
   const join = async (): Promise<void> => {
     setJoining(true);
     const result = await state.join();
     setJoining(false);
     if (result === "requested") setNotice(labels.joinRequested);
     if (result === "failed") setNotice(labels.joinFailed);
-    if (result === "member") screens.reload?.();
+    if (result === "member" && community) enterHome(community.key);
   };
 
   const enter = (): void => {
-    if (community?.member) navigate("/day");
+    if (community?.member) enterHome(community.key);
     else void join();
   };
 
@@ -170,7 +178,7 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
           type="button"
           className="wb-comm-bar-back"
           aria-label={labels.back}
-          onClick={() => navigate("/communities")}
+          onClick={() => navigate("/")}
         >
           <Icon name="arrow-left" size={22} />
         </button>
