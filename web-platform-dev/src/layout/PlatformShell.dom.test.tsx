@@ -112,8 +112,10 @@ describe("каркас", () => {
 
     expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
     expect(screen.getByText("платформа для своїх")).toBeTruthy();
-    // Назва продукту — на обкладинці й у смузі вітрини (як у Skool), а в хедері ні.
-    expect(screen.getAllByText("ПАЛЯНИЦЯ")).toHaveLength(2);
+    // Назву продукту каже рівно обкладинка: у смузі вітрини лишився сам
+    // гамбургер, бо рідна шапка Telegram уже пише «ПАЛЯНИЦЯ» — два написи
+    // поспіль читалися як дубль.
+    expect(screen.getAllByText("ПАЛЯНИЦЯ")).toHaveLength(1);
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();
     // Нашого хедера на обкладинці немає зовсім: вона впирається в самий верх,

@@ -1,5 +1,5 @@
 {
-  "version": "29a9eeb",
+  "version": "6766b54",
   "page": {
     "title": "Єдиний UI",
     "intro": "Справжній зразок, клас і присуд ужитку. Розділи згорнуті — відкривай потрібний.",
@@ -54,8 +54,8 @@
   },
   "summary": {
     "total": 210,
-    "both": 53,
-    "one": 73,
+    "both": 54,
+    "one": 72,
     "shared": 43,
     "builder": 38,
     "unused": 3
@@ -74,7 +74,7 @@
           "sampleText": "Кнопка",
           "note": "Базова кнопка: мірки, радіус і вага — з токенів.",
           "usage": {
-            "platform": 48,
+            "platform": 49,
             "admin": 30,
             "ui": 16,
             "shared": 4
@@ -104,7 +104,7 @@
           "sampleText": "Скасувати",
           "note": "Дія поруч з основною, без акценту.",
           "usage": {
-            "platform": 35,
+            "platform": 36,
             "admin": 19,
             "ui": 13,
             "shared": 4
@@ -709,7 +709,7 @@
           "sampleText": "Тут поки нічого немає",
           "note": "Знак, пояснення й наступний крок.",
           "usage": {
-            "platform": 23,
+            "platform": 24,
             "admin": 1,
             "ui": 5,
             "shared": 2
@@ -836,7 +836,7 @@
           "sampleText": "Другорядний текст",
           "note": "Те, що читають після головного.",
           "usage": {
-            "platform": 35,
+            "platform": 36,
             "admin": 7,
             "ui": 9,
             "shared": 1
@@ -1542,7 +1542,7 @@
           "note": "",
           "icon": "users",
           "usage": {
-            "platform": 4,
+            "platform": 5,
             "admin": 6,
             "ui": 1,
             "shared": 1
@@ -1878,7 +1878,7 @@
           "note": "",
           "icon": "lock",
           "usage": {
-            "platform": 1,
+            "platform": 2,
             "admin": 2,
             "ui": 0,
             "shared": 1
@@ -1894,12 +1894,12 @@
           "note": "",
           "icon": "unlock",
           "usage": {
-            "platform": 0,
+            "platform": 1,
             "admin": 2,
             "ui": 0,
             "shared": 1
           },
-          "verdict": "one"
+          "verdict": "both"
         },
         {
           "id": "icon-trash",
@@ -2150,7 +2150,7 @@
           "note": "",
           "icon": "menu",
           "usage": {
-            "platform": 1,
+            "platform": 2,
             "admin": 1,
             "ui": 1,
             "shared": 1
@@ -2262,7 +2262,7 @@
           "note": "",
           "icon": "warning",
           "usage": {
-            "platform": 18,
+            "platform": 19,
             "admin": 1,
             "ui": 0,
             "shared": 1
@@ -2326,7 +2326,7 @@
           "note": "",
           "icon": "arrow-left",
           "usage": {
-            "platform": 16,
+            "platform": 17,
             "admin": 1,
             "ui": 1,
             "shared": 2
@@ -2614,7 +2614,7 @@
           "note": "",
           "icon": "tag",
           "usage": {
-            "platform": 3,
+            "platform": 4,
             "admin": 0,
             "ui": 0,
             "shared": 2
@@ -2646,7 +2646,7 @@
           "note": "",
           "icon": "star",
           "usage": {
-            "platform": 1,
+            "platform": 3,
             "admin": 0,
             "ui": 0,
             "shared": 2
@@ -3430,7 +3430,7 @@
           "note": "",
           "icon": "user",
           "usage": {
-            "platform": 2,
+            "platform": 3,
             "admin": 6,
             "ui": 1,
             "shared": 1

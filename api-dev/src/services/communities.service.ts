@@ -42,6 +42,12 @@ export interface CatalogCommunity {
   member: boolean;
   /** Скільком запрошеним **цією** людиною вдалося зайти саме сюди (P5). */
   invited: number;
+  /** Середня оцінка з відгуків; `null` — відгуків ще немає (P6). */
+  rating: number | null;
+  /** Скільки відгуків стоїть за середнім — число в дужках, як у Skool. */
+  reviews: number;
+  /** Ім'я власника для головної спільноти; `""` — ще невідоме. */
+  owner: string;
 }
 
 interface CatalogRow {
@@ -54,6 +60,9 @@ interface CatalogRow {
   cover: string | null;
   members: number;
   member: number;
+  rating: number | null;
+  reviews: number;
+  owner: string | null;
 }
 
 /** Скільки спільнот каталог показує: більше — це вже не вибір, а стрічка. */
@@ -66,7 +75,7 @@ const CATALOG_LIMIT = 100;
  * людей рахує SQL, а не клієнт: інакше кожна картка тягнула б свій список.
  */
 export async function listCatalog(env: Env, userId: number): Promise<CatalogCommunity[]> {
-  await ensureTables(env.DB, ["tenants", "tenant_members", "tenant_features"]);
+  await ensureTables(env.DB, ["tenants", "tenant_members", "tenant_features", "community_reviews"]);
 
   const result = await env.DB.prepare(
     `SELECT t.id, t.key, t.name, t.join_mode,
@@ -74,6 +83,15 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
             COALESCE(t.price_cents, 0) AS price_cents,
             COALESCE(t.cover, '') AS cover,
             (SELECT COUNT(*) FROM tenant_members m WHERE m.tenant_id = t.id) AS members,
+            (SELECT ROUND(AVG(r.rating), 1) FROM community_reviews r WHERE r.tenant_id = t.id) AS rating,
+            (SELECT COUNT(*) FROM community_reviews r WHERE r.tenant_id = t.id) AS reviews,
+            (SELECT COALESCE(
+                      NULLIF(TRIM(COALESCE(u.first_name, '') || ' ' || COALESCE(u.last_name, '')), ''),
+                      NULLIF(u.platform_username, ''), NULLIF(u.username, ''))
+               FROM tenant_members own
+               JOIN users u ON u.user_id = own.user_id
+              WHERE own.tenant_id = t.id AND own.role = 'owner'
+              LIMIT 1) AS owner,
             EXISTS (
               SELECT 1 FROM tenant_members mine
                WHERE mine.tenant_id = t.id AND mine.user_id = ?
@@ -120,6 +138,9 @@ export async function listCatalog(env: Env, userId: number): Promise<CatalogComm
       .map((feature) => screenByKey(feature.key)?.title ?? feature.key),
     member: Number(row.member ?? 0) === 1,
     invited: invited.get(row.id) ?? 0,
+    rating: row.rating === null || row.rating === undefined ? null : Number(row.rating),
+    reviews: Number(row.reviews ?? 0),
+    owner: String(row.owner ?? "").trim(),
   }));
 }
 

@@ -10,6 +10,10 @@ import {
   handleCommunityInvite,
   handleCommunityJoin,
 } from "../controllers/communities.controller";
+import {
+  handleCommunityReviewSave,
+  handleCommunityReviews,
+} from "../controllers/community-reviews.controller";
 
 /** `null` — шлях не наш; інакше — готова відповідь. */
 export function matchCommunitiesRoute(
@@ -25,6 +29,10 @@ export function matchCommunitiesRoute(
   }
   if (pathname === "/api/user/communities/invite" && request.method === "POST") {
     return handleCommunityInvite(request, env);
+  }
+  if (pathname === "/api/user/communities/reviews") {
+    if (request.method === "GET") return handleCommunityReviews(request, env);
+    if (request.method === "POST") return handleCommunityReviewSave(request, env);
   }
   return null;
 }

@@ -26,6 +26,28 @@ export interface CatalogCommunity {
   member: boolean;
   /** Скільком запрошеним мною вдалося зайти саме сюди. */
   invited: number;
+  /** Середня оцінка з відгуків; `null` — відгуків ще немає. */
+  rating: number | null;
+  /** Скільки відгуків стоїть за середнім — число в дужках, як у Skool. */
+  reviews: number;
+  /** Ім'я власника спільноти; `""` — ще невідоме. */
+  owner: string;
+}
+
+/** Один відгук на головній спільноти. */
+export interface CommunityReview {
+  id: number;
+  rating: number;
+  body: string;
+  createdAt: string;
+  author: { name: string; photo: string };
+}
+
+/** Зірки й самі відгуки однієї спільноти. */
+export interface ReviewSummary {
+  average: number | null;
+  count: number;
+  reviews: CommunityReview[];
 }
 
 /** Лінк-запрошення в спільноту: бот впускає і в продукт, і сюди. */
@@ -118,6 +140,32 @@ export async function createInvite(key: string): Promise<CommunityInvite> {
     deepLink: invite.deepLink,
     invited: Number(invite.invited ?? 0),
   };
+}
+
+/** Відгуки спільноти за ключем: зірки рахує сервер, а не браузер. */
+export async function fetchReviews(key: string): Promise<ReviewSummary> {
+  const response = await apiFetchRaw(
+    `/api/user/communities/reviews?key=${encodeURIComponent(key)}`,
+  );
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const body = (await readJson(response)) as Partial<ReviewSummary>;
+  return {
+    average: typeof body.average === "number" ? body.average : null,
+    count: Number(body.count ?? 0),
+    reviews: Array.isArray(body.reviews) ? body.reviews : [],
+  };
+}
+
+/** Свій відгук: пише лише учасник, повторний дотик правит той самий рядок. */
+export async function saveReview(key: string, rating: number, body: string): Promise<void> {
+  const response = await apiFetchRaw("/api/user/communities/reviews", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key, rating, body }),
+  });
+  if (response.ok) return;
+  const parsed = await readJson(response);
+  throw new Error(errorOf(parsed) || `HTTP ${response.status}`);
 }
 
 /**

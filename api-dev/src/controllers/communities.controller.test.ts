@@ -195,7 +195,10 @@ describe("каталог спільнот", () => {
         "members",
         "mode",
         "name",
+        "owner",
         "price",
+        "rating",
+        "reviews",
       ].sort(),
     );
   });

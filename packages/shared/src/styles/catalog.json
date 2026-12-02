@@ -1,5 +1,5 @@
 {
-  "version": "29a9eeb",
+  "version": "6766b54",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 96
+      "classes": 130
     },
     {
       "file": "research.css",
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 217,
+      "tokens": 218,
       "classes": 0
     },
     {
@@ -1587,6 +1587,14 @@
       "section": "Світанок: світло екрана",
       "light": "rgba(255, 255, 255, 0.34)",
       "dark": "rgba(255, 255, 255, 0.28)",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--star",
+      "section": "Спектр",
+      "light": "#f2b01e",
+      "dark": "",
       "palette": "",
       "paletteDark": ""
     },
@@ -6107,7 +6115,6 @@
           "wb-disc-avatar",
           "wb-disc-avatar-img",
           "wb-disc-bar",
-          "wb-disc-bar-logo",
           "wb-disc-bar-menu",
           "wb-disc-card",
           "wb-disc-chip",
@@ -6132,8 +6139,10 @@
           "wb-disc-notice",
           "wb-disc-option",
           "wb-disc-price",
+          "wb-disc-rating",
           "wb-disc-search",
           "wb-disc-search-input",
+          "wb-disc-star",
           "wb-disc-title",
           "wb-empty",
           "wb-page",
@@ -6143,6 +6152,44 @@
           "wb-tenant-switch__select",
           "wb-text-muted",
           "wb-text-red"
+        ]
+      },
+      {
+        "section": "Головна спільноти",
+        "names": [
+          "is-on",
+          "wb-comm",
+          "wb-comm-bar",
+          "wb-comm-bar-back",
+          "wb-comm-bar-logo",
+          "wb-comm-bar-logo-img",
+          "wb-comm-bar-menu",
+          "wb-comm-bar-name",
+          "wb-comm-body",
+          "wb-comm-cover",
+          "wb-comm-cover-fallback",
+          "wb-comm-cover-img",
+          "wb-comm-desc",
+          "wb-comm-fact",
+          "wb-comm-facts",
+          "wb-comm-join",
+          "wb-comm-notice",
+          "wb-comm-rating",
+          "wb-comm-review",
+          "wb-comm-review-avatar",
+          "wb-comm-review-body",
+          "wb-comm-review-date",
+          "wb-comm-review-head",
+          "wb-comm-review-name",
+          "wb-comm-review-photo",
+          "wb-comm-review-text",
+          "wb-comm-reviews",
+          "wb-comm-reviews-list",
+          "wb-comm-reviews-title",
+          "wb-comm-skeleton",
+          "wb-comm-star",
+          "wb-comm-stars",
+          "wb-comm-title"
         ]
       }
     ],

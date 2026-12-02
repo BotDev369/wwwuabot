@@ -89,6 +89,9 @@
   --red-dim: #fbe7e2;
   --yellow: #8f5314;
   --yellow-dim: #f6ebdd;
+  /* Зірки оцінки — золоті, окремо від брендового жовтого: у Skool вони
+     читаються саме як оцінка, а не як попередження чи акцент. */
+  --star: #f2b01e;
 
   --surface: var(--bg-home, #fff8f2);
   --surface-hover: #f4effb;

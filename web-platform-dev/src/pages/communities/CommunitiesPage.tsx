@@ -10,12 +10,12 @@
 import { useMemo, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
-import { SCREENS } from "@wwwuabot/shared/screens";
 import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
 import { rememberTenantSelection } from "@/layout/tenant-selection";
 import { useScreens } from "@/layout/useScreens";
 import type { CatalogCommunity } from "@/shared/api/communities.api";
+import { peopleLabel, priceLabel, ratingLine } from "./community-format";
 import labels from "./communities-labels.json";
 import { useCommunities, type CommunitiesLabels } from "./useCommunities";
 
@@ -24,30 +24,6 @@ const TEXTS: CommunitiesLabels = labels;
 type PriceFilter = "all" | "free" | "paid";
 type TypeFilter = "all" | "open" | "request";
 type SortOrder = "people" | "name";
-
-/** Куди веде вхід у спільноту: її перший екран із реєстру, а не каталог. */
-const HOME_PATH =
-  SCREENS.filter((screen) => screen.inMenu && screen.path && screen.path !== "/").sort(
-    (left, right) => left.sort - right.sort,
-  )[0]?.path ?? "/";
-
-/** Люди як у Skool: до тисячі — число, далі — «31,6 тис.». */
-function peopleLabel(count: number): string {
-  if (count < 1000) return String(count);
-  const thousands = Math.round(count / 100) / 10;
-  const pretty = Number.isInteger(thousands)
-    ? String(thousands)
-    : thousands.toFixed(1).replace(".", ",");
-  return `${pretty} ${labels.thousands}`;
-}
-
-/** Ціна в гривнях за місяць; `0` — безкоштовно (так само, як у Skool). */
-function priceLabel(cents: number): string {
-  if (cents <= 0) return labels.free;
-  const hryvnia = cents / 100;
-  const pretty = Number.isInteger(hryvnia) ? String(hryvnia) : hryvnia.toFixed(2);
-  return labels.perMonth.replace("{price}", pretty);
-}
 
 /** Теги вітрини: фічі спільнот, найчастіші — першими. */
 function catalogTags(communities: readonly CatalogCommunity[]): string[] {
@@ -86,11 +62,16 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
 
   const tags = useMemo(() => catalogTags(catalog.communities), [catalog.communities]);
 
-  /** Вхід: вибір спільноти запам'ятовується, дерево перечитується, далі її дім. */
+  /**
+   * Вхід: вибір спільноти запам'ятовується, дерево перечитується, далі її дім.
+   * Дім — `/`: там головна спільноти, а не каталог. Раніше тут стояв перший
+   * екран реєстру (`/communities`), і дотик по картці відкривав той самий
+   * каталог зі шапкою — людина не бачила спільноти взагалі.
+   */
   const open = (key: string): void => {
     rememberTenantSelection(key);
     screens.reload?.();
-    navigate(HOME_PATH);
+    navigate("/");
   };
 
   /** Дотик по картці: уже член — заходимо; відкрита — вступаємо й заходимо. */
@@ -315,6 +296,17 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
                   <Icon name="user" size={16} />
                   {peopleLabel(community.members)}
                 </span>
+                {community.reviews > 0 && (
+                  <span
+                    className="wb-disc-meta-item wb-disc-rating"
+                    aria-label={labels.ratingLabel
+                      .replace("{rating}", ratingLine(community.rating, community.reviews))
+                      .replace("{count}", String(community.reviews))}
+                  >
+                    <Icon name="star" size={16} className="wb-disc-star" />
+                    {ratingLine(community.rating, community.reviews)}
+                  </span>
+                )}
                 <span className={community.price > 0 ? "wb-disc-price" : "wb-disc-meta-item"}>
                   {priceLabel(community.price)}
                 </span>
@@ -339,7 +331,6 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
         >
           <Icon name="menu" size={22} />
         </button>
-        <span className="wb-disc-bar-logo">{labels.brand}</span>
       </header>
       {page}
     </>

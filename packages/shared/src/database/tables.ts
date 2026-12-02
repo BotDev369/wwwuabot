@@ -229,6 +229,33 @@ export const TABLES = {
     ],
   },
 
+  /**
+   * Відгуки про спільноту — один рядок на людину й спільноту.
+   *
+   * Зірки на картці каталогу та на головній спільноти рахуються **з цих же
+   * рядків**, а не з окремого середнього в `tenants`: друге число розійшлося б
+   * із відгуками на першій же правці.
+   */
+  community_reviews: {
+    name: "community_reviews",
+    owner: "api-dev",
+    purpose:
+      "One review per person per community: rating 1–5 and text. The stars on catalog cards and the community page are aggregated from these rows.",
+    create: `CREATE TABLE IF NOT EXISTS community_reviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        tenant_id INTEGER NOT NULL,
+        user_id INTEGER NOT NULL,
+        rating INTEGER NOT NULL,
+        body TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (tenant_id, user_id)
+      )`,
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_community_reviews_tenant ON community_reviews(tenant_id)",
+    ],
+  },
+
   // ── api-dev ────────────────────────────────────────────────────────────
 
   /**

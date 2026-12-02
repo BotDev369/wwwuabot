@@ -1010,15 +1010,6 @@
   color: inherit;
   cursor: pointer;
 }
-/* Знак у смузі — не гасло: у Skool логотип маленький і не перекрикує сторінку.
-   Тому не 26px/800, а 17px/700 у брендовому тоні: його видно, але він не
-   дублює назву з рідної шапки Telegram другим криком. */
-.wb-disc-bar-logo {
-  font-size: var(--text-md);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--brand-bread);
-}
 /* Шапка каталогу: відступ зверху — 24px (у Skool 21–24 від хедера), з боків —
    16px; проміжки між блоками не однакові, тож задані кожному окремо. */
 .wb-disc-head {
@@ -1147,10 +1138,12 @@
   font-size: var(--text-sm);
 }
 /* Між чіпами й першою карткою — 32px (у Skool 30): 12px тут, ще 16px дає `gap`
-   вітрини, плюс 4px відступу самого ряду чіпів. */
+   вітрини, плюс 4px відступу самого ряду чіпів. Картки розділені, а не злиті:
+   у Skool між ними просвіт сторінки, і межа картки читається саме ним. */
 .wb-disc-list {
   display: flex;
   flex-direction: column;
+  gap: var(--sp-3);
   margin-top: var(--sp-3);
 }
 /* Службові рядки (завантаження, порожнеча, збій) — на полі сторінки, бо сама
@@ -1167,8 +1160,7 @@
   width: 100%;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--card-border);
-  background: var(--bg-page);
+  background: var(--card-bg);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1248,6 +1240,255 @@
   gap: var(--sp-2);
   opacity: 0.8;
 }
+/* Зірки — золоті, як у Skool: сіре середнє не читалося як оцінка. */
+.wb-disc-rating {
+  opacity: 1;
+}
+.wb-disc-star {
+  color: var(--star);
+}
+.wb-disc-star svg {
+  fill: currentColor;
+}
 .wb-disc-price {
   font-weight: 700;
+}
+
+/* ── Головна спільноти ─────────────────────────────────────────────────────
+   Розкладка Skool: смуга з поверненням і знаком, назва, зірки, обкладинка,
+   факти в два стовпці, велика кнопка входу, опис і відгуки. Живе на `/`, коли
+   людину вже обрано в спільноту; каталог тоді — окремий екран меню. */
+.wb-comm {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+.wb-comm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 56px;
+  padding: 0 var(--sp-4);
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--card-border);
+}
+.wb-comm-bar-back,
+.wb-comm-bar-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.wb-comm-bar-back {
+  margin-left: calc(var(--sp-1) * -1);
+}
+.wb-comm-bar-menu {
+  margin-left: auto;
+  margin-right: calc(var(--sp-1) * -1);
+}
+.wb-comm-bar-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: #111827;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.wb-comm-bar-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wb-comm-bar-name {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.wb-comm-body {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-5) var(--sp-4) calc(var(--sp-8) + var(--safe-bottom));
+}
+.wb-comm-title {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.wb-comm-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.wb-comm-star {
+  color: var(--text-muted);
+  opacity: 0.35;
+}
+.wb-comm-star.is-on {
+  color: var(--star);
+  opacity: 1;
+}
+.wb-comm-star.is-on svg {
+  fill: currentColor;
+}
+.wb-comm-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0 var(--sp-4);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.wb-comm-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--sp-5);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #1f2937, #0b1120);
+}
+.wb-comm-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wb-comm-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: var(--text-6xl);
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.82);
+}
+.wb-comm-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  font-size: var(--text-md);
+}
+.wb-comm-fact {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.wb-comm-join {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--sp-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #f4c95d;
+  color: #2b2118;
+  font: inherit;
+  font-size: var(--text-md);
+  font-weight: 700;
+  cursor: pointer;
+}
+.wb-comm-join:active {
+  filter: brightness(0.96);
+}
+.wb-comm-notice {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.wb-comm-desc {
+  margin: var(--sp-5) 0 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.wb-comm-reviews {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--sp-6);
+  gap: var(--sp-4);
+}
+.wb-comm-reviews-title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.wb-comm-reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+.wb-comm-review {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+}
+.wb-comm-review-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: #111827;
+  color: #ffffff;
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+.wb-comm-review-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wb-comm-review-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.wb-comm-review-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.wb-comm-review-name {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.wb-comm-review-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.wb-comm-review-date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.wb-comm-skeleton {
+  height: 220px;
+  border-radius: var(--radius-md);
+  background: var(--yellow-dim);
 }

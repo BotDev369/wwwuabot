@@ -59,6 +59,9 @@ const shop = {
   features: ["Трекери", "Нотатки"],
   member: false,
   invited: 0,
+  rating: null,
+  reviews: 0,
+  owner: "Оксана",
 };
 
 const garden = {
@@ -72,6 +75,9 @@ const garden = {
   features: ["Нотатки"],
   member: false,
   invited: 0,
+  rating: 4.9,
+  reviews: 332,
+  owner: "Ігор",
 };
 
 beforeEach(() => {
@@ -97,6 +103,21 @@ describe("вітрина спільнот", () => {
     expect(screen.getByRole("button", { name: /Крамниця/ })).toBeTruthy();
   });
 
+  it("показує зірки й кількість відгуків, коли вони є", async () => {
+    api.fetchCatalog.mockResolvedValue([garden]);
+
+    render(<CommunitiesPage />);
+
+    await waitFor(() => expect(screen.getByText("4,9 (332)")).toBeTruthy());
+  });
+
+  it("без відгуків не малює порожніх зірок", async () => {
+    render(<CommunitiesPage />);
+
+    await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
+    expect(screen.queryByText(/0,0 \(/)).toBeNull();
+  });
+
   it("ціна за місяць стоїть у рядку картки, а не в кнопці", async () => {
     api.fetchCatalog.mockResolvedValue([garden]);
 
@@ -118,7 +139,9 @@ describe("вітрина спільнот", () => {
     // на перший екран спільноти — не в каталог.
     expect(localStorage.getItem("wb.platform.tenant")).toBe("shop");
     expect(screens.reload).toHaveBeenCalled();
-    expect(nav.navigate).toHaveBeenCalledWith(expect.stringMatching(/^\/[a-z]/));
+    // Дім спільноти — головна на `/`, а не каталог: раніше тут стояв перший
+    // екран реєстру, і дотик по картці відкривав той самий каталог.
+    expect(nav.navigate).toHaveBeenCalledWith("/");
   });
 
   it("відкрита спільнота впускає й одразу відкриває", async () => {
