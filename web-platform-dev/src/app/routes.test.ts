@@ -52,10 +52,10 @@ describe("вхід у продукт", () => {
     "utf8",
   );
 
-  it("корінь — вітрина спільнот, а не день і не акаунт", () => {
+  it("корінь — обкладинка з вітриною спільнот, а не день і не акаунт", () => {
     // Маршрути будуються з реєстру: елемент входу стоїть окремо від карти ключів.
     expect(router).toContain("ENTRY_ELEMENT");
-    expect(screens).toContain("<CommunitiesPage />");
+    expect(screens).toContain("<EntryPage />");
     // «Мій день» — екран усередині продукту, зі своєю адресою.
     expect(registry).toContain('"path": "/day"');
     expect(screens).toContain("<MyDayPage />");

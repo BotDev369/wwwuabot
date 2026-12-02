@@ -1,7 +1,8 @@
 /**
- * Головна — вітрина спільнот, як у Skool (`docs/COMMUNITIES.md`). Пошук, теги
- * з фіч і фільтри зверху, далі картки: обкладинка, знак, назва, опис і рядок
+ * Вітрина спільнот, як у Skool (`docs/COMMUNITIES.md`). Пошук, теги з фіч і
+ * фільтри зверху, далі картки: обкладинка, знак, назва, опис і рядок
  * «люди · ціна». Кнопок на картці немає: дотик по всій картці й є вхід.
+ * Стоїть і на `/communities`, і під обкладинкою головної (`embedded`).
  *
  * @module web-platform-dev/src/pages/communities/CommunitiesPage
  */
@@ -62,7 +63,15 @@ function catalogTags(communities: readonly CatalogCommunity[]): string[] {
     .map(([tag]) => tag);
 }
 
-export function CommunitiesPage(): ReactElement {
+export interface CommunitiesPageProps {
+  /**
+   * Стоїть під обкладинкою на головній: тоді сторінка не має власної прокрутки
+   * й не повторює назву продукту — її вже сказала обкладинка.
+   */
+  embedded?: boolean;
+}
+
+export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {}): ReactElement {
   useScreenChrome({ title: labels.title });
   const navigate = useNavigate();
   const screens = useScreens();
@@ -111,9 +120,9 @@ export function CommunitiesPage(): ReactElement {
     );
 
   return (
-    <div className="wb-page wb-page-scroll wb-disc">
+    <div className={`wb-page wb-disc${embedded ? "" : " wb-page-scroll"}`}>
       <header className="wb-disc-head">
-        <p className="wb-disc-brand">{labels.brand}</p>
+        {embedded ? null : <p className="wb-disc-brand">{labels.brand}</p>}
         <h1 className="wb-disc-title">{labels.title}</h1>
         <p className="wb-disc-lead">{labels.lead}</p>
 

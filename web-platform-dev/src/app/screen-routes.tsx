@@ -9,6 +9,7 @@ import { SCREENS } from "@wwwuabot/shared/screens";
 import { AdsPage } from "@/pages/AdsPage";
 import { CommunitiesPage } from "@/pages/communities/CommunitiesPage";
 import { ContactsPage } from "@/pages/ContactsPage";
+import { EntryPage } from "@/pages/entry/EntryPage";
 import { FavoritesPage } from "@/pages/favorites/FavoritesPage";
 import { MessagesPage } from "@/pages/MessagesPage";
 import { MyDayPage } from "@/pages/day/MyDayPage";
@@ -108,10 +109,10 @@ export const SCREEN_ROUTES: readonly ScreenRoute[] = SCREENS.flatMap((screen) =>
 });
 
 /**
- * Головна — вітрина спільнот, як у Skool: пошук, теги, картки каталогу.
- * Це не рядок реєстру, а index-маршрут: у реєстрі головної немає.
+ * Головна — обкладинка продукту, а під нею вітрина спільнот: пошук, теги,
+ * картки каталогу. Це index-маршрут; у реєстрі головної немає.
  */
-export const ENTRY_ELEMENT: ReactElement = <CommunitiesPage />;
+export const ENTRY_ELEMENT: ReactElement = <EntryPage />;
 
 /** Ключі, для яких карта має компонент: їх звіряє тест із реєстром. */
 export const COMPONENT_KEYS: readonly string[] = Object.keys(COMPONENTS);

@@ -20,8 +20,9 @@ src/
 
 Каркас — **спільні кирпичики** (`app-chrome.css`), оболонка лише складає їх і додає своє: у адмінці —
 `layout/AppShell.tsx` + `layout/Sidebar/*` (`adminNav.store` — склад і порядок меню), у платформи —
-сам `layout/PlatformShell.tsx`: меню там немає зовсім (головна — вітрина спільнот, сайдбар
-прибрано), лишилися хедер із крошками з реєстру та сама сторінка; auth у кожної
+`layout/PlatformShell.tsx` + `layout/PlatformSidebar.tsx` (сайдбар на спільних `SideBar` + `SideBarMenu`;
+склад пунктів приходить із реєстру екранів — `platform_screens` через `ScreensProvider`, а не з
+коду; на телефоні меню виїжджає поверхнею зі скримом, кнопку дає `AppBar.onMenu`); auth у кожної
 свій — `app/AuthGate.tsx`.
 
 **Хлібний шлях — один рядок із реєстру.** Під «ПАЛЯНИЦЯ» стоїть
