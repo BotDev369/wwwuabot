@@ -1436,6 +1436,57 @@
   flex-direction: column;
   gap: var(--sp-3);
 }
+.wb-comm-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+}
+.wb-comm-form-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+.wb-comm-form-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.wb-comm-picker {
+  display: flex;
+  gap: var(--sp-2);
+}
+.wb-comm-pick {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.35;
+  cursor: pointer;
+}
+.wb-comm-pick.is-on {
+  color: var(--star);
+  opacity: 1;
+}
+.wb-comm-pick.is-on svg {
+  fill: currentColor;
+}
+.wb-comm-form-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.wb-comm-form-actions p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.wb-comm-form-saved {
+  color: var(--text-muted);
+}
 .wb-comm-review {
   display: flex;
   gap: var(--sp-3);

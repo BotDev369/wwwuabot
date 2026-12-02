@@ -34,6 +34,9 @@ export interface CatalogCommunity {
   owner: string;
 }
 
+/** Скільки символів приймає текст відгуку — те саме число, що й на сервері. */
+export const REVIEW_BODY_MAX = 600;
+
 /** Один відгук на головній спільноти. */
 export interface CommunityReview {
   id: number;

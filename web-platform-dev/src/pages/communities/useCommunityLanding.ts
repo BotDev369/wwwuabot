@@ -11,6 +11,7 @@ import {
   fetchCatalog,
   fetchReviews,
   joinCommunity,
+  saveReview,
   type CatalogCommunity,
   type CommunityReview,
 } from "@/shared/api/communities.api";
@@ -71,5 +72,19 @@ export function useCommunityLanding(key: string) {
     }
   }, [key, load]);
 
-  return { ...state, retry, join };
+  /** Свій відгук: після збереження перечитуємо зірки з сервера, а не рахуємо їх тут. */
+  const save = useCallback(
+    async (rating: number, body: string): Promise<"saved" | "failed"> => {
+      try {
+        await saveReview(key, rating, body);
+        await load();
+        return "saved";
+      } catch {
+        return "failed";
+      }
+    },
+    [key, load],
+  );
+
+  return { ...state, retry, join, save };
 }

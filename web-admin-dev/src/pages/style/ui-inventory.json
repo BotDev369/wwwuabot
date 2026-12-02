@@ -1,5 +1,5 @@
 {
-  "version": "6766b54",
+  "version": "fb5794e",
   "page": {
     "title": "Єдиний UI",
     "intro": "Справжній зразок, клас і присуд ужитку. Розділи згорнуті — відкривай потрібний.",
@@ -89,7 +89,7 @@
           "sampleText": "Зберегти",
           "note": "Одна основна дія на екран.",
           "usage": {
-            "platform": 27,
+            "platform": 28,
             "admin": 16,
             "ui": 13,
             "shared": 4
@@ -231,7 +231,7 @@
           "sampleText": "Кілька рядків тексту",
           "note": "Той самий вигляд, інша висота.",
           "usage": {
-            "platform": 5,
+            "platform": 6,
             "admin": 9,
             "ui": 4,
             "shared": 0
@@ -261,7 +261,7 @@
           "sampleText": "Назва поля",
           "note": "Підпис над контролом.",
           "usage": {
-            "platform": 10,
+            "platform": 11,
             "admin": 6,
             "ui": 8,
             "shared": 0

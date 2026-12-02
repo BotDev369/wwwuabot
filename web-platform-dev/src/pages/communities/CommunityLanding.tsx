@@ -6,13 +6,13 @@
  * @module web-platform-dev/src/pages/communities/CommunityLanding
  */
 
-import { useState, type ReactElement } from "react";
+import { useState, type FormEvent, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
 import { useScreens } from "@/layout/useScreens";
-import type { CommunityReview } from "@/shared/api/communities.api";
+import { REVIEW_BODY_MAX, type CommunityReview } from "@/shared/api/communities.api";
 import labels from "./community-labels.json";
 import { peopleLabel, priceLabel, ratingLine, ratingValue } from "./community-format";
 import { useCommunityLanding } from "./useCommunityLanding";
@@ -59,6 +59,76 @@ function ReviewCard({ review }: { review: CommunityReview }): ReactElement {
         <span className="wb-comm-review-date">{reviewDate(review.createdAt)}</span>
       </div>
     </article>
+  );
+}
+
+/**
+ * Свій відгук учасника: зірки обираються дотиком, текст — необов'язковий.
+ * Кнопка мовчить, поки оцінки немає: без зірок відгук не має сенсу.
+ */
+function ReviewForm({
+  onSave,
+}: {
+  onSave: (rating: number, body: string) => Promise<"saved" | "failed">;
+}): ReactElement {
+  const [rating, setRating] = useState(0);
+  const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<"" | "saved" | "failed">("");
+
+  const submit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!rating || saving) return;
+    setSaving(true);
+    const result = await onSave(rating, text.trim());
+    setSaving(false);
+    setNotice(result);
+  };
+
+  return (
+    <form className="wb-comm-form" onSubmit={(event) => void submit(event)}>
+      <h3 className="wb-comm-form-title">{labels.formTitle}</h3>
+      <p className="wb-comm-form-hint">{labels.formHint}</p>
+      <div className="wb-comm-picker" role="group" aria-label={labels.formStars}>
+        {Array.from({ length: 5 }, (_, index) => {
+          const value = index + 1;
+          return (
+            <button
+              key={value}
+              type="button"
+              className={`wb-comm-pick${value <= rating ? " is-on" : ""}`}
+              aria-label={labels.formStar.replace("{value}", String(value))}
+              aria-pressed={value <= rating}
+              onClick={() => setRating(value)}
+            >
+              <Icon name="star" size={26} />
+            </button>
+          );
+        })}
+      </div>
+      <label className="wb-label" htmlFor="wb-comm-review-body">
+        {labels.formBody}
+      </label>
+      <textarea
+        id="wb-comm-review-body"
+        className="wb-textarea"
+        rows={3}
+        maxLength={REVIEW_BODY_MAX}
+        placeholder={labels.formBodyPlaceholder}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      <div className="wb-comm-form-actions">
+        <button type="submit" className="wb-btn wb-btn-primary" disabled={!rating || saving}>
+          {saving ? labels.formSaving : labels.formSave}
+        </button>
+        {notice ? (
+          <p className={notice === "saved" ? "wb-comm-form-saved" : "wb-text-red"}>
+            {notice === "saved" ? labels.formSaved : labels.formFailed}
+          </p>
+        ) : null}
+      </div>
+    </form>
   );
 }
 
@@ -234,6 +304,7 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             ) : (
               <p className="wb-text-muted">{labels.reviewsEmpty}</p>
             )}
+            {community.member ? <ReviewForm onSave={state.save} /> : null}
           </section>
         </div>
       )}

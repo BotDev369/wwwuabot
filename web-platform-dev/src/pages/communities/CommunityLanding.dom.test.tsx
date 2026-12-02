@@ -13,6 +13,7 @@ const api = {
   fetchCatalog: vi.fn(),
   fetchReviews: vi.fn(),
   joinCommunity: vi.fn(),
+  saveReview: vi.fn(),
 };
 const nav = { navigate: vi.fn() };
 const screens = { reload: vi.fn() };
@@ -28,6 +29,8 @@ vi.mock("@/shared/api/communities.api", () => ({
   fetchCatalog: (...args: unknown[]) => api.fetchCatalog(...args),
   fetchReviews: (...args: unknown[]) => api.fetchReviews(...args),
   joinCommunity: (...args: unknown[]) => api.joinCommunity(...args),
+  saveReview: (...args: unknown[]) => api.saveReview(...args),
+  REVIEW_BODY_MAX: 600,
 }));
 
 const { CommunityLanding } = await import("./CommunityLanding");
@@ -120,6 +123,45 @@ describe("головна спільноти", () => {
     fireEvent.click(screen.getByText("Спробувати ще"));
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Мандрівники" })).toBeTruthy());
+  });
+
+  it("учасник ставить зірки й зберігає свій відгук", async () => {
+    api.saveReview.mockResolvedValue(undefined);
+
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByText("Ваш відгук")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Оцінка 4 із 5" }));
+    fireEvent.change(screen.getByLabelText("Відгук"), { target: { value: "  Гарно  " } });
+    fireEvent.click(screen.getByText("Зберегти відгук"));
+
+    await waitFor(() => expect(api.saveReview).toHaveBeenCalledWith("mandry", 4, "Гарно"));
+    await waitFor(() => expect(screen.getByText("Дякуємо! Відгук збережено.")).toBeTruthy());
+  });
+
+  it("без оцінки кнопка мовчить, а збій каже про себе", async () => {
+    api.saveReview.mockRejectedValue(new Error("down"));
+
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByText("Ваш відгук")).toBeTruthy());
+    expect(screen.getByText("Зберегти відгук").closest("button")?.disabled).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Оцінка 5 із 5" }));
+    fireEvent.click(screen.getByText("Зберегти відгук"));
+
+    await waitFor(() =>
+      expect(screen.getByText("Не вдалося зберегти відгук. Спробуйте ще раз.")).toBeTruthy(),
+    );
+  });
+
+  it("не член форми відгуку не бачить", async () => {
+    api.fetchCatalog.mockResolvedValue([{ ...mandry, member: false }]);
+
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByText("Приєднатися")).toBeTruthy());
+    expect(screen.queryByText("Ваш відгук")).toBeNull();
   });
 
   it("без відгуків не малює зірок і каже це словами", async () => {

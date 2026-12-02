@@ -1,5 +1,5 @@
 {
-  "version": "6766b54",
+  "version": "fb5794e",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 130
+      "classes": 137
     },
     {
       "file": "research.css",
@@ -6172,8 +6172,15 @@
           "wb-comm-desc",
           "wb-comm-fact",
           "wb-comm-facts",
+          "wb-comm-form",
+          "wb-comm-form-actions",
+          "wb-comm-form-hint",
+          "wb-comm-form-saved",
+          "wb-comm-form-title",
           "wb-comm-join",
           "wb-comm-notice",
+          "wb-comm-pick",
+          "wb-comm-picker",
           "wb-comm-rating",
           "wb-comm-review",
           "wb-comm-review-avatar",
