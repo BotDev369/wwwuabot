@@ -72,6 +72,29 @@ describe("головна спільноти", () => {
     expect(screen.getByText("Маршрути, яких немає в путівниках.")).toBeTruthy();
   });
 
+  it("не тримає закріпленої кнопки, а серце ставить на лінію назви", async () => {
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Мандрівники" })).toBeTruthy());
+    // У Skool на сторінці спільноти немає жодної закріпленої кнопки.
+    expect(document.querySelector(".wb-comm-dock")).toBeNull();
+    const heart = document.querySelector(".wb-comm-heart");
+    expect(heart).toBeTruthy();
+    // Серце стоїть у блоці назви, а не в рядку рейтингу.
+    expect(heart?.parentElement?.className).toBe("wb-comm-head");
+    expect(document.querySelector(".wb-comm-rating .wb-comm-heart")).toBeNull();
+    expect(screen.getByRole("button", { name: "Додати в обране" })).toBeTruthy();
+  });
+
+  it("гостю в смузі пише «Увійти», а не «Відкрити»", async () => {
+    api.fetchCatalog.mockResolvedValue([{ ...mandry, member: false }]);
+
+    render(<CommunityLanding communityKey="mandry" />);
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Увійти" })).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Відкрити" })).toBeNull();
+  });
+
   it("веде члена в спільноту, а не в каталог", async () => {
     render(<CommunityLanding communityKey="mandry" />);
 

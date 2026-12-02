@@ -43,7 +43,7 @@ vi.mock("@/shared/api/communities.api", () => ({
   JoinRateLimitedError: limited,
   CannotLeaveError: cannotLeave,
 }));
-vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {} }));
+vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {}, MENU_LABEL: "Меню" }));
 vi.mock("@/layout/useScreens", () => ({ useScreens: () => screens }));
 
 const { CommunitiesPage } = await import("./CommunitiesPage");
@@ -91,8 +91,8 @@ describe("вітрина спільнот", () => {
     render(<CommunitiesPage />);
 
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
-    // Картка Skool на вітрині — обкладинка, назва й один рядок; опис живе на сторінці спільноти.
-    expect(screen.queryByText("Товари для дому та саду")).toBeNull();
+    // Картка Skool Discover — обкладинка, аватар, назва, опис у три рядки й рядок метаданих.
+    expect(document.querySelector(".wb-disc-desc")?.textContent).toBe("Товари для дому та саду");
     // Люди — просто число, як у Skool; слово «людей» картка не пише.
     expect(within(screen.getByRole("button", { name: /Крамниця/ })).getByText("3")).toBeTruthy();
     expect(screen.getByText("Безкоштовно")).toBeTruthy();

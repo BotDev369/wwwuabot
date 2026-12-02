@@ -1,6 +1,7 @@
 {
   "title": "Відкрийте спільноти",
-  "createLink": "або створіть власну",
+  "createPrefix": "або",
+  "createLink": "створіть власну",
   "searchLabel": "Пошук спільнот",
   "searchPlaceholder": "Пошук чого завгодно",
   "tagsLabel": "Теги спільнот",

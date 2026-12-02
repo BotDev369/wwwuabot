@@ -112,6 +112,14 @@
   --skool-card-radius: 15px;
   --skool-card-pad: 0.75rem 0.8125rem; /* 12px 13px */
   --skool-gutter: 0.8125rem; /* 13px */
+  /* Головна Skool Discover: заголовок 45/700, синє посилання 20/500,
+     контейнер 1085 px — усе знято з `skool.com` на 1440×900. */
+  --skool-hero-size: 2.8125rem; /* 45px */
+  --skool-link-size: 1.25rem; /* 20px */
+  --skool-link: #2e6ef5;
+  --skool-container: 67.8125rem; /* 1085px */
+  --skool-search-width: 40.3125rem; /* 645px */
+  --skool-search-height: 3.625rem; /* 58px */
 
   --surface: var(--bg-home, #ffffff);
   --surface-hover: #f9fafb;

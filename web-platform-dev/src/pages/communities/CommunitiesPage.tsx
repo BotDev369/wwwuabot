@@ -97,223 +97,248 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
 
   const page = (
     <div className={`wb-page wb-disc${embedded ? "" : " wb-page-scroll"}`}>
-      <header className="wb-disc-head">
-        <h1 className="wb-disc-title">{labels.title}</h1>
-        <p className="wb-disc-create">{labels.createLink}</p>
+      <div className="wb-disc-inner">
+        <header className="wb-disc-head">
+          <h1 className="wb-disc-title">{labels.title}</h1>
+          <p className="wb-disc-create">
+            <span className="wb-disc-create-prefix">{labels.createPrefix} </span>
+            <span className="wb-disc-create-link">{labels.createLink}</span>
+          </p>
 
-        <label className="wb-disc-search">
-          <Icon name="search" size={20} />
-          <input
-            className="wb-disc-search-input"
-            type="search"
-            value={query}
-            placeholder={labels.searchPlaceholder}
-            aria-label={labels.searchLabel}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-        </label>
+          <label className="wb-disc-search">
+            <Icon name="search" size={20} />
+            <input
+              className="wb-disc-search-input"
+              type="search"
+              value={query}
+              placeholder={labels.searchPlaceholder}
+              aria-label={labels.searchLabel}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
 
-        <div className="wb-disc-chips" role="group" aria-label={labels.tagsLabel}>
-          {/* Чіпи прокручуються самі, а кнопка фільтрів стоїть на місці — як у Skool. */}
-          <div className="wb-disc-chips-scroll">
-            <button
-              type="button"
-              className={`wb-disc-chip${tag === null ? " is-active" : ""}`}
-              aria-pressed={tag === null}
-              onClick={() => setTag(null)}
-            >
-              {labels.chipAll}
-            </button>
-            {tags.map((item) => (
+          <div className="wb-disc-chips" role="group" aria-label={labels.tagsLabel}>
+            {/* Чіпи прокручуються самі, а кнопка фільтрів стоїть на місці — як у Skool. */}
+            <div className="wb-disc-chips-scroll">
               <button
-                key={item}
                 type="button"
-                className={`wb-disc-chip${tag === item ? " is-active" : ""}`}
-                aria-pressed={tag === item}
-                onClick={() => setTag(tag === item ? null : item)}
+                className={`wb-disc-chip${tag === null ? " is-active" : ""}`}
+                aria-pressed={tag === null}
+                onClick={() => setTag(null)}
               >
-                {item}
+                {labels.chipAll}
               </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={`wb-disc-filter-btn${filtersOpen ? " is-active" : ""}`}
-            aria-label={labels.filtersOpen}
-            aria-expanded={filtersOpen}
-            onClick={() => setFiltersOpen((open) => !open)}
-          >
-            <Icon name="filter" size={18} />
-          </button>
-        </div>
-
-        {filtersOpen && (
-          <div className="wb-disc-filters">
-            <fieldset className="wb-disc-filter">
-              <legend className="wb-disc-filter-title">{labels.priceTitle}</legend>
-              {(
-                [
-                  ["all", labels.priceAll],
-                  ["free", labels.priceFree],
-                  ["paid", labels.pricePaid],
-                ] as const
-              ).map(([key, text]) => (
-                <label key={key} className="wb-disc-option">
-                  <input
-                    type="radio"
-                    name="price"
-                    checked={price === key}
-                    onChange={() => setPrice(key)}
-                  />
-                  {text}
-                </label>
+              {tags.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={`wb-disc-chip${tag === item ? " is-active" : ""}`}
+                  aria-pressed={tag === item}
+                  onClick={() => setTag(tag === item ? null : item)}
+                >
+                  {item}
+                </button>
               ))}
-            </fieldset>
-
-            <fieldset className="wb-disc-filter">
-              <legend className="wb-disc-filter-title">{labels.typeTitle}</legend>
-              {(
-                [
-                  ["all", labels.typeAll],
-                  ["open", labels.typeOpen],
-                  ["request", labels.typeRequest],
-                ] as const
-              ).map(([key, text]) => (
-                <label key={key} className="wb-disc-option">
-                  <input
-                    type="radio"
-                    name="type"
-                    checked={type === key}
-                    onChange={() => setType(key)}
-                  />
-                  {text}
-                </label>
-              ))}
-            </fieldset>
-
-            <fieldset className="wb-disc-filter">
-              <legend className="wb-disc-filter-title">{labels.sortTitle}</legend>
-              {(
-                [
-                  ["people", labels.sortPeople],
-                  ["name", labels.sortName],
-                ] as const
-              ).map(([key, text]) => (
-                <label key={key} className="wb-disc-option">
-                  <input
-                    type="radio"
-                    name="sort"
-                    checked={sort === key}
-                    onChange={() => setSort(key)}
-                  />
-                  {text}
-                </label>
-              ))}
-            </fieldset>
-
+            </div>
             <button
               type="button"
-              className="wb-btn wb-btn-secondary"
-              onClick={() => setFiltersOpen(false)}
+              className={`wb-disc-filter-btn${filtersOpen ? " is-active" : ""}`}
+              aria-label={labels.filtersOpen}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
             >
-              {labels.close}
+              <Icon name="filter" size={18} />
+            </button>
+          </div>
+
+          {filtersOpen && (
+            <div className="wb-disc-filters">
+              <fieldset className="wb-disc-filter">
+                <legend className="wb-disc-filter-title">{labels.priceTitle}</legend>
+                {(
+                  [
+                    ["all", labels.priceAll],
+                    ["free", labels.priceFree],
+                    ["paid", labels.pricePaid],
+                  ] as const
+                ).map(([key, text]) => (
+                  <label key={key} className="wb-disc-option">
+                    <input
+                      type="radio"
+                      name="price"
+                      checked={price === key}
+                      onChange={() => setPrice(key)}
+                    />
+                    {text}
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset className="wb-disc-filter">
+                <legend className="wb-disc-filter-title">{labels.typeTitle}</legend>
+                {(
+                  [
+                    ["all", labels.typeAll],
+                    ["open", labels.typeOpen],
+                    ["request", labels.typeRequest],
+                  ] as const
+                ).map(([key, text]) => (
+                  <label key={key} className="wb-disc-option">
+                    <input
+                      type="radio"
+                      name="type"
+                      checked={type === key}
+                      onChange={() => setType(key)}
+                    />
+                    {text}
+                  </label>
+                ))}
+              </fieldset>
+
+              <fieldset className="wb-disc-filter">
+                <legend className="wb-disc-filter-title">{labels.sortTitle}</legend>
+                {(
+                  [
+                    ["people", labels.sortPeople],
+                    ["name", labels.sortName],
+                  ] as const
+                ).map(([key, text]) => (
+                  <label key={key} className="wb-disc-option">
+                    <input
+                      type="radio"
+                      name="sort"
+                      checked={sort === key}
+                      onChange={() => setSort(key)}
+                    />
+                    {text}
+                  </label>
+                ))}
+              </fieldset>
+
+              <button
+                type="button"
+                className="wb-btn wb-btn-secondary"
+                onClick={() => setFiltersOpen(false)}
+              >
+                {labels.close}
+              </button>
+            </div>
+          )}
+        </header>
+
+        {catalog.notice && (
+          <p className={catalog.notice.tone === "failed" ? "wb-text-red" : "wb-disc-notice"}>
+            {catalog.notice.text}
+          </p>
+        )}
+
+        {catalog.status === "loading" && <p className="wb-text-muted">{labels.loading}</p>}
+
+        {catalog.status === "failed" && (
+          <div className="wb-empty">
+            <span className="wb-empty-icon">
+              <Icon name="warning" size={32} />
+            </span>
+            <p className="wb-text-red">{labels.failed}</p>
+            <button type="button" className="wb-btn wb-btn-secondary" onClick={catalog.retry}>
+              {labels.retry}
             </button>
           </div>
         )}
-      </header>
 
-      {catalog.notice && (
-        <p className={catalog.notice.tone === "failed" ? "wb-text-red" : "wb-disc-notice"}>
-          {catalog.notice.text}
-        </p>
-      )}
+        {catalog.status === "ready" && catalog.communities.length === 0 && (
+          <p className="wb-text-muted">{labels.empty}</p>
+        )}
 
-      {catalog.status === "loading" && <p className="wb-text-muted">{labels.loading}</p>}
+        {catalog.status === "ready" && catalog.communities.length > 0 && visible.length === 0 && (
+          <p className="wb-text-muted">{labels.nothingFound}</p>
+        )}
 
-      {catalog.status === "failed" && (
-        <div className="wb-empty">
-          <span className="wb-empty-icon">
-            <Icon name="warning" size={32} />
-          </span>
-          <p className="wb-text-red">{labels.failed}</p>
-          <button type="button" className="wb-btn wb-btn-secondary" onClick={catalog.retry}>
-            {labels.retry}
-          </button>
-        </div>
-      )}
-
-      {catalog.status === "ready" && catalog.communities.length === 0 && (
-        <p className="wb-text-muted">{labels.empty}</p>
-      )}
-
-      {catalog.status === "ready" && catalog.communities.length > 0 && visible.length === 0 && (
-        <p className="wb-text-muted">{labels.nothingFound}</p>
-      )}
-
-      <div className="wb-disc-list">
-        {visible.map((community) => (
-          <button
-            key={community.key}
-            type="button"
-            className="wb-disc-card"
-            disabled={catalog.busyKey === community.key}
-            onClick={() => void onCard(community)}
-          >
-            <span className="wb-disc-cover">
-              {community.cover ? (
-                <img className="wb-disc-cover-img" src={community.cover} alt="" loading="lazy" />
-              ) : (
-                <span className="wb-disc-cover-fallback" aria-hidden="true">
-                  {community.name.slice(0, 1)}
-                </span>
-              )}
-            </span>
-
-            {/* Тіло картки як на Skool: назва й один сірий рядок, без аватара
-                і без опису — опис живе на сторінці спільноти. */}
-            <span className="wb-disc-info">
-              <span className="wb-disc-name">{community.name}</span>
-
-              <span className="wb-disc-meta">
-                <span className="wb-disc-meta-item">
-                  <Icon name="user" size={16} />
-                  {peopleLabel(community.members)}
-                </span>
-                {community.reviews > 0 && (
-                  <span
-                    className="wb-disc-meta-item wb-disc-rating"
-                    aria-label={labels.ratingLabel
-                      .replace("{rating}", ratingLine(community.rating, community.reviews))
-                      .replace("{count}", String(community.reviews))}
-                  >
-                    <Icon name="star" size={16} className="wb-disc-star" />
-                    {ratingLine(community.rating, community.reviews)}
+        <div className="wb-disc-list">
+          {visible.map((community) => (
+            <button
+              key={community.key}
+              type="button"
+              className="wb-disc-card"
+              disabled={catalog.busyKey === community.key}
+              onClick={() => void onCard(community)}
+            >
+              <span className="wb-disc-cover">
+                {community.cover ? (
+                  <img className="wb-disc-cover-img" src={community.cover} alt="" loading="lazy" />
+                ) : (
+                  <span className="wb-disc-cover-fallback" aria-hidden="true">
+                    {community.name.slice(0, 1)}
                   </span>
                 )}
-                <span className={community.price > 0 ? "wb-disc-price" : "wb-disc-meta-item"}>
-                  {priceLabel(community.price)}
+              </span>
+
+              {/* Тіло картки як на Skool: назва й один сірий рядок, без аватара
+                і без опису — опис живе на сторінці спільноти. */}
+              {/* Тіло картки як на Skool: аватар 40 ліворуч від назви на широкому
+                екрані, праворуч — один сірий рядок із людьми, зірками й ціною. */}
+              <span className="wb-disc-info">
+                <span className="wb-disc-ident">
+                  <span className="wb-disc-avatar" aria-hidden="true">
+                    {community.cover ? (
+                      <img className="wb-disc-avatar-img" src={community.cover} alt="" />
+                    ) : (
+                      community.name.slice(0, 1)
+                    )}
+                  </span>
+                  <span className="wb-disc-name">{community.name}</span>
+                </span>
+
+                {community.description ? (
+                  <span className="wb-disc-desc">{community.description}</span>
+                ) : null}
+
+                <span className="wb-disc-meta">
+                  <span className="wb-disc-meta-item">
+                    <Icon name="user" size={16} />
+                    {peopleLabel(community.members)}
+                  </span>
+                  {community.reviews > 0 && (
+                    <span
+                      className="wb-disc-meta-item wb-disc-rating"
+                      aria-label={labels.ratingLabel
+                        .replace("{rating}", ratingLine(community.rating, community.reviews))
+                        .replace("{count}", String(community.reviews))}
+                    >
+                      <Icon name="star" size={16} className="wb-disc-star" />
+                      {ratingLine(community.rating, community.reviews)}
+                    </span>
+                  )}
+                  <span className={community.price > 0 ? "wb-disc-price" : "wb-disc-meta-item"}>
+                    {priceLabel(community.price)}
+                  </span>
                 </span>
               </span>
-            </span>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
 
-  if (!embedded) return page;
+  if (embedded) return page;
 
+  // Смуга головної як у Skool: біла, 64 px, зі знаком продукту й тим самим
+  // контейнером, що й вітрина, — вона липка від самого верху екрана.
   return (
     <>
-      <header className="wb-disc-bar">
-        <button
-          type="button"
-          className="wb-disc-bar-menu"
-          aria-label={MENU_LABEL}
-          onClick={() => openMenu?.()}
-        >
-          <Icon name="menu" size={22} />
-        </button>
+      <header className="wb-disc-top">
+        <span className="wb-disc-top-inner">
+          <button
+            type="button"
+            className="wb-disc-top-menu"
+            aria-label={MENU_LABEL}
+            onClick={() => openMenu?.()}
+          >
+            <Icon name="menu" size={22} />
+          </button>
+          <span className="wb-disc-top-mark">ПАЛЯНИЦЯ</span>
+        </span>
       </header>
       {page}
     </>
