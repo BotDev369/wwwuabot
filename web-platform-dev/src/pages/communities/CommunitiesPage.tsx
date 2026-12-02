@@ -269,21 +269,10 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
               )}
             </span>
 
+            {/* Тіло картки як на Skool: назва й один сірий рядок, без аватара
+                і без опису — опис живе на сторінці спільноти. */}
             <span className="wb-disc-info">
-              <span className="wb-disc-ident">
-                <span className="wb-disc-avatar" aria-hidden="true">
-                  {community.cover ? (
-                    <img className="wb-disc-avatar-img" src={community.cover} alt="" />
-                  ) : (
-                    community.name.slice(0, 1)
-                  )}
-                </span>
-                <span className="wb-disc-name">{community.name}</span>
-              </span>
-
-              {community.description ? (
-                <span className="wb-disc-desc">{community.description}</span>
-              ) : null}
+              <span className="wb-disc-name">{community.name}</span>
 
               <span className="wb-disc-meta">
                 <span className="wb-disc-meta-item">

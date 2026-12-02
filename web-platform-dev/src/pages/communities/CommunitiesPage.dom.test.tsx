@@ -87,11 +87,12 @@ beforeEach(() => {
 });
 
 describe("вітрина спільнот", () => {
-  it("показує обкладинку, назву, опис, людей і ціну — без жодної кнопки дії", async () => {
+  it("показує обкладинку, назву, людей і ціну — без жодної кнопки дії", async () => {
     render(<CommunitiesPage />);
 
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
-    expect(screen.getByText("Товари для дому та саду")).toBeTruthy();
+    // Картка Skool на вітрині — обкладинка, назва й один рядок; опис живе на сторінці спільноти.
+    expect(screen.queryByText("Товари для дому та саду")).toBeNull();
     // Люди — просто число, як у Skool; слово «людей» картка не пише.
     expect(within(screen.getByRole("button", { name: /Крамниця/ })).getByText("3")).toBeTruthy();
     expect(screen.getByText("Безкоштовно")).toBeTruthy();

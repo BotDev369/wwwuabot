@@ -976,7 +976,9 @@
    Поле сторінки тут знято: `.wb-page` дає 20px з боків, а в Skool обкладинка
    картки доходить до краю екрана, і саме тому наші картки виглядали вужчими.
    Кожен блок дає своє поле сам — заголовок і пошук по 16px, картки нуль. */
+.wb-page.wb-disc,
 .wb-page.wb-disc {
+  background: var(--skool-page-bg);
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -1143,8 +1145,8 @@
 .wb-disc-list {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
-  margin-top: var(--sp-3);
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
 }
 /* Службові рядки (завантаження, порожнеча, збій) — на полі сторінки, бо сама
    вітрина його більше не дає: картки мусять бути edge-to-edge. */
@@ -1157,14 +1159,16 @@
 /* Картка — кнопка: свої рамки, відступ і вирівнювання, бо браузер дає свої. */
 /* Картка на білому полі тримається межею, а не кольором: без неї вона
    зливається зі сторінкою так само, як раніше з кремовою. */
+/* Картка Skool на /: без рамки й без власного тла — лише обкладинка
+   із радіусом 8, назва та сірий рядок під нею. */
 .wb-disc-card {
   display: block;
   overflow: hidden;
   width: 100%;
   padding: 0;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-md);
-  background: var(--card-bg);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: #ffffff;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1175,6 +1179,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  border-radius: var(--radius-sm);
   background: linear-gradient(135deg, #1f2937, #0b1120);
 }
 .wb-disc-cover-img {
@@ -1194,49 +1199,20 @@
 }
 .wb-disc-info {
   display: block;
-  padding: var(--sp-4);
-}
-.wb-disc-ident {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-}
-.wb-disc-avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-md);
-  background: #111827;
-  color: #ffffff;
-  font-size: var(--text-lg);
-  font-weight: 700;
-}
-.wb-disc-avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  padding: var(--sp-3) var(--sp-4);
 }
 .wb-disc-name {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  line-height: 1.25;
-}
-.wb-disc-desc {
-  display: block;
-  margin-top: var(--sp-3);
-  font-size: var(--text-md);
-  line-height: 1.45;
+  font-size: var(--skool-name-size);
+  font-weight: 500;
+  line-height: 1.5;
 }
 .wb-disc-meta {
   display: flex;
   align-items: center;
-  gap: var(--sp-4);
-  margin-top: var(--sp-3);
-  font-size: var(--text-md);
+  gap: var(--sp-3);
+  margin-top: var(--sp-1);
+  font-size: var(--skool-meta-size);
+  color: var(--skool-muted);
 }
 .wb-disc-meta-item {
   display: inline-flex;
@@ -1346,8 +1322,16 @@
   flex-direction: column;
   padding: 0 var(--skool-gutter) var(--sp-4);
 }
-.wb-comm-title {
+.wb-comm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
   margin: var(--sp-4) 0 var(--sp-2);
+}
+.wb-comm-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
   font-size: var(--skool-title-size);
   font-weight: 700;
   line-height: 1.5;
@@ -1376,9 +1360,10 @@
 }
 .wb-comm-heart {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  margin-left: auto;
+  margin-top: 5px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1656,17 +1641,6 @@
 }
 .wb-comm-form-saved {
   color: var(--skool-muted);
-}
-/* Нижня кнопка, як у Skool: та сама дія, завжди під рукою під час гортання. */
-.wb-comm-dock {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  padding: var(--sp-3) var(--skool-gutter) calc(var(--sp-3) + env(safe-area-inset-bottom));
-  background: #ffffff;
-  border-top: 1px solid var(--skool-line);
 }
 .wb-comm-skeleton {
   height: 220px;

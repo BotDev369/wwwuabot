@@ -1,5 +1,5 @@
 {
-  "version": "dc11de0",
+  "version": "aaa8b78",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 147
+      "classes": 143
     },
     {
       "file": "research.css",
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 232,
+      "tokens": 233,
       "classes": 0
     },
     {
@@ -1578,6 +1578,14 @@
       "name": "--skool-name-size",
       "section": "Skool: мірки сторінки спільноти",
       "light": "1.125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-page-bg",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#f8f7f5",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -6224,8 +6232,6 @@
         "names": [
           "is-active",
           "wb-disc",
-          "wb-disc-avatar",
-          "wb-disc-avatar-img",
           "wb-disc-bar",
           "wb-disc-bar-menu",
           "wb-disc-card",
@@ -6236,13 +6242,11 @@
           "wb-disc-cover-fallback",
           "wb-disc-cover-img",
           "wb-disc-create",
-          "wb-disc-desc",
           "wb-disc-filter",
           "wb-disc-filter-btn",
           "wb-disc-filter-title",
           "wb-disc-filters",
           "wb-disc-head",
-          "wb-disc-ident",
           "wb-disc-info",
           "wb-disc-list",
           "wb-disc-meta",
@@ -6285,7 +6289,6 @@
           "wb-comm-cover-fallback",
           "wb-comm-cover-img",
           "wb-comm-desc",
-          "wb-comm-dock",
           "wb-comm-fact",
           "wb-comm-fact-text",
           "wb-comm-facts",
@@ -6295,6 +6298,7 @@
           "wb-comm-form-hint",
           "wb-comm-form-saved",
           "wb-comm-form-title",
+          "wb-comm-head",
           "wb-comm-heart",
           "wb-comm-join",
           "wb-comm-notice",

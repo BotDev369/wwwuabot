@@ -159,7 +159,19 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
 
       {community && state.status === "ready" && (
         <div className="wb-comm-body">
-          <h1 className="wb-comm-title">{community.name}</h1>
+          {/* Серце в Skool стоїть праворуч від назви, на одній лінії з нею. */}
+          <div className="wb-comm-head">
+            <h1 className="wb-comm-title">{community.name}</h1>
+            <button
+              type="button"
+              className={`wb-comm-heart${liked ? " is-on" : ""}`}
+              aria-label={liked ? labels.favoriteRemove : labels.favoriteAdd}
+              aria-pressed={liked}
+              onClick={toggleLike}
+            >
+              <Icon name="heart" size={24} />
+            </button>
+          </div>
 
           <p
             className="wb-comm-rating"
@@ -179,15 +191,6 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             ) : (
               <span>{labels.noRatingYet}</span>
             )}
-            <button
-              type="button"
-              className={`wb-comm-heart${liked ? " is-on" : ""}`}
-              aria-label={liked ? labels.favoriteRemove : labels.favoriteAdd}
-              aria-pressed={liked}
-              onClick={toggleLike}
-            >
-              <Icon name="heart" size={24} />
-            </button>
           </p>
 
           <div className="wb-comm-cover">
@@ -274,14 +277,6 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
             )}
             {community.member ? <ReviewForm onSave={state.save} /> : null}
           </section>
-        </div>
-      )}
-
-      {community && state.status === "ready" && (
-        <div className="wb-comm-dock">
-          <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
-            {ctaLabel}
-          </button>
         </div>
       )}
     </main>
