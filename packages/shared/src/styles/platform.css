@@ -970,24 +970,44 @@
   color: var(--red);
 }
 
-/* Вітрина спільнот: пошук, теги й картки edge-to-edge — як у Skool.
-   Дій на картці немає: дотик по ній і є вхід, тож кнопка — сама картка. */
+/* Вітрина спільнот: смуга, заголовок, пошук, теги й картки edge-to-edge — як
+   у Skool. Дій на картці немає: дотик по ній і є вхід, тож кнопка — картка. */
 .wb-disc {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
 }
+/* Смуга вітрини: меню й назва продукту, як верхня смуга Skool — липне до верху
+   під час прокрутки каталогу. */
+.wb-disc-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--card-border);
+}
+.wb-disc-bar-menu {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-1);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.wb-disc-bar-logo {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
 .wb-disc-head {
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-}
-.wb-disc-brand {
-  margin: 0;
-  font-size: var(--text-xs);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  opacity: 0.55;
 }
 .wb-disc-title {
   margin: 0;
@@ -996,11 +1016,12 @@
   letter-spacing: -0.02em;
   text-align: center;
 }
-.wb-disc-lead {
+.wb-disc-create {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
+  font-weight: 600;
   text-align: center;
-  opacity: 0.72;
+  color: var(--accent);
 }
 .wb-disc-search {
   display: flex;
@@ -1023,7 +1044,13 @@
 }
 .wb-disc-chips {
   display: flex;
+  align-items: center;
   gap: var(--sp-2);
+}
+.wb-disc-chips-scroll {
+  display: flex;
+  gap: var(--sp-2);
+  min-width: 0;
   overflow-x: auto;
   padding-bottom: var(--sp-1);
 }
@@ -1044,10 +1071,23 @@
   border-color: #3f3f46;
   color: #ffffff;
 }
-.wb-disc-chip-icon {
+.wb-disc-filter-btn {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  padding: var(--sp-2);
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  border: 1px solid var(--card-border);
+  color: inherit;
+  cursor: pointer;
+}
+.wb-disc-filter-btn.is-active {
+  background: #3f3f46;
+  border-color: #3f3f46;
+  color: #ffffff;
 }
 .wb-disc-filters {
   display: grid;
@@ -1091,7 +1131,7 @@
   padding: 0;
   border: 0;
   border-bottom: 1px solid var(--card-border);
-  background: transparent;
+  background: var(--bg-page);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1121,7 +1161,7 @@
 }
 .wb-disc-info {
   display: block;
-  padding: var(--sp-4) 0;
+  padding: var(--sp-4);
 }
 .wb-disc-ident {
   display: flex;
@@ -1134,8 +1174,8 @@
   justify-content: center;
   overflow: hidden;
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-md);
   background: #111827;
   color: #ffffff;

@@ -1,5 +1,5 @@
 {
-  "version": "f9d9528",
+  "version": "b9ab1e0",
   "page": {
     "title": "Єдиний UI",
     "intro": "Справжній зразок, клас і присуд ужитку. Розділи згорнуті — відкривай потрібний.",
@@ -54,8 +54,8 @@
   },
   "summary": {
     "total": 210,
-    "both": 52,
-    "one": 74,
+    "both": 53,
+    "one": 73,
     "shared": 43,
     "builder": 38,
     "unused": 3
@@ -1542,7 +1542,7 @@
           "note": "",
           "icon": "users",
           "usage": {
-            "platform": 5,
+            "platform": 4,
             "admin": 6,
             "ui": 1,
             "shared": 1
@@ -2150,12 +2150,12 @@
           "note": "",
           "icon": "menu",
           "usage": {
-            "platform": 0,
+            "platform": 1,
             "admin": 1,
             "ui": 1,
             "shared": 1
           },
-          "verdict": "one"
+          "verdict": "both"
         },
         {
           "id": "icon-more",
@@ -3430,7 +3430,7 @@
           "note": "",
           "icon": "user",
           "usage": {
-            "platform": 1,
+            "platform": 2,
             "admin": 6,
             "ui": 1,
             "shared": 1

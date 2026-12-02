@@ -1,9 +1,9 @@
 /**
- * Вітрина спільнот, як у Skool (`docs/COMMUNITIES.md`). Пошук, теги з фіч і
- * фільтри зверху, далі картки: обкладинка, знак, назва, опис і рядок
+ * Вітрина спільнот, як у Skool (`docs/COMMUNITIES.md`): смуга з меню й назвою,
+ * «Відкрийте спільноти / або створіть власну», пошук, теги-чіпи з круглою
+ * кнопкою фільтрів, далі картки: обкладинка, знак, назва, опис і рядок
  * «люди · ціна». Кнопок на картці немає: дотик по всій картці й є вхід.
  * Стоїть і на `/communities`, і під обкладинкою головної (`embedded`).
- *
  * @module web-platform-dev/src/pages/communities/CommunitiesPage
  */
 
@@ -11,7 +11,8 @@ import { useMemo, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { SCREENS } from "@wwwuabot/shared/screens";
-import { useScreenChrome } from "@wwwuabot/ui/nav";
+import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
+import { useMenuOpen } from "@/layout/menu-open";
 import { rememberTenantSelection } from "@/layout/tenant-selection";
 import { useScreens } from "@/layout/useScreens";
 import type { CatalogCommunity } from "@/shared/api/communities.api";
@@ -30,15 +31,14 @@ const HOME_PATH =
     (left, right) => left.sort - right.sort,
   )[0]?.path ?? "/";
 
-/** Скільком людям — стільки й слово: 1 людина, 2 людини, 5 людей. */
-function membersLabel(count: number): string {
-  const ten = count % 10;
-  const hundred = count % 100;
-  if (ten === 1 && hundred !== 11) return labels.membersOne.replace("{count}", String(count));
-  if (ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14)) {
-    return labels.membersFew.replace("{count}", String(count));
-  }
-  return labels.membersMany.replace("{count}", String(count));
+/** Люди як у Skool: до тисячі — число, далі — «31,6 тис.». */
+function peopleLabel(count: number): string {
+  if (count < 1000) return String(count);
+  const thousands = Math.round(count / 100) / 10;
+  const pretty = Number.isInteger(thousands)
+    ? String(thousands)
+    : thousands.toFixed(1).replace(".", ",");
+  return `${pretty} ${labels.thousands}`;
 }
 
 /** Ціна в гривнях за місяць; `0` — безкоштовно (так само, як у Skool). */
@@ -74,6 +74,7 @@ export interface CommunitiesPageProps {
 export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {}): ReactElement {
   useScreenChrome({ title: labels.title });
   const navigate = useNavigate();
+  const openMenu = useMenuOpen();
   const screens = useScreens();
   const catalog = useCommunities(TEXTS);
   const [query, setQuery] = useState("");
@@ -119,12 +120,11 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
       sort === "name" ? left.name.localeCompare(right.name) : right.members - left.members,
     );
 
-  return (
+  const page = (
     <div className={`wb-page wb-disc${embedded ? "" : " wb-page-scroll"}`}>
       <header className="wb-disc-head">
-        {embedded ? null : <p className="wb-disc-brand">{labels.brand}</p>}
         <h1 className="wb-disc-title">{labels.title}</h1>
-        <p className="wb-disc-lead">{labels.lead}</p>
+        <p className="wb-disc-create">{labels.createLink}</p>
 
         <label className="wb-disc-search">
           <Icon name="search" size={20} />
@@ -139,28 +139,31 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
         </label>
 
         <div className="wb-disc-chips" role="group" aria-label={labels.tagsLabel}>
-          <button
-            type="button"
-            className={`wb-disc-chip${tag === null ? " is-active" : ""}`}
-            aria-pressed={tag === null}
-            onClick={() => setTag(null)}
-          >
-            {labels.chipAll}
-          </button>
-          {tags.map((item) => (
+          {/* Чіпи прокручуються самі, а кнопка фільтрів стоїть на місці — як у Skool. */}
+          <div className="wb-disc-chips-scroll">
             <button
-              key={item}
               type="button"
-              className={`wb-disc-chip${tag === item ? " is-active" : ""}`}
-              aria-pressed={tag === item}
-              onClick={() => setTag(tag === item ? null : item)}
+              className={`wb-disc-chip${tag === null ? " is-active" : ""}`}
+              aria-pressed={tag === null}
+              onClick={() => setTag(null)}
             >
-              {item}
+              {labels.chipAll}
             </button>
-          ))}
+            {tags.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={`wb-disc-chip${tag === item ? " is-active" : ""}`}
+                aria-pressed={tag === item}
+                onClick={() => setTag(tag === item ? null : item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
-            className={`wb-disc-chip wb-disc-chip-icon${filtersOpen ? " is-active" : ""}`}
+            className={`wb-disc-filter-btn${filtersOpen ? " is-active" : ""}`}
             aria-label={labels.filtersOpen}
             aria-expanded={filtersOpen}
             onClick={() => setFiltersOpen((open) => !open)}
@@ -309,8 +312,8 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
 
               <span className="wb-disc-meta">
                 <span className="wb-disc-meta-item">
-                  <Icon name="users" size={16} />
-                  {membersLabel(community.members)}
+                  <Icon name="user" size={16} />
+                  {peopleLabel(community.members)}
                 </span>
                 <span className={community.price > 0 ? "wb-disc-price" : "wb-disc-meta-item"}>
                   {priceLabel(community.price)}
@@ -321,5 +324,24 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
         ))}
       </div>
     </div>
+  );
+
+  if (!embedded) return page;
+
+  return (
+    <>
+      <header className="wb-disc-bar">
+        <button
+          type="button"
+          className="wb-disc-bar-menu"
+          aria-label={MENU_LABEL}
+          onClick={() => openMenu?.()}
+        >
+          <Icon name="menu" size={22} />
+        </button>
+        <span className="wb-disc-bar-logo">{labels.brand}</span>
+      </header>
+      {page}
+    </>
   );
 }

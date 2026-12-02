@@ -14,6 +14,7 @@ import { TenantGate } from "@/app/TenantGate";
 import { AppBar, ScreenChromeContext, ScreenChromeProvider } from "@wwwuabot/ui/nav";
 import { JournalBridge } from "./JournalBridge";
 import { MENU_BREAD } from "./menu-bread";
+import { MenuOpenContext } from "./menu-open";
 import { PlatformSidebar } from "./PlatformSidebar";
 import { REGISTRY_ROWS } from "./registry-rows";
 import { ScreenHead } from "./ScreenHead";
@@ -163,30 +164,32 @@ function PlatformFrame(): ReactElement {
       />
       {/* Сторінка під меню неактивна: Tab і клік лишаються в меню, а не в
           крошках, які воно накриває. */}
-      <div className="wb-platform-main" inert={navOpen}>
-        <div className="wb-screen" data-depth={depth} data-tone={sectionTone(pathname)}>
-          {!isHome && (
-            <AppBar
-              chrome={shellChrome}
-              onMenu={toggleNav}
-              menuOpen={navOpen}
-              menuPhoto={MENU_BREAD}
-              menuBadge={unread}
-              onNavigate={(href) => {
-                navigate(href);
-                closeNav();
-              }}
-            />
-          )}
-          {/* Перемикач спільнот — між хедером і підписом: це частина шапки,
+      <MenuOpenContext.Provider value={toggleNav}>
+        <div className="wb-platform-main" inert={navOpen}>
+          <div className="wb-screen" data-depth={depth} data-tone={sectionTone(pathname)}>
+            {!isHome && (
+              <AppBar
+                chrome={shellChrome}
+                onMenu={toggleNav}
+                menuOpen={navOpen}
+                menuPhoto={MENU_BREAD}
+                menuBadge={unread}
+                onNavigate={(href) => {
+                  navigate(href);
+                  closeNav();
+                }}
+              />
+            )}
+            {/* Перемикач спільнот — між хедером і підписом: це частина шапки,
               а не пункт меню, і на обкладинці його немає (там інший шар). */}
-          {!isHome && <TenantSwitcher />}
-          {/* Назва й підпис — на тому самому кольорі, що й хедер: три смуги
+            {!isHome && <TenantSwitcher />}
+            {/* Назва й підпис — на тому самому кольорі, що й хедер: три смуги
               (шапка Telegram, наш хедер, початок тла) — одна поверхня. */}
-          {!isHome && <ScreenHead title={shellChrome.title} lead={lead} />}
-          <Outlet />
+            {!isHome && <ScreenHead title={shellChrome.title} lead={lead} />}
+            <Outlet />
+          </div>
         </div>
-      </div>
+      </MenuOpenContext.Provider>
     </div>
   );
 }

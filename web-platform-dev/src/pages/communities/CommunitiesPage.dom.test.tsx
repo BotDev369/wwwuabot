@@ -8,7 +8,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const api = {
   fetchCatalog: vi.fn(),
@@ -86,7 +86,8 @@ describe("вітрина спільнот", () => {
 
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
     expect(screen.getByText("Товари для дому та саду")).toBeTruthy();
-    expect(screen.getByText("3 людини")).toBeTruthy();
+    // Люди — просто число, як у Skool; слово «людей» картка не пише.
+    expect(within(screen.getByRole("button", { name: /Крамниця/ })).getByText("3")).toBeTruthy();
     expect(screen.getByText("Безкоштовно")).toBeTruthy();
     // Картка — це і є вхід, тож окремих кнопок «Вступити»/«Відкрити» немає.
     expect(screen.queryByText("Вступити")).toBeNull();
@@ -102,7 +103,7 @@ describe("вітрина спільнот", () => {
     render(<CommunitiesPage />);
 
     await waitFor(() => expect(screen.getByText("490 ₴/міс")).toBeTruthy());
-    expect(screen.getByText("8 людей")).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: /Сад/ })).getByText("8")).toBeTruthy();
   });
 
   it("член заходить у спільноту дотиком по картці", async () => {

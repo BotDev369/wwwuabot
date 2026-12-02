@@ -1,5 +1,5 @@
 {
-  "version": "f9d9528",
+  "version": "b9ab1e0",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 89
+      "classes": 92
     },
     {
       "file": "research.css",
@@ -6106,22 +6106,25 @@
           "wb-disc",
           "wb-disc-avatar",
           "wb-disc-avatar-img",
-          "wb-disc-brand",
+          "wb-disc-bar",
+          "wb-disc-bar-logo",
+          "wb-disc-bar-menu",
           "wb-disc-card",
           "wb-disc-chip",
-          "wb-disc-chip-icon",
           "wb-disc-chips",
+          "wb-disc-chips-scroll",
           "wb-disc-cover",
           "wb-disc-cover-fallback",
           "wb-disc-cover-img",
+          "wb-disc-create",
           "wb-disc-desc",
           "wb-disc-filter",
+          "wb-disc-filter-btn",
           "wb-disc-filter-title",
           "wb-disc-filters",
           "wb-disc-head",
           "wb-disc-ident",
           "wb-disc-info",
-          "wb-disc-lead",
           "wb-disc-list",
           "wb-disc-meta",
           "wb-disc-meta-item",
