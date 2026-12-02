@@ -1,5 +1,5 @@
 {
-  "version": "e2ba601",
+  "version": "0bed2f1",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -178,7 +178,7 @@
     },
     {
       "file": "platform.css",
-      "tokens": 32,
+      "tokens": 25,
       "classes": 142
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 218,
+      "tokens": 232,
       "classes": 0
     },
     {
@@ -1487,6 +1487,118 @@
       "paletteDark": ""
     },
     {
+      "name": "--skool-body-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-card-bg",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#f8f7f5",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-card-pad",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "0.75rem 0.8125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-card-radius",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "15px",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-cta",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#f8d481",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-date-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "0.8125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-gutter",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "0.8125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-ink",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#202124",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-line",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#e4e4e4",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-meta-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "0.875rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-muted",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#909090",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-name-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1.125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-star",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "#ffbd25",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-title-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1.4375rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
       "name": "--sp-0",
       "section": "Spacing scale (4px base)",
       "light": "0",
@@ -1608,7 +1720,7 @@
     },
     {
       "name": "--surface",
-      "section": "Спектр",
+      "section": "Skool: мірки сторінки спільноти",
       "light": "var(--bg-home, #ffffff)",
       "dark": "var(--bg-home, #1b1928)",
       "palette": "",
@@ -1616,7 +1728,7 @@
     },
     {
       "name": "--surface-active",
-      "section": "Спектр",
+      "section": "Skool: мірки сторінки спільноти",
       "light": "#f2f4f7",
       "dark": "#322c4c",
       "palette": "",
@@ -1624,7 +1736,7 @@
     },
     {
       "name": "--surface-hover",
-      "section": "Спектр",
+      "section": "Skool: мірки сторінки спільноти",
       "light": "#f9fafb",
       "dark": "#2a2640",
       "palette": "",
@@ -2116,55 +2228,6 @@
       "selector": ".wb-collection--cols-2",
       "value": "2",
       "section": "Вигляд колекції (спільний кирпичик)"
-    },
-    {
-      "name": "--comm-card",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#f7f8fa",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-cta",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#ffd75e",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-faint",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#98a2b3",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-gold",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#f5b301",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-ink",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#101828",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-line",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#e4e7ec",
-      "section": "Головна спільноти"
-    },
-    {
-      "name": "--comm-muted",
-      "file": "platform.css",
-      "selector": ".wb-comm",
-      "value": "#667085",
-      "section": "Головна спільноти"
     },
     {
       "name": "--composer-cell",

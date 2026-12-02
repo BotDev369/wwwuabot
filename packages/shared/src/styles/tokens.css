@@ -93,6 +93,25 @@
      читаються саме як оцінка, а не як попередження чи акцент. */
   --star: #f5b301;
 
+  /* ── Skool: мірки сторінки спільноти ────────────────────────────────────
+     Значення знято з `skool.com` у браузері (getComputedStyle), а не підібрано
+     на око: тло й межа картки відгуку, золото зірок, жовта кнопка й кеглі.
+     Живуть тут, бо шкала `--text-*` і `--radius-*` цих кроків не має. */
+  --skool-card-bg: #f8f7f5;
+  --skool-line: #e4e4e4;
+  --skool-ink: #202124;
+  --skool-muted: #909090;
+  --skool-cta: #f8d481;
+  --skool-star: #ffbd25;
+  --skool-title-size: 1.4375rem; /* 23px */
+  --skool-name-size: 1.125rem; /* 18px */
+  --skool-body-size: 1rem; /* 16px */
+  --skool-meta-size: 0.875rem; /* 14px */
+  --skool-date-size: 0.8125rem; /* 13px */
+  --skool-card-radius: 15px;
+  --skool-card-pad: 0.75rem 0.8125rem; /* 12px 13px */
+  --skool-gutter: 0.8125rem; /* 13px */
+
   --surface: var(--bg-home, #ffffff);
   --surface-hover: #f9fafb;
   --surface-active: #f2f4f7;
