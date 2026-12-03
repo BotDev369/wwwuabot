@@ -1516,6 +1516,7 @@ main.wb-comm {
   overflow: hidden;
   font-size: var(--skool-name-size);
   font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1877,6 +1878,7 @@ main.wb-comm {
   .wb-comm-bar-name {
     font-size: var(--skool-comm-title-size);
     font-weight: 700;
+    line-height: 1.5;
   }
   .wb-comm-bar-action {
     font-size: var(--skool-comm-title-size);
@@ -2269,9 +2271,16 @@ main.wb-comm {
   }
 
   .wb-comm-bar-action {
+    /* Skool: кнопка входу 100 завширшки — 24+52+24 на 16/700. */
     margin-left: auto;
     margin-right: 0;
-    padding: 0 var(--sp-4);
+    padding: 0 var(--sp-6);
     font-size: var(--skool-body-size);
   }
+}
+
+/* Пункти меню починаються з 16, як у Skool: рядок тягнеться до краю панелі,
+   а плитка 40 стоїть на тій самій лінії, що й поле пошуку. */
+.wb-platform-sidebar .wb-platform-nav {
+  padding: 0 var(--sp-4);
 }
