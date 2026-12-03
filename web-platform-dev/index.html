@@ -63,8 +63,8 @@
         overflow: hidden;
         /* Низ кадру — над текстом: назва не лягає на паляницю (див. showcase.css). */
         --hero-art-bottom: calc(
-          clamp(3rem, 15vw, 4.4rem) + 8px + 23px + 16px + 52px + 32px +
-            env(safe-area-inset-bottom) + 16px
+          clamp(3rem, 15vw, 4.4rem) + 8px + 23px + 12px + 46px + 32px +
+            env(safe-area-inset-bottom) + 36px
         );
         /* Шапка, полотно і низ — один колір (--chrome-hero-header-bg). */
         background: #a06239;
@@ -72,19 +72,18 @@
 
       .wb-showcase-frame {
         position: absolute;
+        right: 0;
         bottom: var(--hero-art-bottom);
-        left: 50%;
-        width: min(100%, calc((100dvh - var(--hero-art-bottom)) * 880 / 1184));
+        left: 0;
         aspect-ratio: 880 / 1184;
-        transform: translateX(-50%);
         -webkit-mask-image: linear-gradient(
           180deg,
           transparent 0%,
-          #000 7%,
-          #000 93%,
+          #000 6%,
+          #000 62%,
           transparent 100%
         );
-        mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+        mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
       }
 
       .wb-showcase-photo {
@@ -98,7 +97,7 @@
         position: relative;
         z-index: 1;
         width: 100%;
-        padding: 0 16px calc(32px + env(safe-area-inset-bottom));
+        padding: 0 16px calc(44px + env(safe-area-inset-bottom));
         text-align: center;
       }
 
@@ -120,27 +119,6 @@
         font-weight: 600;
         color: rgba(255, 255, 255, 0.94);
         text-shadow: 0 2px 12px rgba(51, 24, 8, 0.5);
-      }
-
-      .wb-showcase-next {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        min-width: 62%;
-        min-height: 52px;
-        margin-top: 16px;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #ff9a6b 0%, #ffc466 100%);
-        color: #3f1c07;
-        font-size: 15px;
-        font-weight: 700;
-      }
-
-      .wb-showcase-next svg {
-        display: block;
-        width: 20px;
-        height: 20px;
       }
     </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -174,22 +152,6 @@
           <div class="wb-showcase-brand">
             <h1 class="wb-showcase-title">ПАЛЯНИЦЯ</h1>
             <p class="wb-showcase-tagline">платформа для своїх</p>
-            <!-- «Далі» — малюнок до першого рендера: кнопкою він стає
-                 разом із застосунком. -->
-            <span class="wb-showcase-next" aria-hidden="true">
-              Далі
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 12h14" />
-                <path d="M13 6l6 6-6 6" />
-              </svg>
-            </span>
           </div>
         </section>
       </main>

@@ -226,34 +226,26 @@ export function EntryPage(): ReactElement {
               onClick={() => slideTo(index + 2)}
             />
 
-            {/* Кадр-меню: замість заголовка й підпису — блоки пунктів. Це єдине
-                меню платформи, тож кожен пункт веде у свій екран. */}
+            {/* Кадр-меню: без заголовка й підписів — рівний ряд пунктів, кожен
+                веде у свій екран. Це єдине меню платформи. */}
             {story.menu ? (
               <div className="wb-story-menu">
-                <div className="wb-story-menu-groups">
-                  {story.menu.map((group) => (
-                    <section className="wb-story-menu-group" key={group.key}>
-                      <p className="wb-story-menu-caption">{group.title}</p>
-                      <div className="wb-story-menu-list">
-                        {group.items.map((item) => (
-                          <button
-                            key={item.key}
-                            type="button"
-                            className="wb-story-tile"
-                            data-tone={item.tone}
-                            onClick={() => navigate(item.to)}
-                          >
-                            <span className="wb-story-tile-icon" aria-hidden="true">
-                              <Icon name={item.icon} size={18} />
-                            </span>
-                            <span className="wb-story-tile-label">{item.label}</span>
-                            <span className="wb-story-tile-chevron" aria-hidden="true">
-                              <Icon name="chevron-right" size={16} />
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </section>
+                <div className="wb-story-menu-list">
+                  {story.menu.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className="wb-story-tile"
+                      onClick={() => navigate(item.to)}
+                    >
+                      <span className="wb-story-tile-icon" aria-hidden="true">
+                        <Icon name={item.icon} size={22} />
+                      </span>
+                      <span className="wb-story-tile-label">{item.label}</span>
+                      <span className="wb-story-tile-chevron" aria-hidden="true">
+                        <Icon name="chevron-right" size={18} />
+                      </span>
+                    </button>
                   ))}
                 </div>
                 <StoryPager active={active} total={TOTAL} onGo={slideTo} />

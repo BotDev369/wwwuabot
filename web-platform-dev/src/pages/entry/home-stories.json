@@ -17,47 +17,34 @@
     "image": "/media/story-menu.jpg",
     "menu": [
       {
-        "key": "communities",
-        "title": "Спільноти",
-        "items": [
-          {
-            "key": "browse",
-            "label": "Переглянути Спільноти",
-            "icon": "users",
-            "to": "/communities"
-          },
-          {
-            "key": "create",
-            "label": "Створити Спільноту",
-            "icon": "plus",
-            "to": "/project",
-            "tone": "gold"
-          },
-          {
-            "key": "mine",
-            "label": "Мої спільноти",
-            "icon": "crown",
-            "to": "/day"
-          }
-        ]
+        "key": "browse",
+        "label": "Переглянути Спільноти",
+        "icon": "users",
+        "to": "/communities"
       },
       {
-        "key": "me",
-        "title": "Ти",
-        "items": [
-          {
-            "key": "account",
-            "label": "Акаунт і налаштування",
-            "icon": "user-solid",
-            "to": "/account"
-          },
-          {
-            "key": "help",
-            "label": "Довідка",
-            "icon": "question",
-            "to": "/contacts"
-          }
-        ]
+        "key": "create",
+        "label": "Створити Спільноту",
+        "icon": "plus",
+        "to": "/project"
+      },
+      {
+        "key": "mine",
+        "label": "Мої спільноти",
+        "icon": "crown",
+        "to": "/day"
+      },
+      {
+        "key": "account",
+        "label": "Акаунт і налаштування",
+        "icon": "user-solid",
+        "to": "/account"
+      },
+      {
+        "key": "help",
+        "label": "Довідка",
+        "icon": "question",
+        "to": "/contacts"
       }
     ]
   }

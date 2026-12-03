@@ -147,6 +147,12 @@ const shine = Buffer.from(
     `<stop offset="1" stop-color="#ffe2b6" stop-opacity="0"/></radialGradient></defs>` +
     `<rect width="${W}" height="${H}" fill="url(#sh)"/></svg>`,
 );
+// Рівне затемнення **всього поля**: білий текст мусить читатися на світлій
+// сцені. Це не смуга під текстом, а один тон на весь кадр — плашки ляжуть
+// поверх уже затемненої сцени й лишаться світлими.
+const shade = Buffer.from(
+  `<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#3a1b0c" opacity="0.3"/></svg>`,
+);
 const bg = await sharp(path.join(here, "bg.jpg"))
   .resize(W, H)
   .modulate({ brightness: BRIGHTNESS, saturation: SATURATION })
@@ -158,6 +164,7 @@ const bg = await sharp(path.join(here, "bg.jpg"))
     { input: bottomWarm, blend: "screen" },
     { input: decor, blend: "over" },
     { input: topScrim, blend: "over" },
+    { input: shade, blend: "over" },
   ])
   .png()
   .toBuffer();

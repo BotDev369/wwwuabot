@@ -18,15 +18,6 @@ export interface HomeStoryMenuItem {
   icon: IconName;
   /** Адреса екрана платформи. */
   to: string;
-  /** `gold` — тепла золота плитка для головної дії; решта — скло. */
-  tone?: "gold";
-}
-
-/** Блок пунктів: підпис групи й самі пункти в порядку читання. */
-export interface HomeStoryMenuGroup {
-  key: string;
-  title: string;
-  items: HomeStoryMenuItem[];
 }
 
 export interface HomeStory {
@@ -35,8 +26,8 @@ export interface HomeStory {
   title: string;
   pitch?: string;
   image: string;
-  /** Дерево меню: є лише в кадру, який замінює собою навігацію. */
-  menu?: HomeStoryMenuGroup[];
+  /** Пункти меню: є лише в кадру, який замінює собою навігацію. */
+  menu?: HomeStoryMenuItem[];
 }
 
 export const HOME_STORIES: readonly HomeStory[] = rows as unknown as readonly HomeStory[];

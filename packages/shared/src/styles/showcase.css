@@ -47,17 +47,15 @@
   background: var(--chrome-hero-header-bg);
 }
 
-/* Кадр — **увесь файл цілком**: без наближення й без обрізу боків. Ширина —
-   екран, висота — за пропорцією 880×1184. Низ кадру впирається у верх назви,
-   а не в центр екрана: інакше слово лягає на паляницю. Висота понад текст, що
-   лишилась, тримає пропорцію — на низьких екранах кадр меншає, але не ріжеться. */
+/* Кадр — **уся ширина екрана**: боків поля не видно ні на якій висоті вікна.
+   Висота йде за пропорцією 880×1184, нижній край стоїть над назвою, а зайве
+   зверху ріжеться краєм кадру там, де його ховає довге розчинення. */
 .wb-showcase-frame {
   position: absolute;
+  right: 0;
   bottom: var(--hero-art-bottom);
-  left: 50%;
-  width: min(100%, calc((100dvh - var(--hero-art-bottom)) * 880 / 1184));
+  left: 0;
   aspect-ratio: 880 / 1184;
-  transform: translateX(-50%);
   pointer-events: none;
   /* Краї кадру тануть у тлі того самого тону: фото не наклеєне на поле, а
      продовжує його. Низ тане **довго** (з 62%): коротка смуга давала різку
@@ -582,6 +580,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Краї кадру тануть у поле, як на обкладинці: верх — коротко (там ріже
+     вікно), низ — довго. Різких переходів не лишається ніде. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 4%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 4%, #000 90%, transparent 100%);
   /* Низ кадру прибитий до низу екрана, а не до центру: у файлі останній
      рядок — рівно колір полотна, тож під кнопкою колір не стрибає, хоч би
      якою була висота вікна. Надлишок ріжеться зверху, де лежить та сама
@@ -607,6 +609,13 @@
   display: flex;
   align-items: flex-end;
   min-height: calc(3 * 1.08 * var(--display-size-story));
+}
+
+/* Кадр 3: лівий край тексту збігається з лівим краєм плашок на малюнку
+   (80 art px із 752). Справа — звичайне поле: заголовок не мусить ламатися на
+   чотири рядки лише заради симетрії. */
+.wb-story[data-story="create"] .wb-story-body {
+  padding-left: calc(80 / 752 * 100%);
 }
 
 .wb-story-title {
@@ -725,9 +734,10 @@
 }
 
 /* ── Кадр-меню ─────────────────────────────────────────────────────────────
-   Це єдине меню платформи: кадр на весь екран, у якому немає заголовка й
-   підпису — лише блоки пунктів і гортання. Скло тримає тепло кадру під собою,
-   золото позначає головну дію, сонячне світло живе у відблиску плитки. */
+   Єдине меню платформи: без заголовка, без підписів блоків і без кольорового
+   різнобою. П'ять однакових скляних пілюль у вузькій колонці по центру —
+   одна поверхня, один тон, один ритм; фокус тримає не колір, а звуження
+   колони й золоте світло під нею. */
 .wb-story-menu {
   position: relative;
   z-index: 1;
@@ -736,11 +746,10 @@
   gap: var(--sp-4);
   width: 100%;
   height: 100%;
-  padding: calc(var(--safe-top) + 62px) var(--sp-4) calc(var(--safe-bottom) + var(--sp-4));
+  padding: calc(var(--safe-top) + 62px) var(--sp-5) calc(var(--safe-bottom) + var(--sp-5));
 }
 
-/* Сонячне світло згори: те саме тепло, що й на брендовому кадрі, але не
-   підсвітка тексту — воно лише веде око від верхнього краю до пунктів. */
+/* Сонячне світло згори: те саме тепло, що й на брендовому кадрі. */
 .wb-story-menu::before {
   content: "";
   position: absolute;
@@ -755,62 +764,39 @@
   );
 }
 
-.wb-story-menu-groups {
+/* Колонка вужча за екран: пункт — кнопка, а не смуга на всю ширину. */
+.wb-story-menu-list {
   display: flex;
   flex: 1;
   flex-direction: column;
-  /* Проміжок між блоками — той самий, що й між пунктами: простір ділиться
-     рівно, без діри посередині екрана. Блоки розділяє підпис, а не порожнеча. */
-  justify-content: space-evenly;
-  gap: 0;
-}
-
-.wb-story-menu-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-/* Підпис блоку — не заголовок кадру, а полиця: дрібний, розріджений, теплий. */
-.wb-story-menu-caption {
-  margin: 0;
-  padding-left: var(--sp-2);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255, 246, 232, 0.84);
-}
-
-.wb-story-menu-list {
-  display: flex;
-  flex-direction: column;
+  justify-content: center;
   gap: var(--sp-3);
+  width: min(100%, 316px);
+  margin: 0 auto;
 }
 
-/* Плитка — скло: тепла підкладка кадру просвічує крізь неї, а верхній
-   відблиск читається як сонце на склі. */
+/* Пункт — скло: тепла підкладка кадру просвічує крізь нього, верхній відблиск
+   читається як сонце на склі. Усі пункти одного тону: різний колір робив з
+   меню світлофор, а не меню. */
 .wb-story-tile {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  min-height: 84px;
-  padding: 0 var(--sp-4);
+  min-height: 92px;
+  padding: 0 var(--sp-3) 0 var(--sp-2);
   overflow: hidden;
-  border: 1px solid rgba(255, 246, 232, 0.4);
-  border-radius: var(--radius-lg);
-  /* Скло = світлий відблиск **над** теплою тінню: без нижнього шару білий
-     підпис губився на медовому полі. */
+  border: 1px solid rgba(255, 246, 232, 0.36);
+  border-radius: var(--radius-full);
   background:
     linear-gradient(
       150deg,
-      rgba(255, 247, 235, 0.3) 0%,
-      rgba(255, 205, 140, 0.1) 58%,
-      rgba(255, 247, 235, 0.24) 100%
+      rgba(255, 247, 235, 0.24) 0%,
+      rgba(255, 205, 140, 0.08) 58%,
+      rgba(255, 247, 235, 0.18) 100%
     ),
-    rgba(58, 28, 12, 0.3);
+    rgba(34, 16, 7, 0.5);
   color: #ffffff;
   font: inherit;
   font-size: var(--text-base);
@@ -818,9 +804,8 @@
   text-align: left;
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    inset 0 -1px 0 rgba(120, 60, 20, 0.18),
-    0 10px 26px rgba(60, 28, 10, 0.26);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 24px rgba(44, 20, 8, 0.3);
   -webkit-backdrop-filter: blur(16px) saturate(1.25);
   backdrop-filter: blur(16px) saturate(1.25);
 }
@@ -831,7 +816,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 12% 0%, rgba(255, 236, 196, 0.45), transparent 60%);
+  background: radial-gradient(120% 90% at 12% 0%, rgba(255, 236, 196, 0.36), transparent 62%);
 }
 
 .wb-story-tile-label {
@@ -839,44 +824,25 @@
   min-width: 0;
 }
 
+/* Знак — золоте скло: єдиний теплий акцент у меню, однаковий у всіх пунктах. */
 .wb-story-tile-icon {
   display: flex;
-  flex: 0 0 34px;
+  flex: 0 0 46px;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(255, 240, 214, 0.35);
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(255, 214, 150, 0.5);
   border-radius: var(--radius-full);
-  background: linear-gradient(150deg, rgba(255, 225, 175, 0.3), rgba(255, 190, 110, 0.16));
-  color: #ffe6bd;
+  background: linear-gradient(150deg, rgba(255, 219, 160, 0.34), rgba(214, 148, 77, 0.26));
+  color: #ffe9c6;
+  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.55);
 }
 
 .wb-story-tile-chevron {
   display: flex;
   flex: 0 0 16px;
-  color: rgba(255, 246, 232, 0.6);
-}
-
-/* Головна дія — золото: та сама тепла гама, що й у «Далі», але світліша за
-   скло, тож око знаходить її першою. */
-.wb-story-tile[data-tone="gold"] {
-  border-color: rgba(255, 250, 238, 0.75);
-  background: linear-gradient(150deg, #ffe7bd 0%, #f3c07a 52%, #e0a45c 100%);
-  color: #4a2310;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 12px 30px rgba(232, 168, 86, 0.42);
-}
-
-.wb-story-tile[data-tone="gold"] .wb-story-tile-icon {
-  border-color: rgba(122, 63, 28, 0.22);
-  background: rgba(122, 63, 28, 0.14);
-  color: #7a3f1c;
-}
-
-.wb-story-tile[data-tone="gold"] .wb-story-tile-chevron {
-  color: rgba(74, 35, 16, 0.5);
+  color: rgba(255, 246, 232, 0.55);
 }
 
 .wb-story-tile:active {

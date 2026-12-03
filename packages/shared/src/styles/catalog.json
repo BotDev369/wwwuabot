@@ -1,5 +1,5 @@
 {
-  "version": "d36171c",
+  "version": "13214f1",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 48
+      "classes": 45
     },
     {
       "file": "subbar.css",
@@ -7200,9 +7200,6 @@
           "wb-stories-top",
           "wb-stories-track",
           "wb-story-menu",
-          "wb-story-menu-caption",
-          "wb-story-menu-group",
-          "wb-story-menu-groups",
           "wb-story-menu-list",
           "wb-story-tile",
           "wb-story-tile-chevron",
