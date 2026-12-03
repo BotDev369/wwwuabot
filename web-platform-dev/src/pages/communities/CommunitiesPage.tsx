@@ -335,6 +335,8 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           >
             <Icon name="menu" size={22} />
           </button>
+          <span className="wb-disc-bar-mark">ПАЛЯНИЦЯ</span>
+          <span className="wb-disc-bar-login">{labels.loginAction}</span>
         </header>
         {page}
       </>

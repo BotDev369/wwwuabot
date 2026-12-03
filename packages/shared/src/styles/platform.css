@@ -978,6 +978,10 @@
    Кожен блок дає своє поле сам — заголовок і пошук по 16px, картки нуль. */
 .wb-page.wb-disc,
 .wb-page.wb-disc {
+  /* Контейнер Skool — 1085 по центру: інакше сітка 3× розтягується на 1200. */
+  width: 100%;
+  max-width: var(--skool-container);
+  margin-inline: auto;
   /* Тло Skool Discover — на всю ширину екрана, а не лише під контейнером:
      картка контейнера вужча за вікно, тож фарбуємо смугою. */
   background: var(--skool-page-bg);
@@ -1002,6 +1006,19 @@
   padding: 0 var(--sp-4);
   background: var(--bg-page);
   border-bottom: 1px solid var(--card-border);
+}
+.wb-disc-bar-mark {
+  font-size: var(--skool-name-size);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.wb-disc-bar-login {
+  margin-left: auto;
+  margin-right: calc(var(--sp-2) * -1);
+  padding: var(--sp-2);
+  font-size: var(--skool-name-size);
+  font-weight: 700;
+  color: var(--skool-muted);
 }
 .wb-disc-bar-menu {
   display: inline-flex;
@@ -1213,14 +1230,42 @@
 }
 /* Телефон — список Skool: обкладинка від краю до краю, без рамки й радіуса,
    картки розділені смужкою тла, аватар 48 стоїть на одній лінії з назвою. */
+/* Телефон Skool Discover (390px, getComputedStyle): картка на всю ширину без
+   радіуса й бічних полів, лише волосяні межі зверху й знизу; тіло 16/13/20,
+   логотип 48 на лінії назви, назва 18/700, кеглі 24 і 18, чипи 48. */
 @media (max-width: 679px) {
+  .wb-disc-bar {
+    min-height: var(--skool-mobile-bar);
+  }
+  .wb-disc-title {
+    font-size: var(--skool-mobile-title);
+  }
+  .wb-disc-create {
+    font-size: var(--skool-mobile-sub);
+  }
+  .wb-disc-search {
+    min-height: var(--skool-mobile-search);
+    border-radius: var(--radius-md);
+  }
+  .wb-disc-chip {
+    min-height: var(--skool-mobile-chip);
+    padding: 0 var(--sp-5);
+  }
+  .wb-disc-filter-btn {
+    width: var(--skool-mobile-chip);
+    height: var(--skool-mobile-chip);
+  }
   .wb-disc-list {
     margin-inline: calc(var(--sp-4) * -1);
-    gap: var(--sp-2);
+    gap: var(--sp-4);
   }
   .wb-disc-card {
-    border: 0;
+    border-width: 0.8px 0;
     border-radius: 0;
+  }
+  .wb-disc-info {
+    gap: var(--sp-4);
+    padding: var(--skool-disc-pad);
   }
   /* Селектор сильніший за базове `display: none`: на телефоні Skool показує
      логотип 48 поруч із назвою. */
@@ -1228,9 +1273,18 @@
     display: inline-flex;
     width: 48px;
     height: 48px;
+    border-radius: var(--radius);
   }
-  .wb-disc-info {
+  .wb-disc-name {
+    font-weight: 700;
+  }
+  .wb-disc-meta {
     gap: var(--sp-3);
+  }
+}
+@media (min-width: 680px) {
+  .wb-disc-avatar {
+    display: inline-flex;
   }
 }
 @media (min-width: 680px) {
@@ -1325,11 +1379,6 @@
   height: 100%;
   object-fit: cover;
 }
-@media (min-width: 680px) {
-  .wb-disc-avatar {
-    display: inline-flex;
-  }
-}
 .wb-disc-name {
   font-size: var(--skool-name-size);
   font-weight: 500;
@@ -1386,6 +1435,13 @@
    Копія сторінки спільноти Skool: білий аркуш, тепле тло картки відгуку,
    волосяна межа, золоті зірки, жовта кнопка й кеглі — числа знято з
    `skool.com` через getComputedStyle, не підібрані на око. */
+main.wb-comm {
+  /* Базове `main { padding: … }` дає 16 з боків і 24 зверху — у Skool смуга й
+     аркуш ідуть від краю до краю, тому відступи рахує сама сторінка. */
+  padding: 0 0 calc(var(--sp-16) + var(--sp-8));
+  background: #ffffff;
+}
+
 .wb-comm {
   display: flex;
   flex-direction: column;
@@ -1794,4 +1850,44 @@
   height: 220px;
   border-radius: var(--radius-sm);
   background: var(--skool-card-bg);
+}
+
+/* Телефон сторінки спільноти Skool (390px, getComputedStyle): смуга 52 з
+   логотипом 40, назва 20/700, зірки 14/400, факти 14/700 у дві колонки,
+   кнопка 40, опис 16/24. */
+@media (max-width: 679px) {
+  .wb-comm-bar {
+    min-height: var(--skool-mobile-bar);
+  }
+  .wb-comm-bar-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius);
+  }
+  .wb-comm-bar-name {
+    font-size: var(--skool-comm-title-size);
+    font-weight: 700;
+  }
+  .wb-comm-bar-action {
+    font-size: var(--skool-comm-title-size);
+  }
+  .wb-comm-title {
+    font-size: var(--skool-comm-title-size);
+  }
+  .wb-comm-rating {
+    font-size: var(--skool-meta-size);
+    font-weight: 400;
+  }
+  .wb-comm-cover {
+    border-radius: var(--radius);
+  }
+  .wb-comm-fact {
+    font-size: var(--skool-meta-size);
+    font-weight: 700;
+  }
+  .wb-comm-join {
+    min-height: var(--skool-mobile-cta);
+    border-radius: var(--radius-sm);
+    font-size: var(--skool-meta-size);
+  }
 }

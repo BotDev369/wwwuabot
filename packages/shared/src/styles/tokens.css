@@ -114,6 +114,16 @@
   --skool-gutter: 0.8125rem; /* 13px */
   /* Головна Skool Discover: заголовок 45/700, синє посилання 20/500,
      контейнер 1085 px — усе знято з `skool.com` на 1440×900. */
+  /* Мобільні кеглі Skool Discover і сторінки спільноти (getComputedStyle
+     на 390px): заголовок 24, підпис 18, назва в смузі 20, кнопка 40. */
+  --skool-mobile-title: 1.5rem; /* 24px */
+  --skool-mobile-sub: 1.125rem; /* 18px */
+  --skool-comm-title-size: 1.25rem; /* 20px */
+  --skool-mobile-bar: 3.25rem; /* 52px */
+  --skool-mobile-search: 3.5rem; /* 56px */
+  --skool-mobile-chip: 3rem; /* 48px */
+  --skool-mobile-cta: 2.5rem; /* 40px */
+  --skool-disc-pad: 1rem 0.8125rem 1.25rem; /* 16px 13px 20px */
   --skool-hero-size: 2.8125rem; /* 45px */
   --skool-link-size: 1.25rem; /* 20px */
   --skool-link: #2e6ef5;

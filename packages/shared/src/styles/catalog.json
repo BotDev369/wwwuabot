@@ -1,5 +1,5 @@
 {
-  "version": "3c944ac",
+  "version": "caebae9",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 155
+      "classes": 157
     },
     {
       "file": "research.css",
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 239,
+      "tokens": 247,
       "classes": 0
     },
     {
@@ -1519,6 +1519,14 @@
       "paletteDark": ""
     },
     {
+      "name": "--skool-comm-title-size",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1.25rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
       "name": "--skool-container",
       "section": "Skool: мірки сторінки спільноти",
       "light": "67.8125rem",
@@ -1538,6 +1546,14 @@
       "name": "--skool-date-size",
       "section": "Skool: мірки сторінки спільноти",
       "light": "0.8125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-disc-pad",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1rem 0.8125rem 1.25rem",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1594,6 +1610,54 @@
       "name": "--skool-meta-size",
       "section": "Skool: мірки сторінки спільноти",
       "light": "0.875rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-bar",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "3.25rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-chip",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "3rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-cta",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "2.5rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-search",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "3.5rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-sub",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1.125rem",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--skool-mobile-title",
+      "section": "Skool: мірки сторінки спільноти",
+      "light": "1.5rem",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -6284,6 +6348,8 @@
           "wb-disc-avatar",
           "wb-disc-avatar-img",
           "wb-disc-bar",
+          "wb-disc-bar-login",
+          "wb-disc-bar-mark",
           "wb-disc-bar-menu",
           "wb-disc-card",
           "wb-disc-chip",
