@@ -319,7 +319,7 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           >
             <Icon name="menu" size={22} />
           </button>
-          <span className="wb-disc-bar-mark">ПАЛЯНИЦЯ</span>
+          <span className="wb-disc-bar-mark">{labels.headerMark}</span>
           <span className="wb-disc-bar-login">{labels.loginAction}</span>
         </header>
         {page}
@@ -340,7 +340,7 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           >
             <Icon name="menu" size={22} />
           </button>
-          <span className="wb-disc-top-mark">ПАЛЯНИЦЯ</span>
+          <span className="wb-disc-top-mark">{labels.headerMark}</span>
         </span>
       </header>
       {page}

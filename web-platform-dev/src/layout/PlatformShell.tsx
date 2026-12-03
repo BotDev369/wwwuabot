@@ -84,9 +84,12 @@ function PlatformFrame(): ReactElement {
   // Головна — обкладинка від самого верху: нашого хедера на ній немає зовсім,
   // а рідний хедер Telegram фарбується кольором верхньої смуги графіки.
   const isHome = pathname === "/";
-  // Сторінка спільноти — теж свій верх: у Skool над нею немає ні наших хлібних
-  // крихт, ні перемикача спільнот, лише власна смуга з «назад» і назвою.
-  const isBare = isHome || pathname.startsWith("/c/");
+  // Вітрина спільнот і сторінка спільноти — свій верх, як у Skool: над ними
+  // немає ні наших хлібних крихт, ні перемикача спільнот, ні тла розділу.
+  // Вітрина малює власну білу смугу з гамбургером і назвою, сторінка спільноти —
+  // власну смугу з «назад» і назвою.
+  const isBareWhite = pathname === "/communities" || pathname.startsWith("/c/");
+  const isBare = isHome || isBareWhite;
   // Глибина — це й «сутність» сторінки: розділ, підрозділ чи сторінка в ньому.
   const depth = Math.min(
     MAX_DEPTH,
@@ -102,9 +105,9 @@ function PlatformFrame(): ReactElement {
       root.setAttribute("data-chrome", "hero");
       root.removeAttribute("data-tone");
       root.style.removeProperty("--chrome-section-bg");
-    } else if (pathname.startsWith("/c/")) {
-      // Шапка клієнта на сторінці спільноти біла, як і сама сторінка: кремовий
-      // тон розділу тут читався б як інший продукт.
+    } else if (isBareWhite) {
+      // Шапка клієнта на вітрині спільнот і на сторінці спільноти біла, як і
+      // сама сторінка: кремовий тон розділу тут читався б як інший продукт.
       root.removeAttribute("data-chrome");
       root.removeAttribute("data-tone");
       root.style.setProperty("--chrome-section-bg", "#ffffff");
@@ -123,7 +126,7 @@ function PlatformFrame(): ReactElement {
       root.style.removeProperty("--chrome-section-bg");
       root.style.removeProperty("--head-hue");
     };
-  }, [isHome, pathname]);
+  }, [isBareWhite, isHome, pathname]);
 
   // Повноекранного режиму більше немає ніде: рідна шапка клієнта лишається на
   // кожному екрані — як на головній. `exitFullscreen` — лише прибиральник:

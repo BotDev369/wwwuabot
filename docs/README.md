@@ -76,6 +76,7 @@
 | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | **цикл одного запиту** |
 | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт** |
 | [`COMMUNITIES.md`](./COMMUNITIES.md) | **шари продукту: простір, спільнота, фічі, акаунт** |
+| [`HOME_STORIES.md`](./HOME_STORIES.md) | головна-сторіз і сторінка «Спільноти» |
 | [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді |
 | [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) | що коштує запит |
 | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md) | що читає D1 за тиждень |

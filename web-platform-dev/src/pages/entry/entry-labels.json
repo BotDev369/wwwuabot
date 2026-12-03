@@ -1,0 +1,8 @@
+{
+  "storyRole": "сторіз",
+  "heroLabel": "1 з {total}: ПАЛЯНИЦЯ",
+  "storyLabel": "{n} з {total}: {title}",
+  "cueLabel": "Перейти до спільнот",
+  "progressLabel": "Сторіз",
+  "segmentLabel": "Сторіз {n} з {total}"
+}

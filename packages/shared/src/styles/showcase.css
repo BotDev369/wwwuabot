@@ -537,3 +537,215 @@
   display: flex;
   color: var(--text-muted);
 }
+
+/* ── Головна як сторіз ────────────────────────────────────────────────────
+   Кадри гортаються вбік по одному на екран; кожен має власне тло й кнопку
+   внизу. Панель прокрутки невидима — гортають пальцем, а не смужкою. */
+.wb-stories {
+  position: relative;
+  height: 100dvh;
+  min-height: 420px;
+  /* Тло під кадрами: у фото низ плаский і темний, і кадр тане в нього без шва. */
+  background: #1b0d06;
+  /* Поле `main` тут не потрібне: кадр упирається в краї екрана. */
+  padding: 0;
+  overflow: hidden;
+}
+
+.wb-stories-track {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.wb-stories-track::-webkit-scrollbar {
+  display: none;
+}
+
+.wb-story {
+  position: relative;
+  display: flex;
+  flex: 0 0 100%;
+  align-items: flex-end;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Брендовий кадр — той самий, що й був обкладинкою: він лише став першим
+   кадром колоди, тому висоту бере в колоди, а не в вікна. */
+.wb-story.wb-showcase-hero {
+  height: 100%;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.wb-story-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Низ кадру тане в тло колоди: інакше видно різку межу там, де у фото
+     починається пласка темна частина. */
+  mask-image: linear-gradient(180deg, #000 0 60%, transparent 86%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0 60%, transparent 86%);
+}
+
+/* Затемнення тримає білий текст читабельним на теплому кадрі: низ темний,
+   середина кадру лишається світлою. */
+.wb-story-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(35, 18, 9, 0.5) 0%,
+    rgba(35, 18, 9, 0) 26%,
+    rgba(26, 12, 5, 0.14) 52%,
+    rgba(26, 12, 5, 0.86) 86%,
+    rgba(20, 9, 4, 0.96) 100%
+  );
+}
+
+.wb-story-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: 0 var(--sp-6) calc(var(--sp-8) + var(--safe-bottom));
+}
+
+.wb-story-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--display-size-story);
+  font-weight: var(--weight-black);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #ffffff;
+  text-shadow: 0 4px 26px rgba(38, 18, 10, 0.72);
+}
+
+.wb-story-pitch {
+  margin: 0;
+  max-width: 32ch;
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 2px 12px rgba(40, 20, 10, 0.55);
+}
+
+/* Кнопка внизу кадру — та сама головна дія, що й на інших екранах: вибір
+   людини мусить виглядати однаково в усьому продукті. */
+.wb-story-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 52px;
+  margin-top: var(--sp-3);
+  padding: 0 var(--sp-6);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gradient-cta);
+  color: var(--cta-ink);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.wb-story-cta svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.wb-story-cta:active {
+  opacity: 0.9;
+}
+
+/* Верхній рядок кадру: смужки прогресу й меню. Смужки — як у сторіз: тонкий
+   відрізок у високій кнопці, щоб палець у нього влучив. */
+.wb-stories-top {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--sp-2));
+  right: var(--sp-3);
+  left: var(--sp-3);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.wb-stories-progress {
+  display: flex;
+  flex: 1;
+  gap: var(--sp-1);
+}
+
+/* Меню на головній — єдиний вихід у розділи: на сторіз нашого хедера немає,
+   і без цієї кнопки з обкладинки не вибратися взагалі. */
+.wb-stories-menu {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: rgba(28, 14, 7, 0.32);
+  color: #ffffff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.wb-stories-menu:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.wb-stories-seg {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wb-stories-bar {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.wb-stories-seg.is-active .wb-stories-bar {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.wb-stories-seg:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-stories-track {
+    scroll-behavior: auto;
+  }
+}

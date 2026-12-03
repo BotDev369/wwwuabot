@@ -1,5 +1,5 @@
 {
-  "version": "7e55a00",
+  "version": "5695d9e",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 20
+      "classes": 35
     },
     {
       "file": "subbar.css",
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 253,
+      "tokens": 254,
       "classes": 0
     },
     {
@@ -626,6 +626,14 @@
       "name": "--display-size-hero",
       "section": "Typography",
       "light": "clamp(3rem, 15vw, 4.4rem)",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--display-size-story",
+      "section": "Typography",
+      "light": "clamp(1.75rem, 8.4vw, 2.375rem)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -7158,6 +7166,27 @@
           "wb-showcase-stars",
           "wb-showcase-tagline",
           "wb-showcase-title"
+        ]
+      },
+      {
+        "section": "Головна як сторіз",
+        "names": [
+          "is-active",
+          "wb-showcase-hero",
+          "wb-stories",
+          "wb-stories-bar",
+          "wb-stories-menu",
+          "wb-stories-progress",
+          "wb-stories-seg",
+          "wb-stories-top",
+          "wb-stories-track",
+          "wb-story",
+          "wb-story-art",
+          "wb-story-body",
+          "wb-story-cta",
+          "wb-story-pitch",
+          "wb-story-scrim",
+          "wb-story-title"
         ]
       }
     ],

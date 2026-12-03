@@ -45,6 +45,14 @@ function fixHtml() {
   };
 }
 
+/**
+ * Тільки для **візуальної перевірки**: `WEB_PREVIEW_NO_WORKER=1` лишає Vite без
+ * плагіна Cloudflare. Інакше `run_worker_first` у `wrangler.toml` віддає кожен
+ * шлях воркеру, і модулі `/src/*` приходять як `index.html` — сторінка не
+ * монтується. У збірку й деплой цей ключ не входить.
+ */
+const NO_WORKER = process.env.WEB_PREVIEW_NO_WORKER === "1";
+
 export default defineConfig({
   // `telegramPreviewSession()` стоїть першим: він реєструє свою адресу сесії
   // (`dev/telegram-session.ts`) у мідлварах раніше за плагін Cloudflare, який
@@ -53,7 +61,7 @@ export default defineConfig({
     // Гейт стоїть першим: його стилі мають потрапити в голову до першого кадру.
     entryGatePlugin({ preview: true }),
     telegramPreviewSession(),
-    cloudflare(),
+    ...(NO_WORKER ? [] : [cloudflare()]),
     react(),
     tailwindcss(),
     fixHtml(),

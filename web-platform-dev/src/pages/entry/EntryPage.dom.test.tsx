@@ -1,65 +1,81 @@
 // @vitest-environment jsdom
 /**
- * Головна: обкладинка з назвою продукту, а під нею — вітрина спільнот.
- *
- * Ламається мовчки у двох місцях: обкладинка без назви продукту й каталог не
- * під нею (тоді перший екран обіцяє більше, ніж показує).
+ * Головна-сторіз: брендовий кадр першим, за ним афішні, і в кожного є
+ * «Перейти» у свою адресу. Ламається мовчки двома способами: кадр без виходу
+ * (людина не знає, куди йти далі) і «Перейти», що веде не туди, куди обіцяє.
  *
  * @module web-platform-dev/src/pages/entry/EntryPage.dom.test
  */
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { EntryPage } from "./EntryPage";
+import { HOME_STORIES } from "./home-stories";
 
-// Вітрина тут замінена: перевіряємо лише те, що дає головна — обкладинку й
-// ціль підказки. Смуга каталогу мусить бути на своєму місці, бо саме до неї
-// веде стрілка.
-vi.mock("@/pages/communities/CommunitiesPage", () => ({
-  CommunitiesPage: ({ embedded }: { embedded?: boolean }) => (
-    <>
-      {embedded ? <header className="wb-disc-bar" /> : null}
-      <div data-testid="communities" data-embedded={String(embedded)} />
-    </>
-  ),
-}));
+function renderHome() {
+  return render(
+    <MemoryRouter initialEntries={["/"]}>
+      <Routes>
+        <Route path="/" element={<EntryPage />} />
+        <Route path="/communities" element={<div>каталог спільнот</div>} />
+        <Route path="/project" element={<div>власна спільнота</div>} />
+        <Route path="/contacts" element={<div>контакти</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
 
-const scrollIntoView = vi.fn();
-
-beforeEach(() => {
-  scrollIntoView.mockClear();
-  HTMLElement.prototype.scrollIntoView = scrollIntoView;
-});
-
-const { EntryPage } = await import("./EntryPage");
-
-describe("головна", () => {
-  it("називає продукт і обіцянку на обкладинці", () => {
-    render(<EntryPage />);
+describe("головна-сторіз", () => {
+  it("називає продукт на першому кадрі", () => {
+    renderHome();
 
     expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
     expect(screen.getByText("платформа для своїх")).toBeTruthy();
   });
 
-  it("ставить вітрину спільнот одразу під обкладинкою", () => {
-    render(<EntryPage />);
+  it("ставить брендовий кадр першим, а афішні — за ним", () => {
+    renderHome();
 
-    const hero = document.querySelector(".wb-showcase-hero");
-    const catalog = screen.getByTestId("communities");
+    const track = document.querySelector(".wb-stories-track");
+    const slides = Array.from(document.querySelectorAll(".wb-story"));
 
-    // Під обкладинкою одразу каталог: першим у ньому йде його смуга.
-    expect(hero?.nextElementSibling).toBe(document.querySelector(".wb-disc-bar"));
-    expect(catalog.getAttribute("data-embedded")).toBe("true");
+    expect(slides).toHaveLength(HOME_STORIES.length + 1);
+    expect(slides[0].classList.contains("wb-showcase-hero")).toBe(true);
+    expect(slides[0].parentElement).toBe(track);
+    expect(slides.slice(1).map((slide) => slide.getAttribute("aria-label"))).toEqual(
+      HOME_STORIES.map(
+        (story, index) => `${index + 2} з ${HOME_STORIES.length + 1}: ${story.title}`,
+      ),
+    );
   });
 
-  it("веде підказку до смуги каталогу, а не під неї", () => {
-    render(<EntryPage />);
+  it("дає кожному афішному кадру кнопку «Перейти»", () => {
+    renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: "До спільнот" }));
+    expect(screen.getAllByRole("button", { name: /Перейти/ })).toHaveLength(
+      HOME_STORIES.length + 1,
+    );
+  });
 
-    // Смуга липка й стоїть над каталогом: ціль — вона, інакше заголовок
-    // «Відкрийте спільноти» ховається під нею.
-    const bar = document.querySelector(".wb-disc-bar");
-    expect(scrollIntoView.mock.instances[0]).toBe(bar);
-    expect(scrollIntoView.mock.calls[0][0]).toMatchObject({ block: "start" });
+  it("веде «Перейти» туди, куди обіцяє кадр", () => {
+    renderHome();
+
+    const create = screen.getByRole("heading", {
+      name: "Створюйте, керуйте, монетизуйте власні спільноти",
+    });
+    const slide = create.closest(".wb-story");
+    const cta = slide?.querySelector(".wb-story-cta");
+    expect(cta).not.toBeNull();
+
+    fireEvent.click(cta as Element);
+    expect(screen.getByText("власна спільнота")).toBeTruthy();
+  });
+
+  it("веде стрілку брендового кадру в каталог", () => {
+    renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: "Перейти до спільнот" }));
+    expect(screen.getByText("каталог спільнот")).toBeTruthy();
   });
 });

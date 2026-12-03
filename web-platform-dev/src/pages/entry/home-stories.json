@@ -1,0 +1,26 @@
+[
+  {
+    "id": "communities",
+    "title": "Відкрийте Спільноти",
+    "pitch": "Клуби за інтересами: свої люди, спільні теми й живі розмови щодня.",
+    "image": "/media/story-communities.jpg",
+    "action": "Перейти",
+    "to": "/communities"
+  },
+  {
+    "id": "create",
+    "title": "Створюйте, керуйте, монетизуйте власні спільноти",
+    "pitch": "Свої правила, події, магазин і платний доступ — в одному місці.",
+    "image": "/media/story-create.jpg",
+    "action": "Перейти",
+    "to": "/project"
+  },
+  {
+    "id": "contacts",
+    "title": "Контакти, співпраця",
+    "pitch": "Знаходьте людей, домовляйтеся про спільні справи й тримайте зв’язок.",
+    "image": "/media/story-contacts.jpg",
+    "action": "Перейти",
+    "to": "/contacts"
+  }
+]

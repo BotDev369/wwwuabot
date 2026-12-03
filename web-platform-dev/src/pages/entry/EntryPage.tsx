@@ -1,23 +1,28 @@
 /**
- * Головна — обкладинка й вітрина спільнот: на обкладинці назва продукту, а
- * нижче одразу каталог спільнот (пошук, теги, картки) — замість списку
- * розділів. Список розділів лишається в меню: те саме джерело, інше місце.
- * Розкладка — `docs/DESIGN_AGREED.md`, розділ 4а.
+ * Головна — сторіз: брендовий кадр і афішні кадри, які гортаються вбік.
+ * Кожен кадр веде далі своєю кнопкою внизу; каталог спільнот живе окремою
+ * сторінкою `/communities` (`docs/HOME_STORIES.md`).
  *
  * @module web-platform-dev/src/pages/entry/EntryPage
  */
 
-import { useEffect, useRef, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
-import { CommunitiesPage } from "@/pages/communities/CommunitiesPage";
+import { MENU_LABEL } from "@wwwuabot/ui/nav";
+import { useMenuOpen } from "@/layout/menu-open";
+import labels from "./entry-labels.json";
+import { HOME_STORIES } from "./home-stories";
 
 /**
- * Скільки зірок-спалахів і відблисків у бульбашках живе на обкладинці. Вони
- * стоять на тих самих місцях, що й намальовані у файлі, — тому це не нові
+ * Скільки зірок-спалахів і відблисків у бульбашках живе на брендовому кадрі.
+ * Вони стоять на тих самих місцях, що й намальовані у файлі, — тому це не нові
  * знаки, а спалах наявних.
  */
 const STARS = 8;
 const GLINTS = 7;
+/** Брендовий кадр + афішні: за цим числом рахуються смужки прогресу. */
+const TOTAL = HOME_STORIES.length + 1;
 
 /**
  * Тихий режим: заради нього рух вимикається, а не зменшується. У jsdom
@@ -30,102 +35,167 @@ function calmMotion(): boolean {
   );
 }
 
-/**
- * Головна платформи: обкладинка з назвою продукту, а під нею каталог. Вона
- * лишається головною завжди, навіть коли людину вже обрано в спільноту:
- * брендовий екран — це вхід у продукт, а не екран спільноти. Головна
- * спільноти живе на своїй адресі (`/c/<key>`) і відкривається дотиком по
- * картці.
- */
 export function EntryPage(): ReactElement {
-  return <PlatformEntry />;
-}
-
-function PlatformEntry(): ReactElement {
-  const page = useRef<HTMLElement>(null);
+  const navigate = useNavigate();
+  const openMenu = useMenuOpen();
+  const track = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
 
-  // Паралакс — від прокрутки, а не від часу: кадр рухається лише тоді, коли
-  // людина гортає, і рівно одним кадром на подію. `will-change` не ставимо:
-  // шар і так композитний, а пам’ять на телефоні дорога.
+  // Активний кадр рахуємо від прокрутки, а не від кліку: свайп і смужки
+  // мусять показувати те саме, інакше підсвітка бреше про поточний кадр.
+  useEffect(() => {
+    const node = track.current;
+    if (!node) return;
+    const onScroll = () => {
+      if (node.clientWidth === 0) return;
+      const index = Math.round(node.scrollLeft / node.clientWidth);
+      setActive(Math.min(TOTAL - 1, Math.max(0, index)));
+    };
+    onScroll();
+    node.addEventListener("scroll", onScroll, { passive: true });
+    return () => node.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Паралакс брендового кадру — від гортання сторіз, а не від часу: зірки
+  // зсуваються рівно настільки, наскільки кадр пішов убік. `will-change` не
+  // ставимо: шар і так композитний, а пам’ять на телефоні дорога.
   useEffect(() => {
     const node = hero.current;
-    if (!node || calmMotion()) return;
+    const deck = track.current;
+    if (!node || !deck || calmMotion()) return;
     let frame = 0;
     const paint = () => {
       frame = 0;
-      const shift = Math.min(window.scrollY, node.offsetHeight);
-      node.style.setProperty("--hero-shift", `${shift}px`);
+      node.style.setProperty("--hero-shift", `${Math.min(deck.scrollLeft, node.offsetWidth)}px`);
     };
     const onScroll = () => {
       if (frame === 0) frame = requestAnimationFrame(paint);
     };
     paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    deck.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      deck.removeEventListener("scroll", onScroll);
       if (frame !== 0) cancelAnimationFrame(frame);
       node.style.removeProperty("--hero-shift");
     };
   }, []);
 
-  // Обкладинка на весь екран не каже, що під нею спільноти: підказка веде туди
-  // ж, куди й прокрутка, і не змушує вгадувати, чи каталог узагалі є.
-  //
-  // Ціль — смуга каталогу, а не сам каталог: смуга липка й стоїть над ним, тож
-  // прокрутка до каталогу ставила заголовок «Відкрийте спільноти» їй під низ,
-  // і перший екран каталогу починався з «або створіть власну». Смуга — перший
-  // рядок каталогу, тож після прокрутки заголовок одразу під нею.
-  const toCommunities = () => {
-    const root = page.current;
-    const target =
-      root?.querySelector<HTMLElement>(".wb-disc-bar") ??
-      root?.querySelector<HTMLElement>(".wb-disc-head") ??
-      root?.querySelector<HTMLElement>(".wb-disc");
-    target?.scrollIntoView({ behavior: calmMotion() ? "auto" : "smooth", block: "start" });
+  const slideTo = (index: number): void => {
+    const node = track.current;
+    if (!node) return;
+    const left = node.clientWidth * index;
+    if (typeof node.scrollTo === "function") {
+      node.scrollTo({ left, behavior: calmMotion() ? "auto" : "smooth" });
+      return;
+    }
+    node.scrollLeft = left;
   };
 
   return (
-    <main className="wb-showcase" ref={page}>
-      <section className="wb-showcase-hero" ref={hero}>
-        <span className="wb-showcase-frame">
-          <img
-            className="wb-showcase-photo"
-            src="/media/home-hero.jpg"
-            alt=""
-            width={880}
-            height={1184}
-            // Обкладинка — перший екран: кадр просимо найпершим, а не після CSS.
-            fetchPriority="high"
-            decoding="async"
-          />
-          <span className="wb-showcase-stars" aria-hidden="true">
-            {Array.from({ length: STARS }, (_, index) => (
-              <span key={index} />
-            ))}
+    <main className="wb-showcase wb-stories">
+      <div className="wb-stories-track" ref={track}>
+        <section
+          className="wb-story wb-showcase-hero"
+          ref={hero}
+          aria-roledescription={labels.storyRole}
+          aria-label={labels.heroLabel.replace("{total}", String(TOTAL))}
+        >
+          <span className="wb-showcase-frame">
+            <img
+              className="wb-showcase-photo"
+              src="/media/home-hero.jpg"
+              alt=""
+              width={880}
+              height={1184}
+              // Обкладинка — перший екран: кадр просимо найпершим, а не після CSS.
+              fetchPriority="high"
+              decoding="async"
+            />
+            <span className="wb-showcase-stars" aria-hidden="true">
+              {Array.from({ length: STARS }, (_, index) => (
+                <span key={index} />
+              ))}
+            </span>
+            <span className="wb-showcase-glints" aria-hidden="true">
+              {Array.from({ length: GLINTS }, (_, index) => (
+                <span key={index} />
+              ))}
+            </span>
           </span>
-          <span className="wb-showcase-glints" aria-hidden="true">
-            {Array.from({ length: GLINTS }, (_, index) => (
-              <span key={index} />
-            ))}
-          </span>
-        </span>
-        <span className="wb-showcase-glow" aria-hidden="true" />
-        <div className="wb-showcase-brand">
-          <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
-          <p className="wb-showcase-tagline">платформа для своїх</p>
-          <button
-            type="button"
-            className="wb-showcase-cue"
-            aria-label="До спільнот"
-            onClick={toCommunities}
-          >
-            <Icon name="arrow-down" size={34} className="wb-showcase-cue__arrow" />
-          </button>
-        </div>
-      </section>
+          <span className="wb-showcase-glow" aria-hidden="true" />
+          <div className="wb-showcase-brand">
+            <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
+            <p className="wb-showcase-tagline">платформа для своїх</p>
+            <button
+              type="button"
+              className="wb-showcase-cue"
+              aria-label={labels.cueLabel}
+              onClick={() => navigate("/communities")}
+            >
+              <Icon name="arrow-down" size={34} className="wb-showcase-cue__arrow" />
+            </button>
+          </div>
+        </section>
 
-      <CommunitiesPage embedded />
+        {HOME_STORIES.map((story, index) => (
+          <section
+            key={story.id}
+            className="wb-story"
+            aria-roledescription={labels.storyRole}
+            aria-label={labels.storyLabel
+              .replace("{n}", String(index + 2))
+              .replace("{total}", String(TOTAL))
+              .replace("{title}", story.title)}
+          >
+            <img
+              className="wb-story-art"
+              src={story.image}
+              alt=""
+              width={752}
+              height={1392}
+              loading="lazy"
+              decoding="async"
+            />
+            <span className="wb-story-scrim" aria-hidden="true" />
+            <div className="wb-story-body">
+              <h2 className="wb-story-title">{story.title}</h2>
+              <p className="wb-story-pitch">{story.pitch}</p>
+              <button type="button" className="wb-story-cta" onClick={() => navigate(story.to)}>
+                {story.action}
+                <Icon name="arrow-right" size={20} />
+              </button>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="wb-stories-top">
+        <div className="wb-stories-progress" role="group" aria-label={labels.progressLabel}>
+          {Array.from({ length: TOTAL }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={`wb-stories-seg${index === active ? " is-active" : ""}`}
+              aria-label={labels.segmentLabel
+                .replace("{n}", String(index + 1))
+                .replace("{total}", String(TOTAL))}
+              aria-pressed={index === active}
+              onClick={() => slideTo(index)}
+            >
+              <span className="wb-stories-bar" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="wb-stories-menu"
+          aria-label={MENU_LABEL}
+          onClick={() => openMenu?.()}
+        >
+          <Icon name="menu" size={22} />
+        </button>
+      </div>
     </main>
   );
 }

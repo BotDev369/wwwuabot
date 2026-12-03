@@ -113,13 +113,16 @@ describe("каркас", () => {
     // Перший екран головної — брендова обкладинка з назвою продукту.
     expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
     expect(document.querySelector(".wb-showcase-hero")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Відкрийте спільноти" })).toBeTruthy();
+    // Каталог на головній не вбудований: він окрема сторінка `/communities`,
+    // а другий кадр колоди — афіша спільнот ([`docs/HOME_STORIES.md`]).
+    expect(screen.getByRole("heading", { name: "Відкрийте Спільноти" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Відкрийте спільноти" })).toBeNull();
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();
-    // Нашого хедера на головній немає зовсім: її верх — власна біла смуга
-    // вітрини, як у Skool, а рідний хедер Telegram фарбується кольором.
+    // Нашого хедера на головній немає зовсім: її верх — смужки сторіз і меню,
+    // а рідний хедер Telegram фарбується кольором.
     expect(document.querySelector(".wb-appbar")).toBeNull();
-    // Меню відкриває гамбургер у липкій смузі каталогу під обкладинкою.
+    // Меню відкриває кнопка в горішньому рядку кадру.
     expect(screen.getByRole("button", { name: "Меню" })).toBeTruthy();
     expect(document.documentElement.getAttribute("data-chrome")).toBe("hero");
     // У розділу тону немає — обкладинка фарбує хром сама.
@@ -191,17 +194,17 @@ describe("каркас", () => {
     mocks.request.mockImplementation(() => new Promise(() => {}));
 
     render(
-      <MemoryRouter initialEntries={["/communities"]}>
+      <MemoryRouter initialEntries={["/trackers"]}>
         <Routes>
           <Route element={<PlatformShell />}>
-            <Route path="*" element={<p>каталог</p>} />
+            <Route path="*" element={<p>трекери</p>} />
           </Route>
         </Routes>
       </MemoryRouter>,
     );
 
-    expect(document.querySelector(".wb-appbar__trail")?.textContent).toBe("Спільноти");
-    expect(document.querySelector(".wb-screen-head__title")?.textContent).toBe("Спільноти");
+    expect(document.querySelector(".wb-appbar__trail")?.textContent).toBe("Трекери");
+    expect(document.querySelector(".wb-screen-head__title")?.textContent).toBe("Трекери");
   });
 
   it("підсвічує пункт, у якому людина стоїть", async () => {
