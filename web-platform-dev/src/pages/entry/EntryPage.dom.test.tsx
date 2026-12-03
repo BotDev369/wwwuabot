@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * Головна-сторіз: брендовий кадр першим, за ним афішні, і в кожного є
- * «Перейти» у свою адресу. Ламається мовчки двома способами: кадр без виходу
- * (людина не знає, куди йти далі) і «Перейти», що веде не туди, куди обіцяє.
+ * Головна-сторіз: брендовий кадр першим, за ним афішні, а останній кадр —
+ * меню платформи. Ламається мовчки двома способами: кадр без гортання (людина
+ * застрягла) і пункт меню, що веде не туди, куди обіцяє.
  *
  * @module web-platform-dev/src/pages/entry/EntryPage.dom.test
  */
@@ -20,6 +20,8 @@ function renderHome() {
         <Route path="/" element={<EntryPage />} />
         <Route path="/communities" element={<div>каталог спільнот</div>} />
         <Route path="/project" element={<div>власна спільнота</div>} />
+        <Route path="/day" element={<div>мій день</div>} />
+        <Route path="/account" element={<div>акаунт</div>} />
         <Route path="/contacts" element={<div>контакти</div>} />
       </Routes>
     </MemoryRouter>,
@@ -50,31 +52,37 @@ describe("головна-сторіз", () => {
     );
   });
 
-  it("дає кожному афішному кадру кнопку «Перейти»", () => {
+  it("гортає сторінки номерами й стрілками замість «Перейти»", () => {
     renderHome();
 
-    expect(screen.getAllByRole("button", { name: /Перейти/ })).toHaveLength(HOME_STORIES.length);
+    expect(screen.queryByRole("button", { name: /Перейти/ })).toBeNull();
+    // Номери й стрілки є на кожному кадрі: гортати можна з будь-якого місця.
+    for (let page = 1; page <= HOME_STORIES.length + 1; page++) {
+      expect(screen.getAllByRole("button", { name: `Сторінка ${page}` })).toHaveLength(
+        HOME_STORIES.length + 1,
+      );
+    }
+    expect(screen.getAllByRole("button", { name: "Попередня сторінка" })).toHaveLength(
+      HOME_STORIES.length + 1,
+    );
   });
 
-  it("веде «Перейти» туди, куди обіцяє кадр", () => {
+  it("веде з кадру-меню туди, куди обіцяє пункт", () => {
     renderHome();
 
-    const create = screen.getByRole("heading", {
-      name: "Створюйте, керуйте, монетизуйте власні спільноти",
-    });
-    const slide = create.closest(".wb-story");
-    const cta = slide?.querySelector(".wb-story-cta");
-    expect(cta).not.toBeNull();
-
-    fireEvent.click(cta as Element);
-    expect(screen.getByText("власна спільнота")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Акаунт і налаштування" }));
+    expect(screen.getByText("акаунт")).toBeTruthy();
   });
 
-  it("замінює стрілку брендового кадру кнопкою «Далі»", () => {
+  it("ставить на останній кадр меню з п'яти пунктів", () => {
     renderHome();
 
-    expect(screen.getByRole("button", { name: "Далі" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Перейти до спільнот" })).toBeNull();
+    const menu = document.querySelector('.wb-story[data-story="menu"]');
+    expect(menu?.querySelectorAll(".wb-story-tile")).toHaveLength(5);
+    expect(menu?.querySelector(".wb-story-title")).toBeNull();
+    expect(menu?.getAttribute("aria-label")).toBe(
+      `${HOME_STORIES.length + 1} з ${HOME_STORIES.length + 1}: Меню`,
+    );
   });
 
   it("гортає кадри тиканням у половину екрана", () => {

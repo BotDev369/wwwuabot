@@ -1,5 +1,5 @@
 {
-  "version": "4e036a3",
+  "version": "b16ce8e",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 37
+      "classes": 48
     },
     {
       "file": "subbar.css",
@@ -2955,14 +2955,14 @@
       "name": "--hero-art-bottom",
       "file": "showcase.css",
       "selector": ".wb-showcase-hero",
-      "value": "calc(var(--hero-text-block) + var(--sp-8) + var(--safe-bottom) + var(--sp-4))",
+      "value": "calc(\n    var(--hero-text-block) + var(--sp-8) + var(--safe-bottom) + var(--sp-4) + var(--sp-5)\n  )",
       "section": ""
     },
     {
       "name": "--hero-text-block",
       "file": "showcase.css",
       "selector": ".wb-showcase-hero",
-      "value": "calc(\n    var(--display-size-hero) + var(--sp-2) + var(--text-base) * 1.45 + var(--sp-3) + 44px\n  )",
+      "value": "calc(\n    var(--display-size-hero) + var(--sp-2) + var(--text-base) * 1.45 + var(--sp-3) + 46px\n  )",
       "section": ""
     },
     {
@@ -7170,25 +7170,44 @@
         "section": "Головна як сторіз",
         "names": [
           "is-active",
+          "wb-showcase-brand",
           "wb-showcase-hero",
-          "wb-showcase-next",
           "wb-stories",
+          "wb-stories-track",
+          "wb-story",
+          "wb-story-art",
+          "wb-story-body",
+          "wb-story-head",
+          "wb-story-num",
+          "wb-story-nums",
+          "wb-story-page",
+          "wb-story-pager",
+          "wb-story-pitch",
+          "wb-story-title",
+          "wb-story-zone",
+          "wb-story-zone--next",
+          "wb-story-zone--prev"
+        ]
+      },
+      {
+        "section": "Кадр-меню",
+        "names": [
+          "is-active",
           "wb-stories-bar",
           "wb-stories-menu",
           "wb-stories-progress",
           "wb-stories-seg",
           "wb-stories-top",
           "wb-stories-track",
-          "wb-story",
-          "wb-story-art",
-          "wb-story-body",
-          "wb-story-cta",
-          "wb-story-head",
-          "wb-story-pitch",
-          "wb-story-title",
-          "wb-story-zone",
-          "wb-story-zone--next",
-          "wb-story-zone--prev"
+          "wb-story-menu",
+          "wb-story-menu-caption",
+          "wb-story-menu-group",
+          "wb-story-menu-groups",
+          "wb-story-menu-list",
+          "wb-story-tile",
+          "wb-story-tile-chevron",
+          "wb-story-tile-icon",
+          "wb-story-tile-label"
         ]
       }
     ],

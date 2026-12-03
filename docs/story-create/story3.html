@@ -108,14 +108,18 @@
         filter: drop-shadow(0 0 14px rgba(255, 232, 190, 1));
       }
 
+      /* Три поверхи стоять у верхніх 58% кадру: нижче 830px починається поле
+         під заголовок, підпис і кнопку, які застосунок кладе поверх фото.
+         Перевірено на найкоротшому вікні (390×722), де текст піднімається
+         найвище: нижній край третьої плашки лишається над ним. */
       .s1 {
-        top: 146px;
+        top: 128px;
       }
       .s2 {
-        top: 404px;
+        top: 370px;
       }
       .s3 {
-        top: 662px;
+        top: 612px;
       }
 
       /* Підпис — на власній темній підкладці: під ним буває і скло, і сяйво,
@@ -171,7 +175,7 @@
         gap: 22px;
         border-radius: 30px;
         padding: 22px 28px;
-        min-height: 168px;
+        min-height: 160px;
         box-shadow: 0 18px 38px rgba(84, 42, 16, 0.2);
       }
       /* Блиск: смуга відбитого світла по склу і яскрава кромка — те саме,
@@ -496,16 +500,6 @@
       if (q.get("alpha"))
         document.querySelector(".shade").style.background = `rgba(56, 24, 9, ${q.get("alpha")})`;
       document.body.classList.add("v-" + v);
-      const extra = document.createElement("span");
-      extra.className = "spark";
-      if (v === "b") {
-        extra.style.cssText = "left: 132px; top: 862px; width: 26px; height: 26px";
-        document.querySelector(".stage").appendChild(extra);
-      }
-      if (v === "c") {
-        extra.style.cssText = "left: 132px; top: 862px; width: 34px; height: 34px";
-        document.querySelector(".stage").appendChild(extra);
-      }
     </script>
   </body>
 </html>

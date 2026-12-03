@@ -3,24 +3,62 @@
     "id": "communities",
     "title": "Відкрийте Спільноти",
     "pitch": "Клуби за інтересами: свої люди, спільні теми й живі розмови щодня.",
-    "image": "/media/story-communities.jpg",
-    "action": "Перейти",
-    "to": "/communities"
+    "image": "/media/story-communities.jpg"
   },
   {
     "id": "create",
     "title": "Створюйте, керуйте, монетизуйте власні спільноти",
     "pitch": "Свої правила, події, магазин і платний доступ — в одному місці.",
-    "image": "/media/story-create.jpg",
-    "action": "Перейти",
-    "to": "/project"
+    "image": "/media/story-create.jpg"
   },
   {
-    "id": "contacts",
-    "title": "Контакти, співпраця",
-    "pitch": "Раді відповісти на будь-які запитання й відкриті до ідей та пропозицій.",
-    "image": "/media/story-contacts.jpg",
-    "action": "Перейти",
-    "to": "/contacts"
+    "id": "menu",
+    "title": "Меню",
+    "image": "/media/story-menu.jpg",
+    "menu": [
+      {
+        "key": "communities",
+        "title": "Спільноти",
+        "items": [
+          {
+            "key": "browse",
+            "label": "Переглянути Спільноти",
+            "icon": "users",
+            "to": "/communities"
+          },
+          {
+            "key": "create",
+            "label": "Створити Спільноту",
+            "icon": "plus",
+            "to": "/project",
+            "tone": "gold"
+          },
+          {
+            "key": "mine",
+            "label": "Мої спільноти",
+            "icon": "crown",
+            "to": "/day"
+          }
+        ]
+      },
+      {
+        "key": "me",
+        "title": "Ти",
+        "items": [
+          {
+            "key": "account",
+            "label": "Акаунт і налаштування",
+            "icon": "user-solid",
+            "to": "/account"
+          },
+          {
+            "key": "help",
+            "label": "Довідка",
+            "icon": "question",
+            "to": "/contacts"
+          }
+        ]
+      }
+    ]
   }
 ]

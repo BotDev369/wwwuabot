@@ -54,13 +54,18 @@ const bottomLift = Buffer.from(
     `<stop offset="1" stop-color="#ffd9ac" stop-opacity="0.10"/></linearGradient></defs>` +
     `<rect width="${W}" height="${H}" fill="url(#b)"/></svg>`,
 );
-// Плоский теплий низ під текстом: у кадрах 1 і 2 текст лежить на рівному
-// полі, а не на колосках — тут те саме, щоб заголовок читався.
-const scrim = Buffer.from(
-  `<svg width="${W}" height="${H}"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1">` +
-    `<stop offset="0" stop-color="#66371c" stop-opacity="0"/>` +
-    `<stop offset="1" stop-color="#66371c" stop-opacity="0.26"/></linearGradient></defs>` +
-    `<rect y="985" width="${W}" height="${H - 985}" fill="url(#s)"/></svg>`,
+// Затемнення під текстом немає: власник заборонив темну смугу під текстом.
+// Низ лишається теплим полем кадру (його тримає `bottomWarm`), а краї файлу
+// зливаються з #a06239 тим самим переходом, що й раніше.
+// Тепле світло під текстом: без нього нижня половина читається як пласка
+// заливка, і кадр «обривається» під плашками.
+const bottomWarm = Buffer.from(
+  `<svg width="${W}" height="${H}"><defs>` +
+    `<radialGradient id="bw" cx="50%" cy="78%" r="58%">` +
+    `<stop offset="0" stop-color="#ffd9a2" stop-opacity="0.3"/>` +
+    `<stop offset="0.62" stop-color="#ffc887" stop-opacity="0.14"/>` +
+    `<stop offset="1" stop-color="#ffbe78" stop-opacity="0"/></radialGradient></defs>` +
+    `<rect width="${W}" height="${H}" fill="url(#bw)"/></svg>`,
 );
 // Верх — рівна тепла смуга під смужками прогресу, як у кадрах 1 і 2:
 // без неї згенероване світло вибиває білий і шапка втрачає контраст.
@@ -84,6 +89,9 @@ const bubbles = [
   [730, 852, 46],
   [24, 966, 28],
   [742, 1120, 30],
+  [16, 1176, 46],
+  [738, 1276, 38],
+  [64, 1330, 22],
 ];
 const sparkles = [
   [150, 152, 26],
@@ -97,6 +105,8 @@ const sparkles = [
   [130, 1176, 14],
   [636, 1252, 18],
   [86, 1290, 12],
+  [664, 1082, 14],
+  [112, 1078, 12],
 ];
 const star = (x, y, s) => {
   const k = s * 0.13;
@@ -145,7 +155,7 @@ const bg = await sharp(path.join(here, "bg.jpg"))
     { input: shine, blend: "screen" },
     { input: topGlow, blend: "screen" },
     { input: bottomLift, blend: "screen" },
-    { input: scrim, blend: "over" },
+    { input: bottomWarm, blend: "screen" },
     { input: decor, blend: "over" },
     { input: topScrim, blend: "over" },
   ])

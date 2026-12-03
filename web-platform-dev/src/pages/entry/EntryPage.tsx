@@ -1,7 +1,8 @@
 /**
  * Головна — сторіз: брендовий кадр і афішні кадри, які гортаються вбік.
- * Гортають пальцем, смужками прогресу або тиканням у ліву чи праву половину
- * кадру; кожен афішний кадр веде далі своєю кнопкою (`docs/HOME_STORIES.md`).
+ * Гортають пальцем, смужками прогресу вгорі, стрілками й номерами сторінок
+ * унизу або тиканням у ліву чи праву половину кадру. Останній кадр — меню
+ * платформи: у ньому живуть усі переходи в розділи (`docs/HOME_STORIES.md`).
  *
  * @module web-platform-dev/src/pages/entry/EntryPage
  */
@@ -21,7 +22,7 @@ import { HOME_STORIES } from "./home-stories";
  */
 const STARS = 8;
 const GLINTS = 7;
-/** Брендовий кадр + афішні: за цим числом рахуються смужки прогресу. */
+/** Брендовий кадр + афішні: за цим числом рахуються номери сторінок. */
 const TOTAL = HOME_STORIES.length + 1;
 
 /**
@@ -35,6 +36,58 @@ function calmMotion(): boolean {
   );
 }
 
+interface StoryPagerProps {
+  /** Номер поточного кадру з нуля. */
+  active: number;
+  /** Скільки кадрів у колоді. */
+  total: number;
+  /** Перехід на кадр — той самий, що й у свайпа: одна дорога для всіх. */
+  onGo: (index: number) => void;
+}
+
+/**
+ * Стрілки й номери сторінок замість кнопки «Перейти»: на краях колоди стрілка
+ * приглушена, а номер показує, де людина стоїть, і одразу веде туди.
+ */
+function StoryPager({ active, total, onGo }: StoryPagerProps): ReactElement {
+  return (
+    <nav className="wb-story-pager" aria-label={labels.pagerLabel}>
+      <button
+        type="button"
+        className="wb-story-page"
+        aria-label={labels.prevPageLabel}
+        disabled={active === 0}
+        onClick={() => onGo(active - 1)}
+      >
+        <Icon name="arrow-left" size={18} />
+      </button>
+      <span className="wb-story-nums">
+        {Array.from({ length: total }, (_, index) => (
+          <button
+            key={index}
+            type="button"
+            className={`wb-story-num${index === active ? " is-active" : ""}`}
+            aria-label={labels.pageLabel.replace("{n}", String(index + 1))}
+            aria-current={index === active ? "page" : undefined}
+            onClick={() => onGo(index)}
+          >
+            {index + 1}
+          </button>
+        ))}
+      </span>
+      <button
+        type="button"
+        className="wb-story-page"
+        aria-label={labels.nextPageLabel}
+        disabled={active === total - 1}
+        onClick={() => onGo(active + 1)}
+      >
+        <Icon name="arrow-right" size={18} />
+      </button>
+    </nav>
+  );
+}
+
 export function EntryPage(): ReactElement {
   const navigate = useNavigate();
   const openMenu = useMenuOpen();
@@ -42,7 +95,7 @@ export function EntryPage(): ReactElement {
   const hero = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
 
-  // Активний кадр рахуємо від прокрутки, а не від кліку: свайп і смужки
+  // Активний кадр рахуємо від прокрутки, а не від кліку: свайп, смужки й номери
   // мусять показувати те саме, інакше підсвітка бреше про поточний кадр.
   useEffect(() => {
     const node = track.current;
@@ -133,14 +186,7 @@ export function EntryPage(): ReactElement {
           <div className="wb-showcase-brand">
             <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
             <p className="wb-showcase-tagline">платформа для своїх</p>
-            <button
-              type="button"
-              className="wb-story-cta wb-showcase-next"
-              onClick={() => slideTo(1)}
-            >
-              {labels.nextLabel}
-              <Icon name="arrow-right" size={20} />
-            </button>
+            <StoryPager active={active} total={TOTAL} onGo={slideTo} />
           </div>
         </section>
 
@@ -179,16 +225,48 @@ export function EntryPage(): ReactElement {
               disabled={index === HOME_STORIES.length - 1}
               onClick={() => slideTo(index + 2)}
             />
-            <div className="wb-story-body">
-              <span className="wb-story-head">
-                <h2 className="wb-story-title">{story.title}</h2>
-              </span>
-              <p className="wb-story-pitch">{story.pitch}</p>
-              <button type="button" className="wb-story-cta" onClick={() => navigate(story.to)}>
-                {story.action}
-                <Icon name="arrow-right" size={20} />
-              </button>
-            </div>
+
+            {/* Кадр-меню: замість заголовка й підпису — блоки пунктів. Це єдине
+                меню платформи, тож кожен пункт веде у свій екран. */}
+            {story.menu ? (
+              <div className="wb-story-menu">
+                <div className="wb-story-menu-groups">
+                  {story.menu.map((group) => (
+                    <section className="wb-story-menu-group" key={group.key}>
+                      <p className="wb-story-menu-caption">{group.title}</p>
+                      <div className="wb-story-menu-list">
+                        {group.items.map((item) => (
+                          <button
+                            key={item.key}
+                            type="button"
+                            className="wb-story-tile"
+                            data-tone={item.tone}
+                            onClick={() => navigate(item.to)}
+                          >
+                            <span className="wb-story-tile-icon" aria-hidden="true">
+                              <Icon name={item.icon} size={18} />
+                            </span>
+                            <span className="wb-story-tile-label">{item.label}</span>
+                            <span className="wb-story-tile-chevron" aria-hidden="true">
+                              <Icon name="chevron-right" size={16} />
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+                <StoryPager active={active} total={TOTAL} onGo={slideTo} />
+              </div>
+            ) : (
+              <div className="wb-story-body">
+                <span className="wb-story-head">
+                  <h2 className="wb-story-title">{story.title}</h2>
+                </span>
+                <p className="wb-story-pitch">{story.pitch}</p>
+                <StoryPager active={active} total={TOTAL} onGo={slideTo} />
+              </div>
+            )}
           </section>
         ))}
       </div>
