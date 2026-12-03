@@ -7,13 +7,14 @@
  * @module web-platform-dev/src/pages/communities/CommunitiesPage
  */
 
-import { useMemo, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
 import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
 import type { CatalogCommunity } from "@/shared/api/communities.api";
 import { peopleLabel, priceLabel, ratingLine } from "./community-format";
+import { DISCOVERY_CATEGORIES, matchesCategory } from "./communities-categories";
 import labels from "./communities-labels.json";
 import { useCommunities, type CommunitiesLabels } from "./useCommunities";
 
@@ -22,20 +23,6 @@ const TEXTS: CommunitiesLabels = labels;
 type PriceFilter = "all" | "free" | "paid";
 type TypeFilter = "all" | "open" | "request";
 type SortOrder = "people" | "name";
-
-/** Теги вітрини: фічі спільнот, найчастіші — першими. */
-function catalogTags(communities: readonly CatalogCommunity[]): string[] {
-  const counts = new Map<string, number>();
-  for (const community of communities) {
-    for (const feature of community.features) {
-      counts.set(feature, (counts.get(feature) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
-    .slice(0, 8)
-    .map(([tag]) => tag);
-}
 
 export interface CommunitiesPageProps {
   /**
@@ -51,13 +38,12 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
   const openMenu = useMenuOpen();
   const catalog = useCommunities(TEXTS);
   const [query, setQuery] = useState("");
+  // Вибір чіпа: ключ категорії Skool або null — «🔥 Trending», тобто без звуження.
   const [tag, setTag] = useState<string | null>(null);
   const [price, setPrice] = useState<PriceFilter>("all");
   const [type, setType] = useState<TypeFilter>("all");
   const [sort, setSort] = useState<SortOrder>("people");
   const [filtersOpen, setFiltersOpen] = useState(false);
-
-  const tags = useMemo(() => catalogTags(catalog.communities), [catalog.communities]);
 
   /**
    * Дотик по картці відкриває головну спільноти за її адресою — саму спільноту,
@@ -79,9 +65,10 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
   };
 
   const needle = query.trim().toLowerCase();
+  const category = DISCOVERY_CATEGORIES.find((item) => item.key === tag) ?? null;
   const visible = catalog.communities
     .filter((community) => {
-      if (tag && !community.features.includes(tag)) return false;
+      if (category && !matchesCategory(category, community)) return false;
       if (price === "free" && community.price > 0) return false;
       if (price === "paid" && community.price <= 0) return false;
       if (type !== "all" && community.mode !== type) return false;
@@ -106,7 +93,7 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           </p>
 
           <label className="wb-disc-search">
-            <Icon name="search" size={20} />
+            <Icon name="search" size={20} className="wb-disc-search-icon" />
             <input
               className="wb-disc-search-input"
               type="search"
@@ -120,25 +107,22 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           <div className="wb-disc-chips" role="group" aria-label={labels.tagsLabel}>
             {/* Чіпи прокручуються самі, а кнопка фільтрів стоїть на місці — як у Skool. */}
             <div className="wb-disc-chips-scroll">
-              <button
-                type="button"
-                className={`wb-disc-chip${tag === null ? " is-active" : ""}`}
-                aria-pressed={tag === null}
-                onClick={() => setTag(null)}
-              >
-                {labels.chipAll}
-              </button>
-              {tags.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={`wb-disc-chip${tag === item ? " is-active" : ""}`}
-                  aria-pressed={tag === item}
-                  onClick={() => setTag(tag === item ? null : item)}
-                >
-                  {item}
-                </button>
-              ))}
+              {/* Підписи, порядок і емодзі — дослівно з DOM Skool; фільтрує
+                  кожен чіп по-справжньому (мапінг у `communities-categories`). */}
+              {DISCOVERY_CATEGORIES.map((item) => {
+                const active = item.key === "trending" ? tag === null : tag === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`wb-disc-chip${active ? " is-active" : ""}`}
+                    aria-pressed={active}
+                    onClick={() => setTag(active ? null : item.key)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
             <button
               type="button"
@@ -147,7 +131,7 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
               aria-expanded={filtersOpen}
               onClick={() => setFiltersOpen((open) => !open)}
             >
-              <Icon name="filter" size={18} />
+              <Icon name="sliders" size={14} />
             </button>
           </div>
 

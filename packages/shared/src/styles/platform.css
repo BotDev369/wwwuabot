@@ -1116,7 +1116,8 @@
 .wb-disc-search {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  /* Проміжок до тексту — 16, як у Skool (getComputedStyle, 390 і десктоп). */
+  gap: var(--sp-4);
   width: 100%;
   max-width: var(--skool-search-width);
   min-height: var(--skool-search-height);
@@ -1136,6 +1137,14 @@
   font-size: var(--text-md);
   color: inherit;
   outline: none;
+}
+/* Плейсхолдер Skool — той самий сірий #909090, що й у чіпів (144,144,144). */
+.wb-disc-search-input::placeholder {
+  color: var(--skool-muted);
+}
+/* Знак пошуку в Skool теж сірий #909090 і 20×20 — знято з живого сайту. */
+.wb-disc-search-icon {
+  color: var(--skool-muted);
 }
 .wb-disc-chips {
   display: flex;
@@ -1227,60 +1236,6 @@
   grid-template-columns: 1fr;
   gap: var(--sp-4);
   margin-top: var(--sp-4);
-}
-/* Телефон — список Skool: обкладинка від краю до краю, без рамки й радіуса,
-   картки розділені смужкою тла, аватар 48 стоїть на одній лінії з назвою. */
-/* Телефон Skool Discover (390px, getComputedStyle): картка на всю ширину без
-   радіуса й бічних полів, лише волосяні межі зверху й знизу; тіло 16/13/20,
-   логотип 48 на лінії назви, назва 18/700, кеглі 24 і 18, чипи 48. */
-@media (max-width: 679px) {
-  .wb-disc-bar {
-    min-height: var(--skool-mobile-bar);
-  }
-  .wb-disc-title {
-    font-size: var(--skool-mobile-title);
-  }
-  .wb-disc-create {
-    font-size: var(--skool-mobile-sub);
-  }
-  .wb-disc-search {
-    min-height: var(--skool-mobile-search);
-    border-radius: var(--radius-md);
-  }
-  .wb-disc-chip {
-    min-height: var(--skool-mobile-chip);
-    padding: 0 var(--sp-5);
-  }
-  .wb-disc-filter-btn {
-    width: var(--skool-mobile-chip);
-    height: var(--skool-mobile-chip);
-  }
-  .wb-disc-list {
-    margin-inline: calc(var(--sp-4) * -1);
-    gap: var(--sp-4);
-  }
-  .wb-disc-card {
-    border-width: 0.8px 0;
-    border-radius: 0;
-  }
-  .wb-disc-info {
-    gap: var(--sp-4);
-    padding: var(--skool-disc-pad);
-  }
-  /* Селектор сильніший за базове `display: none`: на телефоні Skool показує
-     логотип 48 поруч із назвою. */
-  .wb-disc .wb-disc-avatar {
-    display: inline-flex;
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius);
-  }
-  .wb-disc-name {
-    font-weight: 700;
-  }
-  .wb-disc-meta {
-    gap: var(--sp-3);
-  }
 }
 @media (min-width: 680px) {
   .wb-disc-avatar {
@@ -1429,6 +1384,130 @@
 }
 .wb-disc-price {
   font-weight: 700;
+}
+/* Телефон Skool Discover — числа з `getComputedStyle` живого
+   `skool.com/discovery` на 390 (ті самі на 360):
+
+   смуга 52 біла з волосяною межею #e4e4e4; від смуги до заголовка 16;
+   заголовок 28/700 lh 42; підпис 20/500 lh 30 без відступу від заголовка;
+   пошук 52, радіус 10, поле 0 20, тінь трьома шарами, відступ 32;
+   чіпи 40, радіус 25, поле 0 14, кегль 14/400, проміжок 8, активний сірий
+   #909090 з білим текстом; кнопка фільтра 40×40; від чіпів до карток 24;
+   бічне поле всієї вітрини 13, картки його знімають (обкладинка від краю).
+
+   Блок стоїть ПІСЛЯ базових правил картки навмисно: при однаковій
+   специфічності перемагає те, що нижче у файлі, і раніше ці перекриття
+   програвали — на телефоні лишалися радіус 10 і рамка з усіх боків. */
+@media (max-width: 679px) {
+  .wb-disc-inner {
+    padding: calc(var(--skool-mobile-bar) + var(--sp-4)) var(--skool-gutter) var(--sp-8);
+  }
+  /* На головній над вітриною стоїть липка смуга, а не 52 + 16 повітря. */
+  .wb-disc.is-embedded .wb-disc-inner {
+    padding-top: var(--sp-4);
+  }
+  .wb-disc-bar {
+    min-height: var(--skool-mobile-bar);
+    padding: 0 var(--sp-4);
+    background: #ffffff;
+    border-bottom-color: var(--skool-line);
+  }
+  .wb-disc-title {
+    font-size: var(--skool-mobile-title);
+    color: var(--skool-ink);
+  }
+  .wb-disc-create {
+    margin-top: 0;
+    font-size: var(--skool-mobile-sub);
+  }
+  .wb-disc-search {
+    min-height: var(--skool-mobile-search);
+    margin-top: var(--sp-8);
+    padding: 0 var(--sp-5);
+    border-radius: var(--radius);
+    box-shadow: var(--skool-search-shadow);
+  }
+  .wb-disc-search-input {
+    font-size: var(--skool-mobile-input);
+    font-weight: 500;
+  }
+  .wb-disc-chips {
+    margin-top: var(--sp-4);
+    gap: var(--sp-2);
+  }
+  /* Ряд чіпів на телефоні — рівно 40: Skool не дає йому нижнього поля. */
+  .wb-disc-chips-scroll {
+    gap: var(--sp-2);
+    padding-bottom: 0;
+  }
+  .wb-disc-chip {
+    min-height: var(--skool-mobile-chip);
+    padding: 0 var(--skool-chip-pad);
+    border-radius: var(--skool-chip-radius);
+    border-color: var(--skool-line);
+    font-family: var(--skool-chip-font);
+    font-size: var(--skool-meta-size);
+    /* Skool не трекає чіпи: letter-spacing normal, а не глобальні 0.015em. */
+    letter-spacing: normal;
+    /* Неактивний чіп у Skool — сірий текст #909090 на білому (getComputedStyle
+       віддає саме #fff, а не прозорість). */
+    color: var(--skool-muted);
+    background: #ffffff;
+  }
+  .wb-disc-chip.is-active {
+    background: var(--skool-chip-active);
+    border-color: var(--skool-chip-active);
+    color: #ffffff;
+  }
+  /* Кнопка фільтра — при правому краї (у Skool x=337, тобто 390−13−40), а не
+     відразу за останнім чіпом. */
+  .wb-disc-filter-btn {
+    width: var(--skool-mobile-chip);
+    height: var(--skool-mobile-chip);
+    margin-left: auto;
+    background: #ffffff;
+    border-color: var(--skool-line);
+  }
+  /* Поле, яке дає каркас навколо вітрини, знімаємо: у Skool обкладинка
+     доходить до краю екрана. */
+  .wb-disc-list {
+    margin-top: var(--sp-6);
+    margin-inline: calc(var(--skool-gutter) * -1);
+    gap: var(--sp-4);
+  }
+  .wb-disc-card {
+    border-width: 0.8px 0;
+    border-radius: 0;
+  }
+  /* Обкладинка теж без радіуса: вона — верх картки, а не окрема картинка.
+     Співвідношення 1.88 — з живого Skool (390: 390/207.5, 680: 680/361.7), а
+     не 16/9: з 16/9 обкладинка на 12 px вища й картка «їде». */
+  .wb-disc-cover {
+    aspect-ratio: 1.88;
+    border-radius: 0;
+  }
+  .wb-disc-info {
+    gap: var(--sp-4);
+    padding: var(--skool-disc-pad);
+  }
+  /* Селектор сильніший за базове `display: none`: на телефоні Skool показує
+     логотип 48 поруч із назвою. */
+  .wb-disc .wb-disc-avatar {
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius);
+  }
+  /* Назва й ціна на телефоні — 500, як у Skool: 700 читалося як заголовок. */
+  .wb-disc-name {
+    font-weight: 500;
+  }
+  .wb-disc-price {
+    font-weight: 500;
+  }
+  .wb-disc-meta {
+    gap: var(--sp-3);
+  }
 }
 
 /* ── Головна спільноти ─────────────────────────────────────────────────────
@@ -1924,13 +2003,16 @@ main.wb-comm {
   padding: 0 0 calc(var(--safe-bottom) + var(--sp-4));
   border-radius: 0 var(--radius) var(--radius) 0;
   background: #ffffff;
-  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.18);
+  /* Тінь — лише коли шухляда відкрита: закрита стоїть за екраном, але її
+     тінь просвічувала смугою ~40 px на лівому краї всієї сторінки. */
+  box-shadow: none;
   transform: translateX(-100%);
   overflow-y: auto;
 }
 
 .wb-platform-sidebar--open {
   transform: none;
+  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.18);
 }
 
 .wb-platform-menutop {

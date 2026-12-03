@@ -116,20 +116,36 @@
      контейнер 1085 px — усе знято з `skool.com` на 1440×900. */
   /* Мобільні кеглі Skool Discover і сторінки спільноти (getComputedStyle
      на 390px): заголовок 24, підпис 18, назва в смузі 20, кнопка 40. */
-  --skool-mobile-title: 1.5rem; /* 24px */
-  --skool-mobile-sub: 1.125rem; /* 18px */
+  /* Заголовок і підпис вітрини на телефоні (getComputedStyle на живому
+     `skool.com/discovery`, 390px): 28/700 lh 42 і 20/500 lh 30. */
+  --skool-mobile-title: 1.75rem; /* 28px */
+  --skool-mobile-sub: 1.25rem; /* 20px */
   --skool-comm-title-size: 1.25rem; /* 20px */
   --skool-mobile-bar: 3.25rem; /* 52px */
-  --skool-mobile-search: 3.5rem; /* 56px */
-  --skool-mobile-chip: 3rem; /* 48px */
+  /* Пошук 52 і чіпи 40 — саме стільки віддає живий Skool на 390 і 360. */
+  --skool-mobile-search: 3.25rem; /* 52px */
+  --skool-mobile-chip: 2.5rem; /* 40px */
+  --skool-mobile-input: 1.125rem; /* 18px */
+  --skool-chip-radius: 1.5625rem; /* 25px */
+  --skool-chip-pad: 0.875rem; /* 14px */
+  --skool-chip-active: #909090;
+  /* Рядок чіпів набраний тим самим Roboto, що й у Skool. Onest на тих самих
+     14/400 дає іншу ширину слова (92.94 проти 92.00 на «AI Automation»),
+     тому Roboto лежить у бандлі й застосовується лише до чіпів вітрини. */
+  --skool-chip-font: "Roboto Disc", Roboto, Helvetica, Arial, sans-serif;
+  /* Тінь пошуку — три шари, зняті з живого Skool, а не «м'якше на око». */
+  --skool-search-shadow:
+    0 1px 2px rgba(60, 64, 67, 0.32), 0 2px 6px rgba(60, 64, 67, 0.15), 0 1px 8px rgba(0, 0, 0, 0.1);
   --skool-mobile-cta: 2.5rem; /* 40px */
   --skool-disc-pad: 1rem 0.8125rem 1.25rem; /* 16px 13px 20px */
   --skool-hero-size: 2.8125rem; /* 45px */
   --skool-link-size: 1.25rem; /* 20px */
   --skool-link: #2e6ef5;
   --skool-container: 67.8125rem; /* 1085px */
-  --skool-search-width: 40.3125rem; /* 645px */
-  --skool-search-height: 3.625rem; /* 58px */
+  /* Десктопний пошук Skool (desktop-UA, getComputedStyle): 650×56. Мобільний
+     той самий елемент має 52 — це окремий токен нижче. */
+  --skool-search-width: 40.625rem; /* 650px */
+  --skool-search-height: 3.5rem; /* 56px */
 
   --surface: var(--bg-home, #ffffff);
   --surface-hover: #f9fafb;

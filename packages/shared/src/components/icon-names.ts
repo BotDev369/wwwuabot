@@ -58,6 +58,9 @@ export const ICON_NAMES = [
   "check",
   "close",
   "refresh",
+  // Фільтри вітрини: дві доріжки з повзунками — саме цей знак стоїть у
+  // `skool.com/discovery`, а не воронка.
+  "sliders",
   "upload",
   "link",
   "plus",

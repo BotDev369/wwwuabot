@@ -179,16 +179,36 @@ describe("вітрина спільнот", () => {
     await waitFor(() => expect(screen.getByText(/Забагато спроб за годину/)).toBeTruthy());
   });
 
-  it("теги зібрані з фіч спільнот і фільтрують вітрину", async () => {
-    api.fetchCatalog.mockResolvedValue([shop, garden]);
+  it("ряд чіпів — категорії Skool у їхньому порядку, і вони фільтрують вітрину", async () => {
+    const travel = {
+      ...garden,
+      key: "travel",
+      name: "Мандри",
+      description: "Маршрути",
+      features: ["Подорожі"],
+    };
+    api.fetchCatalog.mockResolvedValue([shop, travel]);
 
     render(<CommunitiesPage />);
     await waitFor(() => expect(screen.getByText("Крамниця")).toBeTruthy());
 
-    fireEvent.click(screen.getByRole("button", { name: "Трекери" }));
+    // Підписи й порядок зняті з DOM Skool: перший — «🔥 Trending» і він же
+    // стоїть вибраним, бо показує весь каталог за популярністю.
+    const chips = screen
+      .getAllByRole("button")
+      .filter((element) => element.classList.contains("wb-disc-chip"));
+    expect(chips).toHaveLength(32);
+    expect(chips.slice(0, 3).map((element) => element.textContent)).toEqual([
+      "🔥 Trending",
+      "AI Automation",
+      "AI Video",
+    ]);
+    expect(chips[0].getAttribute("aria-pressed")).toBe("true");
 
-    expect(screen.getByText("Крамниця")).toBeTruthy();
-    expect(screen.queryByText("Сад")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Travel" }));
+
+    expect(screen.getByText("Мандри")).toBeTruthy();
+    expect(screen.queryByText("Крамниця")).toBeNull();
   });
 
   it("пошук шукає за назвою, описом і фічами", async () => {
