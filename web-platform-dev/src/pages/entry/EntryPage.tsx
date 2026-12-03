@@ -1,7 +1,7 @@
 /**
  * Головна — сторіз: брендовий кадр і афішні кадри, які гортаються вбік.
- * Кожен кадр веде далі своєю кнопкою внизу; каталог спільнот живе окремою
- * сторінкою `/communities` (`docs/HOME_STORIES.md`).
+ * Гортають пальцем, смужками прогресу або тиканням у ліву чи праву половину
+ * кадру; кожен афішний кадр веде далі своєю кнопкою (`docs/HOME_STORIES.md`).
  *
  * @module web-platform-dev/src/pages/entry/EntryPage
  */
@@ -124,16 +124,22 @@ export function EntryPage(): ReactElement {
             </span>
           </span>
           <span className="wb-showcase-glow" aria-hidden="true" />
+          <button
+            type="button"
+            className="wb-story-zone wb-story-zone--next"
+            aria-label={labels.nextZoneLabel}
+            onClick={() => slideTo(1)}
+          />
           <div className="wb-showcase-brand">
             <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
             <p className="wb-showcase-tagline">платформа для своїх</p>
             <button
               type="button"
-              className="wb-showcase-cue"
-              aria-label={labels.cueLabel}
-              onClick={() => navigate("/communities")}
+              className="wb-story-cta wb-showcase-next"
+              onClick={() => slideTo(1)}
             >
-              <Icon name="arrow-down" size={34} className="wb-showcase-cue__arrow" />
+              {labels.nextLabel}
+              <Icon name="arrow-right" size={20} />
             </button>
           </div>
         </section>
@@ -142,6 +148,7 @@ export function EntryPage(): ReactElement {
           <section
             key={story.id}
             className="wb-story"
+            data-story={story.id}
             aria-roledescription={labels.storyRole}
             aria-label={labels.storyLabel
               .replace("{n}", String(index + 2))
@@ -158,8 +165,25 @@ export function EntryPage(): ReactElement {
               decoding="async"
             />
             <span className="wb-story-scrim" aria-hidden="true" />
+            {/* Половини кадру — справжні кнопки: тикання вліво/вправо гортає,
+                а клавіатура й читач екрана бачать те саме, що й палець. */}
+            <button
+              type="button"
+              className="wb-story-zone wb-story-zone--prev"
+              aria-label={labels.prevZoneLabel}
+              onClick={() => slideTo(index)}
+            />
+            <button
+              type="button"
+              className="wb-story-zone wb-story-zone--next"
+              aria-label={labels.nextZoneLabel}
+              disabled={index === HOME_STORIES.length - 1}
+              onClick={() => slideTo(index + 2)}
+            />
             <div className="wb-story-body">
-              <h2 className="wb-story-title">{story.title}</h2>
+              <span className="wb-story-head">
+                <h2 className="wb-story-title">{story.title}</h2>
+              </span>
               <p className="wb-story-pitch">{story.pitch}</p>
               <button type="button" className="wb-story-cta" onClick={() => navigate(story.to)}>
                 {story.action}

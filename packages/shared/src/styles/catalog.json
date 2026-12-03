@@ -1,5 +1,5 @@
 {
-  "version": "5695d9e",
+  "version": "b6eb19d",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 35
+      "classes": 38
     },
     {
       "file": "subbar.css",
@@ -223,7 +223,7 @@
     },
     {
       "file": "themes.css",
-      "tokens": 80,
+      "tokens": 81,
       "classes": 0
     },
     {
@@ -505,8 +505,8 @@
     {
       "name": "--chrome-hero-bottom-bg",
       "section": "Нативний хром Telegram",
-      "light": "#7c4520",
-      "dark": "",
+      "light": "#a06239",
+      "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
     },
@@ -633,7 +633,7 @@
     {
       "name": "--display-size-story",
       "section": "Typography",
-      "light": "clamp(1.75rem, 8.4vw, 2.375rem)",
+      "light": "clamp(2rem, 9.2vw, 2.5rem)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -7148,8 +7148,6 @@
         "names": [
           "wb-showcase",
           "wb-showcase-brand",
-          "wb-showcase-cue",
-          "wb-showcase-cue__arrow",
           "wb-showcase-frame",
           "wb-showcase-glints",
           "wb-showcase-glow",
@@ -7173,6 +7171,7 @@
         "names": [
           "is-active",
           "wb-showcase-hero",
+          "wb-showcase-next",
           "wb-stories",
           "wb-stories-bar",
           "wb-stories-menu",
@@ -7184,9 +7183,13 @@
           "wb-story-art",
           "wb-story-body",
           "wb-story-cta",
+          "wb-story-head",
           "wb-story-pitch",
           "wb-story-scrim",
-          "wb-story-title"
+          "wb-story-title",
+          "wb-story-zone",
+          "wb-story-zone--next",
+          "wb-story-zone--prev"
         ]
       }
     ],

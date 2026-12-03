@@ -2,7 +2,9 @@
   "storyRole": "сторіз",
   "heroLabel": "1 з {total}: ПАЛЯНИЦЯ",
   "storyLabel": "{n} з {total}: {title}",
-  "cueLabel": "Перейти до спільнот",
+  "nextLabel": "Далі",
+  "prevZoneLabel": "Попередній кадр",
+  "nextZoneLabel": "Наступний кадр",
   "progressLabel": "Сторіз",
   "segmentLabel": "Сторіз {n} з {total}"
 }

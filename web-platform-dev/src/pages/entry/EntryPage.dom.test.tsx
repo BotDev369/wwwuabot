@@ -53,9 +53,7 @@ describe("головна-сторіз", () => {
   it("дає кожному афішному кадру кнопку «Перейти»", () => {
     renderHome();
 
-    expect(screen.getAllByRole("button", { name: /Перейти/ })).toHaveLength(
-      HOME_STORIES.length + 1,
-    );
+    expect(screen.getAllByRole("button", { name: /Перейти/ })).toHaveLength(HOME_STORIES.length);
   });
 
   it("веде «Перейти» туди, куди обіцяє кадр", () => {
@@ -72,10 +70,32 @@ describe("головна-сторіз", () => {
     expect(screen.getByText("власна спільнота")).toBeTruthy();
   });
 
-  it("веде стрілку брендового кадру в каталог", () => {
+  it("замінює стрілку брендового кадру кнопкою «Далі»", () => {
     renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: "Перейти до спільнот" }));
-    expect(screen.getByText("каталог спільнот")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Далі" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Перейти до спільнот" })).toBeNull();
+  });
+
+  it("гортає кадри тиканням у половину екрана", () => {
+    renderHome();
+
+    const slides = Array.from(document.querySelectorAll(".wb-story"));
+    expect(slides).toHaveLength(HOME_STORIES.length + 1);
+    for (const slide of slides.slice(1)) {
+      expect(slide.querySelector(".wb-story-zone--prev")).not.toBeNull();
+      expect(slide.querySelector(".wb-story-zone--next")).not.toBeNull();
+    }
+
+    // З брендового кадру є лише «вперед»; на останньому афішному — лише назад.
+    expect(slides[0].querySelector(".wb-story-zone--prev")).toBeNull();
+    const lastNext = slides[slides.length - 1].querySelector(".wb-story-zone--next");
+    expect((lastNext as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByRole("button", { name: "Наступний кадр" })).toHaveLength(
+      HOME_STORIES.length + 1,
+    );
+    expect(screen.getAllByRole("button", { name: "Попередній кадр" })).toHaveLength(
+      HOME_STORIES.length,
+    );
   });
 });
