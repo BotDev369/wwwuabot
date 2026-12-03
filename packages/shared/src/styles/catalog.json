@@ -1,5 +1,5 @@
 {
-  "version": "d1c7e2a",
+  "version": "05f08dc",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 175
+      "classes": 176
     },
     {
       "file": "research.css",
@@ -6406,6 +6406,7 @@
           "wb-comm-bar",
           "wb-comm-bar-action",
           "wb-comm-bar-back",
+          "wb-comm-bar-inner",
           "wb-comm-bar-logo",
           "wb-comm-bar-logo-img",
           "wb-comm-bar-menu",
@@ -6481,6 +6482,10 @@
         "section": "Сторінка спільноти: дві колонки Skool",
         "names": [
           "wb-comm",
+          "wb-comm-bar",
+          "wb-comm-bar-action",
+          "wb-comm-bar-back",
+          "wb-comm-bar-inner",
           "wb-comm-body",
           "wb-comm-facts",
           "wb-comm-heart-label",

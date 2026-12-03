@@ -1457,11 +1457,21 @@ main.wb-comm {
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
-  min-height: 56px;
-  padding: 0 var(--skool-gutter);
+  min-height: var(--skool-mobile-bar);
+  padding: 0;
   background: #ffffff;
-  border-bottom: 1px solid var(--skool-line);
+  border-bottom: 0.8px solid var(--skool-line);
+}
+
+/* Смуга Skool: 1085 по центру, лого 40, назва 18/500, «Увійти» 16/700. */
+.wb-comm-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  max-width: var(--skool-container);
+  margin: 0 auto;
+  padding: 0 var(--skool-gutter);
 }
 .wb-comm-bar-back,
 .wb-comm-bar-menu {
@@ -1489,9 +1499,9 @@ main.wb-comm {
   justify-content: center;
   overflow: hidden;
   flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-xs);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
   background: #202124;
   color: #ffffff;
   font-size: var(--skool-meta-size);
@@ -2240,4 +2250,28 @@ main.wb-comm {
 
 .wb-platform-sidebar .wb-showcase-row-more {
   display: none;
+}
+
+/* Смуга сторінки спільноти на широкому екрані — 64 з лінією 0.8, як у Skool:
+   лого 40, назва 18/500, «Увійти» 16/700 праворуч; кнопки «назад» там немає. */
+@media (min-width: 680px) {
+  .wb-comm-bar {
+    min-height: 64px;
+  }
+
+  .wb-comm-bar-inner {
+    gap: var(--sp-2);
+    padding: 0;
+  }
+
+  .wb-comm-bar-back {
+    display: none;
+  }
+
+  .wb-comm-bar-action {
+    margin-left: auto;
+    margin-right: 0;
+    padding: 0 var(--sp-4);
+    font-size: var(--skool-body-size);
+  }
 }

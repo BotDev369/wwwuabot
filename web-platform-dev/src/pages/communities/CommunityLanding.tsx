@@ -95,33 +95,35 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
   return (
     <main className="wb-comm">
       <header className="wb-comm-bar">
-        <button
-          type="button"
-          className="wb-comm-bar-back"
-          aria-label={labels.back}
-          onClick={() => navigate("/")}
-        >
-          <Icon name="arrow-left" size={22} />
-        </button>
-        {community ? (
-          <>
-            <span className="wb-comm-bar-logo" aria-hidden="true">
-              {community.cover ? (
-                <img className="wb-comm-bar-logo-img" src={community.cover} alt="" />
-              ) : (
-                community.name.slice(0, 1)
-              )}
-            </span>
-            <span className="wb-comm-bar-name">{community.name}</span>
-          </>
-        ) : null}
-        {/* У Skool у смузі стоїть лише вхід для гостя; учаснику там нічого не
-            дублює кнопку під обкладинкою. */}
-        {community && !community.member ? (
-          <button type="button" className="wb-comm-bar-action" onClick={commerceAction}>
-            {labels.loginAction}
+        <div className="wb-comm-bar-inner">
+          <button
+            type="button"
+            className="wb-comm-bar-back"
+            aria-label={labels.back}
+            onClick={() => navigate("/")}
+          >
+            <Icon name="arrow-left" size={22} />
           </button>
-        ) : null}
+          {community ? (
+            <>
+              <span className="wb-comm-bar-logo" aria-hidden="true">
+                {community.cover ? (
+                  <img className="wb-comm-bar-logo-img" src={community.cover} alt="" />
+                ) : (
+                  community.name.slice(0, 1)
+                )}
+              </span>
+              <span className="wb-comm-bar-name">{community.name}</span>
+            </>
+          ) : null}
+          {/* У Skool у смузі стоїть лише вхід для гостя; учаснику там нічого не
+            дублює кнопку під обкладинкою. */}
+          {community && !community.member ? (
+            <button type="button" className="wb-comm-bar-action" onClick={commerceAction}>
+              {labels.loginAction}
+            </button>
+          ) : null}
+        </div>
       </header>
 
       {state.status === "loading" && (
