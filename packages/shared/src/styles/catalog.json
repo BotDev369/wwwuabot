@@ -1,5 +1,5 @@
 {
-  "version": "caebae9",
+  "version": "d1c7e2a",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 25,
-      "classes": 157
+      "classes": 175
     },
     {
       "file": "research.css",
@@ -1713,7 +1713,7 @@
     {
       "name": "--skool-title-size",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "1.4375rem",
+      "light": "1.5rem",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -6450,6 +6450,56 @@
           "wb-comm-stars",
           "wb-comm-title",
           "wb-textarea"
+        ]
+      },
+      {
+        "section": "Меню Skool: біла шухляда ліворуч",
+        "names": [
+          "wb-menu-backdrop",
+          "wb-nav-icon",
+          "wb-nav-item",
+          "wb-nav-item--active",
+          "wb-nav-menu",
+          "wb-nav-section",
+          "wb-platform-account",
+          "wb-platform-account-name",
+          "wb-platform-account-photo",
+          "wb-platform-close",
+          "wb-platform-menutop",
+          "wb-platform-menutop__word",
+          "wb-platform-search",
+          "wb-platform-search-empty",
+          "wb-platform-search__box",
+          "wb-platform-search__field",
+          "wb-platform-search__icon",
+          "wb-platform-sidebar",
+          "wb-platform-sidebar--open",
+          "wb-platform-theme"
+        ]
+      },
+      {
+        "section": "Сторінка спільноти: дві колонки Skool",
+        "names": [
+          "wb-comm",
+          "wb-comm-body",
+          "wb-comm-facts",
+          "wb-comm-heart-label",
+          "wb-comm-join",
+          "wb-comm-main",
+          "wb-comm-side",
+          "wb-comm-side-body",
+          "wb-comm-side-card",
+          "wb-comm-side-cover",
+          "wb-comm-side-desc",
+          "wb-comm-side-name",
+          "wb-comm-side-stat",
+          "wb-comm-side-stats",
+          "wb-platform-nav",
+          "wb-platform-sidebar",
+          "wb-showcase-row",
+          "wb-showcase-row-icon",
+          "wb-showcase-row-label",
+          "wb-showcase-row-more"
         ]
       }
     ],

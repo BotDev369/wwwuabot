@@ -161,124 +161,168 @@ export function CommunityLanding({ communityKey }: CommunityLandingProps): React
 
       {community && state.status === "ready" && (
         <div className="wb-comm-body">
-          {/* Серце в Skool стоїть праворуч від назви, на одній лінії з нею. */}
-          <div className="wb-comm-head">
-            <h1 className="wb-comm-title">{community.name}</h1>
-            <button
-              type="button"
-              className={`wb-comm-heart${liked ? " is-on" : ""}`}
-              aria-label={liked ? labels.favoriteRemove : labels.favoriteAdd}
-              aria-pressed={liked}
-              onClick={toggleLike}
+          <div className="wb-comm-main">
+            {/* Серце в Skool стоїть праворуч від назви, на одній лінії з нею. */}
+            <div className="wb-comm-head">
+              <h1 className="wb-comm-title">{community.name}</h1>
+              <button
+                type="button"
+                className={`wb-comm-heart${liked ? " is-on" : ""}`}
+                aria-label={liked ? labels.favoriteRemove : labels.favoriteAdd}
+                aria-pressed={liked}
+                onClick={toggleLike}
+              >
+                <Icon name="heart" size={24} />
+              </button>
+            </div>
+
+            <p
+              className="wb-comm-rating"
+              aria-label={labels.ratingOf
+                .replace("{rating}", ratingValue(state.average ?? 0))
+                .replace("{count}", String(state.count))}
             >
-              <Icon name="heart" size={24} />
-            </button>
-          </div>
-
-          <p
-            className="wb-comm-rating"
-            aria-label={labels.ratingOf
-              .replace("{rating}", ratingValue(state.average ?? 0))
-              .replace("{count}", String(state.count))}
-          >
-            {state.count > 0 ? (
-              <>
-                <Stars value={state.average ?? 0} />
-                <span>
-                  {labels.reviewsTitle
-                    .replace("{rating}", ratingValue(state.average ?? 0))
-                    .replace("{count}", String(state.count))}
-                </span>
-              </>
-            ) : (
-              <span>{labels.noRatingYet}</span>
-            )}
-          </p>
-
-          <div className="wb-comm-cover">
-            {community.cover ? (
-              <img className="wb-comm-cover-img" src={community.cover} alt="" />
-            ) : (
-              <span className="wb-comm-cover-fallback" aria-hidden="true">
-                {community.name.slice(0, 1)}
-              </span>
-            )}
-          </div>
-
-          <div className="wb-comm-facts">
-            <span className="wb-comm-fact">
-              <Icon name={community.mode === "request" ? "lock" : "unlock"} size={20} />
-              <span className="wb-comm-fact-text">
-                {community.mode === "request" ? labels.privateMode : labels.openMode}
-              </span>
-            </span>
-            <span className="wb-comm-fact">
-              <Icon name="users" size={20} />
-              <span className="wb-comm-fact-text">
-                {labels.members.replace("{count}", peopleLabel(community.members))}
-              </span>
-            </span>
-            <span className="wb-comm-fact">
-              <Icon name="tag" size={20} />
-              <span className="wb-comm-fact-text">{priceLabel(community.price)}</span>
-            </span>
-            {community.owner ? (
-              <span className="wb-comm-fact">
-                <Icon name="user" size={20} />
-                <span className="wb-comm-fact-text">
-                  {labels.byOwner} {community.owner}
-                </span>
-              </span>
-            ) : null}
-          </div>
-
-          <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
-            {ctaLabel}
-          </button>
-
-          {notice && <p className="wb-comm-notice">{notice}</p>}
-
-          {community.description ? <p className="wb-comm-desc">{community.description}</p> : null}
-
-          <section className="wb-comm-reviews" aria-label={labels.reviewsLabel}>
-            {state.count > 0 ? (
-              <>
-                <div className="wb-comm-reviews-head">
-                  <h2 className="wb-comm-reviews-title">
-                    <Icon name="star" size={22} className="wb-comm-star is-on" />
+              {state.count > 0 ? (
+                <>
+                  <Stars value={state.average ?? 0} />
+                  <span>
                     {labels.reviewsTitle
                       .replace("{rating}", ratingValue(state.average ?? 0))
                       .replace("{count}", String(state.count))}
-                  </h2>
-                  <button
-                    type="button"
-                    className="wb-comm-filter"
-                    aria-label={labels.filterLabel}
-                    aria-pressed={sort === "top"}
-                    onClick={() => setSort((was) => (was === "new" ? "top" : "new"))}
-                  >
-                    <Icon name="filter" size={18} />
-                  </button>
+                  </span>
+                </>
+              ) : (
+                <span>{labels.noRatingYet}</span>
+              )}
+            </p>
+
+            <div className="wb-comm-cover">
+              {community.cover ? (
+                <img className="wb-comm-cover-img" src={community.cover} alt="" />
+              ) : (
+                <span className="wb-comm-cover-fallback" aria-hidden="true">
+                  {community.name.slice(0, 1)}
+                </span>
+              )}
+            </div>
+
+            <div className="wb-comm-facts">
+              <span className="wb-comm-fact">
+                <Icon name={community.mode === "request" ? "lock" : "unlock"} size={20} />
+                <span className="wb-comm-fact-text">
+                  {community.mode === "request" ? labels.privateMode : labels.openMode}
+                </span>
+              </span>
+              <span className="wb-comm-fact">
+                <Icon name="users" size={20} />
+                <span className="wb-comm-fact-text">
+                  {labels.members.replace("{count}", peopleLabel(community.members))}
+                </span>
+              </span>
+              <span className="wb-comm-fact">
+                <Icon name="tag" size={20} />
+                <span className="wb-comm-fact-text">{priceLabel(community.price)}</span>
+              </span>
+              {community.owner ? (
+                <span className="wb-comm-fact">
+                  <Icon name="user" size={20} />
+                  <span className="wb-comm-fact-text">
+                    {labels.byOwner} {community.owner}
+                  </span>
+                </span>
+              ) : null}
+            </div>
+
+            <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
+              {ctaLabel}
+            </button>
+
+            {notice && <p className="wb-comm-notice">{notice}</p>}
+
+            {community.description ? <p className="wb-comm-desc">{community.description}</p> : null}
+
+            <section className="wb-comm-reviews" aria-label={labels.reviewsLabel}>
+              {state.count > 0 ? (
+                <>
+                  <div className="wb-comm-reviews-head">
+                    <h2 className="wb-comm-reviews-title">
+                      <Icon name="star" size={22} className="wb-comm-star is-on" />
+                      {labels.reviewsTitle
+                        .replace("{rating}", ratingValue(state.average ?? 0))
+                        .replace("{count}", String(state.count))}
+                    </h2>
+                    <button
+                      type="button"
+                      className="wb-comm-filter"
+                      aria-label={labels.filterLabel}
+                      aria-pressed={sort === "top"}
+                      onClick={() => setSort((was) => (was === "new" ? "top" : "new"))}
+                    >
+                      <Icon name="filter" size={18} />
+                    </button>
+                  </div>
+                  <p className="wb-comm-sort">{sort === "new" ? labels.sortNew : labels.sortTop}</p>
+                  <div className="wb-comm-reviews-list">
+                    {[...state.reviews]
+                      .sort((left, right) =>
+                        sort === "top"
+                          ? right.rating - left.rating ||
+                            right.createdAt.localeCompare(left.createdAt)
+                          : right.createdAt.localeCompare(left.createdAt),
+                      )
+                      .map((review) => (
+                        <ReviewCard key={review.id} review={review} />
+                      ))}
+                  </div>
+                </>
+              ) : (
+                <p className="wb-text-muted">{labels.reviewsEmpty}</p>
+              )}
+              {community.member ? <ReviewForm onSave={state.save} /> : null}
+            </section>
+          </div>
+
+          {/* Права колонка Skool: обкладинка, назва, опис, статистика й та сама
+              кнопка участі. Числа — з даних спільноти: учасники, відгуки й
+              один власник-адмін; «онлайн» сервер не віддає, тож його немає. */}
+          <aside className="wb-comm-side" aria-label={labels.reviewsLabel}>
+            <div className="wb-comm-side-card">
+              <div className="wb-comm-side-cover">
+                {community.cover ? (
+                  <img className="wb-comm-cover-img" src={community.cover} alt="" />
+                ) : (
+                  <span className="wb-comm-cover-fallback" aria-hidden="true">
+                    {community.name.slice(0, 1)}
+                  </span>
+                )}
+              </div>
+              <div className="wb-comm-side-body">
+                <p className="wb-comm-side-name">{community.name}</p>
+                {community.description ? (
+                  <p className="wb-comm-side-desc">{community.description}</p>
+                ) : null}
+                <div className="wb-comm-side-stats">
+                  <div className="wb-comm-side-stat">
+                    <b>{peopleLabel(community.members)}</b>
+                    <span>{labels.statMembers}</span>
+                  </div>
+                  <div className="wb-comm-side-stat">
+                    <b>{state.count}</b>
+                    <span>{labels.statReviews}</span>
+                  </div>
+                  {community.owner ? (
+                    <div className="wb-comm-side-stat">
+                      <b>1</b>
+                      <span>{labels.statAdmins}</span>
+                    </div>
+                  ) : null}
                 </div>
-                <p className="wb-comm-sort">{sort === "new" ? labels.sortNew : labels.sortTop}</p>
-                <div className="wb-comm-reviews-list">
-                  {[...state.reviews]
-                    .sort((left, right) =>
-                      sort === "top"
-                        ? right.rating - left.rating ||
-                          right.createdAt.localeCompare(left.createdAt)
-                        : right.createdAt.localeCompare(left.createdAt),
-                    )
-                    .map((review) => (
-                      <ReviewCard key={review.id} review={review} />
-                    ))}
-                </div>
-              </>
-            ) : (
-              <p className="wb-text-muted">{labels.reviewsEmpty}</p>
-            )}
-            {community.member ? <ReviewForm onSave={state.save} /> : null}
-          </section>
+                <button type="button" className="wb-comm-join" disabled={joining} onClick={enter}>
+                  {ctaLabel}
+                </button>
+              </div>
+            </div>
+          </aside>
         </div>
       )}
     </main>

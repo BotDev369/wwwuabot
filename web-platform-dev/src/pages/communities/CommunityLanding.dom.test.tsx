@@ -69,7 +69,8 @@ describe("головна спільноти", () => {
     expect(screen.getByText("63 учасників")).toBeTruthy();
     expect(screen.getByText("490 ₴/міс")).toBeTruthy();
     expect(screen.getByText(/Ігор/)).toBeTruthy();
-    expect(screen.getByText("Маршрути, яких немає в путівниках.")).toBeTruthy();
+    // Опис стоїть і в аркуші, і в правій колонці — як у Skool.
+    expect(screen.getAllByText("Маршрути, яких немає в путівниках.").length).toBeGreaterThan(0);
   });
 
   it("не тримає закріпленої кнопки, а серце ставить на лінію назви", async () => {

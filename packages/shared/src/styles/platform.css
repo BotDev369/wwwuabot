@@ -1891,3 +1891,353 @@ main.wb-comm {
     font-size: var(--skool-meta-size);
   }
 }
+
+/* ═══ Меню Skool: біла шухляда ліворуч ══════════════════════════════════════
+   У Skool гамбургер відкриває не весь екран, а білу панель 278 завширшки:
+   затемнення на решті екрана, пошук зверху, пункти з сірими плитками 40.
+   Закриття — дотик поза шухлядою, без окремого слова. */
+.wb-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+}
+
+.wb-platform-sidebar {
+  inset: 0 auto 0 0;
+  width: min(280px, 84vw);
+  padding: 0 0 calc(var(--safe-bottom) + var(--sp-4));
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: #ffffff;
+  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.18);
+  transform: translateX(-100%);
+  overflow-y: auto;
+}
+
+.wb-platform-sidebar--open {
+  transform: none;
+}
+
+.wb-platform-menutop {
+  min-height: 44px;
+  padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-4) var(--sp-1);
+  justify-content: flex-end;
+}
+
+.wb-platform-menutop__word {
+  display: none;
+}
+
+.wb-platform-theme,
+.wb-platform-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--skool-line);
+  border-radius: var(--radius-full);
+  background: #ffffff;
+  color: var(--skool-muted);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.wb-platform-account {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+}
+
+.wb-platform-account-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  object-fit: cover;
+  background: #ececec;
+  color: var(--skool-ink);
+  font-weight: 700;
+  font-size: var(--skool-name-size);
+}
+
+.wb-platform-account-name {
+  overflow: hidden;
+  font-size: var(--skool-name-size);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--skool-ink);
+}
+
+.wb-platform-search {
+  max-width: none;
+  padding: 0 var(--sp-4) var(--sp-3);
+}
+
+.wb-platform-search__box {
+  width: 100%;
+}
+
+.wb-platform-search__icon {
+  left: var(--sp-3);
+  color: #6b6b6b;
+}
+
+.wb-platform-search__field {
+  height: 48px;
+  padding: 0 var(--sp-3) 0 calc(var(--sp-3) + 26px);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: #f2f2f2;
+  font-size: var(--skool-body-size);
+  color: var(--skool-ink);
+}
+
+.wb-platform-search__field::placeholder {
+  color: #6b6b6b;
+}
+
+.wb-platform-search__field:focus-visible {
+  outline: 2px solid var(--skool-ink);
+  outline-offset: 0;
+}
+
+.wb-platform-sidebar .wb-nav-menu {
+  max-width: none;
+  gap: 0;
+  padding: 0 var(--sp-4);
+}
+
+.wb-platform-sidebar .wb-nav-section {
+  gap: 0;
+}
+
+.wb-platform-sidebar .wb-nav-item {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--skool-ink);
+  font-size: var(--skool-name-size);
+  font-weight: 600;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.wb-platform-sidebar .wb-nav-item--active {
+  border: 0;
+  background: none;
+  color: var(--skool-ink);
+  box-shadow: none;
+}
+
+.wb-platform-sidebar .wb-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin-right: var(--sp-3);
+  border-radius: var(--radius-sm);
+  background: #ececec;
+  color: var(--skool-ink);
+}
+
+.wb-platform-search-empty {
+  padding: var(--sp-4);
+  color: var(--skool-muted);
+  font-size: var(--skool-meta-size);
+}
+
+/* ═══ Сторінка спільноти: дві колонки Skool ════════════════════════════════
+   Аркуш 766 і права картка 290 у контейнері 1085 на тлі #f8f7f5. На телефоні
+   колонка одна: сайдбар Skool там теж ховається. */
+.wb-comm-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wb-comm-side {
+  display: none;
+}
+
+.wb-comm-side-card {
+  overflow: hidden;
+  border: 0.8px solid var(--skool-line);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.wb-comm-side-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: var(--skool-card-bg);
+}
+
+.wb-comm-side-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+}
+
+.wb-comm-side-name {
+  margin: 0;
+  font-size: var(--skool-name-size);
+  font-weight: 700;
+  color: var(--skool-ink);
+}
+
+.wb-comm-side-desc {
+  margin: 0;
+  font-size: var(--skool-meta-size);
+  line-height: 1.5;
+  color: var(--skool-ink);
+}
+
+.wb-comm-side-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 0.8px solid var(--skool-line);
+  border-bottom: 0.8px solid var(--skool-line);
+}
+
+.wb-comm-side-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  font-size: var(--skool-name-size);
+  font-weight: 700;
+  color: var(--skool-ink);
+}
+
+.wb-comm-side-stat span {
+  font-size: var(--skool-meta-size);
+  font-weight: 400;
+  color: var(--skool-muted);
+}
+
+@media (min-width: 680px) {
+  main.wb-comm {
+    background: var(--skool-page-bg);
+  }
+
+  .wb-comm-body {
+    display: grid;
+    grid-template-columns: minmax(0, 766px) 290px;
+    gap: 28px;
+    align-items: start;
+    width: 100%;
+    max-width: var(--skool-container);
+    margin-inline: auto;
+    padding: var(--sp-6) 0;
+  }
+
+  .wb-comm-main {
+    gap: var(--sp-3);
+    padding: var(--sp-6);
+    background: #ffffff;
+    border-radius: var(--radius);
+  }
+
+  .wb-comm-side {
+    display: block;
+  }
+
+  .wb-comm-side .wb-comm-join {
+    min-height: var(--skool-mobile-cta);
+  }
+}
+
+/* Пункти меню Skool — рядки без плашок: сіра плитка 40, назва 18/600. */
+.wb-platform-sidebar .wb-showcase-row {
+  min-height: 48px;
+  padding: 0;
+  gap: var(--sp-3);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.wb-platform-sidebar .wb-showcase-row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: #ececec;
+  color: var(--skool-ink);
+  font-size: var(--skool-name-size);
+}
+
+.wb-platform-sidebar .wb-showcase-row-label {
+  color: var(--skool-ink);
+  font-size: var(--skool-name-size);
+  font-weight: 600;
+}
+
+.wb-platform-sidebar .wb-showcase-row[aria-current="page"] {
+  color: var(--skool-ink);
+  font-weight: 700;
+}
+
+.wb-platform-sidebar .wb-showcase-row[aria-current="page"] .wb-showcase-row-label {
+  font-weight: 700;
+}
+
+.wb-comm-heart-label {
+  margin-left: var(--sp-2);
+  color: var(--skool-muted);
+  font-size: var(--skool-meta-size);
+  font-weight: 400;
+}
+
+@media (max-width: 679px) {
+  .wb-comm-heart-label {
+    display: none;
+  }
+}
+
+/* Факти на широкому екрані — один рядок, як у Skool, а не сітка 2×2. */
+@media (min-width: 680px) {
+  .wb-comm-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Пункт меню: плитка й рядок без плашок навіть там, де тон задає обкладинка. */
+.wb-platform-sidebar .wb-platform-nav li {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.wb-platform-sidebar .wb-showcase-row-icon[data-tone] {
+  border-radius: var(--radius-sm);
+  background: #ececec;
+  color: var(--skool-ink);
+  box-shadow: none;
+}
+
+.wb-platform-sidebar .wb-showcase-row-icon svg {
+  color: var(--skool-ink);
+}
+
+.wb-platform-sidebar .wb-showcase-row-more {
+  display: none;
+}

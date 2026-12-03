@@ -38,5 +38,10 @@
   "formSave": "Зберегти відгук",
   "formSaving": "Зберігаю…",
   "formSaved": "Дякуємо! Відгук збережено.",
-  "formFailed": "Не вдалося зберегти відгук. Спробуйте ще раз."
+  "formFailed": "Не вдалося зберегти відгук. Спробуйте ще раз.",
+  "statMembers": "Учасники",
+  "statReviews": "Відгуки",
+  "statAdmins": "Адміни",
+  "reviewsCount": "{count}",
+  "favoriteSave": "Зберегти"
 }

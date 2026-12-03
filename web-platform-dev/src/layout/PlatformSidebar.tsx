@@ -85,6 +85,20 @@ export function PlatformSidebar({
     setWasOpen(open);
   }
 
+  // Хто в меню: те саме ім'я й фото, що в шапці Telegram — Skool теж показує
+  // рахунок у меню, а не безіменний список. Без користувача блока немає.
+  const telegramUser = (
+    window.Telegram?.WebApp?.initDataUnsafe as
+      | {
+          user?: { first_name?: string; last_name?: string; username?: string; photo_url?: string };
+        }
+      | undefined
+  )?.user;
+  const accountName =
+    [telegramUser?.first_name, telegramUser?.last_name].filter(Boolean).join(" ") ||
+    telegramUser?.username ||
+    "";
+
   const needle = query.trim().toLowerCase();
   const shown =
     needle === ""
@@ -97,74 +111,105 @@ export function PlatformSidebar({
           .filter((group) => group.items.length > 0);
 
   return (
-    <SideBar
-      className={`wb-platform-sidebar${open ? " wb-platform-sidebar--open" : ""}`}
-      // Верхній рядок меню стоїть рівно на місці хедера, який меню накриває:
-      // слово «Меню» ліворуч, дві круглі дії праворуч — тема й закриття.
-      // Хрестик закриття тут **один**: власний рядок коробки (`onClose`) не
-      // передаємо, бо двоє виходів з одного меню читались як дві дії.
-      header={
-        <div className="wb-platform-menutop">
-          <p className="wb-platform-menutop__word">{MENU_LABEL}</p>
-          <div className="wb-platform-menutop__actions">
-            <button
-              type="button"
-              className="wb-platform-theme"
-              aria-label={`Тема: ${themeById(scheme).label}`}
-              onClick={() => setScheme(dark ? "light" : "dark")}
-            >
-              <Icon name={dark ? "moon" : "sun"} size={20} />
-            </button>
-            <button
-              type="button"
-              className="wb-platform-close"
-              aria-label="Закрити меню"
-              ref={closeRef}
-              onClick={() => onClose?.()}
-            >
-              <Icon name="close" size={20} />
-            </button>
-          </div>
-        </div>
-      }
-    >
-      {/* Поле над списком, а не в хедері: воно фільтрує саме пункти меню.
-          `type="search"` дає нативне очищення там, де воно є. */}
-      <div className="wb-platform-search" role="search">
-        <span className="wb-platform-search__box">
-          <span className="wb-platform-search__icon" aria-hidden="true">
-            <Icon name="search" size={18} />
-          </span>
-          <input
-            className="wb-platform-search__field"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            aria-label="Пошук розділу"
-            placeholder="Знайти розділ"
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-          />
-        </span>
-      </div>
-
-      {shown.length > 0 ? (
-        <PlatformNavList
-          groups={shown}
-          label="Навігація платформи"
-          className="wb-platform-nav"
-          // Перехід у межах SPA: повне перезавантаження в TWA втрачає стан.
-          // Дотик по пункту закриває меню — інакше воно лишалось би поверх нової
-          // сторінки.
-          onNavigate={(href) => {
-            navigate(href);
-            onClose?.();
-          }}
+    <>
+      {/* Skool закриває меню дотиком поза шухлядою: затемнення — кнопка, а не
+          декорація, тож дотик по ньому і є «закрити». */}
+      {open && (
+        <button
+          type="button"
+          className="wb-menu-backdrop"
+          aria-label="Поза меню"
+          onClick={() => onClose?.()}
         />
-      ) : (
-        <p className="wb-platform-search-empty">Нічого не знайдено</p>
       )}
-    </SideBar>
+      <SideBar
+        className={`wb-platform-sidebar${open ? " wb-platform-sidebar--open" : ""}`}
+        // Верхній рядок меню стоїть рівно на місці хедера, який меню накриває:
+        // слово «Меню» ліворуч, дві круглі дії праворуч — тема й закриття.
+        // Хрестик закриття тут **один**: власний рядок коробки (`onClose`) не
+        // передаємо, бо двоє виходів з одного меню читались як дві дії.
+        header={
+          <div className="wb-platform-menutop">
+            <p className="wb-platform-menutop__word">{MENU_LABEL}</p>
+            <div className="wb-platform-menutop__actions">
+              <button
+                type="button"
+                className="wb-platform-theme"
+                aria-label={`Тема: ${themeById(scheme).label}`}
+                onClick={() => setScheme(dark ? "light" : "dark")}
+              >
+                <Icon name={dark ? "moon" : "sun"} size={20} />
+              </button>
+              <button
+                type="button"
+                className="wb-platform-close"
+                aria-label="Закрити меню"
+                ref={closeRef}
+                onClick={() => onClose?.()}
+              >
+                <Icon name="close" size={20} />
+              </button>
+            </div>
+          </div>
+        }
+      >
+        {accountName ? (
+          <div className="wb-platform-account">
+            {telegramUser?.photo_url ? (
+              <img
+                className="wb-platform-account-photo"
+                src={telegramUser.photo_url}
+                alt=""
+                width={40}
+                height={40}
+              />
+            ) : (
+              <span className="wb-platform-account-photo" aria-hidden="true">
+                {accountName.slice(0, 1).toUpperCase()}
+              </span>
+            )}
+            <span className="wb-platform-account-name">{accountName}</span>
+          </div>
+        ) : null}
+
+        {/* Поле над списком, а не в хедері: воно фільтрує саме пункти меню.
+          `type="search"` дає нативне очищення там, де воно є. */}
+        <div className="wb-platform-search" role="search">
+          <span className="wb-platform-search__box">
+            <span className="wb-platform-search__icon" aria-hidden="true">
+              <Icon name="search" size={18} />
+            </span>
+            <input
+              className="wb-platform-search__field"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Пошук розділу"
+              placeholder="Знайти розділ"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="search"
+            />
+          </span>
+        </div>
+
+        {shown.length > 0 ? (
+          <PlatformNavList
+            groups={shown}
+            label="Навігація платформи"
+            className="wb-platform-nav"
+            // Перехід у межах SPA: повне перезавантаження в TWA втрачає стан.
+            // Дотик по пункту закриває меню — інакше воно лишалось би поверх нової
+            // сторінки.
+            onNavigate={(href) => {
+              navigate(href);
+              onClose?.();
+            }}
+          />
+        ) : (
+          <p className="wb-platform-search-empty">Нічого не знайдено</p>
+        )}
+      </SideBar>
+    </>
   );
 }
