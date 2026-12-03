@@ -60,9 +60,10 @@
   transform: translateX(-50%);
   pointer-events: none;
   /* Краї кадру тануть у тлі того самого тону: фото не наклеєне на поле, а
-     продовжує його. */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+     продовжує його. Низ тане **довго** (з 62%): коротка смуга давала різку
+     лінію там, де кінчався файл і починалося поле. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
 }
 
 /* `cover` тут нічого не ріже: рамка вже має пропорцію файлу. */
@@ -296,7 +297,9 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 0 var(--sp-4) calc(var(--sp-8) + var(--safe-bottom));
+  /* Поле під сторінками більше за текстом: блок піднятий вище, тож між
+     підписом і кнопками є повітря, а не 4 px. */
+  padding: 0 var(--sp-4) calc(var(--sp-8) + var(--safe-bottom) + var(--sp-3));
   text-align: center;
   transform: translate3d(0, calc(var(--hero-shift, 0px) * -0.1), 0);
 }
@@ -639,6 +642,7 @@
 
 .wb-showcase-brand .wb-story-pager {
   justify-content: center;
+  margin-top: var(--sp-5);
 }
 
 .wb-story-page {
