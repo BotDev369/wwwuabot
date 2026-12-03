@@ -164,7 +164,6 @@ export function EntryPage(): ReactElement {
               loading="lazy"
               decoding="async"
             />
-            <span className="wb-story-scrim" aria-hidden="true" />
             {/* Половини кадру — справжні кнопки: тикання вліво/вправо гортає,
                 а клавіатура й читач екрана бачать те саме, що й палець. */}
             <button

@@ -1,5 +1,5 @@
 {
-  "version": "b6eb19d",
+  "version": "4e036a3",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 38
+      "classes": 37
     },
     {
       "file": "subbar.css",
@@ -633,7 +633,7 @@
     {
       "name": "--display-size-story",
       "section": "Typography",
-      "light": "clamp(2rem, 9.2vw, 2.5rem)",
+      "light": "clamp(1.8rem, 8.2vw, 2.15rem)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -7185,7 +7185,6 @@
           "wb-story-cta",
           "wb-story-head",
           "wb-story-pitch",
-          "wb-story-scrim",
           "wb-story-title",
           "wb-story-zone",
           "wb-story-zone--next",

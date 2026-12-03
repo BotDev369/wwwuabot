@@ -274,7 +274,9 @@
   --display-size: 2.0625rem; /* 33px */
   /* Вхід — обкладинка: єдиний екран, де дисплей більший за 33px (макет 08). */
   --display-size-hero: clamp(3rem, 15vw, 4.4rem); /* 48–70px: слово майже в цілу ширину */
-  --display-size-story: clamp(2rem, 9.2vw, 2.5rem); /* 32–40px: назва афішного кадру */
+  /* 29–34px: назва афішного кадру. Менше за 32–40px, бо довгий заголовок
+     третього кадру йшов на чотири рядки й перевантажував низ екрана. */
+  --display-size-story: clamp(1.8rem, 8.2vw, 2.15rem);
   --display-weight: var(--weight-black);
   --display-tracking: -0.045em;
   --display-leading: 1;
