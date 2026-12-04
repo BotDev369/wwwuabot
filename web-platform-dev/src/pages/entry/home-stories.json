@@ -4,14 +4,14 @@
     "title": "Усе для вашої спільноти",
     "pitch": "Будь-яка тема: публікації, продажі, чати\u00A0й\u00A0події.",
     "note": "Знайдіть своїх за\u00A0інтересами або зберіть власну спільноту.",
-    "image": "/media/story-communities-vignette.jpg"
+    "image": "/media/story-communities-vignette.webp"
   },
   {
     "id": "create",
     "title": "Створюйте, керуйте, монетизуйте",
     "pitch": "Свої правила, магазин, платний доступ\u00A0і\u00A0події.",
     "note": "Запуск за\u00A0кілька хвилин\u00A0—\u00A0без\u00A0технічних знань\u00A0і\u00A0зайвих сервісів.",
-    "image": "/media/story-create-vignette.jpg"
+    "image": "/media/story-create-vignette.webp"
   },
   {
     "id": "actions",
@@ -54,6 +54,6 @@
         "to": "/contacts"
       }
     ],
-    "image": "/media/story-actions-vignette.jpg"
+    "image": "/media/story-actions-vignette.webp"
   }
 ]

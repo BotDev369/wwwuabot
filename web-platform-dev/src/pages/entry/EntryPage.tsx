@@ -170,7 +170,7 @@ export function EntryPage(): ReactElement {
           />
           <div className="wb-story-body">
             <span className="wb-story-scene">
-              <StoryVignette src="/media/home-hero-vignette.jpg" priority />
+              <StoryVignette src="/media/home-hero-vignette.webp" priority />
               <span className="wb-story-copy">
                 <span className="wb-story-text">
                   {hello ? (
