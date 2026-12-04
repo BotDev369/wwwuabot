@@ -1089,7 +1089,7 @@
   left: 0;
   z-index: 5;
   height: 64px;
-  background: #ffffff;
+  background: var(--skool-card-bg);
 }
 .wb-disc-top-inner,
 .wb-disc-inner {
@@ -1172,7 +1172,7 @@
   margin: var(--sp-6) auto 0;
   padding: 0 var(--sp-4);
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--skool-card-bg);
   border: 0;
   box-shadow: var(--shadow-sm);
 }
@@ -1224,7 +1224,7 @@
 }
 .wb-disc-chip.is-active {
   background: #3f3f46;
-  border-color: #3f3f46;
+  border-color: var(--skool-ink);
   color: #ffffff;
 }
 .wb-disc-filter-btn {
@@ -1242,7 +1242,7 @@
 }
 .wb-disc-filter-btn.is-active {
   background: #3f3f46;
-  border-color: #3f3f46;
+  border-color: var(--skool-ink);
   color: #ffffff;
 }
 .wb-disc-filters {
@@ -1324,7 +1324,7 @@
   padding: 0;
   border: 0.8px solid var(--skool-line);
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--skool-card-bg);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -1457,7 +1457,7 @@
   .wb-disc-bar {
     min-height: var(--skool-mobile-bar);
     padding: 0 var(--sp-4);
-    background: #ffffff;
+    background: var(--skool-card-bg);
     border-bottom-color: var(--skool-line);
   }
   .wb-disc-title {
@@ -1500,7 +1500,7 @@
     /* Неактивний чіп у Skool — сірий текст #909090 на білому (getComputedStyle
        віддає саме #fff, а не прозорість). */
     color: var(--skool-muted);
-    background: #ffffff;
+    background: var(--skool-card-bg);
   }
   .wb-disc-chip.is-active {
     background: var(--skool-chip-active);
@@ -1513,7 +1513,7 @@
     width: var(--skool-mobile-chip);
     height: var(--skool-mobile-chip);
     margin-left: auto;
-    background: #ffffff;
+    background: var(--skool-card-bg);
     border-color: var(--skool-line);
   }
   /* Поле, яке дає каркас навколо вітрини, знімаємо: у Skool обкладинка
@@ -1566,7 +1566,7 @@ main.wb-comm {
   /* Базове `main { padding: … }` дає 16 з боків і 24 зверху — у Skool смуга й
      аркуш ідуть від краю до краю, тому відступи рахує сама сторінка. */
   padding: 0 0 calc(var(--sp-16) + var(--sp-8));
-  background: #ffffff;
+  background: var(--skool-card-bg);
 }
 
 .wb-comm {
@@ -1574,7 +1574,7 @@ main.wb-comm {
   flex-direction: column;
   min-height: 100dvh;
   padding-bottom: calc(var(--sp-16) + var(--sp-8));
-  background: #ffffff;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
   font-family: var(--font-ui);
 }
@@ -1586,7 +1586,7 @@ main.wb-comm {
   align-items: center;
   min-height: var(--skool-mobile-bar);
   padding: 0;
-  background: #ffffff;
+  background: var(--skool-card-bg);
   border-bottom: 0.8px solid var(--skool-line);
 }
 
@@ -1826,7 +1826,7 @@ main.wb-comm {
   padding: 0;
   border: 1px solid var(--skool-line);
   border-radius: var(--radius-full);
-  background: #ffffff;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
   cursor: pointer;
 }
@@ -1876,7 +1876,7 @@ main.wb-comm {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: #e4e4e4;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
   font-size: var(--skool-meta-size);
   font-weight: 700;
@@ -1958,7 +1958,7 @@ main.wb-comm {
 .wb-comm-form .wb-textarea {
   border: 1px solid var(--skool-line);
   border-radius: var(--radius-sm);
-  background: #ffffff;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
 }
 .wb-comm-form .wb-textarea:focus {
@@ -2191,7 +2191,7 @@ main.wb-comm {
   height: 40px;
   margin-right: var(--sp-3);
   border-radius: var(--radius-sm);
-  background: #ececec;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
 }
 
@@ -2218,7 +2218,7 @@ main.wb-comm {
   overflow: hidden;
   border: 0.8px solid var(--skool-line);
   border-radius: var(--radius);
-  background: #ffffff;
+  background: var(--skool-card-bg);
 }
 
 .wb-comm-side-cover {
@@ -2292,7 +2292,7 @@ main.wb-comm {
   .wb-comm-main {
     gap: var(--sp-3);
     padding: var(--sp-6);
-    background: #ffffff;
+    background: var(--skool-card-bg);
     border-radius: var(--radius);
   }
 
@@ -2323,7 +2323,7 @@ main.wb-comm {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  background: #ececec;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
   font-size: var(--skool-name-size);
 }
@@ -2372,7 +2372,7 @@ main.wb-comm {
 
 .wb-platform-sidebar .wb-showcase-row-icon[data-tone] {
   border-radius: var(--radius-sm);
-  background: #ececec;
+  background: var(--skool-card-bg);
   color: var(--skool-ink);
   box-shadow: none;
 }
