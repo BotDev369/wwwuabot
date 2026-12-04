@@ -115,7 +115,7 @@ describe("каркас", () => {
     expect(document.querySelector('.wb-story[data-story="hero"]')).toBeTruthy();
     // Каталог на головній не вбудований: він окрема сторінка `/communities`,
     // а другий кадр колоди — афіша спільнот ([`docs/HOME_STORIES.md`]).
-    expect(screen.getByRole("heading", { name: "Відкрийте спільноти" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Усе для вашої спільноти" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Меню" })).toBeNull();
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();

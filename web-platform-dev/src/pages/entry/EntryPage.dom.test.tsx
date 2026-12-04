@@ -102,7 +102,7 @@ describe("головна-сторіз", () => {
   it("веде з кадру дій туди, куди обіцяє дія", () => {
     renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: /Акаунт і налаштування/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Акаунт/ }));
     expect(screen.getByText("акаунт")).toBeTruthy();
   });
 
