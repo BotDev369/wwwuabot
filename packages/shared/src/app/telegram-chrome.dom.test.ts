@@ -289,21 +289,19 @@ describe("колір шапки від клієнта", () => {
     document.documentElement.setAttribute("data-tone", "4");
   }
 
-  it("клієнт ігнорує setHeaderColor — смуга лишається ЙОГО кольором", async () => {
+  it("клієнт ігнорує setHeaderColor — смуга лишається кольором теми", async () => {
     vi.useFakeTimers();
     tokens();
     const { calls } = installClient({ header: "#17212b" });
 
     const stop = start();
-    // До будь-якого підтвердження на екрані вже безпечний стан.
-    expect(readAppbarColor()).toBe("#17212b");
-
     await vi.advanceTimersByTimeAsync(500);
     stop();
 
-    expect(readAppbarColor()).toBe("#17212b");
-    // Тон таки попросили — але клієнт його не взяв, тож його власний колір і
-    // лишився: повторно слати його не треба.
+    // Вибір теми вирішує колір: клієнт не віддає themeParams назад, але це
+    // не привід вертатись до його власного кольору (саме це тримало шапку
+    // печеною в усіх темах).
+    expect(readAppbarColor()).toBe(SECTION);
     expect(calls).toContain(`header:${SECTION}`);
     expect(calls).not.toContain("header:#17212b");
   });
@@ -322,29 +320,30 @@ describe("колір шапки від клієнта", () => {
     expect(calls).not.toContain("header:#17212b");
   });
 
-  it("темна шапка клієнта дає світлий підпис, світла — темний", async () => {
+  it("підпис бере колір теми, а не шапку клієнта", async () => {
     vi.useFakeTimers();
     tokens();
     const ink = () => document.documentElement.style.getPropertyValue("--chrome-appbar-ink");
 
-    // Клієнт без themeParams (старий): працює токен розділу.
-    installClient({});
-    const stopDark = start();
-    await vi.advanceTimersByTimeAsync(500);
-    expect(readAppbarColor()).toBe(SECTION); // без themeParams — токен розділу
-    stopDark();
-
+    // Тема світла: підпис темний, навіть якщо клієнт каже, що його шапка темна.
     installClient({ header: "#17212b" });
     const stop = start();
     await vi.advanceTimersByTimeAsync(500);
-    expect(ink()).toBe("#ffffff");
+    expect(readAppbarColor()).toBe(SECTION);
+    expect(ink()).toBe("#1d1a2b");
     stop();
 
-    installClient({ header: "#f6f6f6" });
-    const stopLight = start();
+    // Тема темна: підпис світлий.
+    mockTokens({
+      "--chrome-header-bg": "#1b1928",
+      "--chrome-bottom-bg": "#1b1928",
+      "--chrome-section-bg": "#1b1928",
+    });
+    document.documentElement.setAttribute("data-theme", "dark");
+    const stopDark = start();
     await vi.advanceTimersByTimeAsync(500);
-    stopLight();
-    expect(ink()).toBe("#1d1a2b");
+    expect(ink()).toBe("#ffffff");
+    stopDark();
   });
 
   it("коли клієнт не має header_bg_color — береться його bg_color", () => {

@@ -1774,9 +1774,11 @@
   width: 100%;
   min-height: var(--row-min-h);
   padding: var(--row-pad-y) var(--row-pad-x);
-  border: 1px solid transparent;
+  border: 1px solid var(--hairline);
   border-radius: var(--row-radius);
-  background: none;
+  /* Рядок теми — така сама плитка, як рядки розділів: без плитки він читався
+     як зламаний (у світлій і темній плитки були, у паляничній — ні). */
+  background: var(--surface);
   color: var(--text-secondary);
   font: inherit;
   font-size: var(--row-title-size);
@@ -1788,12 +1790,13 @@
 @media (hover: hover) {
   .wb-theme-option:hover {
     background: var(--surface-hover);
+    border-color: var(--border);
   }
 }
 
 .wb-theme-option.is-active {
   border-color: color-mix(in srgb, var(--brand-bread) 65%, transparent);
-  background: color-mix(in srgb, var(--brand-bread) 12%, transparent);
+  background: color-mix(in srgb, var(--brand-bread) 14%, var(--surface));
   color: var(--text-primary);
 }
 

@@ -39,7 +39,7 @@
  */
 
 import type { TelegramChromeColor, TelegramWebApp } from "../types/telegram";
-import { afterDelay, publishAppbarColor, readChromeColors, readClientHeader } from "./chrome-color";
+import { afterDelay, publishAppbarColor, readChromeColors } from "./chrome-color";
 
 // Кольорова частина (що каже клієнт, що просимо ми) — окремий модуль: тут
 // лишаються події, вставки й синхронізація, там — саме кольори.
@@ -217,11 +217,8 @@ export function initTelegramChrome(): () => void {
 
   activeCleanup?.();
 
-  // Що ми вже просили в клієнта — щоб не смикати його тим самим кольором
-  // на кожну подію (і не ганяти колір туди-сюди після підтвердження).
-  let asked: string | null = null;
-  // Покоління проходу: перевірка, запущена раніше, не має права перефарбувати
-  // те, що вже вирішив новіший прохід (інакше стара «не прийняв» гасить тон).
+  // Покоління проходу: прохід, запущений раніше, не має права перефарбувати
+  // те, що вже вирішив новіший (інакше стара подія гасить тон).
   let generation = 0;
   // Відписка: жодна вже запланована перевірка не сміє фарбувати далі.
   let disposed = false;
@@ -231,67 +228,32 @@ export function initTelegramChrome(): () => void {
    * 2. Просимо тон розділу й **читаємо назад**: підтвердив — смуга й графіка
    *    беруть тон, ні — повертаємо клієнту його власний колір.
    */
+  /**
+   * Вибір теми вирішує колір: просимо колір теми й **не** вертаємось до
+   * клієнтового — він не віддає `themeParams` назад, і саме це тримало
+   * шапку печеною в усіх темах. Повторюємо прохання, а не відкат.
+   */
   const sync = () => {
     if (disposed) return;
     const myGeneration = ++generation;
-    const colors = readChromeColors();
-    if (!colors) return;
 
-    const client = readClientHeader(webApp);
-    if (!client || client.source === "theme") {
-      // Поза Telegram або клієнт без `themeParams`: показуємо свій тон.
+    const apply = (): void => {
+      if (disposed || myGeneration !== generation) return;
+      const colors = readChromeColors();
+      // CSS ще не приїхав — токени порожні; наступний прохід їх доливає.
+      if (!colors) {
+        afterDelay(apply, 40);
+        return;
+      }
       applyChromeColors(webApp, colors.header, colors.bottom, colors.background);
       publishAppbarColor(colors.header);
-      return;
-    }
-
-    // 1. Факт від клієнта — понад усе.
-    publishAppbarColor(client.color);
-
-    // Вже той самий колір (або прийшов у відповідь `themeChanged`) — просити нічого.
-    if (client.color === colors.header) {
-      applyChromeColors(webApp, colors.header, colors.bottom, colors.background);
-      return;
-    }
-
-    const key = `${colors.header}|${client.color}`;
-    if (asked === key) return;
-    asked = key;
-    applyChromeColors(webApp, colors.header, colors.bottom, colors.background);
-
-    // Клієнти відповідають по-різному швидко: перевіряємо двічі, перш ніж
-    // вирішити, що він наш колір не взяв. Застарілий прохід мовчить.
-    const verify = (attempt: number): void => {
-      afterDelay(
-        () => {
-          if (disposed || myGeneration !== generation) return;
-          const echo = readClientHeader(webApp);
-          // Клієнт віддав назад наш колір — тон розділу підтверджено.
-          if (echo && echo.color === colors.header) {
-            publishAppbarColor(colors.header);
-            return;
-          }
-          if (attempt < 1) {
-            verify(attempt + 1);
-            return;
-          }
-          // Не підтвердив: повертаємо клієнту його власний колір — і смуга, і
-          // шапка лишаються однією поверхнею, хай тон і не застосувався.
-          if (readClientHeader(webApp)?.color !== client.color) {
-            try {
-              webApp.setHeaderColor?.(client.color);
-            } catch {
-              /* клієнт не знає методу — його власний колір і так лишився */
-            }
-          }
-          publishAppbarColor(client.color);
-        },
-        attempt === 0 ? 80 : 260,
-      );
     };
-    verify(0);
-  };
 
+    apply();
+    // Клієнт застосовує колір не миттєво й скидає його своєю темою:
+    // повторюємо кілька разів, тримаючи колір теми.
+    for (const delay of [120, 420]) afterDelay(apply, delay);
+  };
   sync();
   // `ready` — до вставок, а не після: клієнт заповнює `safeAreaInset` /
   // `contentSafeAreaInset` тоді, коли показує Mini App, тож прочитане до
@@ -326,6 +288,18 @@ export function initTelegramChrome(): () => void {
   // без цих підписок підлога смуги керування не встигла б до першого рендера.
   const onInsetChanged = () => applyClientInsets(webApp);
 
+  // Повернення з фону / повторне відкриття Mini App: клієнт малює свою
+  // шапку заново, тож колір теми просимо ще раз.
+  const onResume = () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    sync();
+    applyClientInsets(webApp);
+  };
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("visibilitychange", onResume);
+  }
+
   for (const [event, handler] of [
     [THEME_CHANGED_EVENT, onThemeChanged],
     ...INSET_EVENTS.map((event) => [event, onInsetChanged] as const),
@@ -342,6 +316,9 @@ export function initTelegramChrome(): () => void {
     generation += 1;
     if (activeCleanup === cleanup) activeCleanup = undefined;
     observer?.disconnect();
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onResume);
+    }
     for (const [event, handler] of [
       [THEME_CHANGED_EVENT, onThemeChanged],
       ...INSET_EVENTS.map((event) => [event, onInsetChanged] as const),
