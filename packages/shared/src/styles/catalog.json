@@ -1,5 +1,5 @@
 {
-  "version": "13214f1",
+  "version": "5096671",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -208,8 +208,8 @@
     },
     {
       "file": "showcase.css",
-      "tokens": 8,
-      "classes": 45
+      "tokens": 6,
+      "classes": 44
     },
     {
       "file": "subbar.css",
@@ -223,12 +223,12 @@
     },
     {
       "file": "themes.css",
-      "tokens": 81,
+      "tokens": 82,
       "classes": 0
     },
     {
       "file": "tokens.css",
-      "tokens": 254,
+      "tokens": 256,
       "classes": 0
     },
     {
@@ -618,22 +618,6 @@
       "name": "--display-size",
       "section": "Typography",
       "light": "2.0625rem",
-      "dark": "",
-      "palette": "",
-      "paletteDark": ""
-    },
-    {
-      "name": "--display-size-hero",
-      "section": "Typography",
-      "light": "clamp(3rem, 15vw, 4.4rem)",
-      "dark": "",
-      "palette": "",
-      "paletteDark": ""
-    },
-    {
-      "name": "--display-size-story",
-      "section": "Typography",
-      "light": "clamp(1.8rem, 8.2vw, 2.15rem)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1887,6 +1871,38 @@
       "paletteDark": ""
     },
     {
+      "name": "--story-cover-size",
+      "section": "Нативний хром Telegram",
+      "light": "clamp(3rem, min(14vw, 8dvh), 5.5rem)",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--story-pitch-ink",
+      "section": "Нативний хром Telegram",
+      "light": "#000000",
+      "dark": "#000000",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--story-pitch-size",
+      "section": "Нативний хром Telegram",
+      "light": "clamp(1.25rem, min(5.6vw, 3.1dvh), 2.25rem)",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--story-title-size",
+      "section": "Нативний хром Telegram",
+      "light": "clamp(2.625rem, min(12vw, 7.4dvh), 5.25rem)",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
       "name": "--subbar-h",
       "section": "Сайдбар: крок пункту й берег",
       "light": "var(--nav-bar-h)",
@@ -2950,20 +2966,6 @@
       "selector": ".wb-screen-head",
       "value": "0deg",
       "section": "Верхівка екрана"
-    },
-    {
-      "name": "--hero-art-bottom",
-      "file": "showcase.css",
-      "selector": ".wb-showcase-hero",
-      "value": "calc(\n    var(--hero-text-block) + var(--sp-8) + var(--safe-bottom) + var(--sp-4) + var(--sp-5)\n  )",
-      "section": ""
-    },
-    {
-      "name": "--hero-text-block",
-      "file": "showcase.css",
-      "selector": ".wb-showcase-hero",
-      "value": "calc(\n    var(--display-size-hero) + var(--sp-2) + var(--text-base) * 1.45 + var(--sp-3) + 46px\n  )",
-      "section": ""
     },
     {
       "name": "--hub-tone",
@@ -7147,50 +7149,44 @@
         "section": "",
         "names": [
           "wb-showcase",
-          "wb-showcase-brand",
-          "wb-showcase-frame",
-          "wb-showcase-glints",
-          "wb-showcase-glow",
           "wb-showcase-group",
           "wb-showcase-groups",
-          "wb-showcase-hero",
+          "wb-showcase-hello",
           "wb-showcase-list",
-          "wb-showcase-photo",
           "wb-showcase-row",
           "wb-showcase-row-badge",
           "wb-showcase-row-icon",
           "wb-showcase-row-label",
           "wb-showcase-row-more",
-          "wb-showcase-stars",
           "wb-showcase-tagline",
-          "wb-showcase-title"
+          "wb-showcase-text",
+          "wb-showcase-title",
+          "wb-story-desc",
+          "wb-story-text"
         ]
       },
       {
         "section": "Головна як сторіз",
         "names": [
-          "is-active",
-          "wb-showcase-brand",
-          "wb-showcase-hero",
+          "wb-showcase-note",
           "wb-stories",
           "wb-stories-track",
           "wb-story",
-          "wb-story-art",
           "wb-story-body",
-          "wb-story-head",
-          "wb-story-num",
-          "wb-story-nums",
-          "wb-story-page",
-          "wb-story-pager",
+          "wb-story-copy",
+          "wb-story-note",
           "wb-story-pitch",
+          "wb-story-scene",
           "wb-story-title",
+          "wb-story-vignette",
+          "wb-story-vignette-art",
           "wb-story-zone",
           "wb-story-zone--next",
           "wb-story-zone--prev"
         ]
       },
       {
-        "section": "Кадр-меню",
+        "section": "Кадр-центр дій",
         "names": [
           "is-active",
           "wb-stories-bar",
@@ -7199,12 +7195,14 @@
           "wb-stories-seg",
           "wb-stories-top",
           "wb-stories-track",
-          "wb-story-menu",
-          "wb-story-menu-list",
-          "wb-story-tile",
-          "wb-story-tile-chevron",
-          "wb-story-tile-icon",
-          "wb-story-tile-label"
+          "wb-story-action",
+          "wb-story-action-icon",
+          "wb-story-action-label",
+          "wb-story-actions",
+          "wb-story-num",
+          "wb-story-nums",
+          "wb-story-page",
+          "wb-story-pager"
         ]
       }
     ],

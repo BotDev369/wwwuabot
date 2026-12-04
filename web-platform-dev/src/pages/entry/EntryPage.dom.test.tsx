@@ -1,15 +1,17 @@
 // @vitest-environment jsdom
 /**
  * Головна-сторіз: брендовий кадр першим, за ним афішні, а останній кадр —
- * меню платформи. Ламається мовчки двома способами: кадр без гортання (людина
- * застрягла) і пункт меню, що веде не туди, куди обіцяє.
+ * центр дій. Ламається мовчки трьома способами: кадр без гортання (людина
+ * застрягла), дія, що веде не туди, куди обіцяє, і вітання без імені — або
+ * замість нього порожній рядок.
  *
  * @module web-platform-dev/src/pages/entry/EntryPage.dom.test
  */
 
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MenuOpenContext } from "@/layout/menu-open";
 import { EntryPage } from "./EntryPage";
 import { HOME_STORIES } from "./home-stories";
 
@@ -28,12 +30,31 @@ function renderHome() {
   );
 }
 
+afterEach(() => {
+  delete (window as { Telegram?: unknown }).Telegram;
+});
+
 describe("головна-сторіз", () => {
   it("називає продукт на першому кадрі", () => {
     renderHome();
 
     expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
     expect(screen.getByText("платформа для своїх")).toBeTruthy();
+  });
+
+  it("вітає людину її іменем із Telegram", () => {
+    (window as { Telegram?: unknown }).Telegram = {
+      WebApp: { initDataUnsafe: { user: { first_name: "Сергій" } } },
+    };
+    renderHome();
+
+    expect(screen.getByText("Вітаємо, Сергій!")).toBeTruthy();
+  });
+
+  it("не малює вітання, коли імені немає", () => {
+    renderHome();
+
+    expect(screen.queryByText(/Вітаємо/)).toBeNull();
   });
 
   it("ставить брендовий кадр першим, а афішні — за ним", () => {
@@ -43,7 +64,7 @@ describe("головна-сторіз", () => {
     const slides = Array.from(document.querySelectorAll(".wb-story"));
 
     expect(slides).toHaveLength(HOME_STORIES.length + 1);
-    expect(slides[0].classList.contains("wb-showcase-hero")).toBe(true);
+    expect(slides[0].getAttribute("data-story")).toBe("hero");
     expect(slides[0].parentElement).toBe(track);
     expect(slides.slice(1).map((slide) => slide.getAttribute("aria-label"))).toEqual(
       HOME_STORIES.map(
@@ -67,22 +88,69 @@ describe("головна-сторіз", () => {
     );
   });
 
-  it("веде з кадру-меню туди, куди обіцяє пункт", () => {
+  it("ставить останнім кадр дій із п'ятьма діями", () => {
     renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: "Акаунт і налаштування" }));
+    const hub = document.querySelector('.wb-story[data-story="actions"]');
+    expect(hub?.querySelectorAll(".wb-story-action")).toHaveLength(5);
+    expect(hub?.querySelector(".wb-story-title")?.textContent).toBe("Готові почати?");
+    expect(hub?.getAttribute("aria-label")).toBe(
+      `${HOME_STORIES.length + 1} з ${HOME_STORIES.length + 1}: Готові почати?`,
+    );
+  });
+
+  it("веде з кадру дій туди, куди обіцяє дія", () => {
+    renderHome();
+
+    fireEvent.click(screen.getByRole("button", { name: /Акаунт і налаштування/ }));
     expect(screen.getByText("акаунт")).toBeTruthy();
   });
 
-  it("ставить на останній кадр меню з п'яти пунктів", () => {
+  it("гортає колоду стрілкою, номером і половиною кадру", () => {
     renderHome();
 
-    const menu = document.querySelector('.wb-story[data-story="menu"]');
-    expect(menu?.querySelectorAll(".wb-story-tile")).toHaveLength(5);
-    expect(menu?.querySelector(".wb-story-title")).toBeNull();
-    expect(menu?.getAttribute("aria-label")).toBe(
-      `${HOME_STORIES.length + 1} з ${HOME_STORIES.length + 1}: Меню`,
+    const track = document.querySelector(".wb-stories-track") as HTMLDivElement;
+    Object.defineProperty(track, "clientWidth", { value: 390, configurable: true });
+    // jsdom не вміє плавно гортати: прибираємо `scrollTo`, щоб працював
+    // звичайний `scrollLeft` — саме його й перевіряємо.
+    (track as unknown as { scrollTo?: unknown }).scrollTo = undefined;
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Наступна сторінка" })[0]);
+    expect(track.scrollLeft).toBe(390);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Сторінка 3" })[0]);
+    expect(track.scrollLeft).toBe(780);
+
+    // Тикання в праву половину другого кадру веде на третій.
+    fireEvent.click(screen.getAllByRole("button", { name: "Наступний кадр" })[1]);
+    expect(track.scrollLeft).toBe(780);
+  });
+
+  it("рахує активний кадр від прокрутки, а не від кліку", () => {
+    renderHome();
+
+    const track = document.querySelector(".wb-stories-track") as HTMLDivElement;
+    Object.defineProperty(track, "clientWidth", { value: 390, configurable: true });
+    track.scrollLeft = 780;
+    fireEvent.scroll(track);
+
+    expect(
+      screen.getAllByRole("button", { name: "Сторінка 3" })[0].getAttribute("aria-current"),
+    ).toBe("page");
+  });
+
+  it("відкриває меню платформи кнопкою в горішньому рядку", () => {
+    const openMenu = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <MenuOpenContext.Provider value={openMenu}>
+          <EntryPage />
+        </MenuOpenContext.Provider>
+      </MemoryRouter>,
     );
+
+    fireEvent.click(screen.getByRole("button", { name: "Меню" }));
+    expect(openMenu).toHaveBeenCalledTimes(1);
   });
 
   it("гортає кадри тиканням у половину екрана", () => {

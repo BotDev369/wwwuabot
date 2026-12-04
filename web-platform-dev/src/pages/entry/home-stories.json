@@ -1,51 +1,59 @@
 [
   {
     "id": "communities",
-    "title": "Відкрийте Спільноти",
+    "title": "Відкрийте спільноти",
     "pitch": "Клуби за інтересами: свої люди, спільні теми й живі розмови щодня.",
-    "image": "/media/story-communities.jpg"
+    "note": "Знайдіть свій напрям — від садівництва до стартапів — і приєднуйтесь до розмови.",
+    "image": "/media/story-communities-vignette.jpg"
   },
   {
     "id": "create",
-    "title": "Створюйте, керуйте, монетизуйте власні спільноти",
+    "title": "Створюйте, керуйте, монетизуйте",
     "pitch": "Свої правила, події, магазин і платний доступ — в одному місці.",
-    "image": "/media/story-create.jpg"
+    "note": "Запуск за кілька хвилин, без технічних знань і зайвих сервісів.",
+    "image": "/media/story-create-vignette.jpg"
   },
   {
-    "id": "menu",
-    "title": "Меню",
-    "image": "/media/story-menu.jpg",
-    "menu": [
+    "id": "actions",
+    "title": "Готові почати?",
+    "pitch": "Оберіть перший крок у Паляниці",
+    "actions": [
       {
         "key": "browse",
-        "label": "Переглянути Спільноти",
+        "label": "Переглянути спільноти",
+        "desc": "Знайдіть свій клуб за інтересами",
         "icon": "users",
         "to": "/communities"
       },
       {
         "key": "create",
-        "label": "Створити Спільноту",
+        "label": "Створити спільноту",
+        "desc": "Запустіть простір за хвилину",
         "icon": "plus",
         "to": "/project"
       },
       {
         "key": "mine",
         "label": "Мої спільноти",
+        "desc": "Керуйте учасниками та подіями",
         "icon": "crown",
         "to": "/day"
       },
       {
         "key": "account",
         "label": "Акаунт і налаштування",
+        "desc": "Профіль, сповіщення та підписки",
         "icon": "user-solid",
         "to": "/account"
       },
       {
         "key": "help",
         "label": "Довідка",
+        "desc": "Часті питання та підтримка",
         "icon": "question",
         "to": "/contacts"
       }
-    ]
+    ],
+    "image": "/media/story-actions-vignette.jpg"
   }
 ]

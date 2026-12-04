@@ -1,8 +1,8 @@
 /**
- * Головна — сторіз: брендовий кадр і афішні кадри, які гортаються вбік.
- * Гортають пальцем, смужками прогресу вгорі, стрілками й номерами сторінок
- * унизу або тиканням у ліву чи праву половину кадру. Останній кадр — меню
- * платформи: у ньому живуть усі переходи в розділи (`docs/HOME_STORIES.md`).
+ * Головна — сторіз: велика кругла віньєтка, назва й підпис, які гортаються
+ * вбік. Гортають пальцем, смужками прогресу вгорі, стрілками й номерами
+ * сторінок унизу або тиканням у ліву чи праву половину кадру. Останній кадр —
+ * центр дій: у ньому живуть усі переходи в розділи (`docs/HOME_STORIES.md`).
  *
  * @module web-platform-dev/src/pages/entry/EntryPage
  */
@@ -15,13 +15,6 @@ import { useMenuOpen } from "@/layout/menu-open";
 import labels from "./entry-labels.json";
 import { HOME_STORIES } from "./home-stories";
 
-/**
- * Скільки зірок-спалахів і відблисків у бульбашках живе на брендовому кадрі.
- * Вони стоять на тих самих місцях, що й намальовані у файлі, — тому це не нові
- * знаки, а спалах наявних.
- */
-const STARS = 8;
-const GLINTS = 7;
 /** Брендовий кадр + афішні: за цим числом рахуються номери сторінок. */
 const TOTAL = HOME_STORIES.length + 1;
 
@@ -33,6 +26,45 @@ function calmMotion(): boolean {
   return (
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/**
+ * Ім'я з Telegram — те саме, що стоїть у шапці клієнта. Це **власне** ім'я
+ * людини на її екрані, а не чужі дані: відкриті профілі його не показують
+ * (`docs/VISIBILITY.md`). Без імені вітання просто немає.
+ */
+function telegramFirstName(): string {
+  const user = window.Telegram?.WebApp?.initDataUnsafe?.user as { first_name?: string } | undefined;
+  return user?.first_name?.trim() ?? "";
+}
+
+/**
+ * Кругла віньєтка кадру: фото тануть у полотно довгим розчиненням, тож межі
+ * файлу не видно. Один компонент на всі кадри — інакше три копії розійшлися б
+ * першою ж правкою.
+ */
+function StoryVignette({
+  src,
+  priority = false,
+}: {
+  src: string;
+  priority?: boolean;
+}): ReactElement {
+  return (
+    <span className="wb-story-vignette">
+      <img
+        className="wb-story-vignette-art"
+        src={src}
+        alt=""
+        width={1000}
+        height={1000}
+        // Перший екран просить кадр найпершим, решта — коли дійде черга.
+        fetchPriority={priority ? "high" : undefined}
+        loading={priority ? undefined : "lazy"}
+        decoding="async"
+      />
+    </span>
   );
 }
 
@@ -92,8 +124,8 @@ export function EntryPage(): ReactElement {
   const navigate = useNavigate();
   const openMenu = useMenuOpen();
   const track = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const hello = telegramFirstName();
 
   // Активний кадр рахуємо від прокрутки, а не від кліку: свайп, смужки й номери
   // мусять показувати те саме, інакше підсвітка бреше про поточний кадр.
@@ -108,30 +140,6 @@ export function EntryPage(): ReactElement {
     onScroll();
     node.addEventListener("scroll", onScroll, { passive: true });
     return () => node.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Паралакс брендового кадру — від гортання сторіз, а не від часу: зірки
-  // зсуваються рівно настільки, наскільки кадр пішов убік. `will-change` не
-  // ставимо: шар і так композитний, а пам’ять на телефоні дорога.
-  useEffect(() => {
-    const node = hero.current;
-    const deck = track.current;
-    if (!node || !deck || calmMotion()) return;
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      node.style.setProperty("--hero-shift", `${Math.min(deck.scrollLeft, node.offsetWidth)}px`);
-    };
-    const onScroll = () => {
-      if (frame === 0) frame = requestAnimationFrame(paint);
-    };
-    paint();
-    deck.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      deck.removeEventListener("scroll", onScroll);
-      if (frame !== 0) cancelAnimationFrame(frame);
-      node.style.removeProperty("--hero-shift");
-    };
   }, []);
 
   const slideTo = (index: number): void => {
@@ -149,43 +157,33 @@ export function EntryPage(): ReactElement {
     <main className="wb-showcase wb-stories">
       <div className="wb-stories-track" ref={track}>
         <section
-          className="wb-story wb-showcase-hero"
-          ref={hero}
+          className="wb-story"
+          data-story="hero"
           aria-roledescription={labels.storyRole}
           aria-label={labels.heroLabel.replace("{total}", String(TOTAL))}
         >
-          <span className="wb-showcase-frame">
-            <img
-              className="wb-showcase-photo"
-              src="/media/home-hero.jpg"
-              alt=""
-              width={880}
-              height={1184}
-              // Обкладинка — перший екран: кадр просимо найпершим, а не після CSS.
-              fetchPriority="high"
-              decoding="async"
-            />
-            <span className="wb-showcase-stars" aria-hidden="true">
-              {Array.from({ length: STARS }, (_, index) => (
-                <span key={index} />
-              ))}
-            </span>
-            <span className="wb-showcase-glints" aria-hidden="true">
-              {Array.from({ length: GLINTS }, (_, index) => (
-                <span key={index} />
-              ))}
-            </span>
-          </span>
-          <span className="wb-showcase-glow" aria-hidden="true" />
           <button
             type="button"
             className="wb-story-zone wb-story-zone--next"
             aria-label={labels.nextZoneLabel}
             onClick={() => slideTo(1)}
           />
-          <div className="wb-showcase-brand">
-            <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
-            <p className="wb-showcase-tagline">платформа для своїх</p>
+          <div className="wb-story-body">
+            <span className="wb-story-scene">
+              <StoryVignette src="/media/home-hero-vignette.jpg" priority />
+              <span className="wb-story-copy">
+                <span className="wb-story-text">
+                  {hello ? (
+                    <p className="wb-showcase-hello">{labels.hello.replace("{name}", hello)}</p>
+                  ) : null}
+                  <h1 className="wb-showcase-title">ПАЛЯНИЦЯ</h1>
+                  <span className="wb-story-desc">
+                    <p className="wb-showcase-tagline">платформа для своїх</p>
+                    <p className="wb-showcase-note">{labels.heroNote}</p>
+                  </span>
+                </span>
+              </span>
+            </span>
             <StoryPager active={active} total={TOTAL} onGo={slideTo} />
           </div>
         </section>
@@ -201,15 +199,6 @@ export function EntryPage(): ReactElement {
               .replace("{total}", String(TOTAL))
               .replace("{title}", story.title)}
           >
-            <img
-              className="wb-story-art"
-              src={story.image}
-              alt=""
-              width={752}
-              height={1392}
-              loading="lazy"
-              decoding="async"
-            />
             {/* Половини кадру — справжні кнопки: тикання вліво/вправо гортає,
                 а клавіатура й читач екрана бачать те саме, що й палець. */}
             <button
@@ -226,39 +215,40 @@ export function EntryPage(): ReactElement {
               onClick={() => slideTo(index + 2)}
             />
 
-            {/* Кадр-меню: без заголовка й підписів — рівний ряд пунктів, кожен
-                веде у свій екран. Це єдине меню платформи. */}
-            {story.menu ? (
-              <div className="wb-story-menu">
-                <div className="wb-story-menu-list">
-                  {story.menu.map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      className="wb-story-tile"
-                      onClick={() => navigate(item.to)}
-                    >
-                      <span className="wb-story-tile-icon" aria-hidden="true">
-                        <Icon name={item.icon} size={22} />
-                      </span>
-                      <span className="wb-story-tile-label">{item.label}</span>
-                      <span className="wb-story-tile-chevron" aria-hidden="true">
-                        <Icon name="chevron-right" size={18} />
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <StoryPager active={active} total={TOTAL} onGo={slideTo} />
-              </div>
-            ) : (
-              <div className="wb-story-body">
-                <span className="wb-story-head">
-                  <h2 className="wb-story-title">{story.title}</h2>
+            <div className="wb-story-body">
+              <span className="wb-story-scene">
+                {story.image ? <StoryVignette src={story.image} /> : null}
+                <span className="wb-story-copy">
+                  <span className="wb-story-text">
+                    <h2 className="wb-story-title">{story.title}</h2>
+                    <span className="wb-story-desc">
+                      <p className="wb-story-pitch">{story.pitch}</p>
+                      {story.note ? <p className="wb-story-note">{story.note}</p> : null}
+                    </span>
+                  </span>
+                  {/* Кадр-центр дій: п'ять коротких переходів у два стовпці.
+                    Це навігація платформи, а не текст. */}
+                  {story.actions ? (
+                    <span className="wb-story-actions">
+                      {story.actions.map((action) => (
+                        <button
+                          key={action.key}
+                          type="button"
+                          className="wb-story-action"
+                          onClick={() => navigate(action.to)}
+                        >
+                          <span className="wb-story-action-icon" aria-hidden="true">
+                            <Icon name={action.icon} size={18} />
+                          </span>
+                          <span className="wb-story-action-label">{action.label}</span>
+                        </button>
+                      ))}
+                    </span>
+                  ) : null}
                 </span>
-                <p className="wb-story-pitch">{story.pitch}</p>
-                <StoryPager active={active} total={TOTAL} onGo={slideTo} />
-              </div>
-            )}
+              </span>
+              <StoryPager active={active} total={TOTAL} onGo={slideTo} />
+            </div>
           </section>
         ))}
       </div>

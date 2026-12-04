@@ -53,72 +53,83 @@
         background: #a06239;
       }
 
-      .wb-showcase-hero {
+      .wb-story {
         position: relative;
         display: flex;
-        align-items: flex-end;
-        justify-content: center;
         height: 100dvh;
         min-height: 420px;
         overflow: hidden;
-        /* Низ кадру — над текстом: назва не лягає на паляницю (див. showcase.css). */
-        --hero-art-bottom: calc(
-          clamp(3rem, 15vw, 4.4rem) + 8px + 23px + 12px + 46px + 32px +
-            env(safe-area-inset-bottom) + 36px
-        );
-        /* Шапка, полотно і низ — один колір (--chrome-hero-header-bg). */
         background: #a06239;
       }
 
-      .wb-showcase-frame {
-        position: absolute;
-        right: 0;
-        bottom: var(--hero-art-bottom);
-        left: 0;
-        aspect-ratio: 880 / 1184;
-        -webkit-mask-image: linear-gradient(
-          180deg,
-          transparent 0%,
-          #000 6%,
-          #000 62%,
-          transparent 100%
-        );
-        mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
+      .wb-story-body {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        padding: 48px 8px calc(16px + env(safe-area-inset-bottom));
       }
 
-      .wb-showcase-photo {
+      .wb-story-scene {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 16px;
+        text-align: center;
+      }
+
+      .wb-story-vignette {
+        position: relative;
+        width: auto;
+        height: min(max(120px, calc(100dvh - 470px)), 560px, calc(100vw - 16px));
+        max-width: 100%;
+        aspect-ratio: 1;
+      }
+
+      .wb-story-vignette-art {
         display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
       }
 
-      .wb-showcase-brand {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        padding: 0 16px calc(44px + env(safe-area-inset-bottom));
-        text-align: center;
+      .wb-showcase-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        margin: auto 0;
       }
 
       .wb-showcase-title {
         margin: 0;
-        font-size: clamp(3rem, 15vw, 4.4rem);
-        font-weight: 900;
-        letter-spacing: -0.03em;
-        line-height: 1;
+        font-size: clamp(3rem, 13.8vw, 4.25rem);
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        line-height: 1.05;
         color: #ffffff;
-        text-shadow:
-          0 4px 26px rgba(38, 18, 10, 0.75),
-          0 1px 2px rgba(38, 18, 10, 0.55);
       }
 
       .wb-showcase-tagline {
-        margin: 8px 0 0;
-        font-size: 15px;
+        max-width: 34ch;
+        margin: 0;
+        font-size: clamp(20px, 5.6vw, 26px);
         font-weight: 600;
-        color: rgba(255, 255, 255, 0.94);
-        text-shadow: 0 2px 12px rgba(51, 24, 8, 0.5);
+        line-height: 1.35;
+        color: #000000;
+        text-wrap: balance;
+      }
+
+      .wb-showcase-note {
+        max-width: 34ch;
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.45;
+        color: #000000;
+        text-wrap: balance;
       }
     </style>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -137,25 +148,31 @@
     </div>
     <div id="root">
       <main class="wb-showcase">
-        <section class="wb-showcase-hero">
-          <span class="wb-showcase-frame">
-            <img
-              class="wb-showcase-photo"
-              src="/media/home-hero.jpg"
-              alt=""
-              width="880"
-              height="1184"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </span>
-          <div class="wb-showcase-brand">
-            <h1 class="wb-showcase-title">ПАЛЯНИЦЯ</h1>
-            <p class="wb-showcase-tagline">платформа для своїх</p>
+        <section class="wb-story" data-story="hero">
+          <div class="wb-story-body">
+            <span class="wb-story-scene">
+              <span class="wb-story-vignette">
+                <img
+                  class="wb-story-vignette-art"
+                  src="/media/home-hero-vignette.jpg"
+                  alt=""
+                  width="1000"
+                  height="1000"
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </span>
+              <span class="wb-showcase-text">
+                <h1 class="wb-showcase-title">ПАЛЯНИЦЯ</h1>
+                <p class="wb-showcase-tagline">платформа для своїх</p>
+                <p class="wb-showcase-note">Клуби, події та живі розмови — в одному застосунку.</p>
+              </span>
+            </span>
           </div>
         </section>
       </main>
     </div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

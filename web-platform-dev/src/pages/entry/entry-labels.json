@@ -1,6 +1,8 @@
 {
   "storyRole": "сторіз",
   "heroLabel": "1 з {total}: ПАЛЯНИЦЯ",
+  "hello": "Вітаємо, {name}!",
+  "heroNote": "Клуби, події та живі розмови — в одному застосунку.",
   "storyLabel": "{n} з {total}: {title}",
   "pagerLabel": "Гортання сторіз",
   "pageLabel": "Сторінка {n}",

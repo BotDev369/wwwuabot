@@ -20,311 +20,67 @@
   color: var(--text-primary);
 }
 
-/* Обкладинка — **весь екран**: кадр, назва й підказка займають повну висоту,
-   а пункти йдуть наступним екраном. */
-.wb-showcase-hero {
-  position: relative;
+/* Текстовий блок кадру: назва, підпис і вітання стоять однією колонкою з
+   однаковим ритмом — без власних полів у кожного рядка. */
+.wb-showcase-text {
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 100dvh;
-  min-height: 420px;
-  margin-bottom: var(--sp-4);
-  overflow: hidden;
-  /* Скільки висоти внизу займає текст (назва, підпис, сторінки) разом із полем
-     під ним плюс просвіт: кадр стоїть **над** текстом, а не під ним. Просвіт
-     більший за текст на `--sp-5`: кадр піднято вище, тож слово не наїжджає на
-     паляницю навіть на низькому екрані. */
-  --hero-text-block: calc(
-    var(--display-size-hero) + var(--sp-2) + var(--text-base) * 1.45 + var(--sp-3) + 46px
-  );
-  --hero-art-bottom: calc(
-    var(--hero-text-block) + var(--sp-8) + var(--safe-bottom) + var(--sp-4) + var(--sp-5)
-  );
-  /* Тло — **один колір**, і він же колір рідної шапки Telegram і смуги під
-     Mini App: кадр тане в нього, тож шапка, поле й фото читаються як одне
-     полотно — шва немає ні зверху, ні знизу. */
-  background: var(--chrome-hero-header-bg);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
 }
 
-/* Кадр — **уся ширина екрана**: боків поля не видно ні на якій висоті вікна.
-   Висота йде за пропорцією 880×1184, нижній край стоїть над назвою, а зайве
-   зверху ріжеться краєм кадру там, де його ховає довге розчинення. */
-.wb-showcase-frame {
-  position: absolute;
-  right: 0;
-  bottom: var(--hero-art-bottom);
-  left: 0;
-  aspect-ratio: 880 / 1184;
-  pointer-events: none;
-  /* Краї кадру тануть у тлі того самого тону: фото не наклеєне на поле, а
-     продовжує його. Низ тане **довго** (з 62%): коротка смуга давала різку
-     лінію там, де кінчався файл і починалося поле. */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 6%, #000 62%, transparent 100%);
+/* Назва й опис — два різні поверхи: між ними повітря більше, ніж між
+   рядками самого опису, інакше вони читаються як один абзац. */
+.wb-story-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-8);
 }
 
-/* `cover` тут нічого не ріже: рамка вже має пропорцію файлу. */
-.wb-showcase-photo {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.wb-story-desc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
 }
 
-/* Паляниця дихає світлом: тепла пляма в центрі кадру набирає й віддає
-   яскравість. Вона не рухає кадр і не змінює розмір — живе саме світло. */
-.wb-showcase-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    38% 32% at 50% 50%,
-    rgba(255, 216, 150, 0.36),
-    rgba(255, 176, 96, 0.1) 56%,
-    transparent 74%
-  );
-  animation: wb-showcase-glow 4.2s var(--ease) infinite;
-}
-
-@keyframes wb-showcase-glow {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-
-  50% {
-    opacity: 0.9;
-  }
-}
-
-/* Зірки — на тих самих місцях, що вже намальовані у файлі: вони не додають
-   нових зірок, а дають спалахнути наявним. Координати — у відсотках кадру,
-   тому сідають точно на будь-якій ширині. */
-.wb-showcase-stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transform: translate3d(0, calc(var(--hero-shift, 0px) * 0.3), 0);
-}
-
-.wb-showcase-stars span {
-  position: absolute;
-  width: 3.1%;
-  aspect-ratio: 1;
-  background: #fffaf0;
-  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
-  opacity: 0;
-  filter: drop-shadow(0 0 7px rgba(255, 240, 214, 0.95));
-  transform: translate(-50%, -50%) scale(0.5);
-  animation: wb-showcase-star 2.2s var(--ease) infinite;
-}
-
-.wb-showcase-stars span:nth-child(1) {
-  left: 36.6%;
-  top: 22.1%;
-}
-
-.wb-showcase-stars span:nth-child(2) {
-  left: 57.4%;
-  top: 20.7%;
-  animation-delay: -0.4s;
-}
-
-.wb-showcase-stars span:nth-child(3) {
-  left: 64.5%;
-  top: 16.9%;
-  width: 2.6%;
-  animation-delay: -0.9s;
-  animation-duration: 2.6s;
-}
-
-.wb-showcase-stars span:nth-child(4) {
-  left: 78.9%;
-  top: 33.6%;
-  width: 2.7%;
-  animation-delay: -1.3s;
-  animation-duration: 2s;
-}
-
-.wb-showcase-stars span:nth-child(5) {
-  left: 13.1%;
-  top: 52.5%;
-  animation-delay: -0.6s;
-}
-
-.wb-showcase-stars span:nth-child(6) {
-  left: 88.1%;
-  top: 44.5%;
-  width: 2.4%;
-  animation-delay: -1.7s;
-  animation-duration: 2.8s;
-}
-
-.wb-showcase-stars span:nth-child(7) {
-  left: 40.4%;
-  top: 77.9%;
-  width: 2.4%;
-  animation-delay: -1.1s;
-  animation-duration: 2.4s;
-}
-
-.wb-showcase-stars span:nth-child(8) {
-  left: 59.8%;
-  top: 77.6%;
-  width: 2.6%;
-  animation-delay: -0.2s;
-  animation-duration: 2.5s;
-}
-
-/* Спалах загоряється швидко (за чверть секунди видно), гасне й загоряється
-   ще раз: око ловить рух одразу, а не за пів хвилини. */
-@keyframes wb-showcase-star {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
-  }
-
-  24% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.1) rotate(12deg);
-  }
-
-  46% {
-    opacity: 0.2;
-    transform: translate(-50%, -50%) scale(0.78) rotate(4deg);
-  }
-
-  72% {
-    opacity: 0.95;
-    transform: translate(-50%, -50%) scale(1.14) rotate(-10deg);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
-  }
-}
-
-/* Бульбашки: у кожній спалахує відблиск — та сама блік-точка, що вже є у
-   файлі, тільки жива. */
-.wb-showcase-glints {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.wb-showcase-glints span {
-  position: absolute;
-  width: 4.2%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.62),
-    rgba(255, 255, 255, 0) 68%
-  );
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  animation: wb-showcase-glint 3.2s var(--ease) infinite;
-}
-
-.wb-showcase-glints span:nth-child(1) {
-  left: 15.8%;
-  top: 9.4%;
-}
-
-.wb-showcase-glints span:nth-child(2) {
-  left: 78.8%;
-  top: 16.4%;
-  animation-delay: -1.2s;
-}
-
-.wb-showcase-glints span:nth-child(3) {
-  left: 86.6%;
-  top: 37.6%;
-  width: 3.2%;
-  animation-delay: -2.1s;
-}
-
-.wb-showcase-glints span:nth-child(4) {
-  left: 7.6%;
-  top: 73.2%;
-  animation-delay: -0.5s;
-}
-
-.wb-showcase-glints span:nth-child(5) {
-  left: 19%;
-  top: 83.2%;
-  width: 3.4%;
-  animation-delay: -1.8s;
-}
-
-.wb-showcase-glints span:nth-child(6) {
-  left: 89.4%;
-  top: 79.2%;
-  animation-delay: -2.6s;
-}
-
-.wb-showcase-glints span:nth-child(7) {
-  left: 73.6%;
-  top: 90.4%;
-  width: 3.2%;
-  animation-delay: -0.9s;
-}
-
-@keyframes wb-showcase-glint {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.6);
-  }
-
-  38% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-
-  62% {
-    opacity: 0.3;
-    transform: translate(-50%, -50%) scale(0.9);
-  }
-}
-
-.wb-showcase-brand {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  /* Поле під сторінками більше за текстом: блок піднятий вище, тож між
-     підписом і кнопками є повітря, а не 4 px. */
-  padding: 0 var(--sp-4) calc(var(--sp-8) + var(--safe-bottom) + var(--sp-3));
-  text-align: center;
-  transform: translate3d(0, calc(var(--hero-shift, 0px) * -0.1), 0);
-}
-
-/* Назва — біла й велика, без веселки: переливи робили з бренду рекламу
-   паляниці. Тінь тримає контраст на світлому кадрі. */
+/* Назва продукту — 40px із вільним трекінгом: слово читається як знак, а не
+   як заголовок статті. Це найгучніший рядок екрана, тому далі все тихіше. */
 .wb-showcase-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--display-size-hero);
-  font-weight: var(--weight-black);
-  letter-spacing: -0.03em;
-  line-height: 1;
+  font-size: var(--story-cover-size);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.05em;
+  line-height: 1.05;
   color: #ffffff;
-  text-shadow:
-    0 4px 26px rgba(38, 18, 10, 0.75),
-    0 1px 2px rgba(38, 18, 10, 0.55);
   animation: wb-showcase-rise 600ms var(--ease) both;
 }
 
 .wb-showcase-tagline {
-  margin: var(--sp-2) 0 0;
-  font-size: var(--text-base);
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--story-pitch-size);
   font-weight: var(--weight-semibold);
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 2px 12px rgba(51, 24, 8, 0.5);
+  line-height: 1.35;
+  color: var(--story-pitch-ink);
+  text-wrap: balance;
   animation: wb-showcase-rise 600ms 150ms var(--ease) both;
+}
+
+/* Вітання по імені з Telegram — біла лінія під підписом: текст на полотні
+   буває тільки білий або чорний, акцент лишається знакам. Вона є тільки тоді,
+   коли ім'я справді прийшло: порожній рядок читався б поломкою. */
+/* Вітання — мала брова над назвою: широкий трекінг читається як підпис,
+   а не як ще один рядок опису. Текст буває тільки білий або чорний. */
+.wb-showcase-hello {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
 /* Назва й підпис виходять по черзі, без блюру: блюр на повному екрані коштує
@@ -341,31 +97,11 @@
   }
 }
 
-/* Тихий режим: усе, що рухається саме по собі, стає статичним — обкладинка
-   лишається тією самою картинкою. Паралакс від прокрутки тут теж off. */
+/* Тихий режим: текст стоїть на місці, без виїзду. */
 @media (prefers-reduced-motion: reduce) {
   .wb-showcase-title,
   .wb-showcase-tagline {
     animation: none;
-  }
-
-  .wb-showcase-glow,
-  .wb-showcase-glints span,
-  .wb-showcase-stars span {
-    animation: none;
-  }
-
-  .wb-showcase-stars span {
-    opacity: 0.3;
-  }
-
-  .wb-showcase-glow {
-    opacity: 0.4;
-  }
-
-  .wb-showcase-stars,
-  .wb-showcase-brand {
-    transform: none;
   }
 }
 
@@ -516,31 +252,25 @@
   display: none;
 }
 
+/* Кадр — та сама колонка в усіх чотирьох: спільне тло, спільні поля.
+   Вміст центрується між смужками прогресу вгорі й сторінками внизу, тож при
+   гортанні нічого не стрибає. */
 .wb-story {
   position: relative;
   display: flex;
   flex: 0 0 100%;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: center;
   height: 100%;
   overflow: hidden;
-  /* Кадр — не картинка на тлі, а продовження полотна: під ним той самий
-     колір, що й у шапки клієнта та смуги Android. */
   background: var(--chrome-hero-header-bg);
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-/* Брендовий кадр — той самий, що й був обкладинкою: він лише став першим
-   кадром колоди, тому висоту бере в колоди, а не в вікна. */
-.wb-story.wb-showcase-hero {
-  height: 100%;
-  min-height: 0;
-  margin-bottom: 0;
-}
-
 /* Половини кадру — невидимі кнопки гортання: палець тицяє ліворуч або
-   праворуч від центру. Вони під текстом (той має z-index 1), тож сторінки
-   й плитки меню ловлять свої натискання першими. */
+   праворуч від центру. Вони під текстом (той має z-index 1), тож сторінки й
+   дії ловлять свої натискання першими. */
 .wb-story-zone {
   position: absolute;
   top: 0;
@@ -571,72 +301,170 @@
   outline-offset: -6px;
 }
 
-/* Кадр — **усе полотно**: сюжет покриває екран від смужок прогресу до низу,
-   текст лежить на ньому, а не під ним. Усі три афіші зняті в одній гамі й
-   стоять на тій самій висоті, тож при гортанні нічого не стрибає. */
-.wb-story-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Краї кадру тануть у поле, як на обкладинці: верх — коротко (там ріже
-     вікно), низ — довго. Різких переходів не лишається ніде. */
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 4%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 4%, #000 90%, transparent 100%);
-  /* Низ кадру прибитий до низу екрана, а не до центру: у файлі останній
-     рядок — рівно колір полотна, тож під кнопкою колір не стрибає, хоч би
-     якою була висота вікна. Надлишок ріжеться зверху, де лежить та сама
-     плоска смуга. Ні масок, ні рамок, ні масштабу. */
-  object-position: 50% 100%;
-}
-
-/* Текст стоїть у нижній третині з полем під собою, а не приклеєний до борту:
-   під сторінками лишається повітря й місце під жест Android. */
+/* Колонка кадру: вміст центрується, сторінки стоять у низу. Верхнє поле
+   звільняє місце під смужки прогресу й гамбургер. */
 .wb-story-body {
   position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  /* Зверху 56 px, а не 48: фото не притискається до смужок прогресу. */
+  padding: calc(var(--safe-top) + var(--sp-12) + var(--sp-2)) var(--sp-2)
+    calc(var(--safe-bottom) + var(--sp-4));
+}
+
+/* Композиція кадру — **одна й та сама на всіх чотирьох**: фото притиснуте до
+   верху (воно ніколи не «їздить» між кадрами), назва й опис стоять між фото
+   і нижніми сторінками, повітря над і під ними ділиться порівну (`margin:
+   auto`), сторінки — у низу. Фото не зменшується під текст: воно перше. */
+.wb-story-scene {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-4);
+  min-height: 0;
+  text-align: center;
+}
+
+.wb-story-copy {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  padding: 0 var(--sp-6) calc(var(--safe-bottom) + max(var(--sp-8), 5vh));
+  padding-inline: var(--sp-2);
+  margin: auto 0;
 }
 
-/* Смуга заголовка однакової висоти в усіх кадрах: назва на один рядок і на
-   три не зсуває підпис і сторінки — при гортанні текст стоїть на місці. */
-.wb-story-head {
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(3 * 1.08 * var(--display-size-story));
+/* Віньєтка — єдине зображення кадру: кругле, з м'яким краєм і теплим світлом
+   під ним. Ніяких рамок і різких обрізів.
+
+   **Фото — майже на всю ширину і своєю чергою.** Коло вписане у квадрат, а
+   краї навколо нього згладжені у самому файлі, тож боках лишається лише
+   невелике поле `--sp-6` завширшки. Текст іде під фото окремим елементом,
+   тому налізти на нього не може. */
+.wb-story-vignette {
+  position: relative;
+  flex: 0 0 auto;
+  /* Розмір задає **висота**, а не ширина: так фото ніколи не виштовхує текст
+     і пейджер за екран — ні на вузькому телефоні, ні у високому вікні. */
+  width: auto;
+  /* Високе вікно — високе фото: стеля 560 px замість 460, інакше на екрані 1:2
+     під фото лишається діра, а текст «висить» окремо. */
+  height: min(max(120px, calc(100dvh - 470px)), 560px, calc(100vw - var(--sp-4)));
+  max-width: 100%;
+  aspect-ratio: 1;
 }
 
-/* Кадр 3: лівий край тексту збігається з лівим краєм плашок на малюнку
-   (80 art px із 752). Справа — звичайне поле: заголовок не мусить ламатися на
-   чотири рядки лише заради симетрії. */
-.wb-story[data-story="create"] .wb-story-body {
-  padding-left: calc(80 / 752 * 100%);
+.wb-story-vignette-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .wb-story-title {
   margin: 0;
+  max-width: 100%;
   font-family: var(--font-display);
-  font-size: var(--display-size-story);
-  font-weight: var(--weight-black);
+  font-size: var(--story-title-size);
+  font-weight: var(--weight-extrabold);
   letter-spacing: -0.02em;
   line-height: 1.08;
   color: #ffffff;
-  text-shadow: 0 4px 26px rgba(38, 18, 10, 0.72);
+  text-wrap: balance;
+}
+
+/* Опис — **чорний** на теплому полотні, назва — біла: у парі вони дають
+   контраст, а не два однакові сірі рядки. Тон живе в токені теми, тож у
+   нічній схемі опис теж лишається читабельним. */
+.wb-story-note,
+.wb-showcase-note {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: 1.45;
+  color: var(--story-pitch-ink);
+  text-wrap: balance;
 }
 
 .wb-story-pitch {
   margin: 0;
-  max-width: 32ch;
+  max-width: 34ch;
+  font-size: var(--story-pitch-size);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+  color: var(--story-pitch-ink);
+  text-wrap: balance;
+}
+
+/* ── Кадр-центр дій ────────────────────────────────────────────────────────
+   Замість віньєтки — п'ять рівних рядків: скляна поверхня, круглий знак,
+   назва з поясненням і стрілка. Одна колонка, один тон, один ритм. */
+.wb-story-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  width: min(100%, 380px);
+}
+
+.wb-story-action:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.wb-story-action {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 46px;
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid rgba(255, 246, 232, 0.16);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 248, 238, 0.08);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.wb-story-action:active {
+  background: rgba(255, 248, 238, 0.14);
+}
+
+.wb-story-action:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* Знак — єдиний теплий акцент у списку: золото на темному склі. */
+.wb-story-action-icon {
+  display: flex;
+  flex: 0 0 30px;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255, 246, 232, 0.16);
+  border-radius: var(--radius-full);
+  background: rgba(28, 15, 6, 0.24);
+  color: #f4c37a;
+}
+
+.wb-story-action-label {
+  flex: 1;
+  min-width: 0;
   font-size: var(--text-base);
-  font-weight: var(--weight-medium);
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 2px 12px rgba(40, 20, 10, 0.55);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
 }
 
 /* Гортання сторінками замість кнопки «Перейти»: стрілка — край колоди,
@@ -646,12 +474,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin-top: var(--sp-1);
-}
-
-.wb-showcase-brand .wb-story-pager {
-  justify-content: center;
-  margin-top: var(--sp-5);
+  margin-top: var(--sp-4);
 }
 
 .wb-story-page {
@@ -687,8 +510,8 @@
   outline-offset: 2px;
 }
 
-/* Номери — одна скляна пілюля: сторінки читаються як ряд, а не як п’ять
-   окремих кнопок поряд зі стрілками. */
+/* Номери — одна скляна пілюля: сторінки читаються як ряд, а не як окремі
+   кнопки поряд зі стрілками. */
 .wb-story-nums {
   display: flex;
   flex: 1;
@@ -718,138 +541,10 @@
 
 .wb-story-num.is-active {
   background: #ffffff;
-  color: #7a3f1c;
+  color: #111111;
 }
 
 .wb-story-num:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-}
-
-/* Третій кадр стоїть на теплому полі, без затемнення під текстом: тінь тут
-   тільки каламутила б кадр, тож її немає — ні в тексті, ні у файлі. */
-.wb-story[data-story="create"] .wb-story-title,
-.wb-story[data-story="create"] .wb-story-pitch {
-  text-shadow: none;
-}
-
-/* ── Кадр-меню ─────────────────────────────────────────────────────────────
-   Єдине меню платформи: без заголовка, без підписів блоків і без кольорового
-   різнобою. П'ять однакових скляних пілюль у вузькій колонці по центру —
-   одна поверхня, один тон, один ритм; фокус тримає не колір, а звуження
-   колони й золоте світло під нею. */
-.wb-story-menu {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-  width: 100%;
-  height: 100%;
-  padding: calc(var(--safe-top) + 62px) var(--sp-5) calc(var(--safe-bottom) + var(--sp-5));
-}
-
-/* Сонячне світло згори: те саме тепло, що й на брендовому кадрі. */
-.wb-story-menu::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    90% 42% at 50% 0%,
-    rgba(255, 226, 176, 0.34),
-    rgba(255, 196, 120, 0.1) 52%,
-    transparent 78%
-  );
-}
-
-/* Колонка вужча за екран: пункт — кнопка, а не смуга на всю ширину. */
-.wb-story-menu-list {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--sp-3);
-  width: min(100%, 316px);
-  margin: 0 auto;
-}
-
-/* Пункт — скло: тепла підкладка кадру просвічує крізь нього, верхній відблиск
-   читається як сонце на склі. Усі пункти одного тону: різний колір робив з
-   меню світлофор, а не меню. */
-.wb-story-tile {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  width: 100%;
-  min-height: 92px;
-  padding: 0 var(--sp-3) 0 var(--sp-2);
-  overflow: hidden;
-  border: 1px solid rgba(255, 246, 232, 0.36);
-  border-radius: var(--radius-full);
-  background:
-    linear-gradient(
-      150deg,
-      rgba(255, 247, 235, 0.24) 0%,
-      rgba(255, 205, 140, 0.08) 58%,
-      rgba(255, 247, 235, 0.18) 100%
-    ),
-    rgba(34, 16, 7, 0.5);
-  color: #ffffff;
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: var(--weight-bold);
-  text-align: left;
-  cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 10px 24px rgba(44, 20, 8, 0.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25);
-  backdrop-filter: blur(16px) saturate(1.25);
-}
-
-/* Сонячний відблиск на склі: тепла пляма з лівого верхнього кута. */
-.wb-story-tile::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(120% 90% at 12% 0%, rgba(255, 236, 196, 0.36), transparent 62%);
-}
-
-.wb-story-tile-label {
-  flex: 1;
-  min-width: 0;
-}
-
-/* Знак — золоте скло: єдиний теплий акцент у меню, однаковий у всіх пунктах. */
-.wb-story-tile-icon {
-  display: flex;
-  flex: 0 0 46px;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  border: 1px solid rgba(255, 214, 150, 0.5);
-  border-radius: var(--radius-full);
-  background: linear-gradient(150deg, rgba(255, 219, 160, 0.34), rgba(214, 148, 77, 0.26));
-  color: #ffe9c6;
-  box-shadow: inset 0 1px 0 rgba(255, 250, 236, 0.55);
-}
-
-.wb-story-tile-chevron {
-  display: flex;
-  flex: 0 0 16px;
-  color: rgba(255, 246, 232, 0.55);
-}
-
-.wb-story-tile:active {
-  transform: translateY(1px);
-}
-
-.wb-story-tile:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
@@ -861,7 +556,7 @@
   top: calc(var(--safe-top) + var(--sp-2));
   right: var(--sp-3);
   left: var(--sp-3);
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   gap: var(--sp-2);

@@ -112,11 +112,11 @@ describe("каркас", () => {
 
     // Перший екран головної — брендова обкладинка з назвою продукту.
     expect(screen.getByRole("heading", { name: "ПАЛЯНИЦЯ" })).toBeTruthy();
-    expect(document.querySelector(".wb-showcase-hero")).toBeTruthy();
+    expect(document.querySelector('.wb-story[data-story="hero"]')).toBeTruthy();
     // Каталог на головній не вбудований: він окрема сторінка `/communities`,
     // а другий кадр колоди — афіша спільнот ([`docs/HOME_STORIES.md`]).
-    expect(screen.getByRole("heading", { name: "Відкрийте Спільноти" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Відкрийте спільноти" })).toBeNull();
+    expect(screen.getByRole("heading", { name: "Відкрийте спільноти" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Меню" })).toBeNull();
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();
     // Нашого хедера на головній немає зовсім: її верх — смужки сторіз і меню,
