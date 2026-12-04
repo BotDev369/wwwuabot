@@ -102,8 +102,8 @@ describe("каркас", () => {
     );
     // Тон розділу каркас публікує на `<html>`: звідти його бере нативна шапка.
     expect(document.documentElement.getAttribute("data-tone")).toBe("2");
-    // Тема — кругла кнопка в меню, а не перемикач у хедері.
-    expect(screen.getByRole("button", { name: /^Тема: / })).toBeTruthy();
+    // Тема — явний список у меню, а не перемикач у хедері.
+    expect(screen.getByRole("radiogroup", { name: "Тема" })).toBeTruthy();
     expect(document.querySelector(".wb-platform")).not.toBeNull();
   });
 

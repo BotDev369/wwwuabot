@@ -101,11 +101,14 @@ describe("PlatformSidebar", () => {
     );
     expect(labels[0]).toBe("Головна");
 
-    // Верхній рядок: слово «Меню» ліворуч, праворуч рівно дві круглі дії.
+    // Верхній рядок: слово «Меню» ліворуч, праворуч — одна дія, закриття.
+    // Тема звідси пішла: три варіанти в круглу кнопку не вміщаються, її місце —
+    // списком під обліковим рядком.
     const top = document.querySelector(".wb-platform-menutop");
     expect(top?.querySelector(".wb-platform-menutop__word")?.textContent).toBe(MENU_LABEL);
-    expect(top?.querySelectorAll(".wb-platform-theme")).toHaveLength(1);
     expect(top?.querySelectorAll(".wb-platform-close")).toHaveLength(1);
+    const themes = document.querySelector(".wb-platform-themes");
+    expect(themes?.querySelectorAll('[role="radio"]')).toHaveLength(3);
 
     // Вихід із меню рівно один: свій рядок коробки й паляниця в меню не
     // дублюють хрестик — два виходи з однієї поверхні читались як дві дії.
@@ -190,13 +193,16 @@ describe("PlatformSidebar", () => {
       </MemoryRouter>,
     );
 
-    const label = (): string | null =>
-      screen.getByRole("button", { name: /^Тема: / }).getAttribute("aria-label");
-    const before = label();
+    const active = (): string | null =>
+      screen.getAllByRole("radio").find((option) => option.getAttribute("aria-checked") === "true")
+        ?.textContent ?? null;
+    const before = active();
 
-    fireEvent.click(screen.getByRole("button", { name: /^Тема: / }));
+    fireEvent.click(screen.getByRole("radio", { name: "Темна" }));
 
-    // Стан теми читається з тієї самої кнопки: вона називає наступний вибір.
-    expect(label()).not.toBe(before);
+    // Позначка стоїть на вибраній темі, а не «перемикається навпіл».
+    expect(active()).toBe("Темна");
+    expect(before).not.toBe("Темна");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 });

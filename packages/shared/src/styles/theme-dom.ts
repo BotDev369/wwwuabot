@@ -19,19 +19,17 @@ import { DEFAULT_THEME, isThemeId, THEME_KEY, type Scheme } from "./registry";
 const DEAD_KEYS = ["wwwuabot-colors", "wwwuabot-font"] as const;
 
 /**
- * Тема, яку просить система: світла на «світлому» пристрої, інакше ніч.
+ * Типова тема продукту.
  *
- * Це **не** другий перемикач: `prefers-color-scheme` читається лише тоді,
- * коли людина ще не вибрала тему сама, і далі вибір людини старший.
+ * Підказку системи (`prefers-color-scheme`) більше не читаємо: типова тема
+ * «Палянична» — це вигляд продукту, а не стан пристрою. Хто хоче іншу, обирає
+ * її сам, і вибір переживає перезапуск.
  */
 export function systemTheme(): Scheme {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return DEFAULT_THEME;
-  }
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return DEFAULT_THEME;
 }
 
-/** Вибір із памʼяті пристрою. Сміття, чуже значення й порожнеча — тема системи. */
+/** Вибір із памʼяті пристрою. Сміття, чуже значення й порожнеча — типова тема. */
 export function readStoredTheme(): Scheme {
   try {
     const stored = localStorage.getItem(THEME_KEY);

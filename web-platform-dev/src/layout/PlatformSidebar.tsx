@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { MENU_LABEL, SideBar } from "@wwwuabot/ui/nav";
-import { Icon, themeById, useStyleTheme } from "@wwwuabot/shared";
+import { Icon, ThemeButton } from "@wwwuabot/shared";
 import type { ScreenRow } from "@wwwuabot/shared/screens";
 import { PlatformNavList } from "./PlatformNavList";
 import { platformNav, type PlatformNavGroup } from "./screen-nav";
@@ -35,8 +35,6 @@ export function PlatformSidebar({
   unread = 0,
 }: PlatformSidebarProps): ReactElement {
   const navigate = useNavigate();
-  const { scheme, setScheme } = useStyleTheme();
-  const dark = scheme === "dark";
   const [query, setQuery] = useState("");
   const [wasOpen, setWasOpen] = useState(open);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -125,21 +123,13 @@ export function PlatformSidebar({
       <SideBar
         className={`wb-platform-sidebar${open ? " wb-platform-sidebar--open" : ""}`}
         // Верхній рядок меню стоїть рівно на місці хедера, який меню накриває:
-        // слово «Меню» ліворуч, дві круглі дії праворуч — тема й закриття.
+        // слово «Меню» ліворуч, закриття праворуч; тема — списком нижче.
         // Хрестик закриття тут **один**: власний рядок коробки (`onClose`) не
         // передаємо, бо двоє виходів з одного меню читались як дві дії.
         header={
           <div className="wb-platform-menutop">
             <p className="wb-platform-menutop__word">{MENU_LABEL}</p>
             <div className="wb-platform-menutop__actions">
-              <button
-                type="button"
-                className="wb-platform-theme"
-                aria-label={`Тема: ${themeById(scheme).label}`}
-                onClick={() => setScheme(dark ? "light" : "dark")}
-              >
-                <Icon name={dark ? "moon" : "sun"} size={20} />
-              </button>
               <button
                 type="button"
                 className="wb-platform-close"
@@ -171,6 +161,12 @@ export function PlatformSidebar({
             <span className="wb-platform-account-name">{accountName}</span>
           </div>
         ) : null}
+
+        {/* Вибір теми — явним списком із трьох рядків: перемикачем три теми
+            не показати, а ховати третю — це брехати про вибір. */}
+        <div className="wb-platform-themes">
+          <ThemeButton />
+        </div>
 
         {/* Поле над списком, а не в хедері: воно фільтрує саме пункти меню.
           `type="search"` дає нативне очищення там, де воно є. */}

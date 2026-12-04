@@ -23,10 +23,10 @@ beforeEach(() => {
 });
 
 describe("useStyleTheme", () => {
-  it("без вибору починає з ночі", () => {
+  it("без вибору починає з паляничної", () => {
     const { result } = renderHook(() => useStyleTheme());
 
-    expect(result.current.scheme).toBe("dark");
+    expect(result.current.scheme).toBe("palianytsia");
   });
 
   it("ставит збережену тему на екран", () => {
@@ -48,7 +48,7 @@ describe("useStyleTheme", () => {
     expect(localStorage.getItem(THEME_KEY)).toBe("dark");
   });
 
-  it("перемикач веде між днем і ніччю", () => {
+  it("посилання-перемикач веде по колу трьох тем", () => {
     const { result } = renderHook(() => useStyleTheme());
 
     act(() => result.current.toggleScheme());

@@ -1,22 +1,16 @@
 // @vitest-environment jsdom
 /**
- * Перемикач схеми: підпис, знак і сама дія.
+ * Блок-«перемикач»: лишився заради сумісності сценаріїв, але показує той самий
+ * **явний вибір** із трьох тем — і дотик ставить обрану тему, а не «наступну».
+ *
  * @module packages/ui/src/blocks/ThemeToggleBlock.dom.test
  */
 
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { BlockComponentProps } from "@wwwuabot/shared/types/page-config";
-
-const toggleScheme = vi.hoisted(() => vi.fn());
-
-vi.mock("@wwwuabot/shared", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@wwwuabot/shared")>();
-  return { ...actual, useStyleTheme: () => ({ scheme: "dark", toggleScheme }) };
-});
-
-const { ThemeToggleBlock } = await import("./ThemeToggleBlock");
+import { ThemeToggleBlock } from "./ThemeToggleBlock";
 
 function block(props: Record<string, unknown>): BlockComponentProps {
   return {
@@ -26,27 +20,27 @@ function block(props: Record<string, unknown>): BlockComponentProps {
   };
 }
 
+beforeEach(() => {
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
+});
+
 describe("ThemeToggleBlock", () => {
-  it("підписує себе й каже, на що перемкне", () => {
+  it("показує всі три теми й позначає типову", () => {
     render(<ThemeToggleBlock {...block({})} />);
 
-    expect(screen.getByText("Тема")).toBeTruthy();
-    expect(screen.getByRole("button").getAttribute("aria-label")).toContain("світлу");
+    const options = screen.getAllByRole("radio");
+    expect(options).toHaveLength(3);
+    expect(options[0].getAttribute("aria-checked")).toBe("true");
+    expect(options[0].textContent).toContain("Палянична");
   });
 
-  it("`showLabel: false` лишає сам знак", () => {
-    render(<ThemeToggleBlock {...block({ showLabel: false })} />);
-
-    expect(screen.queryByText("Тема")).toBeNull();
-    expect(screen.getByRole("button").querySelector("svg")).toBeTruthy();
-  });
-
-  it("дотик перемикає схему", async () => {
+  it("дотик ставить обрану тему", async () => {
     const user = userEvent.setup();
     render(<ThemeToggleBlock {...block({})} />);
 
-    await user.click(screen.getByRole("button"));
+    await user.click(screen.getByRole("radio", { name: "Світла" }));
 
-    expect(toggleScheme).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 });

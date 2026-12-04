@@ -29,10 +29,10 @@ describe("initTheme", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("без вибору відкриває ніч", () => {
+  it("без вибору відкриває паляничну", () => {
     initTheme();
 
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("palianytsia");
   });
 
   it("невідоме значення не ламає старт", () => {
@@ -40,7 +40,7 @@ describe("initTheme", () => {
 
     initTheme();
 
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("palianytsia");
   });
 
   it("прибирає ключі трьох кольорів і стилю", () => {

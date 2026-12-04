@@ -13,12 +13,11 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { DEFAULT_THEME, type Scheme } from "../../styles/registry";
+import { DEFAULT_THEME, THEMES, type Scheme } from "../../styles/registry";
 import { applyTheme, readStoredTheme } from "../../styles/theme-dom";
 
-/** Перемикач «день / ніч» для блоків сторінки: дві крайні теми реєстру. */
-const LIGHT_THEME: Scheme = "light";
-const DARK_THEME: Scheme = "dark";
+/** Порядок обходу для посилань-перемикачів: типова → світла → темна. */
+const ORDER: readonly Scheme[] = THEMES.map((theme) => theme.id);
 
 export function useStyleTheme() {
   const [scheme, setSchemeState] = useState<Scheme>(readStoredTheme);
@@ -29,7 +28,8 @@ export function useStyleTheme() {
   }, []);
 
   const toggleScheme = useCallback(() => {
-    setScheme(scheme === DARK_THEME ? LIGHT_THEME : DARK_THEME);
+    const index = ORDER.indexOf(scheme);
+    setScheme(ORDER[(index + 1) % ORDER.length]);
   }, [scheme, setScheme]);
 
   // Перший рендер міг прийти з атрибутом, який поставив `initTheme()` до

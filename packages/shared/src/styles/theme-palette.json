@@ -85,6 +85,36 @@
       "tint-1",
       "tint-2",
       "tint-3"
+    ],
+    "palianytsia": [
+      "bg-0",
+      "bg-2",
+      "bg-3",
+      "bg-4",
+      "card-bg",
+      "sidebar-bg",
+      "field-bg",
+      "border",
+      "border-hover",
+      "border-subtle",
+      "text-primary",
+      "text-secondary",
+      "text-muted",
+      "text-inverse",
+      "accent",
+      "accent-hover",
+      "data-1",
+      "data-2",
+      "data-3",
+      "data-4",
+      "data-5",
+      "data-6",
+      "green",
+      "yellow",
+      "red",
+      "tint-1",
+      "tint-2",
+      "tint-3"
     ]
   }
 }

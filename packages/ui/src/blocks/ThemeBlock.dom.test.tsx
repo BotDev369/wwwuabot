@@ -2,10 +2,10 @@
 /**
  * Блок теми — те, що ламається мовчки.
  *
- * Три варіанти блока малюють три різні контроли, і кожен зводиться до однієї
- * дії: «перемкнути схему». Тому перевіряємо не розмітку заради розмітки, а те,
- * що дотик справді змінює `data-theme` на `<html>` — саме з нього читають
- * кольори всі стилі.
+ * Блок показує **явний вибір** із трьох тем, а не перемикач: тому перевіряємо
+ * не розмітку заради розмітки, а те, що видно очима й чути скрінрідером —
+ * три назви в списку, позначений поточний вибір і `data-theme` на `<html>`
+ * після дотику. З нього читають кольори всі стилі.
  *
  * @module packages/ui/src/blocks/ThemeBlock.dom.test
  */
@@ -24,8 +24,8 @@ function block(props: Record<string, unknown> = {}): BlockComponentProps {
   };
 }
 
-/** Схема, яку бачать стилі: атрибут на корені документа. */
-function scheme(): string | null {
+/** Тема, яку бачать стилі: атрибут на корені документа. */
+function theme(): string | null {
   return document.documentElement.getAttribute("data-theme");
 }
 
@@ -35,39 +35,44 @@ beforeEach(() => {
 });
 
 describe("блок теми", () => {
-  it("варіант «toggle» перемикає схему й показує свій підпис", async () => {
+  it("показує всі три теми назвами й позначає поточну", () => {
+    render(<ThemeBlock {...block({ variant: "modal", showLabel: true })} />);
+
+    const options = screen.getAllByRole("radio");
+    expect(options.map((option) => option.textContent?.trim())).toEqual([
+      "Палянична",
+      "Світла",
+      "Темна",
+    ]);
+    expect(options.filter((option) => option.getAttribute("aria-checked") === "true")).toHaveLength(
+      1,
+    );
+  });
+
+  it("дотик по назві ставить саме цю тему", async () => {
     const user = userEvent.setup();
-    render(<ThemeBlock {...block({ variant: "toggle", label: "Вигляд" })} />);
+    render(<ThemeBlock {...block({ variant: "modal", showLabel: true })} />);
 
-    const toggle = screen.getByRole("button", { name: "Перемикач теми" });
-    expect(toggle.textContent).toContain("Вигляд");
+    await user.click(screen.getByRole("radio", { name: "Темна" }));
 
-    const before = scheme();
-    await user.click(toggle);
-
-    expect(scheme()).not.toBe(before);
-    expect(["light", "dark"]).toContain(scheme());
+    expect(theme()).toBe("dark");
+    expect(localStorage.getItem("wwwuabot-theme")).toBe("dark");
   });
 
-  it("варіант «toggle» без свого підпису називає поточну схему", () => {
-    render(<ThemeBlock {...block({ variant: "toggle", showLabel: false })} />);
-
-    const toggle = screen.getByRole("button", { name: "Перемикач теми" });
-    // Підпису немає — але заголовок каже, що станеться після дотику.
-    expect(toggle.getAttribute("title")).toMatch(/Перемкнути на/);
-  });
-
-  it("компактний варіант — кругла кнопка з тим самим підписом для скрінрідера", () => {
+  it("компактний варіант ховає назви, але лишає три варіанти", () => {
     render(<ThemeBlock {...block({ variant: "compact" })} />);
 
-    const compact = screen.getByRole("button", { name: "Перемикач теми" });
-    expect(compact.getAttribute("title")).toMatch(/Зараз:/);
+    const options = screen.getAllByRole("radio");
+    expect(options).toHaveLength(3);
+    expect(options[0].textContent).toBe("");
+    // Без назви орієнтиром лишається підказка: вона й озвучує варіант.
+    expect(options[2].getAttribute("title")).toContain("Темна");
   });
 
-  it("варіант «modal» — спільна кнопка теми, а не власна розмітка", () => {
+  it("живе всередині власної коробки блока", () => {
     render(<ThemeBlock {...block()} />);
 
     expect(document.querySelector(".wb-block-theme")).not.toBeNull();
-    expect(screen.queryByRole("button", { name: "Перемикач теми" })).toBeNull();
+    expect(screen.getByRole("radiogroup", { name: "Тема" })).toBeTruthy();
   });
 });

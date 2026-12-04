@@ -101,7 +101,7 @@ describe("поведінка під пристрій", () => {
         ),
       ].map((match) => ({ file, id: match[1], body: match[2] })),
     );
-    expect(blocks.map((block) => block.id)).toEqual(["light", "dark"]);
+    expect(blocks.map((block) => block.id)).toEqual(["light", "dark", "palianytsia"]);
     for (const block of blocks) {
       expect(block.body, `${block.file}: «${block.id}» без color-scheme`).toMatch(
         /color-scheme:\s*(?:light|dark)/,

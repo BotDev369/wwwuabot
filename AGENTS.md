@@ -45,7 +45,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 - **Вид товару** — фізичний / цифровий / послуга: **закритий** перелік у коді (`PRODUCT_KINDS`), бо вид — це поведінка, а не слово.
 - **Замовлення** — `shop_orders` + знімок (`shop_order_items`); `status` — **ключ**, не текст. Оповіщення продавцю — розмова платформи, а не друга система.
 - **Conditional Rendering** — умовний показ блоків за role/tariff/status/permissions.
-- **Design System** — **один** стиль продукту, **дві теми**: світла (`styles/tokens.css`) і темна (`styles/themes.css`); тему задає `data-theme`, є перемикач.
+- **Design System** — **один** стиль продукту, **три теми**: палянична (типова, `styles/themes.css`), світла (`styles/tokens.css`) і темна (`styles/themes.css`); тему задає `data-theme`, вибір — явним списком із трьох рядків.
 - **Тема** — `light` або `dark`; шрифт у неї не входить. Власних тем немає.
 - **Роль вигляду** — карта стилю в `ui/role-catalog.ts`; сторінка називає роль (`docs/STYLE_CATALOG.md`).
 - **Notes / Contacts** — дві колекції на **спільних** кирпичиках (`@wwwuabot/ui/collection`).
@@ -93,7 +93,7 @@ packages/ui/      Спільні React-компоненти Page Builder (@wwwua
 | Контент сторінки: одна модель, адреса, діплінк | `packages/shared/src/content/` — `ContentPage`, `pickContentPage`, `toWebPath` / `toBotPayload` / `buildShareLinks`; правила — `docs/CONTENT_MODEL.md` |
 | Адреса: одна сутність `slug`, два подання (веб / бот) | `packages/shared/src/content/resolve.ts` (`toWebPath`, `toBotPayload`, `isValidSlug`) |
 | Сторінки з шаблону: шаблони, назва → адреса, підпис бота | `packages/shared/src/pages/`; правила — `docs/PAGES.md` |
-| Тема (світла / темна) | `docs/THEMES.md`, `packages/shared/src/styles/registry.ts`, `themes.css` |
+| Тема (палянична / світла / темна) | `docs/THEMES.md`, `packages/shared/src/styles/registry.ts`, `themes.css` |
 | Роль вигляду | `docs/STYLE_CATALOG.md`, `ui/role-catalog.ts`, `styles/role-catalog.css` |
 | Авто-добір колонок; перебудова таблиці | `packages/shared/src/database/auto-migrate.ts`; `scripts/migrations/*.sql` (2 кроки: копія + заміна) |
 

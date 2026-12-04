@@ -6,7 +6,7 @@
  * Працює на `localStorage` і CSS-атрибуті — без React, без мережі.
  *
  * Формат на `<html>`:
- *   `data-theme="light|paper|dark|ocean|forest|plum"`
+ *   `data-theme="palianytsia|light|dark"`
  *
  * **Тема — авторська.** Три кольори людини, редактор і бібліотеки тем
  * прибрані: вибір тепер між наборами, які малює дизайн-система. Тому тут

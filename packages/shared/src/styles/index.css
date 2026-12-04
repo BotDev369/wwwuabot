@@ -13,7 +13,7 @@
  * (кирпичики). Другого шару стилів немає — тому й атрибута вибору стилю немає.
  *
  * Apply via HTML attribute:
- *   <html data-theme="light|dark"> — тема
+ *   <html data-theme="palianytsia|light|dark"> — тема
  *   (ставить `shared/app/initTheme.ts`)
  */
 
