@@ -1,5 +1,5 @@
 {
-  "version": "5e00418",
+  "version": "d4c4aed",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -178,7 +178,7 @@
     },
     {
       "file": "platform.css",
-      "tokens": 25,
+      "tokens": 32,
       "classes": 177
     },
     {
@@ -223,7 +223,7 @@
     },
     {
       "file": "themes.css",
-      "tokens": 144,
+      "tokens": 160,
       "classes": 0
     },
     {
@@ -1490,7 +1490,7 @@
       "name": "--skool-card-bg",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f8f7f5",
-      "dark": "",
+      "dark": "#fffaf2",
       "palette": "",
       "paletteDark": ""
     },
@@ -1514,7 +1514,7 @@
       "name": "--skool-chip-active",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#909090",
-      "dark": "",
+      "dark": "#6b5136",
       "palette": "",
       "paletteDark": ""
     },
@@ -1562,7 +1562,7 @@
       "name": "--skool-cta",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f8d481",
-      "dark": "",
+      "dark": "#f2dfc6",
       "palette": "",
       "paletteDark": ""
     },
@@ -1602,7 +1602,7 @@
       "name": "--skool-ink",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#202124",
-      "dark": "",
+      "dark": "#2e1c0f",
       "palette": "",
       "paletteDark": ""
     },
@@ -1610,7 +1610,7 @@
       "name": "--skool-line",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#e4e4e4",
-      "dark": "",
+      "dark": "#e7d5bd",
       "palette": "",
       "paletteDark": ""
     },
@@ -1618,7 +1618,7 @@
       "name": "--skool-link",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#2e6ef5",
-      "dark": "",
+      "dark": "#2f4fb0",
       "palette": "",
       "paletteDark": ""
     },
@@ -1698,7 +1698,7 @@
       "name": "--skool-muted",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#909090",
-      "dark": "",
+      "dark": "#6b5136",
       "palette": "",
       "paletteDark": ""
     },
@@ -1714,7 +1714,7 @@
       "name": "--skool-page-bg",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f8f7f5",
-      "dark": "",
+      "dark": "#f7e8d5",
       "palette": "",
       "paletteDark": ""
     },
@@ -6559,8 +6559,7 @@
           "wb-platform-search__field",
           "wb-platform-search__icon",
           "wb-platform-sidebar",
-          "wb-platform-sidebar--open",
-          "wb-platform-theme"
+          "wb-platform-sidebar--open"
         ]
       },
       {

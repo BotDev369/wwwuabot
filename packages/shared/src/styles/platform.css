@@ -486,6 +486,32 @@
   --chrome-section-bg: #dbe2d6;
 }
 
+/* Палянична — ті самі 16% тону, змішані з пшеничним полотном: тон розділу
+   мусить лежати на полотні теми, інакше шапка й меню читаються чужою плямою. */
+:root[data-theme="palianytsia"][data-tone="1"] {
+  --chrome-section-bg: #f0d9cd;
+}
+
+:root[data-theme="palianytsia"][data-tone="2"] {
+  --chrome-section-bg: #dfe4d5;
+}
+
+:root[data-theme="palianytsia"][data-tone="3"] {
+  --chrome-section-bg: #f2dfc6;
+}
+
+:root[data-theme="palianytsia"][data-tone="4"] {
+  --chrome-section-bg: #e3dfe6;
+}
+
+:root[data-theme="palianytsia"][data-tone="5"] {
+  --chrome-section-bg: #efd6d4;
+}
+
+:root[data-theme="palianytsia"][data-tone="6"] {
+  --chrome-section-bg: #e2e2cd;
+}
+
 /* Темна схема — ті самі 16% тону на темній підкладці, з контрастом ≥4.5:1. */
 :root[data-theme="dark"][data-tone="1"] {
   --chrome-section-bg: #3f2e37;
@@ -519,6 +545,10 @@
 
 :root[data-theme="dark"] .wb-screen {
   --surface: color-mix(in srgb, #302e42 82%, var(--chrome-section-bg));
+}
+
+:root[data-theme="palianytsia"] .wb-screen {
+  --surface: color-mix(in srgb, #fffaf2 84%, var(--chrome-section-bg));
 }
 
 /* ═══ Верхівка екрана ═══════════════════════════════════════════════════════
@@ -667,14 +697,15 @@
   min-width: 0;
   padding-bottom: var(--safe-bottom);
   border: 0;
-  /* Скло трохи прозоріше внизу: світло зверху лягає на акцент, а не
-     затемнює його. */
+  /* Полотно меню бере колір теми (`--sidebar-bg`), а не тон розділу: обрав
+     тему — і меню стало її кольору, як шапка й футер. Легка прозорість лишає
+     скло, але не дає меню виглядати світлою плямою на темному екрані. */
   background:
-    radial-gradient(120% 72% at 100% 0%, rgba(255, 255, 255, 0.18), transparent 62%),
+    radial-gradient(120% 72% at 100% 0%, rgba(255, 255, 255, 0.14), transparent 62%),
     linear-gradient(
       168deg,
-      color-mix(in srgb, var(--chrome-section-bg, var(--chrome-header-bg)) 78%, transparent),
-      color-mix(in srgb, var(--chrome-section-bg, var(--chrome-header-bg)) 58%, transparent)
+      color-mix(in srgb, var(--sidebar-bg) 96%, transparent),
+      color-mix(in srgb, var(--sidebar-bg) 88%, transparent)
     );
   -webkit-backdrop-filter: blur(28px) saturate(160%);
   backdrop-filter: blur(28px) saturate(160%);
@@ -2002,7 +2033,9 @@ main.wb-comm {
   width: min(280px, 84vw);
   padding: 0 0 calc(var(--safe-bottom) + var(--sp-4));
   border-radius: 0 var(--radius) var(--radius) 0;
-  background: #ffffff;
+  /* Шухляда — полотно теми: обрав «Темну» і меню темне, а не біла плита на
+     темному екрані. `--sidebar-bg` — та сама роль, що в сайдбара адмінки. */
+  background: var(--sidebar-bg);
   /* Тінь — лише коли шухляда відкрита: закрита стоїть за екраном, але її
      тінь просвічувала смугою ~40 px на лівому краї всієї сторінки. */
   box-shadow: none;
@@ -2025,14 +2058,13 @@ main.wb-comm {
   display: none;
 }
 
-.wb-platform-theme,
 .wb-platform-close {
   width: 36px;
   height: 36px;
-  border: 1px solid var(--skool-line);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-full);
-  background: #ffffff;
-  color: var(--skool-muted);
+  background: var(--surface);
+  color: var(--text-secondary);
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

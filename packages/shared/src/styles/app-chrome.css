@@ -408,7 +408,9 @@
   /* Скло на рівні всього продукту: меню лежить поверх вмісту, і розмиття
      тримає його окремою поверхнею, не ховаючи сторінку під непрозорою плитою. */
   border-right: 1px solid var(--glass-stroke-soft);
-  background: var(--glass-fill-strong);
+  /* Меню адмінки — полотно теми, як і меню платформи: обрав тему, і воно
+     стало її кольору, а не лишилось світлою плитою. */
+  background: color-mix(in srgb, var(--sidebar-bg) 94%, transparent);
   box-shadow: var(--sidebar-shadow);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
   backdrop-filter: blur(var(--glass-blur)) saturate(150%);
