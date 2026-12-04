@@ -1792,8 +1792,8 @@
 }
 
 .wb-theme-option.is-active {
-  border-color: var(--accent);
-  background: var(--accent-dim);
+  border-color: color-mix(in srgb, var(--brand-bread) 65%, transparent);
+  background: color-mix(in srgb, var(--brand-bread) 12%, transparent);
   color: var(--text-primary);
 }
 

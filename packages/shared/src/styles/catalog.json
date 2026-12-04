@@ -1,5 +1,5 @@
 {
-  "version": "513b1fe",
+  "version": "f96f17a",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -505,16 +505,16 @@
     {
       "name": "--chrome-hero-bottom-bg",
       "section": "Нативний хром Telegram",
-      "light": "#a06239",
-      "dark": "#a06239",
+      "light": "var(--chrome-bottom-bg)",
+      "dark": "var(--chrome-bottom-bg)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--chrome-hero-header-bg",
       "section": "Нативний хром Telegram",
-      "light": "#a06239",
-      "dark": "#a06239",
+      "light": "var(--chrome-header-bg)",
+      "dark": "var(--chrome-header-bg)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1514,7 +1514,7 @@
       "name": "--skool-chip-active",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#909090",
-      "dark": "#f0d8c2",
+      "dark": "rgba(255, 246, 236, 0.16)",
       "palette": "",
       "paletteDark": ""
     },
