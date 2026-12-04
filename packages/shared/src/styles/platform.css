@@ -2086,7 +2086,7 @@ main.wb-comm {
   height: 40px;
   border-radius: var(--radius);
   object-fit: cover;
-  background: #ececec;
+  background: var(--field-bg);
   color: var(--skool-ink);
   font-weight: 700;
   font-size: var(--skool-name-size);
@@ -2112,7 +2112,7 @@ main.wb-comm {
 
 .wb-platform-search__icon {
   left: var(--sp-3);
-  color: #6b6b6b;
+  color: var(--skool-muted);
 }
 
 .wb-platform-search__field {
@@ -2120,13 +2120,13 @@ main.wb-comm {
   padding: 0 var(--sp-3) 0 calc(var(--sp-3) + 26px);
   border: 0;
   border-radius: var(--radius-md);
-  background: #f2f2f2;
+  background: var(--field-bg);
   font-size: var(--skool-body-size);
   color: var(--skool-ink);
 }
 
 .wb-platform-search__field::placeholder {
-  color: #6b6b6b;
+  color: var(--skool-muted);
 }
 
 .wb-platform-search__field:focus-visible {
