@@ -1,5 +1,5 @@
 {
-  "version": "f96f17a",
+  "version": "1a9fd01",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -223,12 +223,12 @@
     },
     {
       "file": "themes.css",
-      "tokens": 160,
+      "tokens": 162,
       "classes": 0
     },
     {
       "file": "tokens.css",
-      "tokens": 256,
+      "tokens": 257,
       "classes": 0
     },
     {
@@ -1419,6 +1419,14 @@
       "section": "Shadows",
       "light": "0 1px 2px rgba(21, 21, 26, 0.06)",
       "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--showcase-ink",
+      "section": "Нативний хром Telegram",
+      "light": "#2b1a0e",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },

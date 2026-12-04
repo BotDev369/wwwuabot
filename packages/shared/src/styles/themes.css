@@ -102,6 +102,7 @@
   /* Опис на полотні сторіз — чорний: біла назва + чорний підпис
      дають контраст на теплому тлі в обох схемах. */
   --story-pitch-ink: #000000;
+  --showcase-ink: #ffffff;
   --bg-page: var(--chrome-header-bg);
 
   /* Світанок · ніч: те саме світло, тільки з-під землі — індиго → графіт →
@@ -217,6 +218,7 @@
   --panel-sheet: #8f5430;
   --field-line: rgba(255, 246, 236, 0.2);
   --story-pitch-ink: #000000;
+  --showcase-ink: #ffffff;
   --glass-stroke: rgba(255, 246, 236, 0.24);
   --glass-stroke-soft: rgba(255, 246, 236, 0.14);
   --glass-shadow: 0 18px 50px -26px rgba(30, 14, 4, 0.6);
