@@ -360,6 +360,30 @@
   aspect-ratio: 1;
 }
 
+/* Низький екран (телефон у Telegram: кадр ~700 px заввишки) — це не привід
+   віддавати пів екрана тексту. Тут тип стає на щабель меншим, а фото забирає
+   всю ширину: `100dvh - 436px` лишає рівно стільки, скільки потрібно
+   найдовшому кадру (найвищий підпис — третій, три рядки назви). Перехід
+   безшовний: на 820 px обидві формули впираються у ширину кадру. */
+@media (max-height: 820px) {
+  .wb-story {
+    --story-title-size: clamp(2rem, 10vw, 2.75rem);
+    --story-pitch-size: clamp(1rem, 4.6vw, 1.25rem);
+  }
+
+  .wb-story-vignette {
+    height: min(max(140px, calc(100dvh - 436px)), 560px, calc(100vw - var(--sp-4)));
+  }
+
+  .wb-story-copy {
+    gap: var(--sp-2);
+  }
+
+  .wb-story-note {
+    font-size: clamp(0.9375rem, 4.2vw, 1.0625rem);
+  }
+}
+
 .wb-story-vignette-art {
   display: block;
   width: 100%;

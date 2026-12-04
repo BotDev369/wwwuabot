@@ -1,5 +1,5 @@
 {
-  "version": "acd3a91",
+  "version": "3b06e91",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -208,7 +208,7 @@
     },
     {
       "file": "showcase.css",
-      "tokens": 6,
+      "tokens": 8,
       "classes": 44
     },
     {
@@ -3225,6 +3225,20 @@
       "selector": ".spend",
       "value": "var(--sp-3)",
       "section": "Аналізи: коди платежів і отримувачі"
+    },
+    {
+      "name": "--story-pitch-size",
+      "file": "showcase.css",
+      "selector": ".wb-story",
+      "value": "clamp(1rem, 4.6vw, 1.25rem)",
+      "section": "Головна як сторіз"
+    },
+    {
+      "name": "--story-title-size",
+      "file": "showcase.css",
+      "selector": ".wb-story",
+      "value": "clamp(2rem, 10vw, 2.75rem)",
+      "section": "Головна як сторіз"
     },
     {
       "name": "--surface",

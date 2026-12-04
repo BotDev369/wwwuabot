@@ -88,6 +88,13 @@
         aspect-ratio: 1;
       }
 
+      /* Той самий низький екран, що й у showcase.css: фото на всю ширину. */
+      @media (max-height: 820px) {
+        .wb-story-vignette {
+          height: min(max(140px, calc(100dvh - 436px)), 560px, calc(100vw - 16px));
+        }
+      }
+
       .wb-story-vignette-art {
         display: block;
         width: 100%;
