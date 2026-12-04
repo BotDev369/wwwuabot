@@ -145,86 +145,90 @@
    тож екран читається як стіл із папером, а не як сіра плита. Ролі ті самі,
    що й у світлої: міняються лише значення. */
 [data-theme="palianytsia"] {
-  --bg-home: #f7e8d5;
-  --bg-0: #f7e8d5;
+  /* Полотно — печена скоринка: той самий #a06239, що й кадри сторіз. Вибір теми
+     фарбує саме його: шапку клієнта, низ, меню, модалки, картки й кожен екран.
+     Текст на такому полотні — світлий, інакше він тоне. */
+  --bg-home: #a06239;
+  --bg-0: #a06239;
   --bg-1: var(--bg-home);
-  --bg-2: #f3e0c8;
-  --bg-3: #eed9be;
-  --bg-4: #e8cfae;
+  --bg-2: #9a5d35;
+  --bg-3: #96592f;
+  --bg-4: #8f5430;
 
-  --border: #d9bf9d;
-  --border-hover: #b99771;
-  --border-subtle: #ead8c0;
+  --border: #b57a53;
+  --border-hover: #d9a273;
+  --border-subtle: #a96d45;
 
-  --text-primary: #2e1c0f;
-  --text-secondary: #4a3320;
-  --text-muted: #6b5136;
-  --text-inverse: #fff8ef;
+  --text-primary: #ffffff;
+  --text-secondary: #fff6ec;
+  --text-muted: #fffbf6;
+  --text-inverse: #3a1c08;
   --text-on-scrim: #ffffff;
 
-  --accent: #7a4212;
-  --brand-bread: #8f5314;
-  --accent-dim: rgba(122, 66, 18, 0.1);
-  --accent-hover: #94521a;
-  --accent-soft: rgba(122, 66, 18, 0.14);
+  --accent: #ffd9a3;
+  --brand-bread: #f3c08a;
+  --accent-dim: rgba(58, 28, 8, 0.34);
+  --accent-hover: #ffe7c2;
+  --accent-soft: rgba(58, 28, 8, 0.22);
 
-  --data-1: #a83a1f;
-  --data-2: #12705f;
-  --data-3: #8f5314;
-  --data-4: #2f4fb0;
-  --data-5: #a52a5f;
-  --data-6: #1b6e45;
-  --data-0: #6b5136;
+  --data-1: #ffc0a8;
+  --data-2: #9fe8da;
+  --data-3: #ffd9a3;
+  --data-4: #b6d0ff;
+  --data-5: #ffc2d9;
+  --data-6: #b9f0cd;
+  --data-0: #f0d8c2;
 
-  --tint-1: #f8e9d6;
-  --tint-2: #e8f2e5;
-  --tint-3: #ecebf6;
+  --tint-1: #8f4f33;
+  --tint-2: #7d5a3c;
+  --tint-3: #82563f;
 
-  --green: #155c39;
-  --green-dim: #dcece1;
-  --red: #8f2a19;
-  --red-dim: #f7e0d8;
-  --yellow: #6b3a0d;
-  --yellow-dim: #f2e2cc;
+  --green: #eafaf1;
+  --green-dim: rgba(40, 18, 4, 0.3);
+  --red: #fff4ef;
+  --red-dim: rgba(40, 18, 4, 0.3);
+  --yellow: #fff8ea;
+  --yellow-dim: rgba(40, 18, 4, 0.3);
 
-  --surface: #fdf4e8;
-  --surface-hover: #f8ead6;
-  --surface-active: #f3e0c6;
-  --surface-overlay: rgba(46, 28, 15, 0.35);
-  --surface-modal: #fdf4e8;
-  --selection-bg: rgba(122, 66, 18, 0.16);
+  --surface: #96592f;
+  --surface-hover: #8f5430;
+  --surface-active: #8a4f2c;
+  --surface-overlay: rgba(30, 14, 4, 0.5);
+  --surface-modal: #8f5430;
+  --selection-bg: rgba(255, 217, 163, 0.28);
 
-  --hairline: #e7d5bd;
-  --card-bg: #fffaf2;
-  --card-border: #e7d5bd;
-  --shadow-card: 0 1px 2px rgba(70, 44, 20, 0.06), 0 8px 24px -16px rgba(70, 44, 20, 0.22);
-  --sidebar-bg: #f2e0c8;
-  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -20px rgba(70, 44, 20, 0.28);
-  --field-bg: #f0dcc2;
-  --field-bg-raised: #fffaf2;
-  --switch-knob: #ffffff;
-  --field-ring: 0 0 0 1px rgba(90, 58, 28, 0.12);
+  --hairline: rgba(255, 246, 236, 0.16);
+  --card-bg: #8f5430;
+  --card-border: rgba(255, 246, 236, 0.18);
+  --shadow-card: 0 1px 2px rgba(30, 14, 4, 0.35), 0 10px 26px -18px rgba(30, 14, 4, 0.7);
+  --sidebar-bg: #a06239;
+  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(30, 14, 4, 0.55);
+  --field-bg: #8a4f2c;
+  --field-bg-raised: #96592f;
+  --switch-knob: #fff8ef;
+  --field-ring: 0 0 0 1px rgba(255, 246, 236, 0.14);
 
-  --skool-card-bg: #fffaf2;
-  --skool-page-bg: #f7e8d5;
-  --skool-line: #e7d5bd;
-  --skool-ink: #2e1c0f;
-  --skool-muted: #6b5136;
-  --skool-cta: #f2dfc6;
-  --skool-chip-active: #6b5136;
-  --skool-link: #2f4fb0;
-  --chrome-header-bg: #f7e8d5;
-  --chrome-bottom-bg: #f7e8d5;
+  --chrome-header-bg: #a06239;
+  --chrome-bottom-bg: #a06239;
   --bg-page: var(--chrome-header-bg);
-  --modal-scrim: rgba(46, 28, 15, 0.45);
+  --modal-scrim: rgba(30, 14, 4, 0.6);
 
-  --gradient-page: linear-gradient(170deg, #fbf0e0 0%, #f6e6cf 48%, #f3e9d1 100%);
-  --panel-sheet: rgba(255, 250, 242, 0.96);
-  --field-line: rgba(120, 82, 44, 0.22);
+  --gradient-page: linear-gradient(180deg, #a06239 0%, #96602f 48%, #8f5430 100%);
+  --panel-sheet: #8f5430;
+  --field-line: rgba(255, 246, 236, 0.2);
   --story-pitch-ink: #000000;
-  --glass-stroke: color-mix(in srgb, #ffffff 44%, transparent);
-  --glass-stroke-soft: color-mix(in srgb, #ffffff 28%, transparent);
-  --glass-shadow: 0 18px 50px -26px rgba(70, 44, 20, 0.4);
+  --glass-stroke: rgba(255, 246, 236, 0.24);
+  --glass-stroke-soft: rgba(255, 246, 236, 0.14);
+  --glass-shadow: 0 18px 50px -26px rgba(30, 14, 4, 0.6);
 
-  color-scheme: light;
+  --skool-card-bg: #8f5430;
+  --skool-page-bg: #a06239;
+  --skool-line: rgba(255, 246, 236, 0.18);
+  --skool-ink: #ffffff;
+  --skool-muted: #fff6ec;
+  --skool-cta: #ffd9a3;
+  --skool-chip-active: #f0d8c2;
+  --skool-link: #ffe7c2;
+
+  color-scheme: dark;
 }

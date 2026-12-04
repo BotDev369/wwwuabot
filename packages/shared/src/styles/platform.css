@@ -433,6 +433,23 @@
     );
 }
 
+:root[data-theme="palianytsia"] .wb-platform {
+  --bg-page: color-mix(in srgb, var(--chrome-section-bg) 32%, #9a5d35);
+  background:
+    radial-gradient(
+      62% 44% at 8% 0%,
+      color-mix(in srgb, var(--chrome-section-bg) 50%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      var(--chrome-section-bg) 0px,
+      color-mix(in srgb, var(--chrome-section-bg) 70%, #9a5d35) 300px,
+      color-mix(in srgb, var(--chrome-section-bg) 34%, #9a5d35) 700px,
+      color-mix(in srgb, var(--chrome-section-bg) 22%, #8f5430) 100%
+    );
+}
+
 .wb-platform-main {
   display: flex;
   flex: 1;
@@ -489,27 +506,27 @@
 /* Палянична — ті самі 16% тону, змішані з пшеничним полотном: тон розділу
    мусить лежати на полотні теми, інакше шапка й меню читаються чужою плямою. */
 :root[data-theme="palianytsia"][data-tone="1"] {
-  --chrome-section-bg: #f0d9cd;
+  --chrome-section-bg: #8a4f36;
 }
 
 :root[data-theme="palianytsia"][data-tone="2"] {
-  --chrome-section-bg: #dfe4d5;
+  --chrome-section-bg: #6f5340;
 }
 
 :root[data-theme="palianytsia"][data-tone="3"] {
-  --chrome-section-bg: #f2dfc6;
+  --chrome-section-bg: #8a5535;
 }
 
 :root[data-theme="palianytsia"][data-tone="4"] {
-  --chrome-section-bg: #e3dfe6;
+  --chrome-section-bg: #7a4f3f;
 }
 
 :root[data-theme="palianytsia"][data-tone="5"] {
-  --chrome-section-bg: #efd6d4;
+  --chrome-section-bg: #8a4a3f;
 }
 
 :root[data-theme="palianytsia"][data-tone="6"] {
-  --chrome-section-bg: #e2e2cd;
+  --chrome-section-bg: #6f5a3c;
 }
 
 /* Темна схема — ті самі 16% тону на темній підкладці, з контрастом ≥4.5:1. */
@@ -548,7 +565,7 @@
 }
 
 :root[data-theme="palianytsia"] .wb-screen {
-  --surface: color-mix(in srgb, #fffaf2 84%, var(--chrome-section-bg));
+  --surface: color-mix(in srgb, #8f5430 86%, var(--chrome-section-bg));
 }
 
 /* ═══ Верхівка екрана ═══════════════════════════════════════════════════════
@@ -2029,10 +2046,10 @@ main.wb-comm {
 }
 
 .wb-platform-sidebar {
-  inset: 0 auto 0 0;
-  width: min(280px, 84vw);
+  inset: 0;
+  width: 100%;
   padding: 0 0 calc(var(--safe-bottom) + var(--sp-4));
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border-radius: 0;
   /* Шухляда — полотно теми: обрав «Темну» і меню темне, а не біла плита на
      темному екрані. `--sidebar-bg` — та сама роль, що в сайдбара адмінки. */
   background: var(--sidebar-bg);

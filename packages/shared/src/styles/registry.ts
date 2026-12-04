@@ -34,7 +34,7 @@ export const THEMES = [
   {
     id: "palianytsia",
     label: "Палянична",
-    hint: "Тепле пшеничне полотно",
+    hint: "Печене полотно бренду",
     mode: "light",
   },
   {
