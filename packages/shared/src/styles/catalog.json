@@ -1,5 +1,5 @@
 {
-  "version": "00f27a9",
+  "version": "8bdf435",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -1498,7 +1498,7 @@
       "name": "--skool-card-bg",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f8f7f5",
-      "dark": "#8f5430",
+      "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
     },

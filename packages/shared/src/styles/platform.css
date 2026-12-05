@@ -1168,9 +1168,9 @@
   border: 1px solid var(--card-border);
 }
 .wb-disc-chip.is-active {
-  background: #3f3f46;
-  border-color: var(--skool-ink);
-  color: #ffffff;
+  background: var(--skool-cta);
+  border-color: var(--skool-cta);
+  color: var(--cta-ink);
 }
 .wb-disc-filter-btn {
   flex: 0 0 auto;
@@ -1186,9 +1186,9 @@
   cursor: pointer;
 }
 .wb-disc-filter-btn.is-active {
-  background: #3f3f46;
-  border-color: var(--skool-ink);
-  color: #ffffff;
+  background: var(--skool-cta);
+  border-color: var(--skool-cta);
+  color: var(--cta-ink);
 }
 .wb-disc-filters {
   display: grid;
@@ -1280,7 +1280,7 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: linear-gradient(135deg, #1f2937, #0b1120);
+  background: linear-gradient(135deg, var(--skool-line), var(--skool-card-bg));
 }
 .wb-disc-cover-img {
   display: block;
@@ -1295,7 +1295,7 @@
   height: 100%;
   font-size: var(--text-6xl);
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--skool-muted);
 }
 .wb-disc-info {
   display: flex;
@@ -1448,9 +1448,9 @@
     background: var(--skool-card-bg);
   }
   .wb-disc-chip.is-active {
-    background: var(--skool-chip-active);
-    border-color: var(--skool-chip-active);
-    color: #ffffff;
+    background: var(--skool-cta);
+    border-color: var(--skool-cta);
+    color: var(--cta-ink);
   }
   /* Кнопка фільтра — при правому краї (у Skool x=337, тобто 390−13−40), а не
      відразу за останнім чіпом. */
@@ -1574,8 +1574,8 @@ main.wb-comm {
   width: 40px;
   height: 40px;
   border-radius: var(--radius);
-  background: #202124;
-  color: #ffffff;
+  background: var(--skool-cta);
+  color: var(--cta-ink);
   font-size: var(--skool-meta-size);
   font-weight: 700;
 }
@@ -1628,7 +1628,7 @@ main.wb-comm {
   gap: 2px;
 }
 .wb-comm-star {
-  color: #d8d8d8;
+  color: var(--skool-line);
 }
 .wb-comm-star.is-on {
   color: var(--skool-star);
@@ -1658,7 +1658,7 @@ main.wb-comm {
   cursor: pointer;
 }
 .wb-comm-heart.is-on {
-  color: #f04438;
+  color: var(--skool-star);
 }
 .wb-comm-heart.is-on svg {
   fill: currentColor;
@@ -1717,7 +1717,7 @@ main.wb-comm {
   border: 0;
   border-radius: var(--radius-xs);
   background: var(--skool-cta);
-  color: var(--skool-ink);
+  color: var(--cta-ink);
   font-family: inherit;
   font-size: var(--skool-body-size);
   font-weight: 700;
@@ -1776,7 +1776,7 @@ main.wb-comm {
   cursor: pointer;
 }
 .wb-comm-filter[aria-pressed="true"] {
-  border-color: var(--skool-ink);
+  border-color: var(--skool-cta);
 }
 .wb-comm-sort {
   margin: 0;
@@ -1891,7 +1891,7 @@ main.wb-comm {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #d8d8d8;
+  color: var(--skool-line);
   cursor: pointer;
 }
 .wb-comm-pick.is-on {
@@ -1913,7 +1913,7 @@ main.wb-comm {
   border: 0;
   border-radius: var(--radius-xs);
   background: var(--skool-cta);
-  color: var(--skool-ink);
+  color: var(--cta-ink);
   font-weight: 700;
 }
 .wb-comm-form-actions {
