@@ -1,0 +1,48 @@
+/**
+ * Стандарт хедера й теми — на рівні розмітки, яку рендерить код.
+ *
+ * Власник двічі бачив те, чого не має бути: вибір теми трьома рядками в меню й
+ * кнопку меню не там, де він її чекає. Поведінку перевіряють DOM-тести, а цей —
+ * стереже саму розмітку, бо саме вона розходилась: тема поверталась у хром
+ * списком, а гамбургер — на лівий край.
+ *
+ * @module web-admin-dev/src/layout/header-standard.test
+ */
+
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (path: string): string => readFileSync(new URL(path, import.meta.url), "utf8");
+
+describe("стандарт хедера й теми", () => {
+  it("меню адмінки — останнім у хедері, у блоці дій справа", () => {
+    const source = read("./AppShell.tsx");
+    const actions = source.indexOf("wb-app-header-actions");
+    const logout = source.indexOf("wb-app-logout");
+    const hamburger = source.indexOf("wb-app-hamburger");
+
+    expect(source.indexOf("wb-app-title")).toBeGreaterThan(-1);
+    // Дії йдуть після назви, а гамбургер — після виходу: він завжди крайній.
+    expect(actions).toBeGreaterThan(source.indexOf("wb-app-title"));
+    expect(logout).toBeGreaterThan(actions);
+    expect(hamburger).toBeGreaterThan(logout);
+  });
+
+  it("тема в сайдбарі — у рядку хрестика, а не трьома рядками над пунктами", () => {
+    const source = read("./Sidebar/Sidebar.tsx");
+
+    expect(source).toContain("closeExtra={isMobile ? themeButton : undefined}");
+    expect(source).toContain("<ThemeButton compact />");
+    // Трьох рядків більше немає: старого слота під список тем у сайдбарі нема.
+    expect(source).not.toContain("wb-nav-extra");
+  });
+
+  it("вибір теми — одне меню з трьох назв, без списку в хромі", () => {
+    const source = read("../../../packages/shared/src/components/StyleToggle.tsx");
+
+    expect(source).toContain("wb-theme-menu");
+    expect(source).toContain("menuitemradio");
+    // `radiogroup` був списком трьох рядків — саме на нього скаржились.
+    expect(source).not.toContain("radiogroup");
+  });
+});
