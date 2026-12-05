@@ -1,5 +1,5 @@
 {
-  "version": "3b16257",
+  "version": "00f27a9",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -178,7 +178,7 @@
     },
     {
       "file": "platform.css",
-      "tokens": 33,
+      "tokens": 31,
       "classes": 177
     },
     {
@@ -1890,7 +1890,7 @@
       "name": "--story-pitch-ink",
       "section": "Нативний хром Telegram",
       "light": "#000000",
-      "dark": "#000000",
+      "dark": "#fff6ec",
       "palette": "",
       "paletteDark": ""
     },
@@ -2960,20 +2960,6 @@
       "selector": ".wb-game-screen[data-game=\"memory\"],\n.wb-game-stage[data-game=\"memory\"]",
       "value": "#fff5f1",
       "section": "Палітри ігор"
-    },
-    {
-      "name": "--head-h",
-      "file": "platform.css",
-      "selector": ".wb-screen-head",
-      "value": "clamp(300px, 52dvh, 560px)",
-      "section": "Верхівка екрана"
-    },
-    {
-      "name": "--head-hue",
-      "file": "platform.css",
-      "selector": ".wb-screen-head",
-      "value": "0deg",
-      "section": "Верхівка екрана"
     },
     {
       "name": "--hub-tone",
@@ -6597,6 +6583,12 @@
           "wb-showcase-row-icon",
           "wb-showcase-row-label",
           "wb-showcase-row-more"
+        ]
+      },
+      {
+        "section": "Єдине полотно",
+        "names": [
+          "wb-platform"
         ]
       }
     ],

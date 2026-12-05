@@ -574,100 +574,45 @@
    одне полотно: перші відсотки обкладинки — рівно колір шапки, далі він
    розчиняється у фото. Фото — те саме, що на головній; гама зсувається в бік
    акценту розділу (`--head-hue`). Висота за рівнем: 45 / 35 / 25%. */
+/* Верхівка екрана — той самий стандарт, що в спільнотах: назва й підпис
+   просто на полотні теми, без обкладинки-фото, без затемнення й без великого
+   кегля. Один хедер на всі екрани платформи. */
 .wb-screen-head {
-  --head-h: clamp(300px, 52dvh, 560px);
-  --head-hue: 0deg;
   position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--sp-2);
-  min-height: var(--head-h);
-  padding: calc(var(--appbar-h, 0px) + var(--sp-4)) var(--sp-5) var(--sp-5);
-  text-align: center;
-  background: #120d16;
-  color: #fff;
+  display: block;
+  padding: calc(var(--appbar-h, 0px) + var(--sp-4)) var(--sp-5) var(--sp-3);
+  text-align: left;
+  background: transparent;
+  color: var(--text-primary);
 }
 
-/* Фото головної: та сама куля. Спершу знебарвлюємо — далі фарбуємо акцентом
-   простим напівпрозорим шаром: `mix-blend-mode` частина WebView не тягне. */
-.wb-screen-head::before {
-  content: "";
-  position: absolute;
-  inset: -2%;
-  z-index: -3;
-  background: url("/media/home-hero.jpg") center 32% / cover no-repeat;
-  filter: grayscale(1) contrast(1.08) brightness(0.9);
-  transform: scale(1.04);
-}
-
-/* Акцент на **всю** обкладинку — той самий колір, що й шапка клієнта. */
-.wb-screen-head::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: var(--chrome-section-bg, var(--chrome-appbar-bg));
-  opacity: 0.62;
-}
-
-/* Одне полотно: зверху — рівно колір шапки, знизу — рівно він же, щоб
-   обкладинка переходила у тло сторінки без обриву. */
+/* Стартове фото прибране з усіх екранів: полотно — колір теми. */
+.wb-screen-head::before,
+.wb-screen-head::after,
 .wb-screen-head__shade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      var(--chrome-section-bg, var(--chrome-appbar-bg)) 0%,
-      color-mix(in srgb, var(--chrome-section-bg, var(--chrome-appbar-bg)) 60%, transparent) 16%,
-      transparent 38%
-    ),
-    linear-gradient(
-      0deg,
-      var(--chrome-section-bg, var(--chrome-appbar-bg)) 0%,
-      color-mix(in srgb, var(--chrome-section-bg, var(--chrome-appbar-bg)) 70%, transparent) 10%,
-      transparent 28%
-    ),
-    linear-gradient(0deg, rgba(10, 7, 14, 0.42) 0%, rgba(10, 7, 14, 0.06) 52%, transparent 64%);
+  display: none;
 }
 
 .wb-screen-head__title {
   margin: 0;
-  max-width: 16ch;
+  max-width: 24ch;
   font-family: var(--font-display);
-  font-size: clamp(40px, 12vw, 56px);
+  font-size: clamp(26px, 7vw, 32px);
   font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-shadow: 0 2px 20px rgba(10, 6, 14, 0.5);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
   text-wrap: balance;
 }
 
 .wb-screen-head__lead {
-  margin: 0;
-  max-width: 24ch;
-  font-size: clamp(17px, 4.6vw, 19px);
+  margin: var(--sp-1) 0 0;
+  max-width: 42ch;
+  font-size: var(--text-md, 15px);
   font-weight: 500;
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 12px rgba(10, 6, 14, 0.55);
+  color: var(--text-secondary);
   text-wrap: pretty;
-}
-
-@media (min-width: 560px) {
-  .wb-screen-head__title {
-    max-width: 20ch;
-  }
-
-  .wb-screen-head__lead {
-    max-width: 34ch;
-  }
 }
 
 /* ═══ Меню: той самий список, що на головній ════════════════════════════════
@@ -2056,7 +2001,7 @@ main.wb-comm {
   /* Тінь — лише коли шухляда відкрита: закрита стоїть за екраном, але її
      тінь просвічувала смугою ~40 px на лівому краї всієї сторінки. */
   box-shadow: none;
-  transform: translateX(-100%);
+  transform: translateX(100%);
   overflow-y: auto;
 }
 
@@ -2414,4 +2359,11 @@ main.wb-comm {
    а плитка 40 стоїть на тій самій лінії, що й поле пошуку. */
 .wb-platform-sidebar .wb-platform-nav {
   padding: 0 var(--sp-4);
+}
+
+/* ═══ Єдине полотно ═══════════════════════════════════════════════════════════
+   Стандарт спільнот на всю платформу: один колір теми під усім, без градієнтів
+   і смуг. Стоїть останнім, тому перекриває теми й тони розділів. */
+.wb-platform {
+  background: var(--bg-page);
 }

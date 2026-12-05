@@ -101,7 +101,7 @@
   --chrome-hero-bottom-bg: var(--chrome-bottom-bg);
   /* Опис на полотні сторіз — чорний: біла назва + чорний підпис
      дають контраст на теплому тлі в обох схемах. */
-  --story-pitch-ink: #000000;
+  --story-pitch-ink: #f6f2ff;
   --showcase-ink: #ffffff;
   --bg-page: var(--chrome-header-bg);
 
@@ -217,7 +217,7 @@
   --gradient-page: linear-gradient(180deg, #a06239 0%, #96602f 48%, #8f5430 100%);
   --panel-sheet: #8f5430;
   --field-line: rgba(255, 246, 236, 0.2);
-  --story-pitch-ink: #000000;
+  --story-pitch-ink: #fff6ec;
   --showcase-ink: #ffffff;
   --glass-stroke: rgba(255, 246, 236, 0.24);
   --glass-stroke-soft: rgba(255, 246, 236, 0.14);

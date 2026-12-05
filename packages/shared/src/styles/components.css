@@ -3275,7 +3275,7 @@ button.wb-chip {
 /* Картка тримає свою барву краєм і шапкою: край каже, що це окремий блок, а
    тонована шапка — де він починається. */
 .wb-card {
-  border-color: color-mix(in srgb, var(--block-hue, var(--data-1)) 30%, var(--card-border));
+  border-color: var(--card-border);
 }
 
 .wb-card-header {

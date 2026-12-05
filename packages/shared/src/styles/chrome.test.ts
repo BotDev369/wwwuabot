@@ -251,22 +251,16 @@ describe("шапка екрана — тон розділу", () => {
     expect(index("var(--chrome-section-bg")).toBeLessThan(index("var(--chrome-appbar-bg"));
   });
 
-  it("верхівка: одна висота, акцент на все фото, колір шапки — на шві", () => {
-    // Висота одна для всіх сторінок: 52% екрана, без «рівневих» варіантів.
+  it("верхівка: назва й підпис на полотні теми, без стартового фото", () => {
+    // Компактна смуга, як у спільнотах: назва й підпис — на полотні теми.
     const head = PLATFORM.find((entry) => entry.selector === ".wb-screen-head")?.body ?? "";
-    expect(head).toContain("52dvh");
-    expect(PLATFORM.some((entry) => entry.selector.startsWith('.wb-screen[data-depth="'))).toBe(
-      false,
-    );
-    // Акцент екрана (= колір шапки клієнта) фарбує **все** фото, а не смугу:
-    // простий напівпрозорий шар, без `mix-blend-mode` — його не тягне WebView.
-    const tint = PLATFORM.find((entry) => entry.selector === ".wb-screen-head::after")?.body ?? "";
-    expect(tint).toContain("var(--chrome-section-bg, var(--chrome-appbar-bg))");
-    expect(tint).toContain("opacity:");
-    expect(tint).not.toContain("mix-blend-mode");
-    // Рівно колір шапки лишається тільки на шві — верхні відсотки обкладинки.
-    const shade = PLATFORM.find((entry) => entry.selector === ".wb-screen-head__shade")?.body ?? "";
-    expect(shade).toContain("var(--chrome-appbar-bg");
+    expect(head).not.toContain("dvh");
+    expect(head).toContain("var(--text-primary)");
+    // Стартових зображень на екранах більше немає (крім спільнот — там свої).
+    expect(PLATFORM.every((entry) => !entry.body.includes("home-hero.jpg"))).toBe(true);
+    const title = PLATFORM.find((entry) => entry.selector === ".wb-screen-head__title")?.body ?? "";
+    expect(title).toContain("var(--text-primary)");
+    expect(title).not.toContain("text-shadow");
     // Жодного окремого «верху сторінки» зі своїм градієнтом.
     expect(PLATFORM.some((entry) => entry.selector.startsWith(".wb-screen-cover"))).toBe(false);
   });
