@@ -159,9 +159,14 @@
 }
 
 /* Гамбургер: на десктопі його не існує (sidebar завжди на видноті),
-   на мобільному `.drawer.css` робить із зони бічної панелі виїзний drawer. */
-.page-hamburger,
-.page-hamburger--floating {
+   на мобільному `.drawer.css` робить із зони бічної панелі виїзний drawer.
+   Селектор із `.wb-menubtn` — бо це та сама кнопка меню, і її `display`
+   оголошено пізніше (`.app-chrome.css`); без другої класи видимість
+   гамбургера перебила б кнопка.
+
+   Вигляд і знак — у `.wb-menubtn` (`app-chrome.css`): тут лише місце. */
+.page-hamburger.wb-menubtn,
+.page-hamburger--floating.wb-menubtn {
   display: none;
 }
 
@@ -186,12 +191,12 @@
   }
 
   /* Hamburger inside header (visible on mobile when sidebar has content) */
-  .page-hamburger {
+  .page-hamburger.wb-menubtn {
     display: inline-flex;
   }
 
   /* Floating hamburger button when no header */
-  .page-hamburger--floating {
+  .page-hamburger--floating.wb-menubtn {
     display: inline-flex;
     position: fixed;
     top: calc(12px + var(--safe-top));

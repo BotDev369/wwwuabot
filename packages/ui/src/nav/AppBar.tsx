@@ -25,7 +25,6 @@ export interface AppBarActions {
   /** Меню відкрите — для `aria-expanded` і стану знака. */
   menuOpen?: boolean;
   /** Кадр паляниці для закритої кнопки меню; без нього — гамбургер. */
-  menuPhoto?: string;
   /** Скільки непрочитаного чекає — числом на кнопці меню; нуль ховає позначку. */
   menuBadge?: number;
 }
@@ -35,7 +34,6 @@ export function AppBar({
   onMenu,
   onNavigate,
   menuOpen = false,
-  menuPhoto,
   menuBadge,
 }: AppBarActions): ReactElement | null {
   const chrome = given ?? useContext(ScreenChromeContext)?.chrome;
@@ -46,7 +44,6 @@ export function AppBar({
       onMenu={onMenu}
       onNavigate={onNavigate}
       menuOpen={menuOpen}
-      menuPhoto={menuPhoto}
       menuBadge={menuBadge}
     />
   );
@@ -61,7 +58,6 @@ export function AppBarView({
   onMenu,
   onNavigate,
   menuOpen = false,
-  menuPhoto,
   menuBadge,
 }: { chrome: ScreenChrome } & AppBarActions): ReactElement {
   const { title, ancestors } = chrome;
@@ -122,7 +118,7 @@ export function AppBarView({
 
       {onMenu && (
         <div className="wb-appbar__actions">
-          <MenuButton open={menuOpen} onClick={onMenu} photo={menuPhoto} badge={menuBadge} />
+          <MenuButton open={menuOpen} onClick={onMenu} badge={menuBadge} />
         </div>
       )}
     </header>

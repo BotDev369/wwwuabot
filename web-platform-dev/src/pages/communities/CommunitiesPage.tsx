@@ -10,7 +10,7 @@
 import { useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
-import { MENU_LABEL, useScreenChrome } from "@wwwuabot/ui/nav";
+import { MENU_LABEL, MenuMark, useScreenChrome } from "@wwwuabot/ui/nav";
 import { useMenuOpen } from "@/layout/menu-open";
 import type { CatalogCommunity } from "@/shared/api/communities.api";
 import { peopleLabel, priceLabel, ratingLine } from "./community-format";
@@ -313,11 +313,11 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
         <header className="wb-disc-bar">
           <button
             type="button"
-            className="wb-disc-bar-menu"
+            className="wb-menubtn wb-disc-bar-menu"
             aria-label={MENU_LABEL}
             onClick={() => openMenu?.()}
           >
-            <Icon name="menu" size={22} />
+            <MenuMark />
           </button>
           <span className="wb-disc-bar-mark">{labels.headerMark}</span>
           <span className="wb-disc-bar-login">{labels.loginAction}</span>
@@ -337,11 +337,11 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           <span className="wb-disc-top-mark">{labels.headerMark}</span>
           <button
             type="button"
-            className="wb-disc-top-menu"
+            className="wb-menubtn wb-disc-top-menu"
             aria-label={MENU_LABEL}
             onClick={() => openMenu?.()}
           >
-            <Icon name="menu" size={22} />
+            <MenuMark />
           </button>
         </span>
       </header>

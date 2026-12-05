@@ -230,7 +230,7 @@ jobs:
         run: npm run check:coverage
   checks-browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/deps
@@ -274,6 +274,10 @@ jobs:
           tail -2 /tmp/chromium.log
       - name: First-frame gate (strict CSP)
         run: npm run check:gate
+      # Кольори: кожен екран реєстру в трьох темах. Секретів не потребує —
+      # API перехоплює сам аудит, а порожній екран валить крок.
+      - name: Theme colours (every screen × 3 themes)
+        run: npm run check:theme
       - name: Admin analytics (real login, project filter, bot rows)
         run: npm run check:analytics
       - name: Bundle budget

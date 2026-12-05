@@ -391,63 +391,14 @@
    навігація — та сама, що в адмінці: колонка на десктопі й поверхня на
    телефоні. Мірки пункту не повторюються тут: їх тримає `.wb-nav*`. */
 
-/* Світанок: тло — тепле світло, а не плоский колір. Три плями живуть в
-   одному `background`, а не окремими елементами: зайвий DOM і `filter: blur()`
-   коштували б кадрів у TWA, а тут це просто градієнти. */
+/* Полотно платформи — **колір теми**, той самий на кожному екрані. Тон
+   розділу лишається в акцентних деталях, але тла не фарбує: інакше трекери,
+   спільноти й будь-яка інша сторінка мали б свій фон і читались як інший
+   продукт. Один колір — одна поверхня (правило 15). */
 .wb-platform {
   display: flex;
   min-height: 100dvh;
-  /* Тло — продовження акценту: той самий колір під обкладинкою, далі він
-     плавно світлішає до світлої версії акценту. */
-  --bg-page: color-mix(in srgb, var(--chrome-section-bg) 26%, var(--bg-0));
-  background:
-    radial-gradient(
-      62% 44% at 8% 0%,
-      color-mix(in srgb, var(--chrome-section-bg) 34%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      var(--chrome-section-bg) 0px,
-      color-mix(in srgb, var(--chrome-section-bg) 58%, var(--bg-0)) 260px,
-      color-mix(in srgb, var(--chrome-section-bg) 26%, var(--bg-0)) 620px,
-      color-mix(in srgb, var(--chrome-section-bg) 14%, var(--bg-0)) 100%
-    );
-}
-
-/* Темна тема: акцент темний, тому його більше — інакше поверхня чорна. */
-:root[data-theme="dark"] .wb-platform {
-  --bg-page: color-mix(in srgb, var(--chrome-section-bg) 40%, #211f30);
-  background:
-    radial-gradient(
-      62% 44% at 8% 0%,
-      color-mix(in srgb, var(--chrome-section-bg) 60%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(
-      180deg,
-      var(--chrome-section-bg) 0px,
-      color-mix(in srgb, var(--chrome-section-bg) 62%, #1b1928) 320px,
-      color-mix(in srgb, var(--chrome-section-bg) 30%, #1b1928) 720px,
-      color-mix(in srgb, var(--chrome-section-bg) 18%, #1b1928) 100%
-    );
-}
-
-:root[data-theme="palianytsia"] .wb-platform {
-  --bg-page: color-mix(in srgb, var(--chrome-section-bg) 32%, #9a5d35);
-  background:
-    radial-gradient(
-      62% 44% at 8% 0%,
-      color-mix(in srgb, var(--chrome-section-bg) 50%, transparent),
-      transparent 72%
-    ),
-    linear-gradient(
-      180deg,
-      var(--chrome-section-bg) 0px,
-      color-mix(in srgb, var(--chrome-section-bg) 70%, #9a5d35) 300px,
-      color-mix(in srgb, var(--chrome-section-bg) 34%, #9a5d35) 700px,
-      color-mix(in srgb, var(--chrome-section-bg) 22%, #8f5430) 100%
-    );
+  background: var(--bg-page);
 }
 
 .wb-platform-main {
@@ -473,99 +424,16 @@
   isolation: isolate;
 }
 
-/* Тон розділу — той самий голос, що в плитці пункту на головній. Він же
-   фарбує шапку: `data-tone` каркас ставить і на `<html>`, звідки його читає
-   і CSS (`.wb-appbar`), і `telegram-chrome` для нативної шапки клієнта.
-
-   Значення — ПЛОСКІ hex (їх приймає `setHeaderColor`): 16% тону на підкладці
-   теми. Більше — і підписи крошок падають нижче AA (найгірший випадок 4.66:1). */
-:root[data-tone="1"] {
-  --chrome-section-bg: #f5dbd3;
-}
-
-:root[data-tone="2"] {
-  --chrome-section-bg: #d9e3dd;
-}
-
-:root[data-tone="3"] {
-  --chrome-section-bg: #eddece;
-}
-
-:root[data-tone="4"] {
-  --chrome-section-bg: #dedeeb;
-}
-
-:root[data-tone="5"] {
-  --chrome-section-bg: #f3d8dc;
-}
-
-:root[data-tone="6"] {
-  --chrome-section-bg: #dbe2d6;
-}
-
-/* Палянична — ті самі 16% тону, змішані з пшеничним полотном: тон розділу
-   мусить лежати на полотні теми, інакше шапка й меню читаються чужою плямою. */
-:root[data-theme="palianytsia"][data-tone="1"] {
-  --chrome-section-bg: #8a4f36;
-}
-
-:root[data-theme="palianytsia"][data-tone="2"] {
-  --chrome-section-bg: #6f5340;
-}
-
-:root[data-theme="palianytsia"][data-tone="3"] {
-  --chrome-section-bg: #8a5535;
-}
-
-:root[data-theme="palianytsia"][data-tone="4"] {
-  --chrome-section-bg: #7a4f3f;
-}
-
-:root[data-theme="palianytsia"][data-tone="5"] {
-  --chrome-section-bg: #8a4a3f;
-}
-
-:root[data-theme="palianytsia"][data-tone="6"] {
-  --chrome-section-bg: #6f5a3c;
-}
-
-/* Темна схема — ті самі 16% тону на темній підкладці, з контрастом ≥4.5:1. */
-:root[data-theme="dark"][data-tone="1"] {
-  --chrome-section-bg: #3f2e37;
-}
-
-:root[data-theme="dark"][data-tone="2"] {
-  --chrome-section-bg: #2b3842;
-}
-
-:root[data-theme="dark"][data-tone="3"] {
-  --chrome-section-bg: #3e3438;
-}
-
-:root[data-theme="dark"][data-tone="4"] {
-  --chrome-section-bg: #2e354a;
-}
-
-:root[data-theme="dark"][data-tone="5"] {
-  --chrome-section-bg: #3e2e40;
-}
-
-:root[data-theme="dark"][data-tone="6"] {
-  --chrome-section-bg: #2c393d;
-}
-
-/* Блоки-пункти мусять читатися на акцентному тлі: поверхня карток — світло
-   сіра в обох темах, а не тон тла. */
+/* ═══ Один хром на весь продукт ═════════════════════════════════════════════
+   Шапка клієнта, наш хедер, системна смуга Android і полотно кожного екрана —
+   **один колір теми**. Тон розділу лишається тільки в акцентних деталях
+   (плитки, знаки), тла й хрома він не фарбує: два кольори на одному екрані
+   читались як інший продукт. */
+/* Поверхня карток — **папір теми**, той самий на кожному екрані: вона не
+   змішується з тоном розділу, інакше та сама картка на трекерах і на головній
+   мала б різний колір. */
 .wb-screen {
-  --surface: color-mix(in srgb, #ffffff 86%, var(--chrome-section-bg));
-}
-
-:root[data-theme="dark"] .wb-screen {
-  --surface: color-mix(in srgb, #302e42 82%, var(--chrome-section-bg));
-}
-
-:root[data-theme="palianytsia"] .wb-screen {
-  --surface: color-mix(in srgb, #8f5430 86%, var(--chrome-section-bg));
+  --surface: var(--card-bg);
 }
 
 /* ═══ Верхівка екрана ═══════════════════════════════════════════════════════
@@ -580,7 +448,10 @@
 .wb-screen-head {
   position: relative;
   display: block;
-  padding: calc(var(--appbar-h, 0px) + var(--sp-4)) var(--sp-5) var(--sp-3);
+  /* Хедер уже займає своє місце в потоці (він `sticky`, а не `fixed`), тож
+     додавати його висоту ще й відступом — подвійний проміжок: назва стояла
+     за 80px від смуги. Тут лишається той самий берег, що в спільнот. */
+  padding: var(--sp-4) var(--sp-5) var(--sp-3);
   text-align: left;
   background: transparent;
   color: var(--text-primary);
@@ -711,7 +582,8 @@
 .wb-platform-menutop__actions {
   display: flex;
   align-items: center;
-  gap: var(--sp-2);
+  /* Тема й хрестик — дві різні дії: 12px, щоб пальцем не влучати в сусідню. */
+  gap: var(--sp-3);
 }
 
 /* Тема й закриття — одна мірка й одне скло. На акцентній поверхні обрізана
@@ -737,6 +609,17 @@
   transition:
     background var(--duration-fast) var(--ease),
     transform var(--duration-fast) var(--ease);
+}
+
+/* Внутрішній знак теми розтягується на весь кружечок: інакше в 44px-кнопці
+   стояла друга 44px-плишка, і тема читалась важчою за хрестик. */
+.wb-platform-theme .wb-theme-btn {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
 }
 
 .wb-platform-theme:active,
@@ -815,68 +698,14 @@
 /* ═══ Пошук у меню ════════════════════════════════════════════════════════
    Поле над списком пунктів, а не в хедері: воно фільтрує саме пункти. Меню на
    весь екран, тож знайти розділ швидше з поля, ніж гортати всі блоки. */
-.wb-platform-search {
-  display: flex;
-  width: 100%;
-  max-width: 620px;
-  margin-inline: auto;
-  padding: 0 var(--sidebar-pad) var(--sp-2);
-}
 
 /* Знак живе в полі, а не поряд із ним: на акценті він читався як окремий
    ґліф, а не як «тут шукають». */
-.wb-platform-search__box {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-
-.wb-platform-search__icon {
-  position: absolute;
-  top: 50%;
-  left: var(--sp-3);
-  display: flex;
-  color: var(--text-muted);
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-
-.wb-platform-search__field {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  padding: 0 var(--sp-3) 0 calc(var(--sp-3) + 26px);
-  border: 1px solid var(--glass-stroke-soft);
-  border-radius: var(--radius-lg);
-  background: var(--glass-fill);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.wb-platform-search__field::placeholder {
-  color: var(--text-secondary);
-}
-
-.wb-platform-search__field:focus-visible {
-  outline: 2px solid var(--focus-ring-color);
-  outline-offset: 1px;
-}
-
-.wb-platform-search-empty {
-  margin: 0;
-  padding: var(--sp-6) var(--sidebar-pad);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  text-align: center;
-}
 
 /* ═══ Відкриття меню: короткий каскад ═════════════════════════════════════
    Верхній рядок і пошук входять відразу, пункти — з кроком 40 мс. Це каже,
    звідки взявся список, і не водить оком: рух триває 0.3 с і не вертається. */
 .wb-platform-sidebar--open .wb-platform-menutop,
-.wb-platform-sidebar--open .wb-platform-search,
 .wb-platform-sidebar--open .wb-platform-nav li {
   animation: wb-platform-in 300ms var(--ease) both;
 }
@@ -930,7 +759,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wb-platform-sidebar--open .wb-platform-menutop,
-  .wb-platform-sidebar--open .wb-platform-search,
   .wb-platform-sidebar--open .wb-platform-nav li {
     animation: none;
   }
@@ -981,8 +809,8 @@
   margin-inline: auto;
   /* Тло Skool Discover — на всю ширину екрана, а не лише під контейнером:
      картка контейнера вужча за вікно, тож фарбуємо смугою. */
-  background: var(--skool-page-bg);
-  box-shadow: 0 0 0 100vmax var(--skool-page-bg);
+  background: var(--bg-page);
+  box-shadow: 0 0 0 100vmax var(--bg-page);
   clip-path: inset(0 -100vmax);
   display: flex;
   flex-direction: column;
@@ -1017,18 +845,10 @@
   font-weight: 700;
   color: var(--skool-muted);
 }
+/* Меню смуги каталогу — **той самий** знак і та сама кнопка, що на кожному
+   екрані (`.wb-menubtn`): тут лишається тільки місце в рядку. */
 .wb-disc-bar-menu {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
   margin-left: calc(var(--sp-1) * -1);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 /* Смуга головної як у Skool: біла, 64 px, липка, той самий контейнер 1085. */
 .wb-disc-top {
@@ -1053,20 +873,15 @@
   height: 100%;
   gap: var(--sp-3);
 }
+/* Те саме меню верхньої смуги: вигляд — `.wb-menubtn`, тут лише місце.
+   **Правий край**: 20 px від краю екрана — рівно як у хедера платформи й
+   адмінки (`.wb-appbar`); досі тут було 8 px, і кнопка виглядала приліпленою. */
+.wb-disc-top .wb-disc-top-inner {
+  padding-right: var(--sp-5);
+}
 .wb-disc-top-menu {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  /* Меню — **правий край смуги**: `auto` тягне його від знака до кінця. */
-  margin-right: calc(var(--sp-2) * -1);
+  margin-right: 0;
   margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 .wb-disc-top-mark {
   font-size: var(--skool-name-size);
@@ -1075,8 +890,9 @@
 }
 .wb-disc-inner {
   display: block;
-  /* 64 px смуги + 32 до заголовка, як у Skool. */
-  padding-top: calc(var(--sp-16) + var(--sp-8));
+  /* 64 px смуги (вона `fixed`) + 16 до заголовка — той самий берег під
+     хедером, що на решті екранів платформи. */
+  padding-top: calc(var(--sp-16) + var(--sp-4));
   padding-bottom: var(--sp-8);
 }
 /* Під обкладинкою головної зверху стоїть липка смуга каталогу, а не смуга
@@ -2026,82 +1842,6 @@ main.wb-comm {
   display: none;
 }
 
-.wb-platform-close {
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  color: var(--text-secondary);
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.wb-platform-account {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-4) var(--sp-3);
-}
-
-.wb-platform-account-photo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius);
-  object-fit: cover;
-  background: var(--field-bg);
-  color: var(--skool-ink);
-  font-weight: 700;
-  font-size: var(--skool-name-size);
-}
-
-.wb-platform-account-name {
-  overflow: hidden;
-  font-size: var(--skool-name-size);
-  font-weight: 700;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--skool-ink);
-}
-
-.wb-platform-search {
-  max-width: none;
-  padding: 0 var(--sp-4) var(--sp-3);
-}
-
-.wb-platform-search__box {
-  width: 100%;
-}
-
-.wb-platform-search__icon {
-  left: var(--sp-3);
-  color: var(--skool-muted);
-}
-
-.wb-platform-search__field {
-  height: 48px;
-  padding: 0 var(--sp-3) 0 calc(var(--sp-3) + 26px);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--field-bg);
-  font-size: var(--skool-body-size);
-  color: var(--skool-ink);
-}
-
-.wb-platform-search__field::placeholder {
-  color: var(--skool-muted);
-}
-
-.wb-platform-search__field:focus-visible {
-  outline: 2px solid var(--skool-ink);
-  outline-offset: 0;
-}
-
 .wb-platform-sidebar .wb-nav-menu {
   max-width: none;
   gap: 0;
@@ -2144,12 +1884,6 @@ main.wb-comm {
   border-radius: var(--radius-sm);
   background: var(--skool-card-bg);
   color: var(--skool-ink);
-}
-
-.wb-platform-search-empty {
-  padding: var(--sp-4);
-  color: var(--skool-muted);
-  font-size: var(--skool-meta-size);
 }
 
 /* ═══ Сторінка спільноти: дві колонки Skool ════════════════════════════════
@@ -2226,7 +1960,7 @@ main.wb-comm {
 
 @media (min-width: 680px) {
   main.wb-comm {
-    background: var(--skool-page-bg);
+    background: var(--bg-page);
   }
 
   .wb-comm-body {

@@ -1859,10 +1859,3 @@
 .wb-theme-item__label {
   flex: 1 1 auto;
 }
-
-/* Місце вибору теми в меню платформи: над пошуком, під обліковим рядком. */
-.wb-platform-themes {
-  display: flex;
-  width: 100%;
-  padding: var(--sp-2) var(--sp-3) 0;
-}

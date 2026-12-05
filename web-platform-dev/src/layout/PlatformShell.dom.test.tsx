@@ -78,7 +78,6 @@ const SCREENS = [
 beforeEach(() => {
   vi.clearAllMocks();
   delete window.Telegram;
-  document.documentElement.removeAttribute("data-chrome");
   mocks.request.mockImplementation(async (url: string) => {
     if (url === "/api/screens") return { ok: true, screens: SCREENS };
     if (url === "/api/messages/badge") return 0;
@@ -100,8 +99,10 @@ describe("каркас", () => {
     expect(document.querySelector(".wb-screen-head__lead")?.textContent).toBe(
       "Мірки й записи: що рахуєте, те й бачите",
     );
-    // Тон розділу каркас публікує на `<html>`: звідти його бере нативна шапка.
-    expect(document.documentElement.getAttribute("data-tone")).toBe("2");
+    // Хром один на весь продукт: каркас не публікує ані тону розділу, ані
+    // власного кольору шапки — усе береться з теми.
+    expect(document.documentElement.getAttribute("data-tone")).toBeNull();
+    expect(document.documentElement.getAttribute("style") ?? "").not.toContain("--chrome-");
     // Тема — один знак у меню: три назви живуть у його маленькому меню, а не
     // списком у хромі й не кнопкою в хедері.
     expect(screen.getByRole("button", { name: /Тема/ })).toBeTruthy();
@@ -126,8 +127,7 @@ describe("каркас", () => {
     // Меню в сторіз немає: у рядку стоїть тема — один знак.
     expect(screen.queryByRole("button", { name: "Меню" })).toBeNull();
     expect(document.querySelector(".wb-stories-top .wb-theme-btn")).not.toBeNull();
-    expect(document.documentElement.getAttribute("data-chrome")).toBe("hero");
-    // У розділу тону немає — обкладинка фарбує хром сама.
+    // Хром клієнта — колір теми: тон розділу на обкладинці не ставиться.
     expect(document.documentElement.getAttribute("data-tone")).toBeNull();
   });
 

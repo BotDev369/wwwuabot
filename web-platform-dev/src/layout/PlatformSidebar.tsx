@@ -1,12 +1,12 @@
 /**
  * Сайдбар платформи — та сама коробка `SideBar`, що в адмінці: тут лишається
- * рівно склад пунктів. Пункти — **список головної** (`PlatformNavList`), а не
- * друга навігація: людина бачить у меню те саме, що й на обкладинці. Пошук
- * фільтрує цей самий список, а не заводить другу навігацію.
+ * рівно склад пунктів — **список головної** (`PlatformNavList`).
+ * Верхній рядок один на всю платформу: «Меню» ліворуч, праворуч — тема й
+ * закриття, як в адмінці. Фото, імені й пошуку немає: це список розділів.
  *
  * @module web-platform-dev/src/layout/PlatformSidebar
  */
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { MENU_LABEL, SideBar } from "@wwwuabot/ui/nav";
 import { Icon, ThemeButton } from "@wwwuabot/shared";
@@ -35,8 +35,6 @@ export function PlatformSidebar({
   unread = 0,
 }: PlatformSidebarProps): ReactElement {
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const [wasOpen, setWasOpen] = useState(open);
   const closeRef = useRef<HTMLButtonElement>(null);
   // «Головна» — перший пункт меню й окремою групою: це повернення на обкладинку,
   // а не ще один розділ серед розділів. Пункт — дані, тож і додається до груп.
@@ -59,7 +57,7 @@ export function PlatformSidebar({
 
   // Непрочитане несе лише «Повідомлення»: число ставить сервер, а тут воно
   // лягає на той пункт, до якого належить. Інші пункти лишаються без позначки.
-  const withUnread =
+  const shown =
     unread > 0
       ? groups.map((group) => ({
           ...group,
@@ -76,38 +74,6 @@ export function PlatformSidebar({
     if (open) closeRef.current?.focus({ preventScroll: true });
   }, [open]);
 
-  // Запит живе разом із меню: наступного разу поле чисте. Це та сама правка,
-  // що й "adjusting state when a prop changes" — без ефекту й зайвого рендера.
-  if (open !== wasOpen) {
-    if (!open) setQuery("");
-    setWasOpen(open);
-  }
-
-  // Хто в меню: те саме ім'я й фото, що в шапці Telegram — Skool теж показує
-  // рахунок у меню, а не безіменний список. Без користувача блока немає.
-  const telegramUser = (
-    window.Telegram?.WebApp?.initDataUnsafe as
-      | {
-          user?: { first_name?: string; last_name?: string; username?: string; photo_url?: string };
-        }
-      | undefined
-  )?.user;
-  const accountName =
-    [telegramUser?.first_name, telegramUser?.last_name].filter(Boolean).join(" ") ||
-    telegramUser?.username ||
-    "";
-
-  const needle = query.trim().toLowerCase();
-  const shown =
-    needle === ""
-      ? withUnread
-      : withUnread
-          .map((group) => ({
-            ...group,
-            items: group.items.filter((item) => item.label.toLowerCase().includes(needle)),
-          }))
-          .filter((group) => group.items.length > 0);
-
   return (
     <>
       {/* Skool закриває меню дотиком поза шухлядою: затемнення — кнопка, а не
@@ -123,13 +89,15 @@ export function PlatformSidebar({
       <SideBar
         className={`wb-platform-sidebar${open ? " wb-platform-sidebar--open" : ""}`}
         // Верхній рядок меню стоїть рівно на місці хедера, який меню накриває:
-        // слово «Меню» ліворуч, закриття праворуч; тема — списком нижче.
-        // Хрестик закриття тут **один**: власний рядок коробки (`onClose`) не
-        // передаємо, бо двоє виходів з одного меню читались як дві дії.
+        // слово «Меню» ліворуч, дві круглі дії праворуч — тема й єдине
+        // закриття. Той самий рядок, що в адмінці: `[тема][✕]`.
         header={
           <div className="wb-platform-menutop">
             <p className="wb-platform-menutop__word">{MENU_LABEL}</p>
             <div className="wb-platform-menutop__actions">
+              <div className="wb-platform-theme">
+                <ThemeButton compact />
+              </div>
               <button
                 type="button"
                 className="wb-platform-close"
@@ -137,74 +105,24 @@ export function PlatformSidebar({
                 ref={closeRef}
                 onClick={() => onClose?.()}
               >
-                <Icon name="close" size={20} />
+                <Icon name="close" size={24} />
               </button>
             </div>
           </div>
         }
       >
-        {accountName ? (
-          <div className="wb-platform-account">
-            {telegramUser?.photo_url ? (
-              <img
-                className="wb-platform-account-photo"
-                src={telegramUser.photo_url}
-                alt=""
-                width={40}
-                height={40}
-              />
-            ) : (
-              <span className="wb-platform-account-photo" aria-hidden="true">
-                {accountName.slice(0, 1).toUpperCase()}
-              </span>
-            )}
-            <span className="wb-platform-account-name">{accountName}</span>
-          </div>
-        ) : null}
-
-        {/* Вибір теми — явним списком із трьох рядків: перемикачем три теми
-            не показати, а ховати третю — це брехати про вибір. */}
-        <div className="wb-platform-themes">
-          <ThemeButton />
-        </div>
-
-        {/* Поле над списком, а не в хедері: воно фільтрує саме пункти меню.
-          `type="search"` дає нативне очищення там, де воно є. */}
-        <div className="wb-platform-search" role="search">
-          <span className="wb-platform-search__box">
-            <span className="wb-platform-search__icon" aria-hidden="true">
-              <Icon name="search" size={18} />
-            </span>
-            <input
-              className="wb-platform-search__field"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Пошук розділу"
-              placeholder="Знайти розділ"
-              autoComplete="off"
-              spellCheck={false}
-              enterKeyHint="search"
-            />
-          </span>
-        </div>
-
-        {shown.length > 0 ? (
-          <PlatformNavList
-            groups={shown}
-            label="Навігація платформи"
-            className="wb-platform-nav"
-            // Перехід у межах SPA: повне перезавантаження в TWA втрачає стан.
-            // Дотик по пункту закриває меню — інакше воно лишалось би поверх нової
-            // сторінки.
-            onNavigate={(href) => {
-              navigate(href);
-              onClose?.();
-            }}
-          />
-        ) : (
-          <p className="wb-platform-search-empty">Нічого не знайдено</p>
-        )}
+        <PlatformNavList
+          groups={shown}
+          label="Навігація платформи"
+          className="wb-platform-nav"
+          // Перехід у межах SPA: повне перезавантаження в TWA втрачає стан.
+          // Дотик по пункту закриває меню — інакше воно лишалось би поверх нової
+          // сторінки.
+          onNavigate={(href) => {
+            navigate(href);
+            onClose?.();
+          }}
+        />
       </SideBar>
     </>
   );

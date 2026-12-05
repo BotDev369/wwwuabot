@@ -235,20 +235,20 @@ describe("рядок хлібного шляху", () => {
 });
 
 /**
- * Шапка екрана — **тон розділу**, а не колір теми: нативна шапка клієнта, наш
- * хедер і верхівка графіки мусять бути однією поверхнею. Ламається мовчки:
- * досить повернути `--chrome-header-bg` у `.wb-appbar` — і під шапкою з'явиться
- * світла смуга іншого кольору, а клієнт малюватиме шапку не тим тоном.
+ * Шапка екрана — **колір теми**: нативна шапка клієнта, наш хедер і футер
+ * мусять бути однією поверхнею на кожному екрані. Ламається мовчки: досить
+ * повернути тон розділу в `.wb-appbar` — і шапка стане іншого кольору, ніж
+ * шапка Telegram і смуга Android.
  */
-describe("шапка екрана — тон розділу", () => {
+describe("шапка екрана — колір теми", () => {
   const PLATFORM = rulesOf("packages/shared/src/styles/platform.css");
 
-  it("хедер фарбується акцентом екрана, колір клієнта — запасний", () => {
-    // Акцент — це і є колір, який ми ставимо рідній шапці. Якщо клієнт не
-    // віддав його назад, смуга не мусить ставати сірою: акцент — перший.
-    const index = (needle: string) => (rule(".wb-appbar")?.body ?? "").indexOf(needle);
-    expect(index("var(--chrome-section-bg")).toBeGreaterThanOrEqual(0);
-    expect(index("var(--chrome-section-bg")).toBeLessThan(index("var(--chrome-appbar-bg"));
+  it("хедер фарбується токеном теми, а не акцентом екрана", () => {
+    const body = rule(".wb-appbar")?.body ?? "";
+    expect(body).toContain("background: var(--chrome-header-bg);");
+    // Тон розділу й колір, який назвав клієнт, у хром не потрапляють.
+    expect(body).not.toContain("--chrome-section-bg");
+    expect(body).not.toContain("--chrome-appbar-bg");
   });
 
   it("верхівка: назва й підпис на полотні теми, без стартового фото", () => {
@@ -265,15 +265,15 @@ describe("шапка екрана — тон розділу", () => {
     expect(PLATFORM.some((entry) => entry.selector.startsWith(".wb-screen-cover"))).toBe(false);
   });
 
-  it("кожен розділ має власний тон в обох схемах", () => {
-    for (let tone = 1; tone <= 6; tone += 1) {
-      const light = PLATFORM.find((entry) => entry.selector === `:root[data-tone="${tone}"]`);
-      const dark = PLATFORM.find(
-        (entry) => entry.selector === `:root[data-theme="dark"][data-tone="${tone}"]`,
-      );
-      // Плоский hex, а не `var()`: саме його приймає `setHeaderColor`.
-      expect(light?.body, `тон ${tone}`).toMatch(/--chrome-section-bg: #[0-9a-f]{6};/);
-      expect(dark?.body, `темний тон ${tone}`).toMatch(/--chrome-section-bg: #[0-9a-f]{6};/);
-    }
+  it("тон розділу не фарбує шапку — жодного правила `data-tone` для хрома", () => {
+    // Хром у продукті один: колір теми (`--chrome-header-bg`). Тон розділу
+    // лишається тільки в акцентних деталях, тож правил на `[data-tone]` для
+    // шапки чи полотна бути не може.
+    const toned = PLATFORM.filter(
+      (entry) =>
+        entry.selector.includes("data-tone") &&
+        (entry.selector.startsWith(":root") || entry.selector.includes("wb-screen")),
+    );
+    expect(toned).toEqual([]);
   });
 });

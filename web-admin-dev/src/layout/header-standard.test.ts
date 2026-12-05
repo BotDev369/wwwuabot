@@ -47,6 +47,24 @@ describe("стандарт хедера й теми", () => {
     expect(menu).toBeGreaterThan(mark);
   });
 
+  it("у стилях не лишилось жодного правила під трирядковий вибір теми", () => {
+    // `wb-nav-extra` — слот під список тем над пунктами меню; `wb-theme-option`
+    // і `wb-theme-chooser` — самі рядки. Мертве правило описувало б стандарт,
+    // якого вже немає, тож його не має бути ні в CSS, ні в каталозі.
+    const files = [
+      "../../../packages/shared/src/styles/app-chrome.css",
+      "../../../packages/shared/src/styles/blocks.css",
+      "../../../packages/shared/src/styles/platform.css",
+      "../../../packages/shared/src/styles/showcase.css",
+    ];
+    for (const file of files) {
+      const css = read(file);
+      expect(css, file).not.toContain("wb-nav-extra");
+      expect(css, file).not.toContain("wb-theme-option");
+      expect(css, file).not.toContain("wb-theme-chooser");
+    }
+  });
+
   it("вибір теми — одне меню з трьох назв, без списку в хромі", () => {
     const source = read("../../../packages/shared/src/components/StyleToggle.tsx");
 

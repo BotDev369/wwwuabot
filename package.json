@@ -76,7 +76,8 @@
     "verify": "node scripts/verify.mjs",
     "clean:tmp": "node scripts/clean-tmp.mjs",
     "prepare": "node scripts/install-hooks.mjs",
-    "check:verify-stamp": "node scripts/verify-stamp.mjs --check"
+    "check:verify-stamp": "node scripts/verify-stamp.mjs --check",
+    "check:theme": "node scripts/check-theme.mjs"
   },
   "allowScripts": {
     "esbuild@0.28.1": true,

@@ -43,7 +43,10 @@ vi.mock("@/shared/api/communities.api", () => ({
   JoinRateLimitedError: limited,
   CannotLeaveError: cannotLeave,
 }));
-vi.mock("@wwwuabot/ui/nav", () => ({ useScreenChrome: () => {}, MENU_LABEL: "Меню" }));
+vi.mock("@wwwuabot/ui/nav", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@wwwuabot/ui/nav")>()),
+  useScreenChrome: () => {},
+}));
 vi.mock("@/layout/useScreens", () => ({ useScreens: () => screens }));
 
 const { CommunitiesPage } = await import("./CommunitiesPage");

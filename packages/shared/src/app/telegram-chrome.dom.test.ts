@@ -77,7 +77,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.useRealTimers();
   delete window.Telegram;
-  document.documentElement.removeAttribute("data-chrome");
   document.documentElement.removeAttribute("data-tone");
   document.documentElement.style.removeProperty("--chrome-appbar-bg");
   document.documentElement.style.removeProperty("--chrome-appbar-ink");
@@ -138,53 +137,27 @@ describe("initTelegramChrome", () => {
     expect(calls).toEqual(["ready"]);
   });
 
-  it("обкладинка фарбує шапку клієнта кольором графіки, а фон лишає теми", () => {
-    mockTokens({
-      "--chrome-header-bg": HEADER,
-      "--chrome-bottom-bg": BOTTOM,
-      "--chrome-hero-header-bg": "#a06239",
-    });
-    document.documentElement.setAttribute("data-chrome", "hero");
-    const { calls } = install();
-
-    start();
-
-    expect(calls).toContain("header:#a06239");
-    // Фон — тема: його видно на прокрутці за межі обкладинки.
-    expect(calls).toContain(`background:${HEADER}`);
-    expect(calls).toContain(`bottom:${BOTTOM}`);
-  });
-
-  it("на обкладинці низ Mini App — колір нижнього краю кадру, а не смуга теми", () => {
-    mockTokens({
-      "--chrome-header-bg": HEADER,
-      "--chrome-bottom-bg": "#f0f0f4",
-      "--chrome-hero-header-bg": "#a06239",
-      "--chrome-hero-bottom-bg": "#7c4520",
-    });
-    document.documentElement.setAttribute("data-chrome", "hero");
-    const { calls } = install();
-
-    start();
-
-    // Біла смуга під фото читалась як обрізана шапка.
-    expect(calls).toContain("bottom:#7c4520");
-  });
-
-  it("шапка екрана йде в тон розділу — тим самим, що й наш хедер і верхівка", () => {
+  it("шапка й низ клієнта — колір теми на кожному екрані, без тону розділу", () => {
     mockTokens({
       "--chrome-header-bg": HEADER,
       "--chrome-bottom-bg": BOTTOM,
       "--chrome-section-bg": "#dedeeb",
+      "--chrome-hero-header-bg": "#a06239",
+      "--chrome-hero-bottom-bg": "#7c4520",
     });
     document.documentElement.setAttribute("data-tone", "4");
     const { calls } = install();
 
     start();
 
-    expect(calls).toContain("header:#dedeeb");
-    // Фон — тема: його видно на прокрутці за межі верхівки.
+    // Один колір на весь продукт: і шапка, і фон, і смуга Android.
+    expect(calls).toContain(`header:${HEADER}`);
     expect(calls).toContain(`background:${HEADER}`);
+    expect(calls).toContain(`bottom:${BOTTOM}`);
+    // Ні тон розділу, ні кадр обкладинки хром не фарбують.
+    expect(calls).not.toContain("header:#dedeeb");
+    expect(calls).not.toContain("header:#a06239");
+    expect(calls).not.toContain("bottom:#7c4520");
   });
 
   it("на зміну теми клієнта перечитує токени", () => {
@@ -301,12 +274,12 @@ describe("колір шапки від клієнта", () => {
     // Вибір теми вирішує колір: клієнт не віддає themeParams назад, але це
     // не привід вертатись до його власного кольору (саме це тримало шапку
     // печеною в усіх темах).
-    expect(readAppbarColor()).toBe(SECTION);
-    expect(calls).toContain(`header:${SECTION}`);
+    expect(readAppbarColor()).toBe("#fff8f2");
+    expect(calls).toContain("header:#fff8f2");
     expect(calls).not.toContain("header:#17212b");
   });
 
-  it("клієнт підтвердив колір — смуга стає тоном розділу", async () => {
+  it("клієнт підтвердив колір — смуга все одно колір теми", async () => {
     vi.useFakeTimers();
     tokens();
     const { calls } = installClient({ header: "#17212b", echo: true });
@@ -315,7 +288,7 @@ describe("колір шапки від клієнта", () => {
     await vi.advanceTimersByTimeAsync(500);
     stop();
 
-    expect(readAppbarColor()).toBe(SECTION);
+    expect(readAppbarColor()).toBe("#fff8f2");
     // Повертати клієнту його колір не треба: він узяв наш.
     expect(calls).not.toContain("header:#17212b");
   });
@@ -329,7 +302,7 @@ describe("колір шапки від клієнта", () => {
     installClient({ header: "#17212b" });
     const stop = start();
     await vi.advanceTimersByTimeAsync(500);
-    expect(readAppbarColor()).toBe(SECTION);
+    expect(readAppbarColor()).toBe("#fff8f2");
     expect(ink()).toBe("#1d1a2b");
     stop();
 

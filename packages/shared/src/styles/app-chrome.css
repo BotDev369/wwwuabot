@@ -148,12 +148,10 @@
      шов там, де його не мусить бути. */
   border-bottom: 0;
   padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-5) var(--sp-2);
-  /* Акцент екрана — понад усе: саме його ми ставимо рідної шапці, тож наша
-     смуга мусить бути тим самим кольором. `--chrome-appbar-bg` — лише
-     запасний: частина клієнтів не віддає назад щойно поставлений колір, і
-     тоді смуга ставала сірою, хоч шапка вже акцентна. */
-  --chrome-appbar-ink: var(--text-on-scrim);
-  background: var(--chrome-section-bg, var(--chrome-appbar-bg, var(--chrome-header-bg)));
+  /* Колір теми — той самий, що й у рідної шапки клієнта й у футера: одна
+     смуга на весь продукт. Тон розділу лишається тлом сторінки, але хром
+     не фарбує — інакше на кожному екрані шапка була б іншого кольору. */
+  background: var(--chrome-header-bg);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -255,80 +253,12 @@
   transform: scale(0.96);
 }
 
-.wb-menubtn__bars {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-end;
-  width: 20px;
-}
-
-.wb-menubtn__bar {
-  height: 2.5px;
-  border-radius: var(--radius-full);
-  background: currentColor;
-  transition:
-    transform var(--duration-fast) var(--ease),
-    opacity var(--duration-fast) var(--ease),
-    width var(--duration-fast) var(--ease);
-}
-
-/* Верхня — на всю ширину, середня — коротша й акцентна, нижня — найкоротша:
-   знак читається як «меню», але не як три однакові риски. */
-.wb-menubtn__bar:nth-child(1) {
-  width: 100%;
-}
-
-.wb-menubtn__bar:nth-child(2) {
-  width: 14px;
-  background: var(--accent);
-}
-
-.wb-menubtn__bar:nth-child(3) {
-  width: 9px;
-}
-
-/* Відкрите меню — хрестик на тому самому місці: середня смуга зникає, крайні
-   складаються навхрест. */
-.wb-menubtn[data-open] .wb-menubtn__bar:nth-child(1) {
-  width: 100%;
-  transform: translateY(6.5px) rotate(45deg);
-}
-
-.wb-menubtn[data-open] .wb-menubtn__bar:nth-child(2) {
-  opacity: 0;
-}
-
-.wb-menubtn[data-open] .wb-menubtn__bar:nth-child(3) {
-  width: 100%;
-  transform: translateY(-6.5px) rotate(-45deg);
-}
-
-/* ── Паляниця ──────────────────────────────────────────────────────────────
-   Закрите меню — паляниця в своїй бульбашці: страва й є кнопкою, плишки під
-   нею немає. Відкрите — смуги-хрестик: знак закриття не може виглядати як хліб. */
-.wb-menubtn--bread {
-  border: 0;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.wb-menubtn__bread {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-full);
-  overflow: hidden;
-  box-shadow:
-    0 6px 14px -8px rgba(40, 24, 8, 0.6),
-    inset 0 0 0 1px var(--glass-stroke-soft);
-}
-
-.wb-menubtn__bread img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Знак — штатна іконка набору (`icons.menu` / `icons.close`), тож своїх
+   смужок і перетворень тут немає: тільки місце під 24×24 усередині кола. */
+.wb-menubtn__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Число непрочитаного на кнопці меню: та сама позначка стану, що й у пункті
@@ -350,13 +280,6 @@
   font-weight: var(--weight-bold);
   line-height: 1;
   pointer-events: none;
-}
-
-@media (hover: hover) {
-  .wb-menubtn--bread:hover {
-    background: none;
-    transform: scale(1.04);
-  }
 }
 
 @media (hover: hover) {
@@ -520,12 +443,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-}
-
-/* Обгортка для блока на кшталт перемикача теми — над пунктами меню. Берег
-   той самий, що в пунктів: лого, перемикач і знаки стоять на одній лінії. */
-.wb-nav-extra {
-  padding: var(--sp-2) var(--sp-4) 0;
 }
 
 .wb-nav-section {

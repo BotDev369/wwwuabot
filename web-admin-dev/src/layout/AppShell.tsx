@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { Icon } from "@wwwuabot/shared";
+import { MenuMark } from "@wwwuabot/ui/nav";
 import { Sidebar } from "./Sidebar/Sidebar";
 import { useIsMobile } from "./useIsMobile";
 import { useMobileNav } from "./useMobileNav";
@@ -33,14 +34,13 @@ export function AppShell() {
             </button>
             <button
               type="button"
-              className="hamburger wb-app-hamburger"
+              className="wb-menubtn hamburger wb-app-hamburger"
               onClick={toggle}
               aria-label={open ? "Закрити меню" : "Відкрити меню"}
               aria-expanded={open}
+              data-open={open ? "true" : undefined}
             >
-              <span />
-              <span />
-              <span />
+              <MenuMark open={open} />
             </button>
           </div>
         </header>

@@ -11,13 +11,6 @@
 
 import type { TelegramChromeColor, TelegramWebApp } from "../types/telegram";
 
-/**
- * Атрибут на `<html>`, яким екран просить власний колір шапки клієнта.
- * Значення `hero` — обкладинка головної: її графіка впирається в самий верх,
- * тож шапка клієнта мусить бути кольором цієї графіки, а не кольором теми.
- */
-export const CHROME_ATTR = "data-chrome";
-
 /** Змінні, якими смуга й верхівка беруть **фактичний** колір шапки клієнта. */
 const APPBAR_VAR = "--chrome-appbar-bg";
 const APPBAR_INK_VAR = "--chrome-appbar-ink";
@@ -63,8 +56,10 @@ export function normalizeChromeColor(raw: string): TelegramChromeColor | undefin
 /**
  * Зчитує токени; `undefined`, коли CSS ще не підвантажився.
  *
- * `background` — завжди колір теми: його видно на прокрутці за межі вмісту, і
- * колір обкладинки там був би плямою. `header` на обкладинці бере свій токен.
+ * Усі три кольори — **токени теми**: шапка клієнта, фон Mini App і смуга під
+ * ним мають бути тим самим кольором, що й наш хедер і футер. Тон розділу та
+ * кадр обкладинки хром не фарбують — через них шапка Telegram і смуга Android
+ * міняли колір від екрана до екрана.
  */
 export interface ChromeColors {
   header: TelegramChromeColor;
@@ -136,21 +131,8 @@ export function afterDelay(run: () => void, ms: number): void {
 }
 
 export function readChromeColors(): ChromeColors | undefined {
-  const background = readChromeColor("--chrome-header-bg");
-  const themeBottom = readChromeColor("--chrome-bottom-bg");
-  if (!background || !themeBottom) return undefined;
-  const heroAttr =
-    typeof document === "undefined" ? null : document.documentElement.getAttribute(CHROME_ATTR);
-  const onHero = heroAttr === "hero";
-  const hero = onHero ? readChromeColor("--chrome-hero-header-bg") : undefined;
-  // На обкладинці низ Mini App — колір нижнього краю того ж кадру: біла смуга
-  // під фото читалась як обрізана шапка.
-  const heroBottom = onHero ? readChromeColor("--chrome-hero-bottom-bg") : undefined;
-  // Тон розділу — той самий, що в нашого хедера й верхівки графіки.
-  const section = readChromeColor("--chrome-section-bg");
-  return {
-    header: hero ?? section ?? background,
-    background,
-    bottom: heroBottom ?? themeBottom,
-  };
+  const header = readChromeColor("--chrome-header-bg");
+  const bottom = readChromeColor("--chrome-bottom-bg");
+  if (!header || !bottom) return undefined;
+  return { header, background: header, bottom };
 }

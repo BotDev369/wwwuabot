@@ -13,7 +13,6 @@ import { matchScreen } from "@wwwuabot/shared/screens";
 import { TenantGate } from "@/app/TenantGate";
 import { AppBar, ScreenChromeContext, ScreenChromeProvider } from "@wwwuabot/ui/nav";
 import { JournalBridge } from "./JournalBridge";
-import { MENU_BREAD } from "./menu-bread";
 import { MenuOpenContext } from "./menu-open";
 import { PlatformSidebar } from "./PlatformSidebar";
 import { REGISTRY_ROWS } from "./registry-rows";
@@ -22,7 +21,6 @@ import { TenantSwitcher } from "./TenantSwitcher";
 import { ScreensProvider } from "./ScreensProvider";
 import { shellChromeFor } from "./shell-chrome";
 import { screenLead } from "./screen-lead";
-import { accentHue, screenAccent, sectionTone } from "./screen-tone";
 import { useScreens } from "./useScreens";
 import { useUnreadBadge } from "./useUnreadBadge";
 
@@ -96,37 +94,10 @@ function PlatformFrame(): ReactElement {
     Math.max(1, shellChrome.ancestors.length + (shellChrome.title ? 1 : 0)),
   );
 
-  // Атрибути на `<html>` — єдиний шлях до нативного хрому: `data-chrome`
-  // фарбує шапку клієнта кольором обкладинки, `data-tone` — тоном розділу.
-  // Обидва читають CSS (`.wb-appbar`, верхівка) і `telegram-chrome`.
-  useEffect(() => {
-    const root = document.documentElement;
-    if (isHome) {
-      root.setAttribute("data-chrome", "hero");
-      root.removeAttribute("data-tone");
-      root.style.removeProperty("--chrome-section-bg");
-    } else if (isBareWhite) {
-      // Шапка клієнта на вітрині спільнот і на сторінці спільноти біла, як і
-      // сама сторінка: кремовий тон розділу тут читався б як інший продукт.
-      root.removeAttribute("data-chrome");
-      root.removeAttribute("data-tone");
-      root.style.setProperty("--chrome-section-bg", "#ffffff");
-      root.style.setProperty("--head-hue", "0deg");
-    } else {
-      root.removeAttribute("data-chrome");
-      root.setAttribute("data-tone", String(sectionTone(pathname)));
-      // Акцент екрана = колір шапки клієнта: від нього йде вся верхівка.
-      const accent = screenAccent(pathname);
-      root.style.setProperty("--chrome-section-bg", accent);
-      root.style.setProperty("--head-hue", `${accentHue(accent)}deg`);
-    }
-    return () => {
-      root.removeAttribute("data-chrome");
-      root.removeAttribute("data-tone");
-      root.style.removeProperty("--chrome-section-bg");
-      root.style.removeProperty("--head-hue");
-    };
-  }, [isBareWhite, isHome, pathname]);
+  // Хром — **один на весь продукт**: шапка Telegram, наш хедер, смуга Android
+  // і полотно екрана беруть колір теми. Жоден екран не ставить власного тону
+  // хрома чи тла — інакше два кольори на одному екрані читаються як інший
+  // продукт. Тон розділу лишається тільки в акцентних деталях (`.wb-hub__tile`).
 
   // Повноекранного режиму більше немає ніде: рідна шапка клієнта лишається на
   // кожному екрані — як на головній. `exitFullscreen` — лише прибиральник:
@@ -179,13 +150,12 @@ function PlatformFrame(): ReactElement {
           крошках, які воно накриває. */}
       <MenuOpenContext.Provider value={toggleNav}>
         <div className="wb-platform-main" inert={navOpen}>
-          <div className="wb-screen" data-depth={depth} data-tone={sectionTone(pathname)}>
+          <div className="wb-screen" data-depth={depth}>
             {!isBare && (
               <AppBar
                 chrome={shellChrome}
                 onMenu={toggleNav}
                 menuOpen={navOpen}
-                menuPhoto={MENU_BREAD}
                 menuBadge={unread}
                 onNavigate={(href) => {
                   navigate(href);

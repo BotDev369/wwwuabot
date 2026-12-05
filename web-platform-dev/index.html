@@ -33,11 +33,12 @@
       body {
         margin: 0;
         min-height: 100%;
-        background: #7c4520;
+        /* Токен теми, а не приватний hex: гейт `check:theme` валить приватні. */
+        background: var(--bg-page, #7c4520);
       }
 
       body {
-        color: #ffffff;
+        color: var(--text-primary, #ffffff);
         font-family:
           "Onest",
           system-ui,
@@ -50,7 +51,7 @@
         display: flex;
         flex-direction: column;
         min-height: 100dvh;
-        background: #a06239;
+        background: var(--bg-page, #a06239);
       }
 
       .wb-story {
@@ -59,7 +60,7 @@
         height: 100dvh;
         min-height: 420px;
         overflow: hidden;
-        background: #a06239;
+        background: var(--bg-page, #a06239);
       }
 
       .wb-story-body {
@@ -118,7 +119,7 @@
         font-weight: 800;
         letter-spacing: 0.05em;
         line-height: 1.05;
-        color: #ffffff;
+        color: var(--showcase-ink, #ffffff);
       }
 
       .wb-showcase-tagline {
@@ -127,7 +128,7 @@
         font-size: clamp(20px, 5.6vw, 26px);
         font-weight: 600;
         line-height: 1.35;
-        color: #000000;
+        color: var(--story-pitch-ink, #000000);
         text-wrap: balance;
       }
 
@@ -137,7 +138,7 @@
         font-size: 17px;
         font-weight: 500;
         line-height: 1.45;
-        color: #000000;
+        color: var(--story-pitch-ink, #000000);
         text-wrap: balance;
       }
     </style>

@@ -96,9 +96,6 @@
   --skool-link: #8fc7ff;
   --chrome-header-bg: #1b1928;
   --chrome-bottom-bg: #1b1928;
-  /* Графіка обкладинки однакова в обох схемах, тож і шапка над нею — так. */
-  --chrome-hero-header-bg: var(--chrome-header-bg);
-  --chrome-hero-bottom-bg: var(--chrome-bottom-bg);
   /* Опис на полотні сторіз — чорний: біла назва + чорний підпис
      дають контраст на теплому тлі в обох схемах. */
   --story-pitch-ink: #f6f2ff;

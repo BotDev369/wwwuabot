@@ -229,11 +229,11 @@
   height: 100dvh;
   min-height: 420px;
   /* Тло під усіма кадрами — **один колір**, той самий, що й у рідної шапки
-     Telegram і смуги Android (`--chrome-hero-header-bg` і
-     `--chrome-hero-bottom-bg` — один hex). Кадри зняті так, що їхній перший
+     Telegram і смуги Android (`--chrome-header-bg` і
+     `--chrome-bottom-bg` — один колір теми). Кадри зняті так, що їхній перший
      і останній рядок — саме цей колір: шапка, полотно й низ читаються як
      одна поверхня на кожному з чотирьох кадрів, без стрибка тону. */
-  background: var(--chrome-hero-header-bg);
+  background: var(--chrome-header-bg);
   /* Поле `main` тут не потрібне: кадр упирається в краї екрана. */
   padding: 0;
   overflow: hidden;
@@ -265,7 +265,7 @@
   justify-content: center;
   height: 100%;
   overflow: hidden;
-  background: var(--chrome-hero-header-bg);
+  background: var(--chrome-header-bg);
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }

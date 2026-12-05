@@ -101,17 +101,23 @@ describe("PlatformSidebar", () => {
     );
     expect(labels[0]).toBe("Головна");
 
-    // Верхній рядок: слово «Меню» ліворуч, праворуч — одна дія, закриття.
-    // Тема звідси пішла в один знак: три назви відкриваються тапом по ньому.
+    // Верхній рядок: слово «Меню» ліворуч, праворуч — тема й закриття, як
+    // в адмінці. Тема — один знак поруч із хрестиком, а не список над пунктами.
     const top = document.querySelector(".wb-platform-menutop");
     expect(top?.querySelector(".wb-platform-menutop__word")?.textContent).toBe(MENU_LABEL);
-    expect(top?.querySelectorAll(".wb-platform-close")).toHaveLength(1);
-    const themes = document.querySelector(".wb-platform-themes");
-    const themeTrigger = themes?.querySelector(".wb-theme-btn");
+    const actions = top?.querySelector(".wb-platform-menutop__actions");
+    expect(actions?.querySelectorAll(".wb-platform-close")).toHaveLength(1);
+    const theme = actions?.querySelector(".wb-platform-theme");
+    const themeTrigger = theme?.querySelector(".wb-theme-btn");
     expect(themeTrigger).not.toBeUndefined();
-    expect(themes?.querySelectorAll('[role="radio"]')).toHaveLength(0);
+    // Тема стоїть перед хрестиком: [тема][✕], як у сайдбарі адмінки.
+    expect(actions?.lastElementChild?.classList.contains("wb-platform-close")).toBe(true);
+    expect(theme?.querySelectorAll('[role="radio"]')).toHaveLength(0);
     fireEvent.click(themeTrigger as HTMLElement);
-    expect(themes?.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
+    expect(theme?.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
+    // Ні фото з ім'ям, ні пошуку в меню немає: це список розділів.
+    expect(document.querySelector(".wb-platform-account")).toBeNull();
+    expect(document.querySelector(".wb-platform-search")).toBeNull();
 
     // Вихід із меню рівно один: свій рядок коробки й паляниця в меню не
     // дублюють хрестик — два виходи з однієї поверхні читались як дві дії.
@@ -124,30 +130,6 @@ describe("PlatformSidebar", () => {
 
     fireEvent.click(close[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it("фільтрує пункти полем пошуку й каже, коли збігів немає", () => {
-    render(
-      <MemoryRouter initialEntries={["/trackers"]}>
-        <PlatformSidebar screens={ROWS} pathname="/trackers" open onClose={() => undefined} />
-      </MemoryRouter>,
-    );
-
-    const labels = (): (string | null)[] =>
-      [...document.querySelectorAll(".wb-showcase-row-label")].map((node) => node.textContent);
-
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "трек" } });
-    expect(labels()).toEqual(["Трекери"]);
-
-    // «Головна» теж шукається: вона пункт меню, а не рядок поза ним.
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "голов" } });
-    expect(labels()).toEqual(["Головна"]);
-
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
-    expect(labels()).toEqual([]);
-    expect(screen.getByText("Нічого не знайдено")).toBeTruthy();
-    // Поле лишається на місці: інакше зі списку без збігів не вийти.
-    expect(screen.getByRole("searchbox")).toBeTruthy();
   });
 
   it("показує непрочитане на пункті «Повідомлення», а нуль ховає", () => {

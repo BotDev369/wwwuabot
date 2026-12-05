@@ -32,48 +32,11 @@
  */
 
 /* ── Гамбургер ─────────────────────────────────────────────────────────────
-   Клас `.hamburger` рендерить спільний `PageRenderer` (три смужки <span/>),
-   і той самий клас використовує адмінка в хедері. Мірки тут, бо знак не має
-   двох висот у двох оболонках. */
-.hamburger {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-secondary);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    transform 0.1s ease;
-}
-
-.hamburger span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  border-radius: var(--radius-xs);
-  background: currentColor;
-}
-
-@media (hover: hover) {
-  .hamburger:hover {
-    background: var(--bg-4);
-    color: var(--text-primary);
-  }
-}
-
-.hamburger:active {
-  transform: scale(0.95);
-}
+   Клас `.hamburger` лишається лише гачком розкладки (видимість, місце).
+   Вигляд кнопки й сам знак дає **та сама** `.wb-menubtn`: три смуги, середня
+   коротша й акцентна, 44×44 у скляному колі — як у хедері платформи. Доти
+   тут стояли власні рівні смужки 36×36, і через них меню в адмінці й у
+   спільнотах виглядало інакше, ніж на решті екранів. */
 
 /* ── Скрим ─────────────────────────────────────────────────────────────── */
 .app-drawer-overlay {

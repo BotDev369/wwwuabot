@@ -1,5 +1,5 @@
 {
-  "version": "f66512c",
+  "version": "e57d460",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -103,8 +103,8 @@
     },
     {
       "file": "app-chrome.css",
-      "tokens": 3,
-      "classes": 152
+      "tokens": 2,
+      "classes": 148
     },
     {
       "file": "assessments.css",
@@ -114,7 +114,7 @@
     {
       "file": "blocks.css",
       "tokens": 0,
-      "classes": 232
+      "classes": 231
     },
     {
       "file": "components.css",
@@ -144,7 +144,7 @@
     {
       "file": "drawer.css",
       "tokens": 0,
-      "classes": 4
+      "classes": 3
     },
     {
       "file": "favorites.css",
@@ -174,12 +174,12 @@
     {
       "file": "page-layout.css",
       "tokens": 0,
-      "classes": 19
+      "classes": 20
     },
     {
       "file": "platform.css",
-      "tokens": 31,
-      "classes": 177
+      "tokens": 8,
+      "classes": 170
     },
     {
       "file": "research.css",
@@ -223,12 +223,12 @@
     },
     {
       "file": "themes.css",
-      "tokens": 162,
+      "tokens": 160,
       "classes": 0
     },
     {
       "file": "tokens.css",
-      "tokens": 259,
+      "tokens": 256,
       "classes": 0
     },
     {
@@ -499,30 +499,6 @@
       "section": "Нативний хром Telegram",
       "light": "#fff8f2",
       "dark": "#a06239",
-      "palette": "",
-      "paletteDark": ""
-    },
-    {
-      "name": "--chrome-hero-bottom-bg",
-      "section": "Нативний хром Telegram",
-      "light": "var(--chrome-bottom-bg)",
-      "dark": "var(--chrome-bottom-bg)",
-      "palette": "",
-      "paletteDark": ""
-    },
-    {
-      "name": "--chrome-hero-header-bg",
-      "section": "Нативний хром Telegram",
-      "light": "var(--chrome-header-bg)",
-      "dark": "var(--chrome-header-bg)",
-      "palette": "",
-      "paletteDark": ""
-    },
-    {
-      "name": "--chrome-section-bg",
-      "section": "Нативний хром Telegram",
-      "light": "var(--chrome-header-bg)",
-      "dark": "",
       "palette": "",
       "paletteDark": ""
     },
@@ -2327,13 +2303,6 @@
       "section": ""
     },
     {
-      "name": "--bg-page",
-      "file": "platform.css",
-      "selector": ".wb-platform",
-      "value": "color-mix(in srgb, var(--chrome-section-bg) 26%, var(--bg-0))",
-      "section": "Каркас платформи: сайдбар замість футера"
-    },
-    {
       "name": "--block-hue",
       "file": "components.css",
       "selector": ":is(.spend, .mon, .wb-page-body, .wb-page-scroll, .wb-analysis) > :nth-child(6n + 1)",
@@ -2423,13 +2392,6 @@
       "selector": ".wb-tools-controls",
       "value": "var(--tools-cell)",
       "section": "Смуга керування колекцією (спільний кирпичик)"
-    },
-    {
-      "name": "--chrome-appbar-ink",
-      "file": "app-chrome.css",
-      "selector": ".wb-appbar",
-      "value": "var(--text-on-scrim)",
-      "section": "Глобальний хедер (.wb-appbar)"
     },
     {
       "name": "--collection-cols",
@@ -3254,8 +3216,8 @@
       "name": "--surface",
       "file": "platform.css",
       "selector": ".wb-screen",
-      "value": "color-mix(in srgb, #ffffff 86%, var(--chrome-section-bg))",
-      "section": "Екран: графічна верхівка як продовження шапки"
+      "value": "var(--card-bg)",
+      "section": "Один хром на весь продукт"
     },
     {
       "name": "--tabs-h",
@@ -4536,21 +4498,12 @@
       {
         "section": "Кнопка меню (`.wb-menubtn`)",
         "names": [
-          "wb-menubtn",
-          "wb-menubtn__bar",
-          "wb-menubtn__bars"
-        ]
-      },
-      {
-        "section": "Паляниця",
-        "names": [
           "wb-app-body",
           "wb-app-hamburger",
           "wb-app-logout",
           "wb-menubtn",
-          "wb-menubtn--bread",
           "wb-menubtn__badge",
-          "wb-menubtn__bread"
+          "wb-menubtn__mark"
         ]
       },
       {
@@ -4571,7 +4524,6 @@
           "wb-nav--collapsed",
           "wb-nav-close-row",
           "wb-nav-dots",
-          "wb-nav-extra",
           "wb-nav-footer",
           "wb-nav-header",
           "wb-nav-hint",
@@ -5346,7 +5298,6 @@
         "section": "Тема: одна іконка, вибір — маленьким меню",
         "names": [
           "is-active",
-          "wb-platform-themes",
           "wb-theme",
           "wb-theme--compact",
           "wb-theme-btn",
@@ -5994,12 +5945,6 @@
     ],
     "drawer.css": [
       {
-        "section": "Гамбургер",
-        "names": [
-          "hamburger"
-        ]
-      },
-      {
         "section": "Скрим",
         "names": [
           "app-drawer-overlay"
@@ -6328,6 +6273,7 @@
           "page-zone-blocks",
           "page-zone-group",
           "page-zone-label",
+          "wb-menubtn",
           "wb-modal-overlay"
         ]
       }
@@ -6391,6 +6337,12 @@
         ]
       },
       {
+        "section": "Один хром на весь продукт",
+        "names": [
+          "wb-screen"
+        ]
+      },
+      {
         "section": "Верхівка екрана",
         "names": [
           "wb-screen-head",
@@ -6415,17 +6367,8 @@
           "wb-platform-sidebar--open",
           "wb-platform-theme",
           "wb-showcase-list",
-          "wb-showcase-row"
-        ]
-      },
-      {
-        "section": "Пошук у меню",
-        "names": [
-          "wb-platform-search",
-          "wb-platform-search-empty",
-          "wb-platform-search__box",
-          "wb-platform-search__field",
-          "wb-platform-search__icon"
+          "wb-showcase-row",
+          "wb-theme-btn"
         ]
       },
       {
@@ -6434,7 +6377,6 @@
           "wb-platform-close",
           "wb-platform-menutop",
           "wb-platform-nav",
-          "wb-platform-search",
           "wb-platform-sidebar--open",
           "wb-platform-theme"
         ]
@@ -6563,17 +6505,8 @@
           "wb-nav-item--active",
           "wb-nav-menu",
           "wb-nav-section",
-          "wb-platform-account",
-          "wb-platform-account-name",
-          "wb-platform-account-photo",
-          "wb-platform-close",
           "wb-platform-menutop",
           "wb-platform-menutop__word",
-          "wb-platform-search",
-          "wb-platform-search-empty",
-          "wb-platform-search__box",
-          "wb-platform-search__field",
-          "wb-platform-search__icon",
           "wb-platform-sidebar",
           "wb-platform-sidebar--open"
         ]

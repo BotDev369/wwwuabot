@@ -12,6 +12,7 @@ import type { PageConfig, BlockContext } from "@wwwuabot/shared/types/page-confi
 import { Icon, icons, type IconName } from "@wwwuabot/shared";
 import { ScreenChromeContext } from "./nav/screen-chrome";
 import { useScreenChrome } from "./nav/useScreenChrome";
+import { MenuMark } from "./nav/MenuButton";
 import { ZoneRenderer } from "./ZoneRenderer";
 
 interface PageRendererProps {
@@ -111,14 +112,12 @@ export function PageRenderer({
       {/* Бургер без хедера застосунку: у платформі його малює `AppBar`. */}
       {hasSidebar && !hasHeader && !hasAppBar && (
         <button
-          className="hamburger page-hamburger page-hamburger--floating"
+          className="wb-menubtn hamburger page-hamburger page-hamburger--floating"
           onClick={toggleSidebar}
           aria-label="Меню сторінки"
           type="button"
         >
-          <span />
-          <span />
-          <span />
+          <MenuMark open={sidebarOpen} />
         </button>
       )}
 
@@ -156,14 +155,12 @@ export function PageRenderer({
             {/* Бургер усередині зони header — лише коли хедера застосунку немає. */}
             {hasSidebar && !hasAppBar && (
               <button
-                className="hamburger page-hamburger"
+                className="wb-menubtn hamburger page-hamburger"
                 onClick={toggleSidebar}
                 aria-label="Меню сторінки"
                 type="button"
               >
-                <span />
-                <span />
-                <span />
+                <MenuMark open={sidebarOpen} />
               </button>
             )}
             {renderZoneLabel("header")}

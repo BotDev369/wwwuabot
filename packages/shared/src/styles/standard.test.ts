@@ -47,6 +47,7 @@ const PALETTE = /(?:^|\/)(?:tokens|themes|games)\.css$/;
  */
 const RUNTIME_TOKENS = new Set([
   "--chrome-appbar-bg",
+  "--chrome-appbar-ink",
   "--tg-safe-area-inset-top",
   "--tg-safe-area-inset-bottom",
   "--tg-content-safe-area-inset-top",
@@ -68,11 +69,6 @@ const RAW = /#[0-9a-fA-F]{3,8}\b|\brgba?\([^)]*\)|\bhsla?\([^)]*\)/;
 const LITERALS_ALLOWED: { file: string; property: RegExp; value?: RegExp; reason: string }[] = [
   {
     file: "packages/shared/src/styles/platform.css",
-    property: /^--chrome-section-bg$/,
-    reason: "тон розділу: дванадцять значень на тему, і це і є палітра секцій",
-  },
-  {
-    file: "packages/shared/src/styles/platform.css",
     property: /^--surface$/,
     reason: "поверхня виводиться з тону розділу, а не з палітри теми",
   },
@@ -80,12 +76,6 @@ const LITERALS_ALLOWED: { file: string; property: RegExp; value?: RegExp; reason
     file: "packages/shared/src/styles/platform.css",
     property: /^--bg-page$/,
     reason: "полотно змішується з тоном розділу, інакше шапка розділу не збігається з екраном",
-  },
-  {
-    file: "packages/shared/src/styles/platform.css",
-    property: /^background$/,
-    value: /var\(--chrome-section-bg\)/,
-    reason: "смуга розділу змішує свій тон із полотном теми — це той самий тон розділу",
   },
   {
     file: "packages/shared/src/styles/admin/scenario-modal.css",
