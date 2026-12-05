@@ -1,5 +1,5 @@
 {
-  "version": "eab1e22",
+  "version": "ad99efd",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -104,7 +104,7 @@
     {
       "file": "app-chrome.css",
       "tokens": 3,
-      "classes": 150
+      "classes": 152
     },
     {
       "file": "assessments.css",
@@ -114,7 +114,7 @@
     {
       "file": "blocks.css",
       "tokens": 0,
-      "classes": 230
+      "classes": 232
     },
     {
       "file": "components.css",
@@ -209,7 +209,7 @@
     {
       "file": "showcase.css",
       "tokens": 8,
-      "classes": 44
+      "classes": 45
     },
     {
       "file": "subbar.css",
@@ -4510,9 +4510,13 @@
         "names": [
           "wb-app",
           "wb-app-header",
+          "wb-app-header-actions",
           "wb-app-main",
           "wb-app-title",
+          "wb-nav-header",
+          "wb-nav-toggle",
           "wb-tabbar",
+          "wb-theme",
           "wb-topbar"
         ]
       },
@@ -5339,15 +5343,17 @@
         ]
       },
       {
-        "section": "Вибір теми: список, а не перемикач",
+        "section": "Тема: одна іконка, вибір — маленьким меню",
         "names": [
           "is-active",
           "wb-platform-themes",
-          "wb-theme-chooser",
-          "wb-theme-chooser--compact",
-          "wb-theme-option",
-          "wb-theme-option__icon",
-          "wb-theme-option__label"
+          "wb-theme",
+          "wb-theme--compact",
+          "wb-theme-btn",
+          "wb-theme-item",
+          "wb-theme-item__icon",
+          "wb-theme-item__label",
+          "wb-theme-menu"
         ]
       }
     ],
@@ -7231,9 +7237,9 @@
         "names": [
           "is-active",
           "wb-stories-bar",
-          "wb-stories-menu",
           "wb-stories-progress",
           "wb-stories-seg",
+          "wb-stories-theme",
           "wb-stories-top",
           "wb-stories-track",
           "wb-story-action",
@@ -7243,7 +7249,8 @@
           "wb-story-num",
           "wb-story-nums",
           "wb-story-page",
-          "wb-story-pager"
+          "wb-story-pager",
+          "wb-theme-btn"
         ]
       }
     ],

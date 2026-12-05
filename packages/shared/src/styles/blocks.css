@@ -1752,69 +1752,112 @@
   transform: none;
 }
 
-/* ── Вибір теми: список, а не перемикач ──────────────────────────────────
-   Тем три, і ковзний перемикач показав би дві. Рядок зі знаком, назвою й
-   рамкою поточного вибору — чесніший: видно всі варіанти й те, який стоїть. */
-.wb-theme-chooser {
+/* ── Тема: одна іконка, вибір — маленьким меню ───────────────────────────
+   Три рядки в сайдбарі займали місце під те, що міняють раз на сесію. У
+   хромі стоїть один знак поточної теми; тап відкриває список трьох назв
+   (перемикач показав би дві з трьох). */
+.wb-theme {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+}
+
+/* Компактний варіант — сам знак: місця в хромі мало, назва живе в підказці. */
+.wb-theme--compact {
+  flex: 0 0 auto;
+}
+
+.wb-theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sidebar-item-h);
+  min-width: var(--sidebar-item-h);
+  height: var(--sidebar-item-h);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .wb-theme-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+}
+
+.wb-theme-btn[aria-expanded="true"] {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.wb-theme-btn:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* Меню висить під знаком і вирівняне по правому краю: знак стоїть у хромі
+   справа, тож меню не має вилазити за край екрана. */
+.wb-theme-menu {
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  right: 0;
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
-  width: 100%;
+  gap: 2px;
+  min-width: 184px;
+  padding: var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-lg);
 }
 
-.wb-theme-chooser--compact {
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.wb-theme-option {
+.wb-theme-item {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  min-height: var(--row-min-h);
-  padding: var(--row-pad-y) var(--row-pad-x);
-  border: 1px solid var(--hairline);
-  border-radius: var(--row-radius);
-  /* Рядок теми — така сама плитка, як рядки розділів: без плитки він читався
-     як зламаний (у світлій і темній плитки були, у паляничній — ні). */
-  background: var(--surface);
+  min-height: 40px;
+  padding: var(--sp-2) var(--sp-3);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
   color: var(--text-secondary);
   font: inherit;
-  font-size: var(--row-title-size);
-  font-weight: var(--row-title-weight);
+  font-size: var(--text-base);
   text-align: left;
   cursor: pointer;
 }
 
 @media (hover: hover) {
-  .wb-theme-option:hover {
+  .wb-theme-item:hover {
     background: var(--surface-hover);
-    border-color: var(--border);
+    color: var(--text-primary);
   }
 }
 
-.wb-theme-option.is-active {
-  border-color: color-mix(in srgb, var(--brand-bread) 65%, transparent);
-  background: color-mix(in srgb, var(--brand-bread) 14%, var(--surface));
+.wb-theme-item.is-active {
+  background: color-mix(in srgb, var(--brand-bread) 14%, var(--card-bg));
   color: var(--text-primary);
+  font-weight: var(--weight-semibold);
 }
 
-.wb-theme-option__icon {
+.wb-theme-item__icon {
   display: flex;
   flex: 0 0 auto;
   color: var(--accent);
 }
 
-.wb-theme-option__label {
+.wb-theme-item__label {
   flex: 1 1 auto;
-}
-
-.wb-theme-chooser--compact .wb-theme-option {
-  justify-content: center;
-  width: var(--sidebar-item-h);
-  min-height: var(--sidebar-item-h);
-  padding: 0;
 }
 
 /* Місце вибору теми в меню платформи: над пошуком, під обліковим рядком. */

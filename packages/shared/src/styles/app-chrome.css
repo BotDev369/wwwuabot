@@ -90,6 +90,25 @@
   flex-shrink: 0;
 }
 
+/* Права рука хедера: те, що стоїть перед меню. Меню — завжди останнє
+   справа, тож дії збираються в один блок перед ним. */
+.wb-app-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+/* У шапці сайдбара тему тримає той самий рядок, що й згортання: знак теми
+   притискається до правого краю, товблер іде за ним. */
+.wb-nav-header .wb-theme {
+  margin-left: auto;
+}
+
+.wb-nav-header .wb-nav-toggle {
+  margin-left: 0;
+}
+
 .wb-app-title {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);

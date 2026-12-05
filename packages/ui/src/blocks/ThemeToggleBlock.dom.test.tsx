@@ -26,10 +26,13 @@ beforeEach(() => {
 });
 
 describe("ThemeToggleBlock", () => {
-  it("показує всі три теми й позначає типову", () => {
+  it("за знаком теми ховає три варіанти й позначає типовий", async () => {
+    const user = userEvent.setup();
     render(<ThemeToggleBlock {...block({})} />);
 
-    const options = screen.getAllByRole("radio");
+    await user.click(screen.getByRole("button", { name: /Тема/ }));
+
+    const options = screen.getAllByRole("menuitemradio");
     expect(options).toHaveLength(3);
     expect(options[0].getAttribute("aria-checked")).toBe("true");
     expect(options[0].textContent).toContain("Палянична");
@@ -39,7 +42,8 @@ describe("ThemeToggleBlock", () => {
     const user = userEvent.setup();
     render(<ThemeToggleBlock {...block({})} />);
 
-    await user.click(screen.getByRole("radio", { name: "Світла" }));
+    await user.click(screen.getByRole("button", { name: /Тема/ }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Світла" }));
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });

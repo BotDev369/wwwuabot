@@ -600,24 +600,20 @@
 
 /* Меню на головній — єдиний вихід у розділи: на сторіз нашого хедера немає,
    і без цієї кнопки з обкладинки не вибратися взагалі. */
-.wb-stories-menu {
-  display: flex;
-  flex: 0 0 44px;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
+/* Тема у верхньому рядку сторіз: та сама кнопка, що в хромі, але прозора —
+   кадр уже має власний колір, і плитка поверх нього читається як чужa. */
+.wb-stories-theme {
+  flex: 0 0 auto;
+}
+
+.wb-stories-theme .wb-theme-btn {
   background: color-mix(in srgb, var(--showcase-ink) 22%, transparent);
   color: var(--showcase-ink);
-  cursor: pointer;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
-.wb-stories-menu:focus-visible {
+.wb-stories-theme .wb-theme-btn:focus-visible {
   outline: 2px solid var(--showcase-ink);
   outline-offset: 2px;
 }

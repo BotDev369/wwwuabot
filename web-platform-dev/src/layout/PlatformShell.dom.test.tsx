@@ -102,8 +102,9 @@ describe("каркас", () => {
     );
     // Тон розділу каркас публікує на `<html>`: звідти його бере нативна шапка.
     expect(document.documentElement.getAttribute("data-tone")).toBe("2");
-    // Тема — явний список у меню, а не перемикач у хедері.
-    expect(screen.getByRole("radiogroup", { name: "Тема" })).toBeTruthy();
+    // Тема — один знак у меню: три назви живуть у його маленькому меню, а не
+    // списком у хромі й не кнопкою в хедері.
+    expect(screen.getByRole("button", { name: /Тема/ })).toBeTruthy();
     expect(document.querySelector(".wb-platform")).not.toBeNull();
   });
 
@@ -119,11 +120,12 @@ describe("каркас", () => {
     expect(screen.queryByRole("heading", { name: "Меню" })).toBeNull();
     expect(document.querySelector(".wb-appbar__brand-name")).toBeNull();
     expect(document.querySelector(".wb-appbar__trail")).toBeNull();
-    // Нашого хедера на головній немає зовсім: її верх — смужки сторіз і меню,
+    // Нашого хедера на головній немає зовсім: її верх — смужки сторіз і тема,
     // а рідний хедер Telegram фарбується кольором.
     expect(document.querySelector(".wb-appbar")).toBeNull();
-    // Меню відкриває кнопка в горішньому рядку кадру.
-    expect(screen.getByRole("button", { name: "Меню" })).toBeTruthy();
+    // Меню в сторіз немає: у рядку стоїть тема — один знак.
+    expect(screen.queryByRole("button", { name: "Меню" })).toBeNull();
+    expect(document.querySelector(".wb-stories-top .wb-theme-btn")).not.toBeNull();
     expect(document.documentElement.getAttribute("data-chrome")).toBe("hero");
     // У розділу тону немає — обкладинка фарбує хром сама.
     expect(document.documentElement.getAttribute("data-tone")).toBeNull();

@@ -102,13 +102,16 @@ describe("PlatformSidebar", () => {
     expect(labels[0]).toBe("Головна");
 
     // Верхній рядок: слово «Меню» ліворуч, праворуч — одна дія, закриття.
-    // Тема звідси пішла: три варіанти в круглу кнопку не вміщаються, її місце —
-    // списком під обліковим рядком.
+    // Тема звідси пішла в один знак: три назви відкриваються тапом по ньому.
     const top = document.querySelector(".wb-platform-menutop");
     expect(top?.querySelector(".wb-platform-menutop__word")?.textContent).toBe(MENU_LABEL);
     expect(top?.querySelectorAll(".wb-platform-close")).toHaveLength(1);
     const themes = document.querySelector(".wb-platform-themes");
-    expect(themes?.querySelectorAll('[role="radio"]')).toHaveLength(3);
+    const themeTrigger = themes?.querySelector(".wb-theme-btn");
+    expect(themeTrigger).not.toBeUndefined();
+    expect(themes?.querySelectorAll('[role="radio"]')).toHaveLength(0);
+    fireEvent.click(themeTrigger as HTMLElement);
+    expect(themes?.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
 
     // Вихід із меню рівно один: свій рядок коробки й паляниця в меню не
     // дублюють хрестик — два виходи з однієї поверхні читались як дві дії.
@@ -193,12 +196,15 @@ describe("PlatformSidebar", () => {
       </MemoryRouter>,
     );
 
+    fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
     const active = (): string | null =>
-      screen.getAllByRole("radio").find((option) => option.getAttribute("aria-checked") === "true")
-        ?.textContent ?? null;
+      screen
+        .getAllByRole("menuitemradio")
+        .find((option) => option.getAttribute("aria-checked") === "true")?.textContent ?? null;
     const before = active();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Темна" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Темна" }));
+    fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
 
     // Позначка стоїть на вибраній темі, а не «перемикається навпіл».
     expect(active()).toBe("Темна");

@@ -8,10 +8,9 @@
  * @module web-platform-dev/src/pages/entry/EntryPage.dom.test
  */
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { MenuOpenContext } from "@/layout/menu-open";
 import { EntryPage } from "./EntryPage";
 import { HOME_STORIES } from "./home-stories";
 
@@ -139,18 +138,21 @@ describe("головна-сторіз", () => {
     ).toBe("page");
   });
 
-  it("відкриває меню платформи кнопкою в горішньому рядку", () => {
-    const openMenu = vi.fn();
-    render(
-      <MemoryRouter initialEntries={["/"]}>
-        <MenuOpenContext.Provider value={openMenu}>
-          <EntryPage />
-        </MenuOpenContext.Provider>
-      </MemoryRouter>,
-    );
+  it("у горішньому рядку — тема, а не меню", () => {
+    renderHome();
 
-    fireEvent.click(screen.getByRole("button", { name: "Меню" }));
-    expect(openMenu).toHaveBeenCalledTimes(1);
+    // Меню в сторіз не живе зовсім: у розділи веде кадр дій, а в рядку стоїть
+    // один знак — тема.
+    expect(screen.queryByRole("button", { name: "Меню" })).toBeNull();
+    expect(document.querySelector(".wb-stories-menu")).toBeNull();
+    expect(document.querySelector(".wb-stories-top .wb-theme-btn")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
+
+    expect(screen.getAllByRole("menuitemradio").map((item) => item.textContent?.trim())).toEqual([
+      "Палянична",
+      "Світла",
+      "Темна",
+    ]);
   });
 
   it("гортає кадри тиканням у половину екрана", () => {

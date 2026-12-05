@@ -2,10 +2,10 @@
 /**
  * Блок теми — те, що ламається мовчки.
  *
- * Блок показує **явний вибір** із трьох тем, а не перемикач: тому перевіряємо
- * не розмітку заради розмітки, а те, що видно очима й чути скрінрідером —
- * три назви в списку, позначений поточний вибір і `data-theme` на `<html>`
- * після дотику. З нього читають кольори всі стилі.
+ * У хромі стоїть **один знак** поточної теми, а вибір відкривається маленьким
+ * меню: тому перевіряємо те, що видно очима й чути скрінрідером — три назви в
+ * меню, позначений поточний вибір і `data-theme` на `<html>` після дотику. З
+ * нього читають кольори всі стилі.
  *
  * @module packages/ui/src/blocks/ThemeBlock.dom.test
  */
@@ -35,10 +35,16 @@ beforeEach(() => {
 });
 
 describe("блок теми", () => {
-  it("показує всі три теми назвами й позначає поточну", () => {
+  it("один знак відкриває всі три теми назвами й позначає поточну", async () => {
+    const user = userEvent.setup();
     render(<ThemeBlock {...block({ variant: "modal", showLabel: true })} />);
 
-    const options = screen.getAllByRole("radio");
+    // Закритий стан — лише іконка: три рядки більше не займають місця.
+    expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
+
+    await user.click(screen.getByRole("button", { name: /Тема/ }));
+
+    const options = screen.getAllByRole("menuitemradio");
     expect(options.map((option) => option.textContent?.trim())).toEqual([
       "Палянична",
       "Світла",
@@ -53,26 +59,25 @@ describe("блок теми", () => {
     const user = userEvent.setup();
     render(<ThemeBlock {...block({ variant: "modal", showLabel: true })} />);
 
-    await user.click(screen.getByRole("radio", { name: "Темна" }));
+    await user.click(screen.getByRole("button", { name: /Тема/ }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Темна" }));
 
     expect(theme()).toBe("dark");
     expect(localStorage.getItem("wwwuabot-theme")).toBe("dark");
   });
 
-  it("компактний варіант ховає назви, але лишає три варіанти", () => {
+  it("компактний варіант — той самий знак, без назв у хромі", () => {
     render(<ThemeBlock {...block({ variant: "compact" })} />);
 
-    const options = screen.getAllByRole("radio");
-    expect(options).toHaveLength(3);
-    expect(options[0].textContent).toBe("");
-    // Без назви орієнтиром лишається підказка: вона й озвучує варіант.
-    expect(options[2].getAttribute("title")).toContain("Темна");
+    const trigger = screen.getByRole("button", { name: /Тема/ });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
   });
 
   it("живе всередині власної коробки блока", () => {
     render(<ThemeBlock {...block()} />);
 
     expect(document.querySelector(".wb-block-theme")).not.toBeNull();
-    expect(screen.getByRole("radiogroup", { name: "Тема" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Тема/ })).toBeTruthy();
   });
 });

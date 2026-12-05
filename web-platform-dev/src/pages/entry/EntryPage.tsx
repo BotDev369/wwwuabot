@@ -9,9 +9,7 @@
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
-import { Icon } from "@wwwuabot/shared";
-import { MENU_LABEL } from "@wwwuabot/ui/nav";
-import { useMenuOpen } from "@/layout/menu-open";
+import { Icon, ThemeButton } from "@wwwuabot/shared";
 import labels from "./entry-labels.json";
 import { HOME_STORIES } from "./home-stories";
 
@@ -122,7 +120,6 @@ function StoryPager({ active, total, onGo }: StoryPagerProps): ReactElement {
 
 export function EntryPage(): ReactElement {
   const navigate = useNavigate();
-  const openMenu = useMenuOpen();
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const hello = telegramFirstName();
@@ -270,14 +267,11 @@ export function EntryPage(): ReactElement {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="wb-stories-menu"
-          aria-label={MENU_LABEL}
-          onClick={() => openMenu?.()}
-        >
-          <Icon name="menu" size={22} />
-        </button>
+        {/* У сторіз меню немає: вхід у розділи — кадр дій і номери сторінок.
+            Праворуч стоїть тема — один знак, як і в решті хрому. */}
+        <span className="wb-stories-theme">
+          <ThemeButton compact />
+        </span>
       </div>
     </main>
   );

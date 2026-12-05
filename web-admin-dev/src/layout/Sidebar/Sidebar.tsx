@@ -1,6 +1,7 @@
 import { Icon, ThemeButton } from "@wwwuabot/shared";
 import { SideBar } from "@wwwuabot/ui/nav";
 import { useCollapsedNav } from "./useCollapsedNav";
+import { useIsMobile } from "../useIsMobile";
 import { useSidebar } from "./useSidebar";
 import { SidebarNav } from "./SidebarNav";
 import { logout } from "../../shared/api/auth.api";
@@ -29,6 +30,10 @@ interface SidebarProps {
 export function Sidebar({ open = false, onNavigate, onClose }: SidebarProps) {
   const collapsed = useCollapsedNav();
   const toggle = useSidebar((state) => state.toggle);
+  // Тема — одним знаком у тому самому рядку, що й хрестик закриття: у меню
+  // вона читається разом із виходом, а не трьома рядками над пунктами.
+  const isMobile = useIsMobile();
+  const themeButton = <ThemeButton compact />;
 
   async function handleLogout() {
     await logout();
@@ -45,6 +50,7 @@ export function Sidebar({ open = false, onNavigate, onClose }: SidebarProps) {
       // його закриває тумблер у шапці самого меню, і друга кнопка під ту саму
       // дію читалась би як друга дія.
       onClose={onClose}
+      closeExtra={isMobile ? themeButton : undefined}
       header={
         <>
           <div className="wb-nav-header">
@@ -54,6 +60,7 @@ export function Sidebar({ open = false, onNavigate, onClose }: SidebarProps) {
                 <span className="wb-nav-title">WWWUABOT</span>
               </>
             )}
+            {!isMobile && themeButton}
             <button
               type="button"
               className="wb-nav-toggle"
@@ -63,13 +70,6 @@ export function Sidebar({ open = false, onNavigate, onClose }: SidebarProps) {
             >
               <Icon name="sidebar-toggle" size={18} />
             </button>
-          </div>
-
-          {/* Кнопка теми — над пунктами меню, як і була: це шапка сайдбара, не
-              низ. Тому вона в шапці, а не в «перед меню» — третього слота під
-              одну кнопку не заводимо. */}
-          <div className="wb-nav-extra">
-            <ThemeButton compact={collapsed} />
           </div>
         </>
       }

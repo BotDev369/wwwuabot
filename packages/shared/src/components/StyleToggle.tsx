@@ -1,22 +1,26 @@
 /**
- * `ThemeButton` — **явний вибір теми**: список із трьох рядків.
+ * `ThemeButton` — **одна іконка теми**, а вибір — маленьким меню.
  *
- * Перемикача тут немає навмисно: станів три, і ковзний перемикач показував би
- * два з них, а третій ховав. Рядок зі знаком, назвою й позначкою поточного
- * вибору — це і є чесна відповідь на питання «яка тема стоїть».
+ * Три рядки в меню займали пів сайдбара під те, що міняють раз на сесію. Тепер
+ * у хромі стоїть один знак поточної теми (сонце — теплі й світла, місяць —
+ * ніч), а тап відкриває список із трьох назв: ковзний перемикач показав би дві
+ * з трьох, тож варіанти лишаються списком — просто схованим під знаком.
  *
- * Спільний для обох оболонок: адмінка ставить його в сайдбар, платформа — у
- * меню.
+ * Спільний для всіх місць: адмінка ставить його в сайдбар, платформа — у меню,
+ * сторіз — у верхній рядок замість кнопки меню.
  *
  * @module packages/shared/src/components/StyleToggle
  */
 
-import type { ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { THEMES } from "../styles/registry";
 import { Icon } from "./Icon";
 import { useStyleTheme } from "./theme";
 
 export { useStyleTheme } from "./theme";
+
+/** Ім'я вибору — одне на кнопку й на поверхню, щоб не розходилось. */
+const THEME_LABEL = "Тема";
 
 /** Знак теми: тепла й світла — сонце, ніч — місяць. */
 function themeIcon(id: string): "sun" | "moon" {
@@ -25,32 +29,72 @@ function themeIcon(id: string): "sun" | "moon" {
 
 export function ThemeButton({ compact = false }: { compact?: boolean }): ReactElement {
   const { scheme, setScheme } = useStyleTheme();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const current = THEMES.find((theme) => theme.id === scheme) ?? THEMES[0];
+
+  // Меню — поверхня: закривають її дотик повз неї й `Escape`, як будь-яку
+  // іншу випадайку. Фокус повертається на знак, інакше клавіатура губиться.
+  useEffect(() => {
+    if (!open) return undefined;
+    function onPointerDown(event: MouseEvent) {
+      if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   return (
-    <div
-      className={`wb-theme-chooser${compact ? " wb-theme-chooser--compact" : ""}`}
-      role="radiogroup"
-      aria-label="Тема"
-    >
-      {THEMES.map((theme) => {
-        const active = theme.id === scheme;
-        return (
-          <button
-            key={theme.id}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            title={compact ? `${theme.label} — ${theme.hint}` : theme.hint}
-            onClick={() => setScheme(theme.id)}
-            className={`wb-theme-option${active ? " is-active" : ""}`}
-          >
-            <span className="wb-theme-option__icon">
-              <Icon name={themeIcon(theme.id)} size={18} />
-            </span>
-            {compact ? null : <span className="wb-theme-option__label">{theme.label}</span>}
-          </button>
-        );
-      })}
+    <div className={`wb-theme${compact ? " wb-theme--compact" : ""}`} ref={root}>
+      <button
+        type="button"
+        ref={trigger}
+        className="wb-theme-btn"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={`${THEME_LABEL}: ${current.label}`}
+        title={`${THEME_LABEL}: ${current.label}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Icon name={themeIcon(current.id)} size={20} />
+      </button>
+      {open && (
+        <div className="wb-theme-menu" role="menu" aria-label={THEME_LABEL}>
+          {THEMES.map((theme) => {
+            const active = theme.id === scheme;
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                title={theme.hint}
+                className={`wb-theme-item${active ? " is-active" : ""}`}
+                onClick={() => {
+                  setScheme(theme.id);
+                  setOpen(false);
+                  trigger.current?.focus();
+                }}
+              >
+                <span className="wb-theme-item__icon">
+                  <Icon name={themeIcon(theme.id)} size={18} />
+                </span>
+                <span className="wb-theme-item__label">{theme.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

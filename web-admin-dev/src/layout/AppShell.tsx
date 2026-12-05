@@ -22,24 +22,27 @@ export function AppShell() {
       <Sidebar open={isMobile && open} onNavigate={close} onClose={close} />
       <div className="wb-app-main">
         <header className="wb-app-header">
-          {/* Той самий клас і та сама розмітка, що в гамбургері PageRenderer:
-              на мобільному обидві оболонки мають однакову кнопку меню. */}
-          <button
-            type="button"
-            className="hamburger wb-app-hamburger"
-            onClick={toggle}
-            aria-label={open ? "Закрити меню" : "Відкрити меню"}
-            aria-expanded={open}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
           <span className="wb-app-title">WWWUABOT Admin</span>
-          <button type="button" className="wb-app-logout" onClick={handleLogout}>
-            <Icon name="logout" size={16} />
-            <span>Вийти</span>
-          </button>
+          {/* Стандарт хедера: меню — **завжди справа**, останнім у рядку.
+              Той самий клас і та сама розмітка, що в гамбургері PageRenderer:
+              на мобільному обидві оболонки мають однакову кнопку меню. */}
+          <div className="wb-app-header-actions">
+            <button type="button" className="wb-app-logout" onClick={handleLogout}>
+              <Icon name="logout" size={16} />
+              <span>Вийти</span>
+            </button>
+            <button
+              type="button"
+              className="hamburger wb-app-hamburger"
+              onClick={toggle}
+              aria-label={open ? "Закрити меню" : "Відкрити меню"}
+              aria-expanded={open}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
         </header>
         {/* Єдина навігація панелі — сайдбар: друга смуга внизу лише займала
             місце на екрані й повторювала ті самі розділи. */}
