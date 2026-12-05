@@ -1059,7 +1059,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  margin-left: calc(var(--sp-2) * -1);
+  /* Меню — **правий край смуги**: `auto` тягне його від знака до кінця. */
+  margin-right: calc(var(--sp-2) * -1);
+  margin-left: auto;
   padding: 0;
   border: 0;
   background: transparent;

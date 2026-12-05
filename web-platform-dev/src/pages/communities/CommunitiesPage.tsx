@@ -331,7 +331,10 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
   return (
     <>
       <header className="wb-disc-top">
+        {/* Знак продукту — ліворуч, меню — **справа**, як на кожному екрані
+            платформи й адмінки: раніше тут меню стояло зліва й вибивалось. */}
         <span className="wb-disc-top-inner">
+          <span className="wb-disc-top-mark">{labels.headerMark}</span>
           <button
             type="button"
             className="wb-disc-top-menu"
@@ -340,7 +343,6 @@ export function CommunitiesPage({ embedded = false }: CommunitiesPageProps = {})
           >
             <Icon name="menu" size={22} />
           </button>
-          <span className="wb-disc-top-mark">{labels.headerMark}</span>
         </span>
       </header>
       {page}

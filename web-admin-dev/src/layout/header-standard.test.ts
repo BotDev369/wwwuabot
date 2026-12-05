@@ -37,6 +37,16 @@ describe("стандарт хедера й теми", () => {
     expect(source).not.toContain("wb-nav-extra");
   });
 
+  it("на вітрині спільнот меню — теж справа, після знака продукту", () => {
+    const source = read("../../../web-platform-dev/src/pages/communities/CommunitiesPage.tsx");
+    const mark = source.indexOf("wb-disc-top-mark");
+    const menu = source.indexOf("wb-disc-top-menu");
+
+    // Раніше ця смуга була єдиним екраном із меню зліва — саме її бачив власник.
+    expect(mark).toBeGreaterThan(-1);
+    expect(menu).toBeGreaterThan(mark);
+  });
+
   it("вибір теми — одне меню з трьох назв, без списку в хромі", () => {
     const source = read("../../../packages/shared/src/components/StyleToggle.tsx");
 
