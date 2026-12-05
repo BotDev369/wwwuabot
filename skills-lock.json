@@ -1,0 +1,45 @@
+{
+  "skills": {
+    "cloudflare": {
+      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "computedHash": "b152ac907608cda7de4f67414315908d62583d50c83e182321cc52dc4f2a5850",
+      "installMode": "copy",
+      "skillPath": "skills/cloudflare/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "telegram-bot-development": {
+      "commit": "3d6c53739924957d35b3d1b327022ee5b0a10dfc",
+      "computedHash": "ab8501b9739252ac624d855c975b4b648a59140149beb8cd9d56a4e3e1157069",
+      "installMode": "copy",
+      "skillPath": "telegram-bot-development/SKILL.md",
+      "source": "nyxandro/telegram-bot-development-skill",
+      "sourceType": "github"
+    },
+    "workers-best-practices": {
+      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "computedHash": "7f941bbc549454872a4c7c261bf75a1ef7aaa69666bc85cec91e97cf40c11cc6",
+      "installMode": "copy",
+      "skillPath": "skills/workers-best-practices/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "workers-development": {
+      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "computedHash": "a5b7dd748116d8b83db7d198867badcdde53c9eb13bf884c7557d40d0c965e38",
+      "installMode": "copy",
+      "skillPath": "skills/workers-development/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    },
+    "wrangler": {
+      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
+      "computedHash": "182e370d8c26e6bcb896a57a63e6cab006b253b9278cc3515f7b9db2c4d07661",
+      "installMode": "copy",
+      "skillPath": "skills/wrangler/SKILL.md",
+      "source": "cloudflare/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

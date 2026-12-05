@@ -108,6 +108,7 @@
 | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) | платформа: дві оболонки й межа |
 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) | платформа: каркас із кирпичиків (правило 12) |
 | [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | платформа: сервіси, акаунт, замовлення |
+| [`SKILLS.md`](./SKILLS.md) | **зовнішні Agent Skills: реєстр і піни** |
 | [`QUALITY_GATE.md`](./QUALITY_GATE.md) | планка в CI |
 | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | прогін гейтів |
 | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | доказ деплою |

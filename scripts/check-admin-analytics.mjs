@@ -17,8 +17,12 @@ import { chromium } from "playwright";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIST = join(ROOT, "web-admin-dev", "dist", "client");
-const API_PORT = 8788;
-const ADMIN_PORT = 8789;
+/**
+ * Порти можна зсунути змінними оточення: гейт не має падати лише тому, що
+ * поруч уже слухає чужий `wrangler dev`. У CI змінних немає — типові порти.
+ */
+const API_PORT = Number(process.env.E2E_API_PORT ?? 8788);
+const ADMIN_PORT = Number(process.env.E2E_ADMIN_PORT ?? 8789);
 const ORIGIN = `http://localhost:${ADMIN_PORT}`;
 /** Секрет живе лише в пам'яті цього процесу: він підставляється воркеру як змінна. */
 const PASSWORD = "e2e-admin-secret";
