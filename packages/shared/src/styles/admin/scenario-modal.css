@@ -25,7 +25,7 @@
   max-height: 400px;
   overflow-y: auto;
   background: var(--bg-page, var(--bg-0));
-  color: #1a1a2e;
+  color: var(--text-primary);
   -webkit-overflow-scrolling: touch;
 }
 .phone-frame-body .page-layout {
@@ -43,8 +43,8 @@
   min-height: auto;
 }
 .phone-frame-body .page-zone--sidebar {
-  background: #f0f0f5;
-  border-bottom: 1px solid #e0e0e8;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--hairline);
 }
 .phone-frame-body .page-zone-group {
   display: flex;
@@ -67,7 +67,7 @@
   border: none;
   background: transparent;
   font-size: var(--text-xs);
-  color: #888;
+  color: var(--text-muted);
 }
 .phone-frame-body .page-zone-label {
   display: none;
@@ -94,8 +94,8 @@
   overflow: visible;
   box-shadow: none;
   transition: none;
-  background: #f0f0f5;
-  border-bottom: 1px solid #e0e0e8;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--hairline);
   padding: var(--sp-3) var(--sp-4);
 }
 

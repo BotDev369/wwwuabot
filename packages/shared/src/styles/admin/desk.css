@@ -42,7 +42,7 @@
 
 /* Видалення — тим самим розміром, але кольором окремо: дія незворотна */
 .desk-danger {
-  color: var(--danger, var(--red, #ef4444));
+  color: var(--red);
 }
 
 .desk-empty {
@@ -55,7 +55,7 @@
 .desk-error {
   margin: var(--sp-2) 0 0;
   font-size: var(--text-xs);
-  color: var(--danger, var(--red, #ef4444));
+  color: var(--red);
 }
 
 /* ── Записи ── */

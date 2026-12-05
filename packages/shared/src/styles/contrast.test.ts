@@ -149,3 +149,49 @@ describe("кожна тема тримає AA", () => {
     });
   }
 });
+
+/**
+ * Одна заливка на екран: сторінка й картки спільнот стоять на тому самому тоні,
+ * а золото фарбує лише дію. Поки це перевірялось очима, у паляничній картка
+ * була темнішою за полотно, а в ночі — світлішою, і кожен екран читався як дві
+ * плити. Тут же міряються підписи, які на цих поверхнях справді стоять:
+ * назва спільноти, підпис дії, назва й опис кадру сторіз.
+ */
+describe("один тон на екран і читабельні підписи", () => {
+  const themes = [...themeBlocks(sheet("tokens.css")), ...themeBlocks(sheet("themes.css"))];
+  const base = themes.find((theme) => theme.id === "light")!.body;
+  /** Токен теми, а якщо вона його не перекриває — базовий: так він і діє в CSS. */
+  const value = (body: string, name: string): string => {
+    try {
+      return token(body, name);
+    } catch {
+      return token(base, name);
+    }
+  };
+
+  for (const theme of themes) {
+    it(`${theme.id}: сторінка й картка — один тон`, () => {
+      expect(token(theme.body, "skool-card-bg")).toBe(token(theme.body, "skool-page-bg"));
+    });
+
+    it(`${theme.id}: підписи на картці, на дії та на полотні сторіз`, () => {
+      expectAa(
+        value(theme.body, "skool-ink"),
+        token(theme.body, "skool-card-bg"),
+        `${theme.id}: --skool-ink`,
+      );
+      expectAa(
+        value(theme.body, "cta-ink"),
+        token(theme.body, "skool-cta"),
+        `${theme.id}: --cta-ink`,
+      );
+      for (const ink of ["showcase-ink", "story-pitch-ink"] as const) {
+        expectAa(
+          value(theme.body, ink),
+          token(theme.body, "chrome-header-bg"),
+          `${theme.id}: --${ink}`,
+        );
+      }
+    });
+  }
+});

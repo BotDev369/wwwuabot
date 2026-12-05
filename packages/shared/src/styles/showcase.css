@@ -299,7 +299,7 @@
 }
 
 .wb-story-zone:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.7);
+  outline: 2px solid color-mix(in srgb, var(--showcase-ink) 70%, transparent);
   outline-offset: -6px;
 }
 
@@ -406,7 +406,7 @@
   font-weight: var(--weight-extrabold);
   letter-spacing: -0.02em;
   line-height: 1.08;
-  color: #ffffff;
+  color: var(--showcase-ink, #ffffff);
   text-wrap: balance;
 }
 
@@ -455,10 +455,10 @@
   width: 100%;
   min-height: 46px;
   padding: var(--sp-1) var(--sp-2);
-  border: 1px solid rgba(255, 246, 232, 0.16);
+  border: 1px solid color-mix(in srgb, var(--showcase-ink) 16%, transparent);
   border-radius: var(--radius-lg);
-  background: rgba(255, 248, 238, 0.08);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--showcase-ink) 8%, transparent);
+  color: var(--showcase-ink, #ffffff);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -467,11 +467,11 @@
 }
 
 .wb-story-action:active {
-  background: rgba(255, 248, 238, 0.14);
+  background: color-mix(in srgb, var(--showcase-ink) 14%, transparent);
 }
 
 .wb-story-action:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--showcase-ink, #ffffff);
   outline-offset: 2px;
 }
 
@@ -483,10 +483,10 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  border: 1px solid rgba(255, 246, 232, 0.16);
+  border: 1px solid color-mix(in srgb, var(--showcase-ink) 20%, transparent);
   border-radius: var(--radius-full);
-  background: rgba(28, 15, 6, 0.24);
-  color: #f4c37a;
+  background: color-mix(in srgb, var(--showcase-ink) 12%, transparent);
+  color: var(--showcase-ink, #ffffff);
 }
 
 .wb-story-action-label {
@@ -515,10 +515,10 @@
   width: 46px;
   height: 46px;
   padding: 0;
-  border: 1px solid rgba(255, 246, 232, 0.24);
+  border: 1px solid color-mix(in srgb, var(--showcase-ink) 24%, transparent);
   border-radius: var(--radius-full);
-  background: rgba(40, 20, 9, 0.3);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--showcase-ink) 8%, transparent);
+  color: var(--showcase-ink, #ffffff);
   cursor: pointer;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -536,7 +536,7 @@
 }
 
 .wb-story-page:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--showcase-ink, #ffffff);
   outline-offset: 2px;
 }
 
@@ -548,9 +548,9 @@
   justify-content: center;
   gap: 2px;
   padding: var(--sp-1);
-  border: 1px solid rgba(255, 246, 232, 0.18);
+  border: 1px solid color-mix(in srgb, var(--showcase-ink) 18%, transparent);
   border-radius: var(--radius-full);
-  background: rgba(40, 20, 9, 0.28);
+  background: color-mix(in srgb, var(--showcase-ink) 8%, transparent);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -562,7 +562,7 @@
   border: 0;
   border-radius: var(--radius-full);
   background: none;
-  color: rgba(255, 255, 255, 0.82);
+  color: color-mix(in srgb, var(--showcase-ink) 82%, transparent);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: var(--weight-bold);
@@ -570,12 +570,12 @@
 }
 
 .wb-story-num.is-active {
-  background: #ffffff;
-  color: #111111;
+  background: var(--showcase-ink, #ffffff);
+  color: var(--chrome-header-bg);
 }
 
 .wb-story-num:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--showcase-ink, #ffffff);
   outline-offset: 2px;
 }
 
@@ -610,15 +610,15 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: rgba(28, 14, 7, 0.32);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--showcase-ink) 22%, transparent);
+  color: var(--showcase-ink, #ffffff);
   cursor: pointer;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 
 .wb-stories-menu:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--showcase-ink, #ffffff);
   outline-offset: 2px;
 }
 
@@ -637,15 +637,15 @@
   width: 100%;
   height: 3px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.34);
+  background: color-mix(in srgb, var(--showcase-ink) 34%, transparent);
 }
 
 .wb-stories-seg.is-active .wb-stories-bar {
-  background: rgba(255, 255, 255, 0.96);
+  background: color-mix(in srgb, var(--showcase-ink) 96%, transparent);
 }
 
 .wb-stories-seg:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--showcase-ink, #ffffff);
   outline-offset: 2px;
 }
 
