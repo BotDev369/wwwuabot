@@ -10,10 +10,8 @@
 import type { Env } from "../shared/types";
 import {
   handleCurrentTenant,
-  handleMyTenants,
   handleTenantCreate,
   handleTenantJoinModeUpdate,
-  handleTenantSelect,
   handleTenantsList,
 } from "../controllers/tenants.controller";
 import { handleTenantEntry, handleTenantJoin } from "../controllers/tenant-entry.controller";
@@ -35,13 +33,6 @@ export function matchTenantsRoute(
 ): Promise<Response> | null {
   if (pathname === "/api/user/tenant" && request.method === "GET") {
     return handleCurrentTenant(request, env);
-  }
-  // Спільноти людини: список і вибір — те, без чого перемикача в хедері немає.
-  if (pathname === "/api/user/tenants" && request.method === "GET") {
-    return handleMyTenants(request, env);
-  }
-  if (pathname === "/api/user/tenant/select" && request.method === "POST") {
-    return handleTenantSelect(request, env);
   }
   // Стан входу й сам вступ: без членства — стан, за режимом — дія
   // (`docs/ENTRY_MODES.md`).

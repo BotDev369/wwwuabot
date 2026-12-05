@@ -1,5 +1,5 @@
 {
-  "version": "e57d460",
+  "version": "1f582f2",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 8,
-      "classes": 170
+      "classes": 166
     },
     {
       "file": "research.css",
@@ -6374,16 +6374,6 @@
       {
         "section": "Відкриття меню: короткий каскад",
         "names": [
-          "wb-platform-close",
-          "wb-platform-menutop",
-          "wb-platform-nav",
-          "wb-platform-sidebar--open",
-          "wb-platform-theme"
-        ]
-      },
-      {
-        "section": "Перемикач спільнот",
-        "names": [
           "is-active",
           "is-embedded",
           "wb-disc",
@@ -6431,10 +6421,11 @@
           "wb-disc-top-menu",
           "wb-empty",
           "wb-page",
-          "wb-tenant-switch",
-          "wb-tenant-switch__error",
-          "wb-tenant-switch__label",
-          "wb-tenant-switch__select",
+          "wb-platform-close",
+          "wb-platform-menutop",
+          "wb-platform-nav",
+          "wb-platform-sidebar--open",
+          "wb-platform-theme",
           "wb-text-muted",
           "wb-text-red"
         ]

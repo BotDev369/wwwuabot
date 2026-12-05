@@ -17,7 +17,6 @@ import { MenuOpenContext } from "./menu-open";
 import { PlatformSidebar } from "./PlatformSidebar";
 import { REGISTRY_ROWS } from "./registry-rows";
 import { ScreenHead } from "./ScreenHead";
-import { TenantSwitcher } from "./TenantSwitcher";
 import { ScreensProvider } from "./ScreensProvider";
 import { shellChromeFor } from "./shell-chrome";
 import { screenLead } from "./screen-lead";
@@ -163,9 +162,6 @@ function PlatformFrame(): ReactElement {
                 }}
               />
             )}
-            {/* Перемикач спільнот — між хедером і підписом: це частина шапки,
-              а не пункт меню, і на обкладинці його немає (там інший шар). */}
-            {!isBare && <TenantSwitcher />}
             {/* Назва й підпис — на тому самому кольорі, що й хедер: три смуги
               (шапка Telegram, наш хедер, початок тла) — одна поверхня. */}
             {!isBare && <ScreenHead title={shellChrome.title} lead={lead} />}

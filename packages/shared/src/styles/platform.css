@@ -560,6 +560,10 @@
    самий берег. Слово «Меню» — ліворуч (порожній кут читався як недобудована
    шапка), дві круглі дії — праворуч: тема й єдине закриття. */
 .wb-platform-menutop {
+  /* Верхній рядок — окремий шар над списком: меню теми висить із нього, і
+     пункти, що йдуть нижче, не мають права його накривати. */
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -762,37 +766,6 @@
   .wb-platform-sidebar--open .wb-platform-nav li {
     animation: none;
   }
-}
-
-/* ── Перемикач спільнот ─────────────────────────────────────────────────────
-   Смуга між хедером і підписом екрана: у якій спільноті людина зараз і куди
-   ще може піти. Своїх кольорів не вигадує — живе на поверхні сторінки. */
-.wb-tenant-switch {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-5) 0;
-}
-
-.wb-tenant-switch__label {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.wb-tenant-switch__select {
-  width: auto;
-  max-width: 60%;
-  padding: var(--sp-1) var(--sp-2);
-  font-size: var(--text-sm);
-}
-
-.wb-tenant-switch__error {
-  font-size: var(--text-sm);
-  color: var(--red);
 }
 
 /* Вітрина спільнот: смуга, заголовок, пошук, теги й картки edge-to-edge — як
@@ -1833,6 +1806,8 @@ main.wb-comm {
 }
 
 .wb-platform-menutop {
+  position: relative;
+  z-index: 2;
   min-height: 44px;
   padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-4) var(--sp-1);
   justify-content: flex-end;

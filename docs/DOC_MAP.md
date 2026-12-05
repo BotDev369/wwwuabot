@@ -32,6 +32,8 @@
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
 | Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | — |
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
+| Модель спільноти: видимість, доступ, життєвий цикл | [`COMMUNITY_MODEL.md`](./COMMUNITY_MODEL.md) | [`COMMUNITIES.md`](./COMMUNITIES.md) — історія й кроки, [`ENTRY_MODES.md`](./ENTRY_MODES.md) — вступ |
+| Меню, ряди навігації, адреси екранів | [`NAVIGATION.md`](./NAVIGATION.md) | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — хром, [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) — рядок реєстру |
 | Шари продукту: спільнота, простір, фічі, акаунт | [`COMMUNITIES.md`](./COMMUNITIES.md) | [`FEATURES.md`](./FEATURES.md) — фічі, [`BACKLOG.md`](./BACKLOG.md) — черга |
 | Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`STYLE_COLOR.md`](./STYLE_COLOR.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
 | Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |

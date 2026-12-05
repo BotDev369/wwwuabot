@@ -75,6 +75,8 @@
 | [`UI_RULES.md`](./UI_RULES.md) | **що заборонено в UI** |
 | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | **цикл одного запиту** |
 | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | **вхід у продукт і в проєкт** |
+| [`COMMUNITY_MODEL.md`](./COMMUNITY_MODEL.md) | **модель спільноти: видимість × доступ** |
+| [`NAVIGATION.md`](./NAVIGATION.md) | **ряди меню, адреси, обране** |
 | [`COMMUNITIES.md`](./COMMUNITIES.md) | **шари продукту: простір, спільнота, фічі, акаунт** |
 | [`HOME_STORIES.md`](./HOME_STORIES.md) | головна-сторіз і сторінка «Спільноти» |
 | [`TEXT_AUDIT.md`](./TEXT_AUDIT.md) | аудит залишкових слів у коді |
