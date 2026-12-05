@@ -94,9 +94,9 @@ describe("одна таблиця на весь продукт", () => {
     /* Колір рахується в тому ж правилі: тон теми над поверхнею-носієм. */
     expect(lead).toMatch(/\(in srgb, var\(--data-1\) 12%/);
     expect(lead).toContain("background: var(--wb-table-lead-bg)");
-    /* Запасна поверхня — щоб заливка не стала прозорою там, де поверхню не
-       задано, інакше крізь неї видно текст сусідньої колонки. */
-    expect(lead).toContain("var(--wb-table-surface, var(--bg-2))");
+    /* Тон рахується від кольору підпису, а не від поверхні під таблицею:
+       інакше в паляничній смуга лишалась світлою під білим текстом. */
+    expect(lead).toContain("var(--data-1) 12%, var(--text-inverse)");
     /* Верхній лівий кут — шапка, а не стовпець: у нього тон рядка 1. */
     expect(rule(".wb-table thead th:first-child,")).toContain(
       "background: var(--wb-table-lead-bg)",
@@ -147,7 +147,7 @@ describe("одна таблиця на весь продукт", () => {
        не акцент (акцент означає дію, а не заголовок). */
     const head = rule(".wb-table th").replace(/\s+/g, " ");
     expect(head).toContain(
-      "background: color-mix( in srgb, var(--wb-table-hue, var(--data-1)) 28%, var(--wb-table-surface, var(--bg-2)) )",
+      "background: color-mix(in srgb, var(--wb-table-hue, var(--data-1)) 28%, var(--text-inverse))",
     );
     expect(head).not.toContain("--accent");
     /* Один тон на всю шапку: жодного перебору барв по колонках. */

@@ -128,7 +128,7 @@ describe("хедер на кожному екрані реєстру", () => {
       const weight = body.match(/font-weight:\s*([^;]+);/)?.[1]?.trim();
       // Або накреслення не задане взагалі, або це regular — і ніколи bold.
       expect(
-        weight === undefined || weight === "var(--weight-regular)",
+        weight === undefined || weight === "var(--weight-normal)",
         `${selector}: ${weight ?? "—"}`,
       ).toBe(true);
     }

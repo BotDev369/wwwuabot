@@ -1,5 +1,5 @@
 {
-  "version": "d315b30",
+  "version": "eab1e22",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -228,7 +228,7 @@
     },
     {
       "file": "tokens.css",
-      "tokens": 257,
+      "tokens": 259,
       "classes": 0
     },
     {
@@ -1163,6 +1163,22 @@
       "section": "Світанок: світло екрана",
       "light": "rgba(255, 253, 251, 0.96)",
       "dark": "#8f5430",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--photo-scrim",
+      "section": "Глибина поверхонь",
+      "light": "rgba(0, 0, 0, 0.5)",
+      "dark": "",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--qr-paper",
+      "section": "Глибина поверхонь",
+      "light": "#ffffff",
+      "dark": "",
       "palette": "",
       "paletteDark": ""
     },
@@ -2412,7 +2428,7 @@
       "name": "--chrome-appbar-ink",
       "file": "app-chrome.css",
       "selector": ".wb-appbar",
-      "value": "#ffffff",
+      "value": "var(--text-on-scrim)",
       "section": "Глобальний хедер (.wb-appbar)"
     },
     {
@@ -3364,14 +3380,14 @@
       "name": "--wb-table-lead-bg",
       "file": "components.css",
       "selector": ".wb-table th:first-child,\n.wb-table td:first-child,\n.wb-param-table th:first-child,\n.wb-param-table td:first-child",
-      "value": "color-mix(in srgb, var(--data-1) 12%, var(--wb-table-surface, var(--bg-2)))",
+      "value": "color-mix(in srgb, var(--data-1) 12%, var(--text-inverse))",
       "section": "Таблиця"
     },
     {
       "name": "--wb-table-lead-bg",
       "file": "components.css",
       "selector": ".wb-table thead th:first-child,\n.wb-param-table thead th:first-child",
-      "value": "color-mix(in srgb, var(--data-1) 28%, var(--wb-table-surface, var(--bg-2)))",
+      "value": "color-mix(in srgb, var(--data-1) 28%, var(--text-inverse))",
       "section": "Таблиця"
     },
     {

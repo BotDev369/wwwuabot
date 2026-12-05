@@ -59,7 +59,7 @@
 /* Danger */
 .wb-btn-danger {
   background: var(--red);
-  color: #fff;
+  color: var(--text-inverse);
   border-color: var(--red);
 }
 
@@ -1485,7 +1485,7 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   align-self: center;
   padding: var(--sp-2);
   border-radius: var(--radius-md);
-  background: #fff;
+  background: var(--qr-paper);
 }
 
 /* ── Вигляд колекції (спільний кирпичик) ───────────────────────────────────
@@ -2106,11 +2106,11 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   z-index: 3;
   padding: var(--sp-2) var(--sp-3);
   border-bottom: 1px solid color-mix(in srgb, var(--wb-table-hue, var(--data-1)) 55%, var(--border));
-  background: color-mix(
-    in srgb,
-    var(--wb-table-hue, var(--data-1)) 28%,
-    var(--wb-table-surface, var(--bg-2))
-  );
+  /* Тон шапки виводиться **від кольору підпису на ній** (`--text-inverse`), а не
+     від поверхні під таблицею: підпис шапки — `--text-primary`, а поверхня теми
+     в паляничній світла, і тонована смуга від неї лишалась світлою під білим
+     текстом (3.6:1). Від інверсного тону смуга завжди темніша за підпис. */
+  background: color-mix(in srgb, var(--wb-table-hue, var(--data-1)) 28%, var(--text-inverse));
   color: var(--text-primary);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
@@ -2175,7 +2175,7 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   position: sticky;
   left: 0;
   z-index: 2;
-  --wb-table-lead-bg: color-mix(in srgb, var(--data-1) 12%, var(--wb-table-surface, var(--bg-2)));
+  --wb-table-lead-bg: color-mix(in srgb, var(--data-1) 12%, var(--text-inverse));
   background: var(--wb-table-lead-bg);
   box-shadow: inset -1px 0 0 var(--border);
   /* Підпис рядка переноситься, але слово, довше за колонку, не має де
@@ -2191,7 +2191,7 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
 .wb-param-table thead th:first-child {
   z-index: 4;
   /* Кут — це шапка, а не стовпець: тон рядка 1, а не м'який тон стовпця. */
-  --wb-table-lead-bg: color-mix(in srgb, var(--data-1) 28%, var(--wb-table-surface, var(--bg-2)));
+  --wb-table-lead-bg: color-mix(in srgb, var(--data-1) 28%, var(--text-inverse));
   background: var(--wb-table-lead-bg);
 }
 
@@ -2990,20 +2990,20 @@ button.wb-chip {
 .wb-block-hero__scrim {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--photo-scrim);
 }
 
 .wb-block-hero--media .wb-block-hero__title {
-  color: #fff;
+  color: var(--text-on-scrim);
 }
 
 .wb-block-hero--media .wb-block-hero__subtitle {
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--text-on-scrim) 85%, transparent);
 }
 
 .wb-block-hero--media .wb-btn {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--text-on-scrim) 30%, transparent);
+  color: var(--text-on-scrim);
 }
 
 /* ── Блок сторінки-акордеон (`.wb-block-section`) ───────────────────────────

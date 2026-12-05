@@ -69,7 +69,7 @@
   border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
-  transition: border-color var(--duration-normal) var(--ease);
+  transition: border-color var(--duration) var(--ease);
 }
 
 .mon-kpi:hover {

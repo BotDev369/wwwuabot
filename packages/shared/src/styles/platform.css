@@ -663,7 +663,11 @@
      тему — і меню стало її кольору, як шапка й футер. Легка прозорість лишає
      скло, але не дає меню виглядати світлою плямою на темному екрані. */
   background:
-    radial-gradient(120% 72% at 100% 0%, rgba(255, 255, 255, 0.14), transparent 62%),
+    radial-gradient(
+      120% 72% at 100% 0%,
+      color-mix(in srgb, var(--spark) 15%, transparent),
+      transparent 62%
+    ),
     linear-gradient(
       168deg,
       color-mix(in srgb, var(--sidebar-bg) 96%, transparent),
@@ -697,7 +701,7 @@
    трималось і на світлому акценті. */
 .wb-platform-menutop__word {
   margin: 0;
-  color: #ffffff;
+  color: var(--text-primary);
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.01em;
@@ -722,11 +726,11 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  border: 1px solid var(--glass-stroke);
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: var(--glass-fill);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 var(--glass-stroke-soft);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   cursor: pointer;
@@ -743,7 +747,7 @@
 @media (hover: hover) {
   .wb-platform-theme:hover,
   .wb-platform-close:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: var(--glass-fill-strong);
   }
 }
 
@@ -772,7 +776,7 @@
   border-radius: var(--radius-lg);
   background: linear-gradient(
     155deg,
-    color-mix(in srgb, #ffffff 12%, var(--glass-fill)),
+    color-mix(in srgb, var(--spark) 13%, var(--glass-fill)),
     var(--glass-fill)
   );
   box-shadow:
@@ -856,7 +860,7 @@
 }
 
 .wb-platform-search__field:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.75);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 1px;
 }
 
@@ -920,7 +924,7 @@
 /* Круглі дії верхнього ряду — перші в меню: їм потрібне видиме кільце фокуса. */
 .wb-platform-theme:focus-visible,
 .wb-platform-close:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
@@ -1986,7 +1990,7 @@ main.wb-comm {
   z-index: 999;
   padding: 0;
   border: 0;
-  background: rgba(0, 0, 0, 0.32);
+  background: color-mix(in srgb, var(--photo-scrim) 64%, transparent);
   cursor: pointer;
 }
 

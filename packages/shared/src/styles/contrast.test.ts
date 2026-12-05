@@ -195,3 +195,80 @@ describe("один тон на екран і читабельні підписи
     });
   }
 });
+
+/**
+ * Адмінка — ті самі ролі, що й платформа, лише інші поверхні: панель, сайдбар,
+ * таблиця, модалка, поле й небезпечна дія. Доти їх ніхто не міряв: панель і
+ * сайдбар могли зійтися з текстом в одному тоні, а шапка таблиці — потонути під
+ * білим підписом, і побачити це можна було лише очима на телефоні.
+ *
+ * Числа беруться з тих самих правил, що й на екрані: шапка таблиці — це
+ * `color-mix(--data-1 28%, --text-inverse)`, закріплений стовпець — 12%, поле —
+ * `--field-bg`. Тому тест падає раніше, ніж людина побачить сіре на сірому.
+ */
+describe("поверхні адмінки тримають AA", () => {
+  const themes = [...themeBlocks(sheet("tokens.css")), ...themeBlocks(sheet("themes.css"))];
+  const base = themes.find((theme) => theme.id === "light")!.body;
+
+  /** Значення токена з розкриттям `var(--…)` (і фолбека), як це робить браузер. */
+  function resolve(body: string, name: string, depth = 0): string {
+    const raw = (() => {
+      try {
+        return rawToken(body, name);
+      } catch {
+        return rawToken(base, name);
+      }
+    })();
+    const ref = raw.match(/^var\(\s*--([a-z0-9-]+)\s*(?:,\s*(.+))?\)$/i);
+    if (!ref || depth > 6) return raw;
+    const next = resolve(body, ref[1], depth + 1);
+    return hexToRgb(next) ? next : (ref[2]?.trim() ?? raw);
+  }
+
+  /** `color-mix(in srgb, top weight, under)` — та сама арифметика, що в CSS. */
+  function mix(top: string, weight: number, under: string): string {
+    const first = hexToRgb(top);
+    const second = hexToRgb(under);
+    if (!first || !second) return top;
+    return rgbToHex({
+      r: first.r * weight + second.r * (1 - weight),
+      g: first.g * weight + second.g * (1 - weight),
+      b: first.b * weight + second.b * (1 - weight),
+    });
+  }
+
+  for (const theme of themes) {
+    it(`${theme.id}: панель, сайдбар, модалка й поле`, () => {
+      for (const surface of ["card-bg", "sidebar-bg", "surface-modal", "field-bg"] as const) {
+        const hex = resolve(theme.body, surface);
+        for (const level of TEXT_LEVELS) {
+          expectAa(resolve(theme.body, level), hex, `${theme.id}: --${level} на --${surface}`);
+        }
+        expectAa(resolve(theme.body, "red"), hex, `${theme.id}: --red на --${surface}`);
+      }
+    });
+
+    it(`${theme.id}: шапка таблиці й закріплений стовпець`, () => {
+      const hue = resolve(theme.body, "data-1");
+      const under = resolve(theme.body, "text-inverse");
+      expectAa(
+        resolve(theme.body, "text-primary"),
+        mix(hue, 0.28, under),
+        `${theme.id}: підпис шапки таблиці`,
+      );
+      expectAa(
+        resolve(theme.body, "text-primary"),
+        mix(hue, 0.12, under),
+        `${theme.id}: підпис закріпленого стовпця`,
+      );
+    });
+
+    it(`${theme.id}: небезпечна дія`, () => {
+      expectAa(
+        resolve(theme.body, "text-inverse"),
+        resolve(theme.body, "red"),
+        `${theme.id}: --red`,
+      );
+    });
+  }
+});

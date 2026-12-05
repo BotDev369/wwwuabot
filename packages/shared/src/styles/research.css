@@ -556,5 +556,5 @@
 .wb-research-facts-card {
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--radius-lg);
-  background: var(--surface-1);
+  background: var(--bg-1);
 }

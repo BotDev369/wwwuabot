@@ -273,7 +273,7 @@
   font-size: var(--text-xs);
   color: var(--text-secondary);
   background: var(--bg-4);
-  border-radius: var(--radius-pill, 999px);
+  border-radius: var(--radius-full);
 }
 
 .pb-zone__body {
@@ -453,7 +453,7 @@
   font-size: var(--text-xs);
   color: var(--text-primary);
   cursor: pointer;
-  background: var(--bg-2, #f3f4f6);
+  background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
@@ -485,7 +485,7 @@
   align-items: center;
   gap: var(--sp-1);
   padding: var(--sp-1) var(--sp-2);
-  background: var(--bg-2, rgba(128, 128, 128, 0.05));
+  background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
@@ -513,7 +513,7 @@
 .pb-array__remove {
   display: inline-flex;
   padding: var(--sp-1);
-  color: var(--danger, var(--red, #ef4444));
+  color: var(--red);
   line-height: 1;
   cursor: pointer;
   background: transparent;

@@ -126,7 +126,7 @@
 
 .ana-mode-btn--active {
   background: var(--accent);
-  color: var(--on-accent);
+  color: var(--text-inverse);
 }
 
 .ana-range {

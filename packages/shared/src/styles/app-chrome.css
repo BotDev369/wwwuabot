@@ -133,7 +133,7 @@
      смуга мусить бути тим самим кольором. `--chrome-appbar-bg` — лише
      запасний: частина клієнтів не віддає назад щойно поставлений колір, і
      тоді смуга ставала сірою, хоч шапка вже акцентна. */
-  --chrome-appbar-ink: #ffffff;
+  --chrome-appbar-ink: var(--text-on-scrim);
   background: var(--chrome-section-bg, var(--chrome-appbar-bg, var(--chrome-header-bg)));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -174,7 +174,7 @@
   min-width: 0;
   overflow: hidden;
   font-size: var(--text-md);
-  font-weight: var(--weight-regular);
+  font-weight: var(--weight-normal);
   line-height: 1.2;
   letter-spacing: var(--tracking-title);
   /* Підпис — похідний від кольору смуги: клієнт може віддати й темну шапку

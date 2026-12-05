@@ -220,7 +220,7 @@ describe("рядок хлібного шляху", () => {
     expect(crumb?.body).toContain("font-size: var(--text-md)");
 
     // Крохи — підпис шляху, а не заголовок: жодне накреслення не жирне.
-    expect(crumb?.body).toContain("font-weight: var(--weight-regular)");
+    expect(crumb?.body).toContain("font-weight: var(--weight-normal)");
     const current = rule(".wb-appbar__crumb--current");
     expect(current?.body).not.toContain("var(--weight-bold)");
     expect(CHROME.some((entry) => entry.selector.includes(":first-child:not(:last-child)"))).toBe(
