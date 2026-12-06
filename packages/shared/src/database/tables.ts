@@ -485,6 +485,28 @@ export const TABLES = {
   },
 
   /**
+   * Журнал доставлених апдейтів Telegram. Telegram доставляє апдейт
+   * **щонайменше один раз**: якщо наша відповідь не дійшла, той самий пакет
+   * приходить повторно з тим самим `update_id`. `PRIMARY KEY` — це замок:
+   * повторний `INSERT OR IGNORE` не додає рядок і не запускає дію вдруге.
+   * Чистка — старші за 48 годин (Telegram не повторює довше за добу).
+   * Правила — `docs/IDEMPOTENCY.md`.
+   */
+  webhook_updates: {
+    name: "webhook_updates",
+    owner: "bot-dev",
+    purpose:
+      "Журнал доставлених апдейтів Telegram за `update_id`: повторна доставка не обробляється вдруге. Старші за 48 годин прибираються.",
+    create: `CREATE TABLE IF NOT EXISTS webhook_updates (
+        update_id INTEGER PRIMARY KEY,
+        received_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )`,
+    indexes: [
+      "CREATE INDEX IF NOT EXISTS idx_webhook_updates_time ON webhook_updates(received_at)",
+    ],
+  },
+
+  /**
    * Переписка людини з ботом: обидва боки в одній таблиці — розмова
    * читається одним запитом за `user_id`. `direction` — `in` (людина) або
    * `out` (бот); `message_id` — номер у Telegram; `text` — текст або HTML
