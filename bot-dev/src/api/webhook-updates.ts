@@ -47,10 +47,7 @@ const prunedAt = new WeakMap<D1Database, number>();
  * `200` і не робимо нічого. Помилка бази — `true` з рядком у лозі (див.
  * шапку файлу).
  */
-export async function claimUpdate(
-  db: D1Database | undefined,
-  updateId: number,
-): Promise<boolean> {
+export async function claimUpdate(db: D1Database | undefined, updateId: number): Promise<boolean> {
   if (!db || typeof db.prepare !== "function") return true;
 
   try {

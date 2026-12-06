@@ -80,11 +80,11 @@
 - **Conditional Rendering** — умовний показ блоків за role/tariff/status/permissions користувача
   (`packages/shared/src/utils/condition-evaluator.ts`).
 - **Design System** — **один** стиль продукту, описаний рівно раз: `styles/tokens.css` (мірки й
-  світла тема) і `styles/themes.css` (темна). Тем рівно три — «Палянична», «Світла» й «Темна» (`data-theme` на
+  «День») і `styles/themes.css` («Паляниця» й «Ніч»). Тем рівно три — «Паляниця», «День» й «Ніч» (`data-theme` на
   `<html>`), і людина перемикає світло, а не обирає набір. Вибір живе в `localStorage`
   (`wwwuabot-theme`), застосовує його `applyTheme()`. Вигляд контенту задає каталог ролей —
   `docs/STYLE_CATALOG.md`.
-- **Тема** — одна з двох схем продукту: світла (`tokens.css`) або темна (`themes.css`), названа в
+- **Тема** — одна з трьох схем продукту: «День» (`tokens.css`), «Паляниця» або «Ніч» (`themes.css`), названа в
   `styles/registry.ts`. Галереї, редактора, бібліотеки й серверних тем немає. Правила —
   `docs/THEMES.md`.
 - **Роль вигляду** — карта стилю в каталозі (`ui/role-catalog.ts`): тон, розмір, відступ, рух і

@@ -35,7 +35,6 @@ export const ICON_NAMES = [
   "logout",
   "sidebar-toggle",
   "announce",
-  "palette",
   "game",
   "pin",
   "contact",

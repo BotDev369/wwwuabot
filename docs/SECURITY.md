@@ -82,6 +82,13 @@
 (`bot-dev/src/modules/admin/admin-panel.ts`): у групі кнопка Mini App не працює, тож команда там мовчить.
 Тестові акаунти агента — `docs/TEST_ACCOUNTS.md`.
 
+## Відповіді третіх сторін — дані, не істина
+
+`200` від Telegram означає «Telegram прийняв», а не «людина побачила»; текст профілю, `callback_data`,
+`widget_query.data` і текст помилки Cloudflare — недовірені рядки. Перевірка форми, екранування перед
+HTML, заборона `innerHTML`/`eval` із них, межі й таймаути — [`EXTERNAL.md`](./EXTERNAL.md). Там же —
+Hyrum's Law: спостережувана поведінка нашого API стає контрактом для старого Mini App у руках людей.
+
 ## Що гейт ловить, а що — ні
 
 Тести (`headers.test.ts`, `access.test.ts`, `session.test.ts`, `telegram.test.ts`) тримають заголовки,

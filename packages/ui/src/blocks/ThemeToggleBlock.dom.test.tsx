@@ -35,7 +35,7 @@ describe("ThemeToggleBlock", () => {
     const options = screen.getAllByRole("menuitemradio");
     expect(options).toHaveLength(3);
     expect(options[0].getAttribute("aria-checked")).toBe("true");
-    expect(options[0].textContent).toContain("Палянична");
+    expect(options[0].textContent).toContain("Паляниця");
   });
 
   it("дотик ставить обрану тему", async () => {
@@ -43,7 +43,7 @@ describe("ThemeToggleBlock", () => {
     render(<ThemeToggleBlock {...block({})} />);
 
     await user.click(screen.getByRole("button", { name: /Тема/ }));
-    await user.click(screen.getByRole("menuitemradio", { name: "Світла" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "День" }));
 
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });

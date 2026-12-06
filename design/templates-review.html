@@ -1,0 +1,1831 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Шаблони екранів · огляд кандидатів</title>
+    <!--
+      Сторінка огляду, не екран продукту. Міри — лише з токенів
+      (packages/shared/src/styles), тексти умовні. Шаблони A–E вже в реєстрі
+      (docs/SCREEN_TEMPLATE.md §2), F–K — кандидати, виведені з одинадцяти
+      погоджених екранів (docs/DESIGN_AGREED.md §1).
+    -->
+    <style>
+      @import "../packages/shared/src/styles/tokens.css";
+      @import "../packages/shared/src/styles/themes.css";
+
+      /* Onest беремо файлами оболонки, а не абсолютним `/fonts/...`: сторінка
+         лежить у `design/`, і корінь статичного сервера в неї інший. */
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-cyrillic.woff2") format("woff2");
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-latin-ext.woff2") format("woff2");
+        unicode-range:
+          U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+          U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+          U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-latin.woff2") format("woff2");
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-ui);
+        font-size: var(--text-base);
+        letter-spacing: 0.015em;
+        background: var(--bg-2);
+        color: var(--text-primary);
+      }
+
+      /* ── Панель огляду ─────────────────────────────────────────────────── */
+
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-4);
+        flex-wrap: wrap;
+        padding: var(--sp-3) var(--sp-6);
+        background: var(--bg-0);
+        border-bottom: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-card);
+      }
+
+      .top h1 {
+        margin: 0;
+        font-size: var(--text-md);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .top-note {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--text-xs);
+        max-width: 46ch;
+      }
+
+      .themes {
+        display: flex;
+        gap: var(--sp-1);
+        margin-left: auto;
+        padding: var(--sp-1);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+        background: var(--bg-2);
+      }
+
+      .tbtn {
+        border: 0;
+        background: none;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        padding: var(--sp-2) var(--sp-3);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        min-height: 36px;
+      }
+
+      .tbtn[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--text-inverse);
+      }
+
+      .jump {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-2);
+        padding: var(--sp-3) var(--sp-6);
+        border-bottom: 1px solid var(--border-subtle);
+        background: var(--bg-0);
+      }
+
+      .jump a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: var(--text-sm);
+        padding: var(--sp-1) var(--sp-3);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+      }
+
+      .jump a b {
+        color: var(--text-primary);
+        margin-right: var(--sp-1);
+      }
+
+      /* Співвідношення трьох кольорів теми — видно на самій панелі. */
+      .ratio {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .ratio span {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--sp-1);
+      }
+
+      .ratio i {
+        display: block;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        border: 1px solid var(--border-subtle);
+      }
+
+      .ratio b {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      .ratio--canvas i {
+        background: var(--bg-page);
+      }
+
+      .ratio--surface i {
+        background: var(--card-bg);
+      }
+
+      .ratio--accent i {
+        background: var(--accent);
+      }
+
+      /* ── Картка кандидата ──────────────────────────────────────────────── */
+
+      .cand {
+        padding: var(--sp-8) var(--sp-6);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .cand-head {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--sp-4);
+        flex-wrap: wrap;
+        margin-bottom: var(--sp-6);
+      }
+
+      .cand-head h2 {
+        margin: 0;
+        font-size: var(--text-xl);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .cand-when {
+        margin: var(--sp-1) 0 0;
+        color: var(--text-secondary);
+        font-size: var(--text-sm);
+      }
+
+      .cand-secs {
+        margin: var(--sp-2) 0 0;
+        color: var(--text-muted);
+        font-size: var(--text-xs);
+        max-width: 62ch;
+      }
+
+      .badge {
+        align-self: flex-start;
+        margin-left: auto;
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: var(--sp-1) var(--sp-3);
+        border-radius: var(--radius-full);
+        background: var(--bg-4);
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .badge--new {
+        background: var(--accent-dim);
+        color: var(--accent);
+      }
+
+      /* Кадри — в реальному масштабі. Якщо панель вужча за 390 px, ряд
+         масштабується цілком (JS нижче), а не ріжеться краєм. */
+      .frames {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-6);
+        align-items: flex-start;
+        padding-bottom: var(--sp-3);
+      }
+
+      figure {
+        margin: 0;
+        flex: none;
+      }
+
+      figcaption {
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+        margin-bottom: var(--sp-2);
+      }
+
+      /* ── Рамка телефона ────────────────────────────────────────────────── */
+
+      .frame {
+        height: 844px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-page, var(--bg-0));
+        color: var(--text-primary);
+        border-radius: var(--radius-xl);
+        outline: 1px solid rgb(0 0 0 / 12%);
+        box-shadow: 0 12px 32px rgb(0 0 0 / 14%);
+        font-size: var(--text-base);
+        line-height: 1.35;
+        flex: none;
+      }
+
+      .f390 {
+        width: 390px;
+      }
+
+      /* ── Хром клієнта й хедер екрана ───────────────────────────────────── */
+
+      /* ── Хром клієнта: шапка Telegram і низ Android ───────────────────────
+         Обидва — того самого кольору, що й полотно кадру: вимога «шапки,
+         футери, фон і полотна одного кольору» перевіряється просто тут, бо
+         всі три беруть `--bg-page`. Різницю тримає волосяна межа. */
+
+      .tg-top {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-4);
+        height: 52px;
+        padding: 0 var(--sp-4);
+        background: var(--bg-page);
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .tg-title {
+        font-size: var(--text-md);
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .tg-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-4);
+      }
+
+      .tg-ico {
+        width: 24px;
+        height: 24px;
+        flex: none;
+      }
+
+      .android-nav {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        height: 48px;
+        padding: 0 var(--sp-10);
+        background: var(--bg-page);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .android-nav i {
+        display: block;
+        flex: none;
+        color: var(--text-secondary);
+      }
+
+      .android-nav .sq {
+        width: 13px;
+        height: 13px;
+        border: 2px solid currentColor;
+        border-radius: 2px;
+      }
+
+      .android-nav .circle {
+        width: 16px;
+        height: 16px;
+        border: 2px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .android-nav .tri {
+        width: 0;
+        height: 0;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 14px solid currentColor;
+        transform: rotate(-90deg);
+      }
+
+      .sk-appbar {
+        flex: none;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-2) var(--sp-4);
+      }
+
+      .sk-appbar .sk-title {
+        font-size: var(--text-md);
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .sk-ico {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        color: var(--accent);
+      }
+
+      .sk-close {
+        width: 20px;
+        height: 20px;
+        color: var(--text-muted);
+      }
+
+      .sk-menu {
+        margin-left: auto;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+      }
+
+      .sk-menu i {
+        display: block;
+        width: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--text-primary);
+      }
+
+      /* ── Тіло екрана: один крок між секціями ───────────────────────────── */
+
+      .sk-scroll {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-6);
+        padding: 0 var(--sp-4) var(--sp-6);
+      }
+
+      .sk-sec {
+        display: flex;
+        flex-direction: column;
+        gap: var(--card-gap);
+      }
+
+      .sk-h1 {
+        margin: 0;
+        font-size: var(--h1-size);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
+      }
+
+      .sk-h2 {
+        margin: 0;
+        font-size: var(--heading-section-size);
+        font-weight: 600;
+      }
+
+      .sk-sub {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+      }
+
+      .sk-label {
+        margin: 0;
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .sk-text {
+        margin: 0;
+        font-size: var(--text-base);
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      /* ── Кирпичики ─────────────────────────────────────────────────────── */
+
+      .sk-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--card-radius);
+        padding: var(--card-pad);
+        box-shadow: var(--card-shadow);
+      }
+
+      .sk-card--rows {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .sk-row {
+        display: flex;
+        align-items: center;
+        gap: var(--row-gap);
+        padding: var(--row-pad-y) var(--row-pad-x);
+        min-height: var(--row-min-h);
+      }
+
+      .sk-row + .sk-row {
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .sk-tile {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-sm);
+        font-weight: 700;
+        background: var(--tint-1);
+        color: var(--accent);
+      }
+
+      .sk-avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-lg);
+        font-weight: 800;
+        background: var(--tint-2);
+        color: var(--accent);
+      }
+
+      .sk-tile--b {
+        background: var(--tint-2);
+        color: var(--data-1);
+      }
+
+      .sk-tile--c {
+        background: var(--tint-3);
+        color: var(--data-4);
+      }
+
+      .sk-row-main {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sk-row-title {
+        font-size: var(--row-title-size);
+        font-weight: 600;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .sk-row-sub {
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .sk-chevron {
+        margin-left: auto;
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+      }
+
+      .sk-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--sp-2);
+        min-height: 44px;
+        padding: var(--btn-pad-y) var(--btn-pad-x);
+        border: 1px solid transparent;
+        border-radius: var(--btn-radius);
+        font: inherit;
+        font-size: var(--text-base);
+        font-weight: 600;
+        background: var(--gradient-cta);
+        color: var(--cta-ink);
+      }
+
+      .sk-btn--ghost {
+        background: transparent;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      .sk-btn--block {
+        width: 100%;
+      }
+
+      .sk-actions {
+        display: flex;
+        gap: var(--sp-3);
+      }
+
+      .sk-actions .sk-btn {
+        flex: 1;
+      }
+
+      .sk-field {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: var(--field-pad-y) var(--field-pad-x);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text-muted);
+        font-size: var(--text-base);
+      }
+
+      .sk-field--error {
+        border-color: var(--red);
+      }
+
+      .sk-error {
+        margin: 0;
+        font-size: var(--text-xs);
+        color: var(--red);
+      }
+
+      .sk-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-2);
+      }
+
+      .sk-chip {
+        padding: 6px var(--sp-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-full);
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+      }
+
+      .sk-chip--on {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--text-inverse);
+      }
+
+      .sk-photo {
+        border-radius: var(--radius-lg);
+        background: var(--gradient-tile-1);
+      }
+
+      .sk-photo--2 {
+        background: var(--gradient-tile-2);
+      }
+
+      .sk-photo--wide {
+        aspect-ratio: 16 / 9;
+      }
+
+      .sk-photo--square {
+        aspect-ratio: 1 / 1;
+      }
+
+      .sk-facts {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+
+      .sk-fact {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        font-size: var(--text-sm);
+      }
+
+      .sk-fact span:first-child {
+        color: var(--text-muted);
+      }
+
+      .sk-metrics {
+        display: flex;
+        gap: var(--card-gap);
+      }
+
+      .sk-metric {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sk-metric b {
+        display: block;
+        font-size: var(--text-3xl);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        color: var(--accent);
+      }
+
+      .sk-metric span {
+        display: block;
+        margin-top: var(--sp-2);
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .sk-bars {
+        display: flex;
+        align-items: flex-end;
+        gap: var(--sp-2);
+        height: 96px;
+      }
+
+      .sk-bar {
+        flex: 1;
+        border-radius: 4px 4px 0 0;
+        background: var(--data-4);
+      }
+
+      .sk-bar--h1 {
+        height: 38%;
+      }
+      .sk-bar--h2 {
+        height: 62%;
+      }
+      .sk-bar--h3 {
+        height: 48%;
+      }
+      .sk-bar--h4 {
+        height: 86%;
+      }
+      .sk-bar--h5 {
+        height: 54%;
+      }
+      .sk-bar--h6 {
+        height: 72%;
+      }
+      .sk-bar--h7 {
+        height: 44%;
+      }
+
+      .sk-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--card-gap);
+      }
+
+      .sk-product {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+      }
+
+      .sk-product b {
+        font-size: var(--text-base);
+        font-weight: 600;
+      }
+
+      .sk-price {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .sk-sticky {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--sp-3) var(--sp-4);
+        background: var(--bg-page);
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .sk-sum {
+        font-size: var(--text-md);
+        font-weight: 800;
+      }
+
+      .sk-sticky .sk-btn {
+        margin-left: auto;
+      }
+
+      /* ── Стани ─────────────────────────────────────────────────────────── */
+
+      .sk-states {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-4);
+      }
+
+      .sk-state {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+        padding: var(--card-pad);
+        border: 1px dashed var(--border);
+        border-radius: var(--card-radius);
+      }
+
+      .sk-state-tag {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .sk-skel {
+        height: 12px;
+        border-radius: 6px;
+        background: var(--border-subtle);
+      }
+
+      .sk-skel--60 {
+        width: 60%;
+      }
+      .sk-skel--40 {
+        width: 40%;
+      }
+      .sk-skel--85 {
+        width: 85%;
+      }
+
+      .sk-long {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: var(--text-base);
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      /* ── Меню ──────────────────────────────────────────────────────────── */
+
+      .sk-theme-row {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: var(--row-pad-y) var(--row-pad-x);
+        border-top: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-size: var(--text-sm);
+      }
+
+      .sk-theme-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      /* ── Вітрина спільнот: чіпи й фільтри ───────────────────────────────── */
+
+      .sk-chip-row {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+        min-width: 0;
+      }
+
+      .sk-chips-scroll {
+        display: flex;
+        gap: var(--sp-2);
+        overflow: hidden;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .sk-filterbtn {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid var(--accent);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--text-md);
+        font-weight: 700;
+      }
+
+      .sk-filterpanel {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-3);
+        padding: var(--card-pad);
+        background: var(--field-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--card-radius);
+      }
+
+      .sk-filter-title {
+        margin: 0 0 var(--sp-1);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .sk-radio {
+        display: flex;
+        align-items: center;
+        gap: var(--sp-2);
+        margin: 0 0 6px;
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+      }
+
+      .sk-radio i {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        flex: none;
+      }
+
+      .sk-radio--on {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .sk-radio--on i {
+        border-color: var(--accent);
+        background: var(--accent);
+        box-shadow: inset 0 0 0 3px var(--field-bg);
+      }
+
+      .sk-comm {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-2);
+        min-width: 0;
+      }
+
+      .sk-comm-photo {
+        border-radius: var(--radius-lg);
+        background: var(--gradient-tile-1);
+        aspect-ratio: 16 / 9;
+      }
+
+      .sk-comm-card {
+        display: flex;
+        gap: var(--sp-3);
+        align-items: flex-start;
+        padding: var(--sp-3);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--card-radius);
+      }
+
+      .sk-comm-thumb {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border-radius: var(--radius);
+        background: var(--gradient-tile-2);
+      }
+
+      .sk-comm-title {
+        font-size: var(--text-base);
+        font-weight: 600;
+        line-height: 1.25;
+      }
+
+      .sk-comm-desc {
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+        line-height: 1.4;
+      }
+
+      .sk-comm-meta {
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .sk-grid--2 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .sk-grid--3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .sk-grid--3 .sk-comm-title {
+        font-size: var(--text-sm);
+      }
+
+      .sk-grid--3 .sk-comm-photo {
+        aspect-ratio: 1 / 1;
+        border-radius: var(--radius);
+      }
+
+      .sk-comm-photo--square {
+        aspect-ratio: 1 / 1;
+      }
+
+      .sk-star {
+        color: var(--star);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="top">
+      <h1>Шаблони екранів · огляд</h1>
+      <p class="top-note">
+        Скелети, не бойові екрани: міри — з токенів, тексти умовні. У кожному кадрі є шапка Telegram
+        і низ Android — вони того самого кольору, що й полотно. A–E вже в реєстрі, F, G, I–K —
+        кандидати. Сторіз у огляд не виносимо: його не чіпаємо.
+      </p>
+      <div class="ratio" aria-label="Співвідношення кольорів теми: 60 на 30 на 10">
+        <span class="ratio--canvas"><i></i><b>60</b> полотно</span>
+        <span class="ratio--surface"><i></i><b>30</b> поверхня</span>
+        <span class="ratio--accent"><i></i><b>10</b> золото</span>
+      </div>
+      <div class="themes" role="group" aria-label="Тема">
+        <button class="tbtn" type="button" data-set-theme="palianytsia" aria-pressed="true">
+          Паляниця
+        </button>
+        <button class="tbtn" type="button" data-set-theme="light" aria-pressed="false">День</button>
+        <button class="tbtn" type="button" data-set-theme="dark" aria-pressed="false">Ніч</button>
+      </div>
+    </header>
+
+    <nav class="jump">
+      <a href="#a"><b>A</b>Список</a>
+      <a href="#b"><b>B</b>Деталь</a>
+      <a href="#c"><b>C</b>Форма</a>
+      <a href="#d"><b>D</b>Стрічка</a>
+      <a href="#e"><b>E</b>Дашборд</a>
+      <a href="#f"><b>F</b>Профіль</a>
+      <a href="#g"><b>G</b>Вітрина</a>
+      <a href="#g2"><b>G2</b>Спільноти</a>
+      <a href="#i"><b>I</b>Кошик</a>
+      <a href="#j"><b>J</b>Стани</a>
+      <a href="#k"><b>K</b>Меню</a>
+    </nav>
+
+    <!-- Хром клієнта: один на всі кадри, колір — полотно кадру. -->
+    <template id="tpl-chrome-top">
+      <div class="tg-top">
+        <svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20 12H5M11 18l-6-6 6-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span class="tg-title">ПАЛЯНИЦЯ</span>
+        <span class="tg-actions">
+          <svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 9l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="tg-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.7" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+            <circle cx="12" cy="19" r="1.7" fill="currentColor" />
+          </svg>
+        </span>
+      </div>
+    </template>
+
+    <template id="tpl-chrome-bottom">
+      <div class="android-nav" aria-hidden="true">
+        <i class="sq"></i><i class="circle"></i><i class="tri"></i>
+      </div>
+    </template>
+
+    <!-- ═══════ A. Список ═══════ -->
+    <section class="cand" id="a" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>A. Список</h2>
+          <p class="cand-when">Індекс: спільноти, товари, люди, чати.</p>
+          <p class="cand-secs">
+            appbar → пошук і фільтри → заголовок розділу → рядки → «показати ще»
+          </p>
+        </div>
+        <span class="badge">у реєстрі</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-a"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-a">
+      <div class="sk-appbar">
+        <p class="sk-title">Спільноти</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-field">Пошук спільноти</div>
+        <div class="sk-chips">
+          <span class="sk-chip sk-chip--on">Усі</span>
+          <span class="sk-chip">Мої</span>
+          <span class="sk-chip">Безкоштовні</span>
+        </div>
+        <div class="sk-sec">
+          <p class="sk-label">Усі спільноти · 12</p>
+          <div class="sk-card sk-card--rows">
+            <div class="sk-row">
+              <span class="sk-tile">К</span>
+              <span class="sk-row-main"
+                ><span class="sk-row-title">Коло ремісників</span
+                ><span class="sk-row-sub">18 людей · щодня</span></span
+              >
+              <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="sk-row">
+              <span class="sk-tile sk-tile--b">Х</span>
+              <span class="sk-row-main"
+                ><span class="sk-row-title">Хлібна школа</span
+                ><span class="sk-row-sub">34 людини · щочетверга</span></span
+              >
+              <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="sk-row">
+              <span class="sk-tile sk-tile--c">С</span>
+              <span class="sk-row-main"
+                ><span class="sk-row-title">Свої поруч</span
+                ><span class="sk-row-sub">9 людей · за домовленістю</span></span
+              >
+              <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="sk-row">
+              <span class="sk-tile">П</span>
+              <span class="sk-row-main"
+                ><span class="sk-row-title">Пекельна кухня</span
+                ><span class="sk-row-sub">27 людей · щосуботи</span></span
+              >
+              <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+        <button class="sk-btn sk-btn--ghost sk-btn--block" type="button">Показати ще</button>
+      </div>
+    </template>
+
+    <!-- ═══════ B. Деталь ═══════ -->
+    <section class="cand" id="b" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>B. Деталь</h2>
+          <p class="cand-when">Один об'єкт: товар, профіль, замовлення.</p>
+          <p class="cand-secs">
+            appbar зі «назад» → шапка об'єкта (назва, підпис, головна дія) → факти → опис →
+            пов'язане
+          </p>
+        </div>
+        <span class="badge">у реєстрі</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-b"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-b">
+      <div class="sk-appbar">
+        <svg class="sk-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p class="sk-title">Товар</p>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-sec">
+          <div class="sk-photo sk-photo--wide"></div>
+          <h1 class="sk-h1">Хліб на заквасці</h1>
+          <p class="sk-sub">Паляниця · 1 кг · готовий сьогодні</p>
+        </div>
+        <div class="sk-sec">
+          <p class="sk-label">Характеристики</p>
+          <div class="sk-facts">
+            <p class="sk-fact"><span>Вага</span><span>1 кг</span></p>
+            <p class="sk-fact"><span>Склад</span><span>борошно, вода, сіль</span></p>
+            <p class="sk-fact"><span>Випічка</span><span>сьогодні, 7:00</span></p>
+          </div>
+        </div>
+        <div class="sk-sec">
+          <p class="sk-label">Опис</p>
+          <p class="sk-text">
+            Три дні закваски, піч на дровах і скоринка, що хрустить. Ріжемо тільки після замовлення,
+            тому хліб їде теплим.
+          </p>
+        </div>
+        <button class="sk-btn sk-btn--block" type="button">У кошик · 120 ₴</button>
+      </div>
+    </template>
+
+    <!-- ═══ C. Форма ═══ -->
+    <section class="cand" id="c" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>C. Форма</h2>
+          <p class="cand-when">Створення й правка.</p>
+          <p class="cand-secs">
+            appbar → заголовок → поля (підпис над контролом) → помилка біля поля → дії внизу
+          </p>
+        </div>
+        <span class="badge">у реєстрі</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-c"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-c">
+      <div class="sk-appbar">
+        <svg class="sk-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p class="sk-title">Нове замовлення</p>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-sec">
+          <h1 class="sk-h1">Куди доставити</h1>
+          <p class="sk-sub">Два поля — і кур'єр виїде сьогодні.</p>
+        </div>
+        <p class="sk-label">Ім'я</p>
+        <div class="sk-field">Олена</div>
+        <p class="sk-label">Телефон</p>
+        <div class="sk-field sk-field--error">+38 0</div>
+        <p class="sk-error">Вкажіть номер у форматі +380…</p>
+        <p class="sk-label">Коментар</p>
+        <div class="sk-field">Під'їзд з двору</div>
+        <div class="sk-actions">
+          <button class="sk-btn sk-btn--ghost" type="button">Скасувати</button>
+          <button class="sk-btn" type="button">Замовити</button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══ D. Стрічка ═══ -->
+    <section class="cand" id="d" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>D. Стрічка</h2>
+          <p class="cand-when">Події, історія, журнал.</p>
+          <p class="cand-secs">
+            appbar → чіпи-фільтри → картки подій (час, `--text-muted`) → кінець списку
+          </p>
+        </div>
+        <span class="badge">у реєстрі</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-d"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-d">
+      <div class="sk-appbar">
+        <p class="sk-title">Вісник</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-chips">
+          <span class="sk-chip sk-chip--on">Усі</span>
+          <span class="sk-chip">Гурт</span>
+          <span class="sk-chip">Крамниця</span>
+        </div>
+        <div class="sk-card sk-sec">
+          <p class="sk-label">сьогодні, 9:20</p>
+          <p class="sk-row-title">Хлібна школа відкрила четвер</p>
+          <p class="sk-text">Шість місць на вечірню зміну — запис у спільноті.</p>
+        </div>
+        <div class="sk-card sk-sec">
+          <p class="sk-label">сьогодні, 8:05</p>
+          <p class="sk-row-title">Новий товар у Крамниці</p>
+          <div class="sk-photo sk-photo--2 sk-photo--wide"></div>
+        </div>
+        <div class="sk-card sk-sec">
+          <p class="sk-label">учора, 19:40</p>
+          <p class="sk-row-title">Олена запросила Свого</p>
+          <p class="sk-text">Тепер вас у колі на двох більше.</p>
+        </div>
+        <p class="sk-sub">Це все за сьогодні</p>
+      </div>
+    </template>
+
+    <!-- ═══ E. Дашборд ═══ -->
+    <section class="cand" id="e" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>E. Дашборд</h2>
+          <p class="cand-when">Показники й огляд: Мій день, зведення.</p>
+          <p class="cand-secs">appbar → 2–4 показники → один графік → список під ним</p>
+        </div>
+        <span class="badge">у реєстрі</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-e"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-e">
+      <div class="sk-appbar">
+        <p class="sk-title">Мій день</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-sec">
+          <h1 class="sk-h1">Доброго ранку, Олено</h1>
+          <p class="sk-sub">Четвер, 4 грудня</p>
+        </div>
+        <div class="sk-card sk-metrics">
+          <div class="sk-metric"><b>12</b><span>у колі</span></div>
+          <div class="sk-metric"><b>4</b><span>замовлення</span></div>
+          <div class="sk-metric"><b>7</b><span>днів ритму</span></div>
+        </div>
+        <div class="sk-card sk-sec">
+          <p class="sk-label">Ритм тижня</p>
+          <div class="sk-bars">
+            <span class="sk-bar sk-bar--h1"></span>
+            <span class="sk-bar sk-bar--h2"></span>
+            <span class="sk-bar sk-bar--h3"></span>
+            <span class="sk-bar sk-bar--h4"></span>
+            <span class="sk-bar sk-bar--h5"></span>
+            <span class="sk-bar sk-bar--h6"></span>
+            <span class="sk-bar sk-bar--h7"></span>
+          </div>
+        </div>
+        <div class="sk-card sk-card--rows">
+          <div class="sk-row">
+            <span class="sk-tile sk-tile--b">Х</span>
+            <span class="sk-row-main"
+              ><span class="sk-row-title">Хлібна школа</span
+              ><span class="sk-row-sub">сьогодні, 19:00</span></span
+            >
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile">К</span>
+            <span class="sk-row-main"
+              ><span class="sk-row-title">Коло ремісників</span
+              ><span class="sk-row-sub">завтра, 11:00</span></span
+            >
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══ F. Профіль ═══ -->
+    <section class="cand" id="f" data-group="1">
+      <div class="cand-head">
+        <div>
+          <h2>F. Профіль</h2>
+          <p class="cand-when">Я (05), Гурт (04): людина як об'єкт, а не список.</p>
+          <p class="cand-secs">
+            appbar → коло з ініціалами, ім'я `h1`, підпис → рядок показників → рядки дій →
+            небезпечна дія останньою
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-f"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-f">
+      <div class="sk-appbar">
+        <p class="sk-title">Я</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-sec">
+          <div class="sk-avatar">ОК</div>
+          <h1 class="sk-h1">Олена Коваль</h1>
+          <p class="sk-sub">у Паляниці з березня · запрошена Ігорем</p>
+        </div>
+        <div class="sk-card sk-metrics">
+          <div class="sk-metric"><b>12</b><span>у колі</span></div>
+          <div class="sk-metric"><b>4</b><span>замовлення</span></div>
+          <div class="sk-metric"><b>7</b><span>днів ритму</span></div>
+        </div>
+        <div class="sk-card sk-card--rows">
+          <div class="sk-row">
+            <span class="sk-row-main"><span class="sk-row-title">Мої дані</span></span>
+            <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="sk-row">
+            <span class="sk-row-main"><span class="sk-row-title">Сповіщення</span></span>
+            <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="sk-row">
+            <span class="sk-row-main"><span class="sk-row-title">Запросити Свого</span></span>
+            <svg class="sk-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M9 5l7 7-7 7"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+        <button class="sk-btn sk-btn--ghost sk-btn--block" type="button">Вийти</button>
+      </div>
+    </template>
+
+    <!-- ═══ G. Вітрина ═══ -->
+    <section class="cand" id="g" data-group="2">
+      <div class="cand-head">
+        <div>
+          <h2>G. Вітрина</h2>
+          <p class="cand-when">Крамниця (02): багато однакових об'єктів у сітці.</p>
+          <p class="cand-secs">
+            appbar → пошук і чіпи → сітка карток у два стовпці (фото, назва, ціна) → «показати ще»
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-g"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-g">
+      <div class="sk-appbar">
+        <p class="sk-title">Крамниця</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-field">Пошук товару</div>
+        <div class="sk-chips">
+          <span class="sk-chip sk-chip--on">Усі</span>
+          <span class="sk-chip">Хліб</span>
+          <span class="sk-chip">Солодке</span>
+        </div>
+        <div class="sk-grid">
+          <div class="sk-product">
+            <div class="sk-photo sk-photo--square"></div>
+            <b>Хліб на заквасці</b>
+            <span class="sk-price">120 ₴ · 1 кг</span>
+          </div>
+          <div class="sk-product">
+            <div class="sk-photo sk-photo--2 sk-photo--square"></div>
+            <b>Паска з родзинками</b>
+            <span class="sk-price">180 ₴ · 700 г</span>
+          </div>
+          <div class="sk-product">
+            <div class="sk-photo sk-photo--2 sk-photo--square"></div>
+            <b>Печиво вівсяне</b>
+            <span class="sk-price">90 ₴ · 400 г</span>
+          </div>
+          <div class="sk-product">
+            <div class="sk-photo sk-photo--square"></div>
+            <b>Квас домашній</b>
+            <span class="sk-price">75 ₴ · 1 л</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══ G2. Вітрина спільнот: чіпи й фільтри ═══ -->
+    <section class="cand" id="g2" data-group="2">
+      <div class="cand-head">
+        <div>
+          <h2>G2. Вітрина спільнот · фільтри</h2>
+          <p class="cand-when">
+            Спільноти (03): чіпи категорій і кругла кнопка фільтрів — так, як задеплоєно. Перегляд
+            списку другорядний: його вибирають зі списку чи в модалці, а не смугою на весь екран.
+          </p>
+          <p class="cand-secs">
+            appbar → пошук → чіпи категорій і кнопка фільтрів → панель фільтрів (ціна, тип, порядок)
+            → картки
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-v1"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-v1">
+      <div class="sk-appbar">
+        <p class="sk-title">Спільноти</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-field">Пошук спільноти</div>
+        <div class="sk-chip-row">
+          <div class="sk-chips-scroll">
+            <span class="sk-chip sk-chip--on">🔥 Trending</span>
+            <span class="sk-chip">Крафт</span>
+            <span class="sk-chip">Хліб</span>
+          </div>
+          <span class="sk-filterbtn" aria-hidden="true">☰</span>
+        </div>
+        <div class="sk-filterpanel">
+          <div>
+            <p class="sk-filter-title">Ціна</p>
+            <p class="sk-radio sk-radio--on"><i></i>Усі</p>
+            <p class="sk-radio"><i></i>Безкоштовні</p>
+            <p class="sk-radio"><i></i>Платні</p>
+          </div>
+          <div>
+            <p class="sk-filter-title">Тип</p>
+            <p class="sk-radio sk-radio--on"><i></i>Усі</p>
+            <p class="sk-radio"><i></i>Відкриті</p>
+            <p class="sk-radio"><i></i>За заявкою</p>
+          </div>
+          <div>
+            <p class="sk-filter-title">Порядок</p>
+            <p class="sk-radio sk-radio--on"><i></i>За людьми</p>
+            <p class="sk-radio"><i></i>За назвою</p>
+          </div>
+          <div class="sk-actions"><span class="sk-btn sk-btn--block">Готово</span></div>
+        </div>
+        <div class="sk-sec">
+          <div class="sk-comm">
+            <div class="sk-comm-photo"></div>
+            <p class="sk-comm-title">Ранкові практики</p>
+            <p class="sk-comm-desc">Дихання, холодна вода, двадцять хвилин тиші до першої кави.</p>
+            <p class="sk-comm-meta">2 · <span class="sk-star">★</span> 5,0 (4) · Безкоштовно</p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══ I. Кошик ═══ -->
+    <section class="cand" id="i" data-group="2">
+      <div class="cand-head">
+        <div>
+          <h2>I. Кошик</h2>
+          <p class="cand-when">Замовлення (03): список позицій і одна дія внизу.</p>
+          <p class="cand-secs">
+            appbar → позиції з кількістю → підсумок → закріплена смуга з єдиною primary-дією
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-i"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-i">
+      <div class="sk-appbar">
+        <svg class="sk-ico" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <p class="sk-title">Кошик</p>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-sec">
+          <h1 class="sk-h1">2 позиції</h1>
+          <p class="sk-sub">Доставка сьогодні, 17:00–19:00</p>
+        </div>
+        <div class="sk-card sk-card--rows">
+          <div class="sk-row">
+            <span class="sk-tile">Х</span>
+            <span class="sk-row-main"
+              ><span class="sk-row-title">Хліб на заквасці</span
+              ><span class="sk-row-sub">1 шт · 120 ₴</span></span
+            >
+            <span class="sk-chip">1</span>
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile sk-tile--b">П</span>
+            <span class="sk-row-main"
+              ><span class="sk-row-title">Печиво вівсяне</span
+              ><span class="sk-row-sub">2 шт · 180 ₴</span></span
+            >
+            <span class="sk-chip">2</span>
+          </div>
+        </div>
+        <div class="sk-card sk-sec">
+          <p class="sk-fact"><span>Товари</span><span>300 ₴</span></p>
+          <p class="sk-fact"><span>Доставка</span><span>60 ₴</span></p>
+          <p class="sk-fact"><span>Разом</span><span>360 ₴</span></p>
+        </div>
+      </div>
+      <div class="sk-sticky">
+        <span class="sk-sum">360 ₴</span>
+        <button class="sk-btn" type="button">Оформити</button>
+      </div>
+    </template>
+
+    <!-- ═══ J. Стани ═══ -->
+    <section class="cand" id="j" data-group="2">
+      <div class="cand-head">
+        <div>
+          <h2>J. Стани</h2>
+          <p class="cand-when">Стани (10): чотири стани одного екрана як частина шаблону.</p>
+          <p class="cand-secs">
+            порожній (що зробити + одна дія) → завантаження (скелет тієї самої висоти) → помилка →
+            довга назва
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-j"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-j">
+      <div class="sk-appbar">
+        <p class="sk-title">Стани</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-states">
+          <div class="sk-state">
+            <span class="sk-state-tag">порожній</span>
+            <p class="sk-row-title">Тут поки нікого</p>
+            <p class="sk-text">Запросіть Свого — і коло почнеться з двох.</p>
+            <button class="sk-btn sk-btn--ghost" type="button">Запросити</button>
+          </div>
+          <div class="sk-state">
+            <span class="sk-state-tag">завантаження</span>
+            <span class="sk-skel sk-skel--60"></span>
+            <span class="sk-skel sk-skel--85"></span>
+            <span class="sk-skel sk-skel--40"></span>
+          </div>
+          <div class="sk-state">
+            <span class="sk-state-tag">помилка</span>
+            <p class="sk-row-title">Не вдалося завантажити</p>
+            <p class="sk-text">Спробуйте ще — це не ваша провина.</p>
+            <button class="sk-btn sk-btn--ghost" type="button">Спробувати ще</button>
+          </div>
+          <div class="sk-state">
+            <span class="sk-state-tag">довга назва</span>
+            <p class="sk-long">
+              Спільнота тих, хто пече хліб на заквасці вдома, без пекарні й без поспіху
+            </p>
+            <p class="sk-row-sub">18 людей · щодня</p>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <!-- ═══ K. Меню ═══ -->
+    <section class="cand" id="k" data-group="2">
+      <div class="cand-head">
+        <div>
+          <h2>K. Меню</h2>
+          <p class="cand-when">Сайдбар-акордеон (09): навігація платформи під хедером.</p>
+          <p class="cand-secs">
+            appbar із кнопкою-смугами → панель із рядків → тема одним знаком → «Ще» останнім
+          </p>
+        </div>
+        <span class="badge badge--new">кандидат</span>
+      </div>
+      <div class="frames">
+        <figure>
+          <figcaption>390</figcaption>
+          <div class="frame f390" data-from="tpl-k"></div>
+        </figure>
+      </div>
+    </section>
+
+    <template id="tpl-k">
+      <div class="sk-appbar">
+        <p class="sk-title">Спільноти</p>
+        <span class="sk-menu" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="sk-scroll">
+        <div class="sk-card sk-card--rows">
+          <div class="sk-row">
+            <span class="sk-tile">Д</span>
+            <span class="sk-row-main"><span class="sk-row-title">Мій день</span></span>
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile sk-tile--b">С</span>
+            <span class="sk-row-main"><span class="sk-row-title">Спільноти</span></span>
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile sk-tile--c">К</span>
+            <span class="sk-row-main"><span class="sk-row-title">Крамниця</span></span>
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile">Г</span>
+            <span class="sk-row-main"><span class="sk-row-title">Гурт</span></span>
+          </div>
+          <div class="sk-row">
+            <span class="sk-tile sk-tile--b">Я</span>
+            <span class="sk-row-main"><span class="sk-row-title">Я</span></span>
+          </div>
+          <div class="sk-theme-row">
+            <span class="sk-theme-dot" aria-hidden="true"></span>
+            <span>Палянична</span>
+          </div>
+        </div>
+        <button class="sk-btn sk-btn--ghost sk-btn--block" type="button">Ще</button>
+      </div>
+    </template>
+
+    <script>
+      // Хром клієнта — один на всі кадри й того самого кольору, що й полотно:
+      // шапка Telegram зверху, смуга Android знизу. Скелет і дві ширини — без
+      // дублювання розмітки.
+      const chromeTop = document.getElementById("tpl-chrome-top");
+      const chromeBottom = document.getElementById("tpl-chrome-bottom");
+      for (const frame of document.querySelectorAll("[data-from]")) {
+        const template = document.getElementById(frame.dataset.from);
+        frame.append(chromeTop.content.cloneNode(true));
+        frame.append(template.content.cloneNode(true));
+        frame.append(chromeBottom.content.cloneNode(true));
+      }
+
+      // Тема — атрибут на кожному кадрі, а не на <html>: сама сторінка огляду
+      // лишається нейтральною, щоб кадри читались як кадри, а не як один тон.
+      const frames = document.querySelectorAll(".frame");
+      const buttons = document.querySelectorAll("[data-set-theme]");
+      function setTheme(id) {
+        for (const frame of frames) frame.dataset.theme = id;
+        for (const button of buttons) {
+          button.setAttribute("aria-pressed", String(button.dataset.setTheme === id));
+        }
+      }
+      for (const button of buttons) {
+        button.addEventListener("click", () => setTheme(button.dataset.setTheme));
+      }
+
+      setTheme("palianytsia");
+
+      // Вузька панель: масштабуємо ряд цілком, щоб кадр не різався краєм.
+      const fit = () => {
+        for (const row of document.querySelectorAll(".frames")) {
+          row.style.zoom = "";
+          const need = row.scrollWidth;
+          const avail = row.clientWidth;
+          if (need > avail) row.style.zoom = String(avail / need);
+        }
+      };
+      window.addEventListener("resize", fit);
+      fit();
+    </script>
+  </body>
+</html>

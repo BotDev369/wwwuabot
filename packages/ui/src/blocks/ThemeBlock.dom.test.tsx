@@ -46,9 +46,9 @@ describe("блок теми", () => {
 
     const options = screen.getAllByRole("menuitemradio");
     expect(options.map((option) => option.textContent?.trim())).toEqual([
-      "Палянична",
-      "Світла",
-      "Темна",
+      "Паляниця",
+      "День",
+      "Ніч",
     ]);
     expect(options.filter((option) => option.getAttribute("aria-checked") === "true")).toHaveLength(
       1,
@@ -60,7 +60,7 @@ describe("блок теми", () => {
     render(<ThemeBlock {...block({ variant: "modal", showLabel: true })} />);
 
     await user.click(screen.getByRole("button", { name: /Тема/ }));
-    await user.click(screen.getByRole("menuitemradio", { name: "Темна" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Ніч" }));
 
     expect(theme()).toBe("dark");
     expect(localStorage.getItem("wwwuabot-theme")).toBe("dark");

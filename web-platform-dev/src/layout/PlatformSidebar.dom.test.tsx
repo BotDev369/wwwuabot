@@ -185,12 +185,12 @@ describe("PlatformSidebar", () => {
         .find((option) => option.getAttribute("aria-checked") === "true")?.textContent ?? null;
     const before = active();
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Темна" }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Ніч" }));
     fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
 
     // Позначка стоїть на вибраній темі, а не «перемикається навпіл».
-    expect(active()).toBe("Темна");
-    expect(before).not.toBe("Темна");
+    expect(active()).toBe("Ніч");
+    expect(before).not.toBe("Ніч");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
 });

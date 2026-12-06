@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Візуальні напрямки · вибір</title>
+    <!--
+      Сторінка вибору напрямку, не екран продукту. Кольори — зі справжніх токенів
+      (packages/shared/src/styles), тексти й числа умовні. Один напрямок за раз:
+      перемикач угорі. Напрямки й джерела — skills/wwwuabot-trends/SKILL.md.
+    -->
+    <style>
+      @import "../packages/shared/src/styles/tokens.css";
+      @import "../packages/shared/src/styles/themes.css";
+
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-cyrillic.woff2") format("woff2");
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-latin-ext.woff2") format("woff2");
+        unicode-range:
+          U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+          U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+          U+2C60-2C7F, U+A720-A7FF;
+      }
+
+      @font-face {
+        font-family: "Onest";
+        font-style: normal;
+        font-weight: 300 900;
+        font-display: swap;
+        src: url("../web-platform-dev/public/fonts/onest-latin.woff2") format("woff2");
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308,
+          U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--font-ui);
+        background: var(--bg-2);
+        color: var(--text-primary);
+        letter-spacing: 0.01em;
+        overflow-x: hidden;
+      }
+
+      /* ── Панель сторінки ─────────────────────────────────────────────────── */
+
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-3);
+        padding: var(--sp-3) var(--sp-4);
+        background: var(--bg-0);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .top h1 {
+        margin: 0;
+        font-size: var(--text-md);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .top-note {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--text-xs);
+        max-width: 60ch;
+      }
+
+      .row {
+        display: flex;
+        gap: var(--sp-2);
+        flex-wrap: wrap;
+        align-items: center;
+        min-width: 0;
+      }
+
+      .dirs {
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        flex-wrap: nowrap;
+      }
+
+      .dirs button {
+        flex: none;
+      }
+
+      .switch {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        background: var(--bg-2);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-full);
+      }
+
+      .switch button {
+        border: 0;
+        background: none;
+        color: var(--text-secondary);
+        font: inherit;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        padding: 8px 12px;
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        min-height: 36px;
+        white-space: nowrap;
+      }
+
+      .switch button[aria-pressed="true"] {
+        background: var(--accent);
+        color: var(--text-inverse);
+      }
+
+      .dirs button[aria-pressed="true"] {
+        background: var(--text-primary);
+        color: var(--bg-0);
+      }
+
+      /* ── Напрямок ────────────────────────────────────────────────────────── */
+
+      .dir {
+        display: none;
+        padding: var(--sp-6) var(--sp-4) var(--sp-8);
+        overflow-x: hidden;
+      }
+
+      .dir.is-on {
+        display: block;
+      }
+
+      .dir-head h2 {
+        margin: 0;
+        font-size: var(--text-xl);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .dir-trend {
+        margin: var(--sp-1) 0 0;
+        font-size: var(--text-sm);
+        color: var(--text-secondary);
+      }
+
+      .dir-trend a {
+        color: var(--accent);
+      }
+
+      .dir-spec {
+        margin: var(--sp-2) 0 0;
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+        max-width: 70ch;
+      }
+
+      .dir-cost {
+        margin: var(--sp-2) 0 0;
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+        max-width: 70ch;
+      }
+
+      .dir-cost b {
+        color: var(--text-secondary);
+        font-weight: 700;
+      }
+
+      /* Кадри 390 у реальному масштабі; вузька панель масштабує ряд цілком. */
+      .frames {
+        display: flex;
+        gap: var(--sp-6);
+        margin-top: var(--sp-5);
+        align-items: flex-start;
+        transform-origin: top left;
+      }
+
+      .frame-wrap {
+        flex: none;
+      }
+
+      .frame-cap {
+        margin: 0 0 var(--sp-2);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .frame {
+        width: 390px;
+        height: 780px;
+        border-radius: 26px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-page);
+        color: var(--text-primary);
+        box-shadow: 0 18px 40px -28px rgb(0 0 0 / 45%);
+        position: relative;
+      }
+
+      /* Хром клієнта: один колір із полотном кадру. */
+      .chrome {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: var(--sp-3);
+        padding: 14px 16px 10px;
+        background: var(--chrome-header-bg);
+        /* Текст хрому — з теми, а не зі скриму: у «Дні» шапка світла, і білий
+           підпис на ній не читався (видно було тільки форму слова). */
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .chrome-bot {
+        margin-top: auto;
+        flex: none;
+        display: flex;
+        gap: 8px;
+        padding: 12px 18px 16px;
+        background: var(--chrome-bottom-bg);
+      }
+
+      .chrome-bot i {
+        flex: 1;
+        height: 5px;
+        border-radius: 99px;
+        background: var(--text-primary);
+        opacity: 0.35;
+      }
+
+      .chrome-bot i:first-child {
+        opacity: 0.85;
+      }
+
+      .screen {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        padding: 16px;
+        gap: 14px;
+      }
+
+      /* Спільні частини вмісту: їх напрямок перефарбовує й перекроює. */
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .screen-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: var(--radius);
+        background: var(--field-bg);
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+
+      .search svg,
+      .ico {
+        flex: none;
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .chip {
+        flex: none;
+        padding: 8px 14px;
+        border-radius: var(--radius-full);
+        background: var(--field-bg);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .chip.on {
+        background: var(--accent);
+        color: var(--text-inverse);
+      }
+
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 0;
+      }
+
+      .item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 12px;
+        border-radius: var(--card-radius);
+        background: var(--card-bg);
+      }
+
+      .thumb {
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        /* Брендова плитка, а не картка теми: скоринка й золото мусять бути
+           видні в кожному напрямку й у кожній темі. */
+        background: var(--gradient-brand);
+      }
+
+      .item-body {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .item-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .item-meta {
+        margin: 0;
+        font-size: 12px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .price {
+        margin-left: auto;
+        flex: none;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .detail-cover {
+        height: 132px;
+        border-radius: var(--card-radius);
+        background: var(--gradient-brand-deep);
+        flex: none;
+      }
+
+      .detail-title {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+      }
+
+      .detail-sub {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+
+      .facts {
+        display: flex;
+        gap: 8px;
+      }
+
+      .fact {
+        flex: 1;
+        padding: 12px;
+        border-radius: var(--card-radius);
+        background: var(--card-bg);
+      }
+
+      .fact b {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .fact span {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        border-radius: var(--btn-radius);
+        background: var(--gradient-cta);
+        color: var(--cta-ink);
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .cta--ghost {
+        background: none;
+        color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field span {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .field div {
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        border-radius: var(--radius);
+        background: var(--field-bg);
+        color: var(--text-muted);
+        font-size: 15px;
+      }
+
+      .note {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+
+      /* ═══ A. Тиха точність ═══════════════════════════════════════════════ */
+
+      [data-dir="quiet"] .screen {
+        gap: 18px;
+        padding: 22px 18px;
+      }
+
+      [data-dir="quiet"] .item {
+        background: none;
+        border-radius: 0;
+        border-top: 1px solid var(--border-subtle);
+        padding: 14px 0;
+        box-shadow: none;
+      }
+
+      [data-dir="quiet"] .list {
+        gap: 0;
+      }
+
+      [data-dir="quiet"] .thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+      }
+
+      [data-dir="quiet"] .chip,
+      [data-dir="quiet"] .search,
+      [data-dir="quiet"] .field div {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--border);
+      }
+
+      [data-dir="quiet"] .chip.on {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--accent);
+        color: var(--accent);
+      }
+
+      [data-dir="quiet"] .fact,
+      [data-dir="quiet"] .detail-cover {
+        background: none;
+        box-shadow: inset 0 0 0 1px var(--border-subtle);
+        border-radius: 4px;
+      }
+
+      [data-dir="quiet"] .detail-cover {
+        background: var(--card-bg);
+      }
+
+      [data-dir="quiet"] .cta {
+        background: var(--accent);
+        color: var(--text-inverse);
+        border-radius: 6px;
+      }
+
+      [data-dir="quiet"] .screen-title,
+      [data-dir="quiet"] .detail-title {
+        font-weight: 500;
+        letter-spacing: -0.01em;
+      }
+
+      /* ═══ B. Тактильна теплість ═════════════════════════════════════════ */
+
+      [data-dir="tactile"] .frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.5;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.12'/></svg>");
+      }
+
+      [data-dir="tactile"] .screen {
+        gap: 16px;
+        padding: 18px 16px 24px;
+        position: relative;
+        z-index: 1;
+      }
+
+      [data-dir="tactile"] .screen-title,
+      [data-dir="tactile"] .detail-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      [data-dir="tactile"] .screen-title {
+        font-size: 27px;
+      }
+
+      [data-dir="tactile"] .detail-title {
+        font-size: 30px;
+      }
+
+      [data-dir="tactile"] .item,
+      [data-dir="tactile"] .fact {
+        border-radius: 24px;
+        box-shadow:
+          0 1px 0 var(--hairline) inset,
+          0 12px 26px -22px rgb(0 0 0 / 55%);
+      }
+
+      [data-dir="tactile"] .thumb {
+        border-radius: 18px;
+        box-shadow: 0 6px 14px -12px rgb(0 0 0 / 60%);
+      }
+
+      [data-dir="tactile"] .search,
+      [data-dir="tactile"] .field div {
+        border-radius: 999px;
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+      }
+
+      [data-dir="tactile"] .chip {
+        border-radius: 999px;
+        box-shadow: inset 0 1px 2px rgb(0 0 0 / 10%);
+      }
+
+      [data-dir="tactile"] .cta {
+        border-radius: 999px;
+        box-shadow: 0 14px 26px -18px rgb(0 0 0 / 55%);
+      }
+
+      [data-dir="tactile"] .detail-cover,
+      [data-dir="tactile"] .fact,
+      [data-dir="tactile"] .field div {
+        border-radius: 22px;
+      }
+
+      /* ═══ C. Скло з глибиною ════════════════════════════════════════════ */
+
+      [data-dir="glass"] .frame {
+        background:
+          radial-gradient(120% 70% at 12% 0%, var(--accent-soft), transparent 60%),
+          radial-gradient(90% 60% at 90% 12%, var(--tint-1), transparent 55%), var(--bg-page);
+      }
+
+      [data-dir="glass"] .chrome {
+        background: color-mix(in srgb, var(--chrome-header-bg) 62%, transparent);
+        backdrop-filter: blur(18px) saturate(1.3);
+        box-shadow: 0 1px 0 var(--glass-stroke-soft);
+      }
+
+      [data-dir="glass"] .chrome-bot {
+        background: color-mix(in srgb, var(--chrome-bottom-bg) 58%, transparent);
+        backdrop-filter: blur(20px) saturate(1.3);
+      }
+
+      [data-dir="glass"] .screen {
+        padding: 16px;
+        gap: 14px;
+      }
+
+      [data-dir="glass"] .item,
+      [data-dir="glass"] .fact,
+      [data-dir="glass"] .search,
+      [data-dir="glass"] .field div,
+      [data-dir="glass"] .detail-cover {
+        background: color-mix(in srgb, var(--card-bg) 55%, transparent);
+        backdrop-filter: blur(14px) saturate(1.2);
+        border-radius: 20px;
+        box-shadow:
+          inset 0 0 0 1px var(--glass-stroke-soft),
+          var(--glass-shadow);
+      }
+
+      [data-dir="glass"] .chip {
+        background: color-mix(in srgb, var(--field-bg) 60%, transparent);
+        backdrop-filter: blur(10px);
+        box-shadow: inset 0 0 0 1px var(--glass-stroke-soft);
+      }
+
+      [data-dir="glass"] .cta {
+        border-radius: 999px;
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 45%),
+          0 16px 30px -22px rgb(0 0 0 / 60%);
+      }
+
+      [data-dir="glass"] .screen-title {
+        font-weight: 700;
+        letter-spacing: -0.03em;
+      }
+
+      /* ═══ D. Редакційна сітка ═══════════════════════════════════════════ */
+
+      [data-dir="editorial"] .screen {
+        padding: 18px 20px;
+        gap: 16px;
+      }
+
+      [data-dir="editorial"] .screen-title {
+        font-size: 34px;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        line-height: 0.95;
+      }
+
+      [data-dir="editorial"] .detail-title {
+        font-size: 38px;
+        font-weight: 900;
+        letter-spacing: -0.05em;
+        line-height: 0.95;
+      }
+
+      [data-dir="editorial"] .chip,
+      [data-dir="editorial"] .screen .search,
+      [data-dir="editorial"] .field div {
+        border-radius: 4px;
+      }
+
+      [data-dir="editorial"] .chip {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      [data-dir="editorial"] .list {
+        gap: 0;
+      }
+
+      [data-dir="editorial"] .item {
+        background: none;
+        border-radius: 0;
+        border-bottom: 1.5px solid var(--border);
+        padding: 14px 0;
+        gap: 14px;
+      }
+
+      [data-dir="editorial"] .item:first-child {
+        border-top: 1.5px solid var(--border);
+      }
+
+      [data-dir="editorial"] .thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: 2px;
+      }
+
+      [data-dir="editorial"] .item-title {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      [data-dir="editorial"] .item-meta,
+      [data-dir="editorial"] .fact span,
+      [data-dir="editorial"] .field span {
+        font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      [data-dir="editorial"] .fact,
+      [data-dir="editorial"] .detail-cover {
+        border-radius: 2px;
+        background: none;
+        box-shadow: inset 0 0 0 1.5px var(--border);
+      }
+
+      [data-dir="editorial"] .detail-cover {
+        background: var(--card-bg);
+      }
+
+      [data-dir="editorial"] .fact b {
+        font-size: 26px;
+        letter-spacing: -0.04em;
+      }
+
+      [data-dir="editorial"] .cta {
+        border-radius: 0;
+        min-height: 52px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        font-size: 13px;
+      }
+
+      /* ═══ E. Бенто ══════════════════════════════════════════════════════ */
+
+      [data-dir="bento"] .screen {
+        padding: 14px;
+        gap: 10px;
+      }
+
+      [data-dir="bento"] .screen-title {
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+      }
+
+      [data-dir="bento"] .list {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      [data-dir="bento"] .item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 18px;
+        border: 1.5px solid var(--border);
+        box-shadow: 3px 3px 0 var(--border);
+      }
+
+      [data-dir="bento"] .item:first-child {
+        grid-column: span 2;
+        flex-direction: row;
+        align-items: center;
+        background: var(--accent);
+        color: var(--text-inverse);
+        border-color: var(--accent);
+        box-shadow: 3px 3px 0 var(--text-primary);
+      }
+
+      [data-dir="bento"] .item:first-child .item-meta {
+        color: var(--text-inverse);
+        opacity: 0.8;
+      }
+
+      [data-dir="bento"] .item:first-child .price {
+        color: var(--text-inverse);
+      }
+
+      [data-dir="bento"] .thumb {
+        width: 100%;
+        height: 54px;
+        border-radius: 12px;
+      }
+
+      [data-dir="bento"] .item:first-child .thumb {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+      }
+
+      [data-dir="bento"] .price {
+        margin-left: 0;
+      }
+
+      [data-dir="bento"] .search,
+      [data-dir="bento"] .field div {
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--field-bg);
+      }
+
+      [data-dir="bento"] .chip {
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        box-shadow: 2px 2px 0 var(--border);
+      }
+
+      [data-dir="bento"] .chip.on {
+        border-color: var(--accent);
+        box-shadow: 2px 2px 0 var(--text-primary);
+      }
+
+      [data-dir="bento"] .fact,
+      [data-dir="bento"] .detail-cover {
+        border-radius: 16px;
+        border: 1.5px solid var(--border);
+        box-shadow: 3px 3px 0 var(--border);
+      }
+
+      [data-dir="bento"] .cta {
+        border-radius: 14px;
+        border: 1.5px solid var(--text-primary);
+        box-shadow: 3px 3px 0 var(--text-primary);
+      }
+
+      /* ═══ F. Скоринка ════════════════════════════════════════════════════ */
+
+      [data-dir="crust"] .screen {
+        padding: 0 16px 16px;
+        gap: 14px;
+      }
+
+      /* Скоринка — не заливка картки, а смуга на всю ширину: вона однакова
+         в усіх темах, бо це бренд, а не тема. Золото — лінійка під нею. */
+      [data-dir="crust"] .bar {
+        margin: 0 -16px;
+        padding: 16px 16px 18px;
+        background: var(--gradient-brand-deep);
+        color: #fffdf8;
+        border-bottom: 3px solid var(--brand-gold);
+      }
+
+      [data-dir="crust"] .bar .screen-title {
+        color: #fffdf8;
+        font-size: 26px;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+      }
+
+      [data-dir="crust"] .chip.on {
+        background: var(--brand-bread);
+        color: #fffdf8;
+      }
+
+      [data-dir="crust"] .thumb {
+        border-radius: 12px;
+        background: var(--gradient-brand);
+      }
+
+      [data-dir="crust"] .detail-cover {
+        border-radius: 18px;
+        background: var(--gradient-brand-deep);
+      }
+
+      [data-dir="crust"] .item {
+        border-radius: 14px;
+      }
+
+      [data-dir="crust"] .fact b {
+        color: var(--accent);
+      }
+
+      [data-dir="crust"] .cta {
+        border-radius: 12px;
+        box-shadow: 0 14px 26px -20px rgb(0 0 0 / 55%);
+      }
+
+      /* ═══ G. М'яка глина ═════════════════════════════════════════════════ */
+
+      [data-dir="clay"] .screen {
+        padding: 18px 16px;
+        gap: 12px;
+      }
+
+      /* Глина — три тіні: темна знизу, золота зверху, м'яка під поверхнею.
+         Заливка — скоринка, лише 12%: це матеріал, а не другий брендовий тон. */
+      [data-dir="clay"] .item,
+      [data-dir="clay"] .fact,
+      [data-dir="clay"] .search,
+      [data-dir="clay"] .field div {
+        border-radius: 28px;
+        background: color-mix(in srgb, var(--brand-bread) 12%, var(--card-bg));
+        box-shadow:
+          inset 0 -6px 10px color-mix(in srgb, var(--brand-bread) 26%, transparent),
+          inset 0 4px 8px color-mix(in srgb, var(--brand-gold) 22%, transparent),
+          0 16px 26px -22px rgb(0 0 0 / 55%);
+      }
+
+      [data-dir="clay"] .detail-cover {
+        border-radius: 28px;
+        background: var(--gradient-brand-deep);
+        box-shadow:
+          inset 0 4px 10px color-mix(in srgb, var(--brand-gold) 26%, transparent),
+          0 16px 26px -22px rgb(0 0 0 / 55%);
+      }
+
+      [data-dir="clay"] .thumb {
+        border-radius: 22px;
+        background: var(--gradient-brand);
+      }
+
+      [data-dir="clay"] .chip {
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--brand-bread) 14%, var(--field-bg));
+        box-shadow:
+          inset 0 2px 5px color-mix(in srgb, var(--brand-gold) 26%, transparent),
+          0 6px 12px -10px rgb(0 0 0 / 45%);
+      }
+
+      [data-dir="clay"] .chip.on {
+        background: var(--brand-gold);
+        color: var(--brand-gold-ink);
+        box-shadow:
+          inset 0 -3px 6px color-mix(in srgb, var(--brand-bread) 34%, transparent),
+          0 8px 14px -10px rgb(0 0 0 / 45%);
+      }
+
+      [data-dir="clay"] .cta {
+        border-radius: 999px;
+        background: var(--brand-gold);
+        color: var(--brand-gold-ink);
+        box-shadow:
+          inset 0 -4px 8px color-mix(in srgb, var(--brand-bread) 30%, transparent),
+          0 16px 24px -18px rgb(0 0 0 / 55%);
+      }
+
+      [data-dir="clay"] .screen-title,
+      [data-dir="clay"] .detail-title {
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      /* ── Бренд у шапці огляду: числа, а не «вірю на слово» ───────────────── */
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: var(--text-xs);
+        color: var(--text-muted);
+      }
+
+      .brand b {
+        color: var(--text-secondary);
+        font-weight: 700;
+      }
+
+      .brand .hex {
+        font-family: var(--font-mono);
+      }
+
+      .sw {
+        width: 18px;
+        height: 18px;
+        border-radius: 6px;
+        box-shadow: inset 0 0 0 1px var(--border);
+      }
+
+      .sw-black {
+        background: #000000;
+      }
+
+      .sw-white {
+        background: #ffffff;
+      }
+
+      .sw-bread {
+        background: #a06239;
+      }
+
+      .sw-gold {
+        background: #ffd9a3;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="top">
+      <h1>Візуальні напрямки · один за раз</h1>
+      <p class="top-note">
+        Сім різних візуалів на одних і тих самих трьох екранах. Палітра — рівно чотири кольори:
+        чорний, білий, паляниця й золото. Паляниця й золото однакові в усіх темах; тема міняє
+        полотно, поверхню й текст. Перемикай напрямок і тему, обирай один — решта не чіпаємо.
+      </p>
+
+      <div class="brand">
+        <span class="sw sw-black"></span><b>Чорний</b><span class="hex">#000000</span>
+        <span class="sw sw-white"></span><b>Білий</b><span class="hex">#ffffff</span>
+        <span class="sw sw-bread"></span><b>Паляниця</b><span class="hex">#a06239</span>
+        <span class="sw sw-gold"></span><b>Золото</b><span class="hex">#ffd9a3</span>
+      </div>
+
+      <div class="row">
+        <div class="switch dirs" role="group" aria-label="Напрямок">
+          <button type="button" data-dir-btn="quiet" aria-pressed="true">A · Тиха точність</button>
+          <button type="button" data-dir-btn="tactile" aria-pressed="false">
+            B · Тактильна теплість
+          </button>
+          <button type="button" data-dir-btn="glass" aria-pressed="false">
+            C · Скло з глибиною
+          </button>
+          <button type="button" data-dir-btn="editorial" aria-pressed="false">
+            D · Редакційна сітка
+          </button>
+          <button type="button" data-dir-btn="bento" aria-pressed="false">E · Бенто</button>
+          <button type="button" data-dir-btn="crust" aria-pressed="false">F · Скоринка</button>
+          <button type="button" data-dir-btn="clay" aria-pressed="false">G · М'яка глина</button>
+        </div>
+
+        <div class="switch" role="group" aria-label="Тема" style="margin-left: auto">
+          <button type="button" data-theme-btn="palianytsia" aria-pressed="true">Паляниця</button>
+          <button type="button" data-theme-btn="light" aria-pressed="false">День</button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false">Ніч</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ A. Тиха точність ═══ -->
+    <section class="dir is-on" data-dir="quiet">
+      <div class="dir-head">
+        <h2>A. Тиха точність</h2>
+        <p class="dir-trend">
+          Calm UI / barely-there UI — спокійний інтерфейс, де ієрархію тримають кегль, повітря й
+          волосина, а не тіні. Джерело: Envato Elements (30.03.2026), Bubble (30.07.2026).
+        </p>
+        <p class="dir-spec">
+          Без тіней і заливок: рядки розділені 1 px, чипи — обвід, кнопка — плоский акцент, кути
+          4–10. Рух 120–180 ms, лише прозорість.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> на слабкому контрасті екран стає «сірим аркушем» — тут тримає тільки золото
+          дії й великий заголовок.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ B. Тактильна теплість ═══ -->
+    <section class="dir" data-dir="tactile">
+      <div class="dir-head">
+        <h2>B. Тактильна теплість</h2>
+        <p class="dir-trend">
+          Tactile realism / nature distilled — зерниста поверхня, м'які тіні, заокруглення, антиква
+          в заголовках. Джерело: Adobe (12.12.2025), Wix (20.07.2026), Shopify (04.06.2026).
+        </p>
+        <p class="dir-spec">
+          Шум 2–4% на полотні, радіус 22–24, тінь м'яка й одна на поверхню, дисплей — антиква, тіло
+          — Onest. Кнопка-пігулка з м'якою тінню.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> шум і тіні не можна ставити на кожен блок — інакше екран виглядає брудно й
+          важче малюється на слабких телефонах.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ C. Скло з глибиною ═══ -->
+    <section class="dir" data-dir="glass">
+      <div class="dir-head">
+        <h2>C. Скло з глибиною</h2>
+        <p class="dir-trend">
+          Liquid glass / progressive blur — напівпрозорий хром і картки на теплому світлі. Джерело:
+          Gleam Studio (06.10.2026), Habr (20.11.2025), Apple Liquid Glass.
+        </p>
+        <p class="dir-spec">
+          `backdrop-filter` 14–20 px на хромі й картках, світна волосина 1 px замість межі,
+          підкладка з двох теплих світлових плям, пігулка-кнопка.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> блюр коштує GPU; на строкатому фоні текст втрачає контраст — тому плями
+          тільки теплі й слабкі.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ D. Редакційна сітка ═══ -->
+    <section class="dir" data-dir="editorial">
+      <div class="dir-head">
+        <h2>D. Редакційна сітка</h2>
+        <p class="dir-trend">
+          Editorial / kinetic type — великий дисплей, моно-підписи капсом, жорстка сітка й лінійки
+          замість карток. Джерело: Figma (2026), Envato (30.03.2026), Bubble (30.07.2026).
+        </p>
+        <p class="dir-spec">
+          Дисплей 34–38 / 900 з трекінгом −0.05em, підписи моно 10 px капсом, кути 0–4, рядки — 1.5
+          px лінійки, кнопка — прямокутник.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> довгі назви рвуть сітку, а моно-підписи не читаються з відстані — годиться
+          для контенту, не для щільних форм.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ E. Бенто ═══ -->
+    <section class="dir" data-dir="bento">
+      <div class="dir-head">
+        <h2>E. Бенто</h2>
+        <p class="dir-trend">
+          Bento grid + elevated brutalism як акцент — модулі різної ваги, товста межа, тверда тінь,
+          натиснута кнопка. Джерело: The Plus Addons (21.09.2026), Wix (20.07.2026).
+        </p>
+        <p class="dir-spec">
+          Сітка 2 стовпці, головний модуль на всю ширину в золоті, межа 1.5 px, тінь 3 px без блюру,
+          кути 14–18.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> понад 9 плиток — стіна; як стиль усього продукту тверді тіні швидко
+          втомлюють, тому тут вони тільки на модулях і кнопці.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ F. Скоринка ═══ -->
+    <section class="dir" data-dir="crust">
+      <div class="dir-head">
+        <h2>F. Скоринка</h2>
+        <p class="dir-trend">
+          Chromatic branding / color-blocked identity — брендовий колір як поверхня, а не як іконка:
+          смуга скоринки на всю ширину, золота лінійка, картки на полотні. Джерело: Figma «Top Web
+          Design Trends 2026» (насичені палітри), Wix (20.07.2026, перебільшена ієрархія).
+        </p>
+        <p class="dir-spec">
+          Скоринка — власна смуга шапки 16 px берега й 3 px золота під нею; решта — тихе полотно,
+          кути 12–18. Скоринка стоїть на кадрі завжди, в усіх трьох темах і при будь-якому екрані.
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> смуга забирає 70–90 px зверху, тож на низькому екрані вона мусить стискатись,
+          а не з'їдати список; білий підпис на скоринці тримає AA (4.9:1), золото — лише лінійка.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ G. М'яка глина ═══ -->
+    <section class="dir" data-dir="clay">
+      <div class="dir-head">
+        <h2>G. М'яка глина</h2>
+        <p class="dir-trend">
+          Claymorphism — м'які, наче виліплені поверхні: дві внутрішні тіні й одна зовнішня, радіус
+          24–32. Джерело: The Plus Addons (21.09.2026, глина як ніша), Habr (19.12.2025,
+          нео-мінімалізм).
+        </p>
+        <p class="dir-spec">
+          Кожна поверхня: темна тінь знизу, золотий відблиск зверху, м'яка тінь під плиткою; заливка
+          — 12% скоринки на картці теми. Чип вибору й кнопка — золоті, підпис на них темний
+          (`--brand-gold-ink`, 11.7:1).
+        </p>
+        <p class="dir-cost">
+          <b>Ціна:</b> три тіні на кожній плитці — це GPU і «важкий» екран; у таблицях і щільних
+          формах глина не читається, там вона виглядає як дитяча гра.
+        </p>
+      </div>
+      <div class="frames">
+        <div class="frame-wrap">
+          <p class="frame-cap">Список</p>
+          <div class="frame" data-role="list"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Деталь</p>
+          <div class="frame" data-role="detail"></div>
+        </div>
+        <div class="frame-wrap">
+          <p class="frame-cap">Форма</p>
+          <div class="frame" data-role="form"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Вміст кадрів: один набір на всі напрямки ─────────────────────── -->
+    <template id="tpl-chrome-top">
+      <div class="chrome">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M15 5l-7 7 7 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>ПАЛЯНИЦЯ</span>
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          style="margin-left: auto"
+        >
+          <path
+            d="M6 9l6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    </template>
+
+    <template id="tpl-chrome-bottom">
+      <div class="chrome-bot" aria-hidden="true"><i></i><i></i><i></i></div>
+    </template>
+
+    <template id="tpl-list">
+      <div class="screen">
+        <div class="bar">
+          <h1 class="screen-title">Спільноти</h1>
+          <svg class="ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 7h16M4 12h16M4 17h10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          Пошук спільноти
+        </div>
+
+        <div class="chips">
+          <span class="chip on">Усі</span>
+          <span class="chip">Хліб</span>
+          <span class="chip">Двір</span>
+        </div>
+
+        <div class="list">
+          <div class="item">
+            <div class="thumb"></div>
+            <div class="item-body">
+              <p class="item-title">Ранкові практики</p>
+              <p class="item-meta">
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="9"
+                    cy="8"
+                    r="3.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+                12 людей
+              </p>
+            </div>
+            <span class="price">Безкоштовно</span>
+          </div>
+
+          <div class="item">
+            <div class="thumb"></div>
+            <div class="item-body">
+              <p class="item-title">Хлібна школа</p>
+              <p class="item-meta">
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="9"
+                    cy="8"
+                    r="3.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+                34 людини
+              </p>
+            </div>
+            <span class="price">250 ₴</span>
+          </div>
+
+          <div class="item">
+            <div class="thumb"></div>
+            <div class="item-body">
+              <p class="item-title">Коло ремісників</p>
+              <p class="item-meta">
+                <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle
+                    cx="9"
+                    cy="8"
+                    r="3.2"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                  <path
+                    d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+                18 людей
+              </p>
+            </div>
+            <span class="price">Безкоштовно</span>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-detail">
+      <div class="screen">
+        <div class="bar">
+          <svg class="ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="5" r="1.6" fill="currentColor" />
+            <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+            <circle cx="12" cy="19" r="1.6" fill="currentColor" />
+          </svg>
+        </div>
+
+        <div class="detail-cover"></div>
+
+        <div>
+          <h1 class="detail-title">Хлібна школа</h1>
+          <p class="detail-sub">Закваска, печі й четвер, коли замішуємо разом.</p>
+        </div>
+
+        <div class="facts">
+          <div class="fact"><b>34</b><span>людини</span></div>
+          <div class="fact"><b>4,9</b><span>оцінка</span></div>
+          <div class="fact"><b>250 ₴</b><span>на місяць</span></div>
+        </div>
+
+        <p class="note">
+          Щочетверга — спільна заміс: закваска, печі, розбір помилок. Новачкам даємо стартову
+          закваску й перший рецепт.
+        </p>
+
+        <div class="cta">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 5v14M5 12h14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+          </svg>
+          Вступити
+        </div>
+      </div>
+    </template>
+
+    <template id="tpl-form">
+      <div class="screen">
+        <div class="bar">
+          <svg class="ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <h1 class="screen-title" style="font-size: 20px">Нова спільнота</h1>
+          <span style="width: 22px"></span>
+        </div>
+
+        <div class="field">
+          <span>Назва</span>
+          <div>Хлібна школа</div>
+        </div>
+
+        <div class="field">
+          <span>Про що</span>
+          <div>Закваска, печі й четвер, коли замішуємо разом</div>
+        </div>
+
+        <div class="chips">
+          <span class="chip on">Відкрита</span>
+          <span class="chip">За заявкою</span>
+        </div>
+
+        <p class="note">Адреса буде така: /c/khlibna-shkola — її можна змінити до створення.</p>
+
+        <div class="cta">Створити</div>
+      </div>
+    </template>
+
+    <script>
+      // Кадри збираємо один раз: хром + вміст + низ, як у клієнті.
+      // `chromeTop`, а не `top`: глобальне `top` уже зайняте браузером, і
+      // однойменна константа валить увесь скрипт синтаксичною помилкою.
+      const chromeTop = document.getElementById("tpl-chrome-top");
+      const chromeBottom = document.getElementById("tpl-chrome-bottom");
+      const contents = {
+        list: document.getElementById("tpl-list"),
+        detail: document.getElementById("tpl-detail"),
+        form: document.getElementById("tpl-form"),
+      };
+
+      for (const frame of document.querySelectorAll(".frame[data-role]")) {
+        frame.append(chromeTop.content.cloneNode(true));
+        frame.append(contents[frame.dataset.role].content.cloneNode(true));
+        frame.append(chromeBottom.content.cloneNode(true));
+      }
+
+      // Тема живе на кадрі, а не на секції: панель огляду лишається нейтральною.
+      const setTheme = (id) => {
+        for (const frame of document.querySelectorAll(".frame")) frame.dataset.theme = id;
+      };
+      setTheme("palianytsia");
+
+      // Один напрямок за раз: решта не рендериться на екрані.
+      const dirs = document.querySelectorAll(".dir");
+      for (const btn of document.querySelectorAll("[data-dir-btn]")) {
+        btn.addEventListener("click", () => {
+          for (const other of document.querySelectorAll("[data-dir-btn]"))
+            other.setAttribute("aria-pressed", String(other === btn));
+          for (const dir of dirs)
+            dir.classList.toggle("is-on", dir.dataset.dir === btn.dataset.dirBtn);
+          // Прихований напрямок має scrollWidth 0, тож масштаб рахуємо після
+          // показу — інакше новий напрямок вилазить за правий край.
+          fit();
+          window.scrollTo({ top: 0 });
+        });
+      }
+
+      // Тема — атрибут на кожному напрямку, не на <html>: панель лишається нейтральною.
+      for (const btn of document.querySelectorAll("[data-theme-btn]")) {
+        btn.addEventListener("click", () => {
+          for (const other of document.querySelectorAll("[data-theme-btn]"))
+            other.setAttribute("aria-pressed", String(other === btn));
+          setTheme(btn.dataset.themeBtn);
+        });
+      }
+
+      // Вузька панель: масштабуємо ряд цілком, щоб кадр не різався краєм.
+      const fit = () => {
+        for (const row of document.querySelectorAll(".frames")) {
+          row.style.transform = "";
+          const width = row.scrollWidth;
+          const room = row.parentElement.clientWidth;
+          if (width > room) row.style.transform = `scale(${room / width})`;
+        }
+      };
+      fit();
+      window.addEventListener("resize", fit);
+    </script>
+  </body>
+</html>

@@ -18,6 +18,8 @@
 | [`DOC_MAP.md`](./DOC_MAP.md) | **маршрут «задача → документ»** |
 | [`STATE.md`](./STATE.md) | **що розійшлося з документацією і як це закривається** |
 | [`SECURITY.md`](./SECURITY.md) | **заголовки безпеки, CORS, CSP** |
+| [`EXTERNAL.md`](./EXTERNAL.md) | **межа із зовнішнім світом: контракт і недовіра** |
+| [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) | **повторна доставка й повторний запит** |
 | [`TEST_ACCOUNTS.md`](./TEST_ACCOUNTS.md) | **тестові акаунти агента** |
 | [`COMMENTS.md`](./COMMENTS.md) | **коментарі в коді** |
 | [`DECISIONS.md`](./DECISIONS.md) | **журнал рішень — карта доменів** |
@@ -32,6 +34,7 @@
 | [`GLOSSARY.md`](./GLOSSARY.md) | мова продукту |
 | [`DESIGN_AGREED.md`](./DESIGN_AGREED.md) | **погоджений вигляд A · Світанок** |
 | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | **карта нумерованих правил вигляду** |
+| [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) | **скелет екрана: архетипи й міри** |
 | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) | вигляд: класи й кирпичики |
 | [`STYLE_COLOR.md`](./STYLE_COLOR.md) | вигляд: колір і вибір |
 | [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | вигляд: керування |

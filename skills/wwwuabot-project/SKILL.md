@@ -41,6 +41,18 @@ must not lose while loading another skill.
   pure. File limits are printed by `npm run check:quality`.
 - **Mobile first.** Visual checks are 390×844 (360 narrow) inside the Telegram
   Android frame; a desktop screenshot proves nothing.
+- **A repeated input creates no second effect.** Telegram delivers at least once
+  with the same `update_id`; a client can retry a POST. Every external entry
+  point needs a provider or client key, and a check-then-insert pair is not a
+  limit. `docs/IDEMPOTENCY.md`.
+- **A third-party answer is data, not truth.** A `200` from Telegram is not
+  delivery to the human; profile fields, callback data and vendor error text are
+  untrusted strings: validate the shape, escape before HTML, never `eval` or
+  `innerHTML`. Observable behaviour of our API is a contract for the old Mini
+  App still in people's hands. `docs/EXTERNAL.md`.
+- **A screen is a template, not a canvas.** Name the archetype and the ordered
+  sections before the first line of markup; one section step, one `h1`, one
+  primary action. `docs/SCREEN_TEMPLATE.md`.
 - **Done means proof:** green `npm run verify`, then commit, push `main`, and a
   green `Deploy`. A local green build alone is not done.
 

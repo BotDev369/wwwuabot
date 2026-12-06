@@ -1,5 +1,5 @@
 {
-  "version": "1f582f2",
+  "version": "cf6ff5e",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -194,7 +194,7 @@
     {
       "file": "role-catalog.css",
       "tokens": 5,
-      "classes": 156
+      "classes": 131
     },
     {
       "file": "shop-storefront.css",
@@ -223,12 +223,12 @@
     },
     {
       "file": "themes.css",
-      "tokens": 160,
+      "tokens": 171,
       "classes": 0
     },
     {
       "file": "tokens.css",
-      "tokens": 256,
+      "tokens": 260,
       "classes": 0
     },
     {
@@ -240,33 +240,33 @@
   "tokens": [
     {
       "name": "--accent",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#101828",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#a06239",
       "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--accent-dim",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "rgba(16, 24, 40, 0.08)",
-      "dark": "rgba(58, 28, 8, 0.34)",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "rgba(160, 98, 57, 0.14)",
+      "dark": "rgba(160, 98, 57, 0.55)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--accent-hover",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#1d2939",
-      "dark": "#ffe7c2",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--accent-soft",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "rgba(16, 24, 40, 0.12)",
-      "dark": "rgba(58, 28, 8, 0.22)",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "rgba(160, 98, 57, 0.16)",
+      "dark": "rgba(0, 0, 0, 0.35)",
       "palette": "",
       "paletteDark": ""
     },
@@ -280,7 +280,7 @@
     },
     {
       "name": "--bg-0",
-      "section": "Палітра світлої схеми (M3 surface containers)",
+      "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#ffffff",
       "dark": "#a06239",
       "palette": "",
@@ -288,39 +288,39 @@
     },
     {
       "name": "--bg-1",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "var(--bg-home, #ffffff)",
-      "dark": "var(--bg-home)",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#f5f5f5",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--bg-2",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#f8f9fb",
-      "dark": "#9a5d35",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#eeeeee",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--bg-3",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#f2f4f7",
-      "dark": "#96592f",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#e8e8e8",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--bg-4",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#eef1f5",
-      "dark": "#8f5430",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#e0e0e0",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--bg-home",
-      "section": "Палітра світлої схеми (M3 surface containers)",
+      "section": "Палітра: чотири кольори, і більше жодного",
       "light": "var(--bg-0)",
       "dark": "#a06239",
       "palette": "",
@@ -329,64 +329,80 @@
     {
       "name": "--bg-page",
       "section": "Фон екрана",
-      "light": "var(--chrome-header-bg)",
-      "dark": "var(--chrome-header-bg)",
+      "light": "#ffffff",
+      "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--blob-1",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(255, 154, 107, 0.34)",
-      "dark": "rgba(255, 140, 95, 0.2)",
+      "section": "День: світло екрана",
+      "light": "transparent",
+      "dark": "transparent",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--blob-2",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(124, 108, 255, 0.28)",
-      "dark": "rgba(124, 108, 255, 0.26)",
+      "section": "День: світло екрана",
+      "light": "transparent",
+      "dark": "transparent",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--blob-3",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(79, 179, 240, 0.26)",
-      "dark": "rgba(70, 180, 200, 0.18)",
+      "section": "День: світло екрана",
+      "light": "transparent",
+      "dark": "transparent",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--border",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#d0d5dd",
-      "dark": "#b57a53",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#d7d7d7",
+      "dark": "rgba(255, 255, 255, 0.32)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--border-hover",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#98a2b3",
-      "dark": "#d9a273",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#9a9a9a",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--border-subtle",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#eaecf0",
-      "dark": "#a96d45",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#ededed",
+      "dark": "rgba(255, 255, 255, 0.2)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--brand-bread",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#8f5314",
-      "dark": "#f3c08a",
+      "section": "Бренд: два кольори, однакові в УСІХ трьох темах",
+      "light": "#a06239",
+      "dark": "#a06239",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--brand-gold",
+      "section": "Бренд: два кольори, однакові в УСІХ трьох темах",
+      "light": "#ffd9a3",
+      "dark": "#ffd9a3",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--brand-gold-ink",
+      "section": "Бренд: два кольори, однакові в УСІХ трьох темах",
+      "light": "#000000",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -441,16 +457,16 @@
     {
       "name": "--card-bg",
       "section": "Картка",
-      "light": "#ffffff",
-      "dark": "#8f5430",
+      "light": "#f7f7f7",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--card-border",
       "section": "Глибина поверхонь",
-      "light": "#eaecf0",
-      "dark": "rgba(255, 246, 236, 0.18)",
+      "light": "#dedede",
+      "dark": "rgba(255, 255, 255, 0.26)",
       "palette": "",
       "paletteDark": ""
     },
@@ -473,7 +489,7 @@
     {
       "name": "--card-radius",
       "section": "Картка",
-      "light": "14px",
+      "light": "var(--radius-xl)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -481,7 +497,7 @@
     {
       "name": "--card-shadow",
       "section": "Картка",
-      "light": "var(--shadow-card)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -489,7 +505,7 @@
     {
       "name": "--chrome-bottom-bg",
       "section": "Нативний хром Telegram",
-      "light": "#fff8f2",
+      "light": "#ffffff",
       "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
@@ -497,7 +513,7 @@
     {
       "name": "--chrome-header-bg",
       "section": "Нативний хром Telegram",
-      "light": "#fff8f2",
+      "light": "#ffffff",
       "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
@@ -512,48 +528,48 @@
     },
     {
       "name": "--cta-ink",
-      "section": "Світанок: світло екрана",
-      "light": "#3f1c07",
-      "dark": "#3a1a06",
+      "section": "День: світло екрана",
+      "light": "#000000",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--cta-shadow",
-      "section": "Світанок: світло екрана",
-      "light": "0 20px 40px -22px rgba(255, 150, 90, 0.95)",
-      "dark": "0 20px 40px -24px rgba(255, 150, 90, 0.55)",
+      "section": "День: світло екрана",
+      "light": "0 20px 40px -22px rgba(0, 0, 0, 0.3)",
+      "dark": "0 20px 40px -24px rgba(0, 0, 0, 0.55)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-0",
       "section": "Спектр",
-      "light": "#6f6885",
-      "dark": "#f0d8c2",
+      "light": "#808080",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-1",
       "section": "Спектр",
-      "light": "#be4230",
-      "dark": "#ffc0a8",
+      "light": "#a06239",
+      "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-2",
       "section": "Спектр",
-      "light": "#12756d",
-      "dark": "#9fe8da",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-3",
       "section": "Спектр",
-      "light": "#8f5314",
+      "light": "#ffd9a3",
       "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
@@ -561,24 +577,24 @@
     {
       "name": "--data-4",
       "section": "Спектр",
-      "light": "#3358c9",
-      "dark": "#b6d0ff",
+      "light": "#505050",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-5",
       "section": "Спектр",
-      "light": "#b3306b",
-      "dark": "#ffc2d9",
+      "light": "#a06239",
+      "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--data-6",
       "section": "Спектр",
-      "light": "#1b6e45",
-      "dark": "#b9f0cd",
+      "light": "#808080",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
@@ -681,7 +697,7 @@
     {
       "name": "--elevation-1",
       "section": "Рівні підняття",
-      "light": "0 1px 2px rgba(21, 21, 26, 0.06), 0 1px 3px rgba(21, 21, 26, 0.08)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -689,7 +705,7 @@
     {
       "name": "--elevation-2",
       "section": "Рівні підняття",
-      "light": "0 2px 4px rgba(21, 21, 26, 0.06), 0 4px 12px rgba(21, 21, 26, 0.08)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -697,7 +713,7 @@
     {
       "name": "--elevation-3",
       "section": "Рівні підняття",
-      "light": "0 4px 8px rgba(21, 21, 26, 0.06), 0 12px 28px rgba(21, 21, 26, 0.1)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -705,8 +721,8 @@
     {
       "name": "--field-bg",
       "section": "Поле вводу",
-      "light": "#f2ecfa",
-      "dark": "#8a4f2c",
+      "light": "#f0f0f0",
+      "dark": "#121212",
       "palette": "",
       "paletteDark": ""
     },
@@ -714,15 +730,15 @@
       "name": "--field-bg-raised",
       "section": "Поле вводу",
       "light": "#ffffff",
-      "dark": "#96592f",
+      "dark": "#1c1c1c",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--field-line",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(120, 105, 160, 0.2)",
-      "dark": "rgba(255, 246, 236, 0.2)",
+      "section": "День: світло екрана",
+      "light": "rgba(0, 0, 0, 0.16)",
+      "dark": "rgba(255, 255, 255, 0.25)",
       "palette": "",
       "paletteDark": ""
     },
@@ -745,8 +761,8 @@
     {
       "name": "--field-ring",
       "section": "Поле вводу",
-      "light": "0 0 0 1px rgba(69, 62, 92, 0.1)",
-      "dark": "0 0 0 1px rgba(255, 246, 236, 0.14)",
+      "light": "0 0 0 1px rgba(0, 0, 0, 0.08)",
+      "dark": "0 0 0 1px rgba(255, 255, 255, 0.22)",
       "palette": "",
       "paletteDark": ""
     },
@@ -825,8 +841,8 @@
     {
       "name": "--glass-shadow",
       "section": "Скло: хедер, меню й плашки пунктів",
-      "light": "0 18px 50px -26px rgba(40, 30, 90, 0.45)",
-      "dark": "0 18px 50px -26px rgba(30, 14, 4, 0.6)",
+      "light": "0 18px 50px -26px rgba(0, 0, 0, 0.35)",
+      "dark": "0 18px 50px -26px rgba(0, 0, 0, 0.65)",
       "palette": "",
       "paletteDark": ""
     },
@@ -834,7 +850,7 @@
       "name": "--glass-stroke",
       "section": "Скло: хедер, меню й плашки пунктів",
       "light": "color-mix(in srgb, #ffffff 34%, transparent)",
-      "dark": "rgba(255, 246, 236, 0.24)",
+      "dark": "rgba(255, 255, 255, 0.28)",
       "palette": "",
       "paletteDark": ""
     },
@@ -842,63 +858,79 @@
       "name": "--glass-stroke-soft",
       "section": "Скло: хедер, меню й плашки пунктів",
       "light": "color-mix(in srgb, #ffffff 20%, transparent)",
-      "dark": "rgba(255, 246, 236, 0.14)",
+      "dark": "rgba(255, 255, 255, 0.16)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-accent",
       "section": "Спектр",
-      "light": "linear-gradient(\n    115deg,\n    var(--accent) 0%,\n    var(--data-4) 55%,\n    var(--data-5) 100%\n  )",
+      "light": "linear-gradient(115deg, #a06239 0%, #ffd9a3 100%)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
     },
     {
+      "name": "--gradient-brand",
+      "section": "Спектр",
+      "light": "linear-gradient(135deg, #a06239 0%, #ffd9a3 100%)",
+      "dark": "linear-gradient(135deg, #a06239 0%, #ffd9a3 100%)",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
+      "name": "--gradient-brand-deep",
+      "section": "Спектр",
+      "light": "linear-gradient(135deg, #a06239 0%, #000000 100%)",
+      "dark": "linear-gradient(135deg, #a06239 0%, #000000 100%)",
+      "palette": "",
+      "paletteDark": ""
+    },
+    {
       "name": "--gradient-cta",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(135deg, #ff9a6b 0%, #ffc466 100%)",
-      "dark": "linear-gradient(135deg, #ffa26b 0%, #ffc466 100%)",
+      "section": "День: світло екрана",
+      "light": "linear-gradient(135deg, #ffd9a3 0%, #ffffff 100%)",
+      "dark": "linear-gradient(135deg, #ffd9a3 0%, #ffffff 100%)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-display",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(120deg, #5b46d6 0%, #3358c9 55%, #1f7a63 100%)",
-      "dark": "linear-gradient(120deg, #b0a2ff 0%, #8fc7ff 55%, #86e0ae 100%)",
+      "section": "День: світло екрана",
+      "light": "linear-gradient(120deg, #a06239 0%, #ffd9a3 100%)",
+      "dark": "linear-gradient(120deg, #ffd9a3 0%, #ffffff 100%)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-hero",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(135deg, #5b4be0 0%, #4b62de 55%, #4470c8 100%)",
-      "dark": "linear-gradient(135deg, #6552f0 0%, #4b5fe0 58%, #3f4fc8 100%)",
+      "section": "День: світло екрана",
+      "light": "linear-gradient(135deg, #000000 0%, #a06239 100%)",
+      "dark": "linear-gradient(135deg, #000000 0%, #a06239 100%)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-page",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(170deg, #fff7f1 0%, #f4f3ff 46%, #f1fbf4 100%)",
-      "dark": "linear-gradient(180deg, #a06239 0%, #96602f 48%, #8f5430 100%)",
+      "section": "День: світло екрана",
+      "light": "var(--bg-page)",
+      "dark": "var(--bg-page)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-tile-1",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(135deg, #ddfbef 0%, #eaf7ff 100%)",
-      "dark": "linear-gradient(135deg, #1f3a32 0%, #21413a 100%)",
+      "section": "День: світло екрана",
+      "light": "linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%)",
+      "dark": "linear-gradient(135deg, #000000 0%, #1c1c1c 100%)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--gradient-tile-2",
-      "section": "Світанок: світло екрана",
-      "light": "linear-gradient(135deg, #ffede2 0%, #fff8e7 100%)",
-      "dark": "linear-gradient(135deg, #3b2a24 0%, #40302a 100%)",
+      "section": "День: світло екрана",
+      "light": "linear-gradient(135deg, #ffd9a3 0%, #ffffff 100%)",
+      "dark": "linear-gradient(135deg, #1c1c1c 0%, #212121 100%)",
       "palette": "",
       "paletteDark": ""
     },
@@ -913,16 +945,16 @@
     {
       "name": "--green",
       "section": "Спектр",
-      "light": "#1b6e45",
-      "dark": "#eafaf1",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--green-dim",
       "section": "Спектр",
-      "light": "#e3f0e8",
-      "dark": "rgba(40, 18, 4, 0.3)",
+      "light": "rgba(0, 0, 0, 0.08)",
+      "dark": "rgba(255, 255, 255, 0.14)",
       "palette": "",
       "paletteDark": ""
     },
@@ -985,8 +1017,8 @@
     {
       "name": "--hairline",
       "section": "Глибина поверхонь",
-      "light": "#eaecf0",
-      "dark": "rgba(255, 246, 236, 0.16)",
+      "light": "#ededed",
+      "dark": "rgba(255, 255, 255, 0.26)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1040,7 +1072,7 @@
     },
     {
       "name": "--hero-cap",
-      "section": "Світанок: світло екрана",
+      "section": "День: світло екрана",
       "light": "#ffffff",
       "dark": "#ffffff",
       "palette": "",
@@ -1048,33 +1080,33 @@
     },
     {
       "name": "--hero-glow",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(255, 255, 255, 0.18)",
-      "dark": "rgba(120, 230, 255, 0.2)",
+      "section": "День: світло екрана",
+      "light": "rgba(255, 255, 255, 0.2)",
+      "dark": "rgba(255, 217, 163, 0.2)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--hero-ink",
-      "section": "Світанок: світло екрана",
+      "section": "День: світло екрана",
       "light": "#ffffff",
-      "dark": "#fbfaff",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--hero-note",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(255, 255, 255, 0.84)",
-      "dark": "rgba(251, 250, 255, 0.84)",
+      "section": "День: світло екрана",
+      "light": "rgba(255, 255, 255, 0.88)",
+      "dark": "rgba(255, 255, 255, 0.88)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--hero-shadow",
-      "section": "Світанок: світло екрана",
-      "light": "0 22px 44px -22px rgba(80, 70, 190, 0.85)",
-      "dark": "0 22px 44px -24px rgba(70, 60, 180, 0.9)",
+      "section": "День: світло екрана",
+      "light": "0 22px 44px -22px rgba(0, 0, 0, 0.55)",
+      "dark": "0 22px 44px -24px rgba(0, 0, 0, 0.9)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1121,8 +1153,8 @@
     {
       "name": "--modal-scrim",
       "section": "Глибина поверхонь",
-      "light": "rgba(40, 30, 90, 0.45)",
-      "dark": "rgba(30, 14, 4, 0.6)",
+      "light": "rgba(0, 0, 0, 0.45)",
+      "dark": "rgba(0, 0, 0, 0.6)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1136,16 +1168,16 @@
     },
     {
       "name": "--panel-sheet",
-      "section": "Світанок: світло екрана",
-      "light": "rgba(255, 253, 251, 0.96)",
-      "dark": "#8f5430",
+      "section": "День: світло екрана",
+      "light": "#ffffff",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--photo-scrim",
       "section": "Глибина поверхонь",
-      "light": "rgba(0, 0, 0, 0.5)",
+      "light": "rgba(0, 0, 0, 0.6)",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1161,7 +1193,7 @@
     {
       "name": "--radius",
       "section": "Border radius",
-      "light": "10px",
+      "light": "6px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1169,7 +1201,7 @@
     {
       "name": "--radius-2xl",
       "section": "Border radius",
-      "light": "28px",
+      "light": "20px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1185,7 +1217,7 @@
     {
       "name": "--radius-lg",
       "section": "Border radius",
-      "light": "16px",
+      "light": "12px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1193,7 +1225,7 @@
     {
       "name": "--radius-md",
       "section": "Border radius",
-      "light": "12px",
+      "light": "8px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1201,7 +1233,7 @@
     {
       "name": "--radius-sm",
       "section": "Border radius",
-      "light": "8px",
+      "light": "4px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1209,7 +1241,7 @@
     {
       "name": "--radius-xl",
       "section": "Border radius",
-      "light": "20px",
+      "light": "16px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1217,7 +1249,7 @@
     {
       "name": "--radius-xs",
       "section": "Border radius",
-      "light": "4px",
+      "light": "2px",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1225,16 +1257,16 @@
     {
       "name": "--red",
       "section": "Спектр",
-      "light": "#ac3323",
-      "dark": "#fff4ef",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--red-dim",
       "section": "Спектр",
-      "light": "#fbe7e2",
-      "dark": "rgba(40, 18, 4, 0.3)",
+      "light": "rgba(0, 0, 0, 0.08)",
+      "dark": "rgba(255, 255, 255, 0.14)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1361,23 +1393,23 @@
     {
       "name": "--selection-bg",
       "section": "Скло: хедер, меню й плашки пунктів",
-      "light": "rgba(69, 62, 92, 0.14)",
-      "dark": "rgba(255, 217, 163, 0.28)",
+      "light": "rgba(160, 98, 57, 0.2)",
+      "dark": "rgba(255, 217, 163, 0.3)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--shadow-card",
       "section": "Глибина поверхонь",
-      "light": "0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 24px -16px rgba(16, 24, 40, 0.18)",
-      "dark": "0 1px 2px rgba(30, 14, 4, 0.35), 0 10px 26px -18px rgba(30, 14, 4, 0.7)",
+      "light": "none",
+      "dark": "none",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--shadow-lg",
       "section": "Shadows",
-      "light": "0 4px 8px rgba(21, 21, 26, 0.06), 0 12px 28px rgba(21, 21, 26, 0.1)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1385,7 +1417,7 @@
     {
       "name": "--shadow-md",
       "section": "Shadows",
-      "light": "0 2px 4px rgba(21, 21, 26, 0.06), 0 4px 12px rgba(21, 21, 26, 0.08)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1393,7 +1425,7 @@
     {
       "name": "--shadow-sm",
       "section": "Shadows",
-      "light": "0 1px 2px rgba(21, 21, 26, 0.06), 0 1px 3px rgba(21, 21, 26, 0.08)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1401,7 +1433,7 @@
     {
       "name": "--shadow-xl",
       "section": "Shadows",
-      "light": "0 8px 16px rgba(21, 21, 26, 0.08), 0 24px 48px rgba(21, 21, 26, 0.14)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1409,7 +1441,7 @@
     {
       "name": "--shadow-xs",
       "section": "Shadows",
-      "light": "0 1px 2px rgba(21, 21, 26, 0.06)",
+      "light": "none",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1417,7 +1449,7 @@
     {
       "name": "--showcase-ink",
       "section": "Нативний хром Telegram",
-      "light": "#2b1a0e",
+      "light": "#000000",
       "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
@@ -1425,8 +1457,8 @@
     {
       "name": "--sidebar-bg",
       "section": "Сайдбар: крок пункту й берег",
-      "light": "#fcf8ff",
-      "dark": "#a06239",
+      "light": "#fafafa",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -1449,8 +1481,8 @@
     {
       "name": "--sidebar-shadow",
       "section": "Сайдбар: крок пункту й берег",
-      "light": "1px 0 0 var(--hairline), 8px 0 24px -20px rgba(69, 62, 92, 0.22)",
-      "dark": "1px 0 0 var(--hairline), 8px 0 24px -18px rgba(30, 14, 4, 0.55)",
+      "light": "1px 0 0 var(--hairline), 8px 0 24px -20px rgba(0, 0, 0, 0.12)",
+      "dark": "1px 0 0 var(--hairline), 8px 0 24px -18px rgba(0, 0, 0, 0.7)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1489,8 +1521,8 @@
     {
       "name": "--skool-card-bg",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#f8f7f5",
-      "dark": "#a06239",
+      "light": "#f5f5f5",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -1513,8 +1545,8 @@
     {
       "name": "--skool-chip-active",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#909090",
-      "dark": "rgba(255, 246, 236, 0.16)",
+      "light": "#505050",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -1561,7 +1593,7 @@
     {
       "name": "--skool-cta",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#f8d481",
+      "light": "#ffd9a3",
       "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
@@ -1601,7 +1633,7 @@
     {
       "name": "--skool-ink",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#202124",
+      "light": "#000000",
       "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
@@ -1610,15 +1642,15 @@
       "name": "--skool-line",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#e4e4e4",
-      "dark": "rgba(255, 246, 236, 0.18)",
+      "dark": "rgba(255, 255, 255, 0.26)",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--skool-link",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#2e6ef5",
-      "dark": "#ffe7c2",
+      "light": "#a06239",
+      "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
     },
@@ -1697,8 +1729,8 @@
     {
       "name": "--skool-muted",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#909090",
-      "dark": "#fff6ec",
+      "light": "#505050",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
@@ -1713,7 +1745,7 @@
     {
       "name": "--skool-page-bg",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#f8f7f5",
+      "light": "#ffffff",
       "dark": "#a06239",
       "palette": "",
       "paletteDark": ""
@@ -1745,7 +1777,7 @@
     {
       "name": "--skool-star",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#ffbd25",
+      "light": "#a06239",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1848,7 +1880,7 @@
     },
     {
       "name": "--spark",
-      "section": "Світанок: світло екрана",
+      "section": "День: світло екрана",
       "light": "rgba(255, 255, 255, 0.94)",
       "dark": "rgba(255, 255, 255, 0.9)",
       "palette": "",
@@ -1856,7 +1888,7 @@
     },
     {
       "name": "--spark-dim",
-      "section": "Світанок: світло екрана",
+      "section": "День: світло екрана",
       "light": "rgba(255, 255, 255, 0.34)",
       "dark": "rgba(255, 255, 255, 0.28)",
       "palette": "",
@@ -1865,7 +1897,7 @@
     {
       "name": "--star",
       "section": "Спектр",
-      "light": "#f5b301",
+      "light": "#a06239",
       "dark": "",
       "palette": "",
       "paletteDark": ""
@@ -1882,7 +1914,7 @@
       "name": "--story-pitch-ink",
       "section": "Нативний хром Telegram",
       "light": "#000000",
-      "dark": "#fff6ec",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
@@ -1913,40 +1945,40 @@
     {
       "name": "--surface",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "var(--bg-home, #ffffff)",
-      "dark": "#96592f",
+      "light": "#f5f5f5",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--surface-active",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#f2f4f7",
-      "dark": "#8a4f2c",
+      "light": "#e8e8e8",
+      "dark": "#1c1c1c",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--surface-hover",
       "section": "Skool: мірки сторінки спільноти",
-      "light": "#f9fafb",
-      "dark": "#8f5430",
+      "light": "#eeeeee",
+      "dark": "#121212",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--surface-modal",
       "section": "Скло: хедер, меню й плашки пунктів",
-      "light": "var(--surface)",
-      "dark": "#8f5430",
+      "light": "#ffffff",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--surface-overlay",
       "section": "Глибина поверхонь",
-      "light": "rgba(40, 30, 90, 0.35)",
-      "dark": "rgba(30, 14, 4, 0.5)",
+      "light": "rgba(0, 0, 0, 0.4)",
+      "dark": "rgba(0, 0, 0, 0.6)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1954,7 +1986,7 @@
       "name": "--switch-knob",
       "section": "Поле вводу",
       "light": "#ffffff",
-      "dark": "#fff8ef",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
@@ -2016,9 +2048,9 @@
     },
     {
       "name": "--text-inverse",
-      "section": "Палітра світлої схеми (M3 surface containers)",
+      "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#ffffff",
-      "dark": "#3a1c08",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -2040,15 +2072,15 @@
     },
     {
       "name": "--text-muted",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#59677d",
-      "dark": "#fffbf6",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#505050",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--text-on-scrim",
-      "section": "Палітра світлої схеми (M3 surface containers)",
+      "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#ffffff",
       "dark": "#ffffff",
       "palette": "",
@@ -2056,17 +2088,17 @@
     },
     {
       "name": "--text-primary",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#101828",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#000000",
       "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--text-secondary",
-      "section": "Палітра світлої схеми (M3 surface containers)",
-      "light": "#344054",
-      "dark": "#fff6ec",
+      "section": "Палітра: чотири кольори, і більше жодного",
+      "light": "#2b2b2b",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
@@ -2096,32 +2128,32 @@
     },
     {
       "name": "--tile-1-ink",
-      "section": "Світанок: світло екрана",
-      "light": "#12756d",
-      "dark": "#7fd8cb",
+      "section": "День: світло екрана",
+      "light": "#000000",
+      "dark": "#ffd9a3",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--tile-1-shadow",
-      "section": "Світанок: світло екрана",
-      "light": "0 12px 28px -20px rgba(40, 160, 120, 0.8)",
+      "section": "День: світло екрана",
+      "light": "none",
       "dark": "none",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--tile-2-ink",
-      "section": "Світанок: світло екрана",
-      "light": "#be4230",
-      "dark": "#ff9e86",
+      "section": "День: світло екрана",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--tile-2-shadow",
-      "section": "Світанок: світло екрана",
-      "light": "0 12px 28px -20px rgba(220, 140, 80, 0.8)",
+      "section": "День: світло екрана",
+      "light": "none",
       "dark": "none",
       "palette": "",
       "paletteDark": ""
@@ -2129,24 +2161,24 @@
     {
       "name": "--tint-1",
       "section": "Спектр",
-      "light": "#fdf1ea",
-      "dark": "#8f4f33",
+      "light": "#f5f5f5",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--tint-2",
       "section": "Спектр",
-      "light": "#eaf6f1",
-      "dark": "#7d5a3c",
+      "light": "#eeeeee",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--tint-3",
       "section": "Спектр",
-      "light": "#eef0fb",
-      "dark": "#82563f",
+      "light": "#fafafa",
+      "dark": "#000000",
       "palette": "",
       "paletteDark": ""
     },
@@ -2225,16 +2257,16 @@
     {
       "name": "--yellow",
       "section": "Спектр",
-      "light": "#8f5314",
-      "dark": "#fff8ea",
+      "light": "#000000",
+      "dark": "#ffffff",
       "palette": "",
       "paletteDark": ""
     },
     {
       "name": "--yellow-dim",
       "section": "Спектр",
-      "light": "#f6ebdd",
-      "dark": "rgba(40, 18, 4, 0.3)",
+      "light": "rgba(0, 0, 0, 0.08)",
+      "dark": "rgba(255, 255, 255, 0.14)",
       "palette": "",
       "paletteDark": ""
     },
@@ -6837,36 +6869,6 @@
           "sc-skeleton-lg",
           "sc-skeleton-sm",
           "sc-table-wrap"
-        ]
-      },
-      {
-        "section": "Перелік єдиного UI (`/style`)",
-        "names": [
-          "ui-caret",
-          "ui-catalog",
-          "ui-class",
-          "ui-count",
-          "ui-counts",
-          "ui-intro",
-          "ui-line",
-          "ui-meta",
-          "ui-name",
-          "ui-note",
-          "ui-page",
-          "ui-row",
-          "ui-sample",
-          "ui-sample-stage",
-          "ui-section",
-          "ui-section-body",
-          "ui-section-head",
-          "ui-section-note",
-          "ui-section-title",
-          "ui-skeleton-sample",
-          "ui-usage",
-          "wb-cover",
-          "wb-modal",
-          "wb-modal-overlay",
-          "wb-table-scroll"
         ]
       }
     ],

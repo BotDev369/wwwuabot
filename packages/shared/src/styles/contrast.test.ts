@@ -93,8 +93,14 @@ const PLATES = [
   { text: "green", plate: "green-dim" },
   { text: "red", plate: "red-dim" },
   { text: "yellow", plate: "yellow-dim" },
-  { text: "accent", plate: "accent-dim" },
 ] as const;
+
+/**
+ * Акцентна підкладка (hover кнопки закриття) — це іконка, а не абзац: WCAG
+ * 1.4.11 для нетекстових елементів треб 3:1. Перевіряємо на картці: підкладка
+ * бейджа стоїть на картці, не на хромі клієнта.
+ */
+const AA_ICON = 3;
 
 function expectAa(color: string, surface: string, label: string): void {
   const ratio = contrastRatio(color, surface);
@@ -120,19 +126,28 @@ function checkTheme(id: string, body: string): void {
   const ratio = contrastRatio(accent, token(body, "accent"));
   expect(ratio, `${id}: підпис на акценті ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(AA_TEXT);
 
-  // Підкладка статусу мусить відрізнятись від поверхні, інакше бейджа не видно,
+  // Підкладка статусу мусить відрізнятись від картки, інакше бейджа не видно,
   // і тримати власний текст.
+  const under = token(body, "card-bg");
   for (const { text, plate } of PLATES) {
-    for (const surface of SURFACES) {
-      const under = token(body, surface);
-      const painted = plateOn(rawToken(body, plate), under);
-      expect(
-        channelDelta(painted, under),
-        `${id}: --${plate} не видно над --${surface}`,
-      ).toBeGreaterThanOrEqual(MIN_PLATE_DELTA);
-      expectAa(token(body, text), painted, `${id}: --${text} на --${plate}`);
-    }
+    const painted = plateOn(rawToken(body, plate), under);
+    expect(
+      channelDelta(painted, under),
+      `${id}: --${plate} не видно над --card-bg`,
+    ).toBeGreaterThanOrEqual(MIN_PLATE_DELTA);
+    expectAa(token(body, text), painted, `${id}: --${text} на --${plate}`);
   }
+
+  const accentPlate = plateOn(rawToken(body, "accent-dim"), under);
+  expect(
+    channelDelta(accentPlate, under),
+    `${id}: --accent-dim не видно над --card-bg`,
+  ).toBeGreaterThanOrEqual(MIN_PLATE_DELTA);
+  const iconRatio = contrastRatio(token(body, "accent"), accentPlate);
+  expect(
+    iconRatio,
+    `${id}: --accent на --accent-dim ${iconRatio.toFixed(2)} < ${AA_ICON}`,
+  ).toBeGreaterThanOrEqual(AA_ICON);
 }
 
 describe("кожна тема тримає AA", () => {
@@ -151,13 +166,13 @@ describe("кожна тема тримає AA", () => {
 });
 
 /**
- * Одна заливка на екран: сторінка й картки спільнот стоять на тому самому тоні,
- * а золото фарбує лише дію. Поки це перевірялось очима, у паляничній картка
- * була темнішою за полотно, а в ночі — світлішою, і кожен екран читався як дві
- * плити. Тут же міряються підписи, які на цих поверхнях справді стоять:
- * назва спільноти, підпис дії, назва й опис кадру сторіз.
+ * 60 / 30 / 10: полотно — 60 %, друга поверхня (картки, поля, рядки) — 30 %,
+ * золото — 10 %. Тест міряє, що друга поверхня справді відрізняється від
+ * полотна, а акцент — від обох: інакше «три кольори» перетворюються на одну
+ * пляму, і тексти з іконками читаються одним тоном. Тут же міряються підписи,
+ * які на цих поверхнях справді стоять.
  */
-describe("один тон на екран і читабельні підписи", () => {
+describe("60-30-10: три кольори й читабельні підписи", () => {
   const themes = [...themeBlocks(sheet("tokens.css")), ...themeBlocks(sheet("themes.css"))];
   const base = themes.find((theme) => theme.id === "light")!.body;
   /** Токен теми, а якщо вона його не перекриває — базовий: так він і діє в CSS. */
@@ -170,8 +185,20 @@ describe("один тон на екран і читабельні підписи
   };
 
   for (const theme of themes) {
-    it(`${theme.id}: сторінка й картка — один тон`, () => {
-      expect(token(theme.body, "skool-card-bg")).toBe(token(theme.body, "skool-page-bg"));
+    it(`${theme.id}: друга поверхня відрізняється від полотна`, () => {
+      expect(
+        channelDelta(token(theme.body, "skool-card-bg"), token(theme.body, "skool-page-bg")),
+        `${theme.id}: картка зливається з полотном`,
+      ).toBeGreaterThanOrEqual(8);
+    });
+
+    it(`${theme.id}: золото не зливається з полотном і поверхнею`, () => {
+      for (const base of ["skool-page-bg", "skool-card-bg"] as const) {
+        expect(
+          channelDelta(token(theme.body, "accent"), token(theme.body, base)),
+          `${theme.id}: --accent зливається з --${base}`,
+        ).toBeGreaterThanOrEqual(24);
+      }
     });
 
     it(`${theme.id}: підписи на картці, на дії та на полотні сторіз`, () => {
@@ -271,4 +298,29 @@ describe("поверхні адмінки тримають AA", () => {
       );
     });
   }
+});
+
+/**
+ * Бренд — не тема. Скоринка й золото мусять бути **однаковими** в усіх трьох
+ * темах: інакше «Паляниця» лишається лише назвою, а «День» і «Ніч» показують
+ * чужий коричневий, і власник бачить «де скоринка, де золото». Гейт читає
+ * `--brand-bread`, `--brand-gold` і `--brand-gold-ink` з кожного блоку теми й
+ * міряє, що пара справді різна, а підпис на золоті читається.
+ */
+describe("бренд однаковий у трьох темах", () => {
+  const themes = [...themeBlocks(sheet("tokens.css")), ...themeBlocks(sheet("themes.css"))];
+  const BREAD = "#a06239";
+  const GOLD = "#ffd9a3";
+
+  for (const theme of themes) {
+    it(`${theme.id}: скоринка й золото — брендові, не темині`, () => {
+      expect(token(theme.body, "brand-bread"), `${theme.id}: --brand-bread`).toBe(BREAD);
+      expect(token(theme.body, "brand-gold"), `${theme.id}: --brand-gold`).toBe(GOLD);
+    });
+  }
+
+  it("скоринка й золото розрізняються, а підпис на золоті читається", () => {
+    expect(channelDelta(BREAD, GOLD), "скоринка й золото зливаються").toBeGreaterThanOrEqual(60);
+    expectAa(token(themes[0].body, "brand-gold-ink"), GOLD, "підпис на золоті");
+  });
 });

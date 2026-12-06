@@ -38,8 +38,6 @@ import { DeskPage } from "../pages/desk/DeskPage";
  * /spending/sync      — стан збору: кроки, помилки, довідка джерела
  * /projects           — Проєкти: список і режим входу кожного (за проханням чи
  *                       відкритий) — властивість проєкту, а не платформи (D41)
- * /style              — Єдиний UI: перелік кирпичиків платформи зі справжніми
- *                       зразками, класами й присудом ужитку в оболонках
  * /bot-settings       — Налаштування бота
  * /profile            — Профіль (акаунт панелі + профіль людини) — той самий
  *                       екран, що й у платформі, зі спільного `UserProfileCard`;
@@ -71,12 +69,6 @@ export const router = createBrowserRouter([
       { path: "spending/codes", element: <SpendingCodesPage /> },
       { path: "spending/recipients", element: <SpendingRecipientsPage /> },
       { path: "spending/sync", element: <SpendingSyncPage /> },
-      // Сторінка-демо вантажиться ліниво: вхід в адмінку не має чекати на
-      // полотно, яке відкривають зрідка (`npm run check:bundle`).
-      {
-        path: "style",
-        lazy: () => import("../pages/style/StylePage").then((m) => ({ Component: m.StylePage })),
-      },
       { path: "bot-settings", element: <BotSettingsPage /> },
       { path: "profile", element: <ProfilePage /> },
     ],

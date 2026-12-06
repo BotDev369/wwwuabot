@@ -17,7 +17,7 @@
 | Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) | [`API.md`](./API.md), [`DATA_MODEL.md`](./DATA_MODEL.md) |
 | Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) §10, [`GLOSSARY.md`](./GLOSSARY.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — правило 14 |
 | Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) — кирпичик чи стиль оболонки |
-| Екран платформи (TWA) | [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка |
+| Екран платформи (TWA) | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) — архетип і секції, [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка |
 | Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) — терміни екрана |
 | Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md), [`TOKENS.md`](./TOKENS.md) | [`SURFACES.md`](./SURFACES.md) або [`MESSAGES.md`](./MESSAGES.md) — якщо це поверхня |
 | Колір, тема, позначення вибору | [`STYLE_COLOR.md`](./STYLE_COLOR.md), [`THEMES.md`](./THEMES.md) | [`TOKENS.md`](./TOKENS.md) — значення |
@@ -30,6 +30,8 @@
 | Видимість, профіль | [`VISIBILITY.md`](./VISIBILITY.md) | [`ADS.md`](./ADS.md), [`GAMES.md`](./GAMES.md) |
 | Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
 | Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
+| Повторна доставка вебхука, дубль замовлення чи повідомлення | [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) | [`MESSAGES.md`](./MESSAGES.md), [`SHOP_ORDERS.md`](./SHOP_ORDERS.md) |
+| Відповідь третьої сторони, Hyrum's Law, контракт API | [`EXTERNAL.md`](./EXTERNAL.md) | [`API.md`](./API.md), [`SECURITY.md`](./SECURITY.md) |
 | Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | — |
 | Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
 | Модель спільноти: видимість, доступ, життєвий цикл | [`COMMUNITY_MODEL.md`](./COMMUNITY_MODEL.md) | [`COMMUNITIES.md`](./COMMUNITIES.md) — історія й кроки, [`ENTRY_MODES.md`](./ENTRY_MODES.md) — вступ |
@@ -55,6 +57,9 @@
 |---|---|
 | Нове правило, заборона, конвенція | `AGENTS.md` (відповідний §) |
 | Нова тема, яка заслуговує документа | новий маленький `.md` у `docs/` + рядок у таблиці вище |
+| Правило про повторний вхід або мутацію з ключем | [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) |
+| Правило про зовнішній контракт або недовірені дані | [`EXTERNAL.md`](./EXTERNAL.md) |
+| Правило про скелет екрана або архетип | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) |
 | Новий рецепт | [`RECIPES.md`](./RECIPES.md) |
 | Нове пояснення, яке проситься в код | стандарт — [`COMMENTS.md`](./COMMENTS.md), потім рядок у документі теми |
 | Ухвалене рішення, до якого треба повертатися | рядок у доменному файлі реєстру (карта — [`DECISIONS.md`](./DECISIONS.md)) |

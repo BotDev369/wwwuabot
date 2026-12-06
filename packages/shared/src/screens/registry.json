@@ -563,17 +563,6 @@
     "inMenu": false
   },
   {
-    "key": "admin.style",
-    "surface": "admin",
-    "path": null,
-    "route": "/style",
-    "parent": null,
-    "title": "Стиль",
-    "icon": "palette",
-    "sort": 80,
-    "inMenu": false
-  },
-  {
     "key": "admin.platform",
     "surface": "admin",
     "path": null,

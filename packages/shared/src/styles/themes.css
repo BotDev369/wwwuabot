@@ -1,19 +1,28 @@
 /*
  * ═══════════════════════════════════════════════════════════════════════════
- * THEMES — три теми: палянична, світла й ніч
+ * THEMES — три теми: «Паляниця», «День», «Ніч»
  * ═══════════════════════════════════════════════════════════════════════════
  *
- * **Тем дві, і вони — один продукт.** Світла («Світанок») живе в `tokens.css`
- * (селектор `:root, [data-theme="light"]`, тож її можна показати й у картці),
- * а цей файл задає **весь** колірний набір ночі: палітру, глибину, акцент,
- * статуси й нативний хром Telegram. Половині теми тут не місця: недозадана
- * роль повертає світлу поверхню під темним текстом.
+ * **Тем три, і вони — один продукт.** «День» живе в `tokens.css` (селектор
+ * `:root, [data-theme="light"]`, тож його можна показати й у картці), а цей
+ * файл задає **весь** колірний набір «Паляниці» й «Ночі»: палітру, глибину,
+ * акцент, статуси й нативний хром Telegram. Половині теми тут не місця:
+ * недозадана роль повертає денну поверхню під нічним текстом.
+ *
+ * **Три кольори на тему, 60-30-10.** Полотно (60%) — це і фон екрана, і шапка
+ * Telegram, і низ Android, і футер застосунку, і картки: один тон, а різницю
+ * тримає волосяна межа. Друга поверхня (30%) — поля, рядки, меню. Золото
+ * (10%) — дія й позначка вибору, одне на всі теми: продукт зветься Паляниця.
  *
  * **Ролі ті самі, характер різний.** Міняються значення, не ролі: `--text-primary`
  * усюди текст, `--accent` усюди дія. Тому тема не ламає жодного екрана.
  *
- * **Ніч — не інверсія світлої.** Тло йде індиго → графіт → морська зелень, а
- * акценти стають світлішими: ієрархію тут тримає колір і вага, а не блідість.
+ * **Палітра — чотири кольори.** Чорний, білий, паляниця `#a06239`, золото
+ * `#ffd9a3`. Сірі — це чорний/білий на різній світлоті; інших барв немає
+ * ні в темах, ні в градієнтах.
+ *
+ * **Ніч — не інверсія дня.** Тло — чорне, картки — темно-сірі, текст — білий,
+ * акцент — золото. Ієрархію тут тримає вага й золото, а не блідість.
  *
  * **Контраст перевіряється, а не «виглядає добре»**: обидві теми читає
  * `styles/contrast.test.ts` (WCAG AA на всіх поверхнях).
@@ -22,213 +31,228 @@
  * читається лише тоді, коли людина ще не вибрала тему (`app/initTheme.ts`).
  */
 
-/* ── Світанок · ніч: індиго, графіт і морська зелень ─────────────────────── */
+/* ── Ніч: чорне тло, сірі картки, золото дії. Жодного коричневого ──────── */
 [data-theme="dark"] {
   --bg-home: var(--bg-0);
-  --bg-0: #1b1928;
-  --bg-1: #221e36;
-  --bg-2: #221e36;
-  --bg-3: #272242;
-  --bg-4: #2e2848;
+  --bg-0: #000000;
+  --bg-1: #121212;
+  --bg-2: #171717;
+  --bg-3: #1c1c1c;
+  --bg-4: #212121;
 
-  --border: #3b3454;
-  --border-hover: #554a78;
-  --border-subtle: #2c2642;
+  --border: #2e2e2e;
+  --border-hover: #4a4a4a;
+  --border-subtle: #1f1f1f;
 
-  --text-primary: #dcd6ee;
-  --text-secondary: #b0a8c6;
-  --text-muted: #a79fc0;
-  --text-inverse: #1b1230;
+  --text-primary: #ffffff;
+  --text-secondary: #cfcfcf;
+  --text-muted: #a8a8a8;
+  --text-inverse: #000000;
   --text-on-scrim: #ffffff;
 
-  --accent: #b0a2ff;
-  --brand-bread: #f3c08a;
-  --accent-dim: rgba(176, 162, 255, 0.14);
-  --accent-hover: #c6bbff;
-  --accent-soft: rgba(176, 162, 255, 0.16);
+  --accent: #ffd9a3;
+  /* Бренд не залежить від теми: скоринка й золото — ті самі значення, що
+     й у «Дня». У «Ночі» золото стає акцентом, а скоринка — плиткою. */
+  --brand-bread: #a06239;
+  --brand-gold: #ffd9a3;
+  --brand-gold-ink: #000000;
+  --accent-dim: rgba(255, 217, 163, 0.16);
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(255, 217, 163, 0.18);
 
-  --data-1: #ff9e86;
-  --data-2: #7fd8cb;
-  --data-3: #f3c08a;
-  --data-4: #8fc7ff;
-  --data-5: #f79bc0;
-  --data-6: #86e0ae;
-  --data-0: #a79fc0;
+  --data-1: #ffd9a3;
+  --data-2: #a06239;
+  --data-3: #ffffff;
+  --data-4: #cfcfcf;
+  --data-5: #a06239;
+  --data-6: #ffffff;
+  --data-0: #a8a8a8;
 
-  --tint-1: #33241f;
-  --tint-2: #1d2e2a;
-  --tint-3: #252a3a;
+  --tint-1: #121212;
+  --tint-2: #0a0a0a;
+  --tint-3: #1c1c1c;
 
-  --green: #86e0ae;
-  --green-dim: rgba(134, 224, 174, 0.14);
-  --red: #ffb0a0;
-  --red-dim: rgba(255, 176, 160, 0.14);
-  --yellow: #f3c08a;
-  --yellow-dim: rgba(243, 192, 138, 0.14);
+  --green: #ffffff;
+  --green-dim: rgba(255, 255, 255, 0.14);
+  --red: #ffffff;
+  --red-dim: rgba(255, 255, 255, 0.14);
+  --yellow: #ffffff;
+  --yellow-dim: rgba(255, 255, 255, 0.14);
 
-  --surface: var(--bg-home, #1b1928);
-  --surface-hover: #2a2640;
-  --surface-active: #322c4c;
-  --surface-overlay: rgba(0, 0, 0, 0.6);
-  --selection-bg: rgba(220, 214, 238, 0.2);
+  --surface: #121212;
+  --surface-hover: #171717;
+  --surface-active: #1c1c1c;
+  --surface-overlay: rgba(0, 0, 0, 0.65);
+  --selection-bg: rgba(255, 217, 163, 0.25);
 
-  --hairline: rgba(220, 214, 238, 0.08);
-  --card-border: rgba(220, 214, 238, 0.08);
-  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.4), 0 14px 34px -22px rgba(0, 0, 0, 0.85);
+  --hairline: rgba(255, 255, 255, 0.09);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --shadow-card: none;
 
-  --surface-modal: var(--bg-3);
-  --card-bg: #2a2640;
-  --sidebar-bg: #221e33;
-  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(0, 0, 0, 0.6);
+  --surface-modal: #0a0a0a;
+  --card-bg: #121212;
+  --sidebar-bg: #0a0a0a;
+  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(0, 0, 0, 0.8);
 
-  --field-bg: #322c4c;
-  --field-bg-raised: #3a3358;
-  --switch-knob: #dcd6ee;
-  --field-ring: 0 0 0 1px rgba(220, 214, 238, 0.1);
+  --field-bg: #1a1a1a;
+  --field-bg-raised: #212121;
+  --switch-knob: #ffffff;
+  --field-ring: 0 0 0 1px rgba(255, 255, 255, 0.12);
 
-  --skool-card-bg: #1b1928;
-  --skool-page-bg: #1b1928;
-  --skool-line: #3b3454;
-  --skool-ink: #dcd6ee;
-  --skool-muted: #b0a8c6;
-  --skool-cta: #f3c08a;
-  --skool-chip-active: #b0a8c6;
-  --skool-link: #8fc7ff;
-  --chrome-header-bg: #1b1928;
-  --chrome-bottom-bg: #1b1928;
+  --skool-card-bg: #121212;
+  --skool-page-bg: #000000;
+  --skool-line: #2e2e2e;
+  --skool-ink: #ffffff;
+  --skool-muted: #a8a8a8;
+  --skool-cta: #ffd9a3;
+  --skool-chip-active: #cfcfcf;
+  --skool-link: #ffd9a3;
+  --chrome-header-bg: #000000;
+  --chrome-bottom-bg: #000000;
   /* Опис на полотні сторіз — чорний: біла назва + чорний підпис
      дають контраст на теплому тлі в обох схемах. */
-  --story-pitch-ink: #f6f2ff;
+  --story-pitch-ink: #ffffff;
   --showcase-ink: #ffffff;
-  --bg-page: var(--chrome-header-bg);
+  --bg-page: #000000;
 
-  /* Світанок · ніч: те саме світло, тільки з-під землі — індиго → графіт →
-     морська зелень, а плями й герой стають глибшими, не блідішими. */
-  --gradient-page: linear-gradient(170deg, #1b1928 0%, #221e36 48%, #1d2a2a 100%);
-  --blob-1: rgba(255, 140, 95, 0.2);
-  --blob-2: rgba(124, 108, 255, 0.26);
-  --blob-3: rgba(70, 180, 200, 0.18);
+  /* Ніч: полотно — один тон печива, без градієнта й плям; герой і графіка
+     лишаються в тій самій родині скоринки, лише глибші. */
+  --gradient-page: var(--bg-page);
+  --blob-1: transparent;
+  --blob-2: transparent;
+  --blob-3: transparent;
 
-  --gradient-display: linear-gradient(120deg, #b0a2ff 0%, #8fc7ff 55%, #86e0ae 100%);
-  --gradient-hero: linear-gradient(135deg, #6552f0 0%, #4b5fe0 58%, #3f4fc8 100%);
-  --hero-ink: #fbfaff;
-  --hero-note: rgba(251, 250, 255, 0.84);
+  --gradient-display: linear-gradient(120deg, #ffd9a3 0%, #ffffff 100%);
+  --gradient-brand: linear-gradient(135deg, #a06239 0%, #ffd9a3 100%);
+  --gradient-brand-deep: linear-gradient(135deg, #a06239 0%, #000000 100%);
+  --gradient-hero: linear-gradient(135deg, #000000 0%, #a06239 100%);
+  --hero-ink: #ffffff;
+  --hero-note: rgba(255, 255, 255, 0.88);
   --hero-cap: #ffffff;
   /* Вхід уночі: панель трохи темніша за картки — макет `#241F36`. */
-  --panel-sheet: #241f36;
-  --field-line: rgba(255, 255, 255, 0.14);
-  --hero-glow: rgba(120, 230, 255, 0.2);
-  --hero-shadow: 0 22px 44px -24px rgba(70, 60, 180, 0.9);
+  --panel-sheet: #0a0a0a;
+  --field-line: rgba(255, 255, 255, 0.18);
+  --hero-glow: rgba(255, 217, 163, 0.2);
+  --hero-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.9);
   --spark: rgba(255, 255, 255, 0.9);
   --spark-dim: rgba(255, 255, 255, 0.28);
 
-  --gradient-cta: linear-gradient(135deg, #ffa26b 0%, #ffc466 100%);
-  --cta-ink: #3a1a06;
-  --cta-shadow: 0 20px 40px -24px rgba(255, 150, 90, 0.55);
+  --gradient-cta: linear-gradient(135deg, #ffd9a3 0%, #ffffff 100%);
+  --cta-ink: #000000;
+  --cta-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.55);
 
-  --gradient-tile-1: linear-gradient(135deg, #1f3a32 0%, #21413a 100%);
-  --gradient-tile-2: linear-gradient(135deg, #3b2a24 0%, #40302a 100%);
-  --tile-1-ink: #7fd8cb;
-  --tile-2-ink: #ff9e86;
+  --gradient-tile-1: linear-gradient(135deg, #121212 0%, #1c1c1c 100%);
+  --gradient-tile-2: linear-gradient(135deg, #1c1c1c 0%, #212121 100%);
+  --tile-1-ink: #ffd9a3;
+  --tile-2-ink: #ffffff;
   --tile-1-shadow: none;
   --tile-2-shadow: none;
-  --modal-scrim: rgba(0, 0, 0, 0.5);
+  --modal-scrim: rgba(0, 0, 0, 0.65);
 
   color-scheme: dark;
 }
 
-/* ── Палянична: тепле пшеничне полотно ─────────────────────────────────────
-   Типова тема продукту. Полотно, шапка, футер, меню й модалки беруть один
-   теплий тон (`--chrome-header-bg` = `--bg-page`), картки — світліший папір,
-   тож екран читається як стіл із папером, а не як сіра плита. Ролі ті самі,
-   що й у світлої: міняються лише значення. */
+/* ── Паляниця: печена скоринка, чорні картки, золото ──────────────────────
+   Типова тема продукту. 60% — полотно `#a06239` (шапка Telegram, низ
+   Android, футер і меню — той самий тон); 30% — картки й поля: чорні, бо
+   другий коричневий тон уже не входить у палітру; 10% — золото дії. Ролі ті
+   самі, що й у «Дня»: міняються лише значення. */
 [data-theme="palianytsia"] {
-  /* Полотно — печена скоринка: той самий #a06239, що й кадри сторіз. Вибір теми
-     фарбує саме його: шапку клієнта, низ, меню, модалки, картки й кожен екран.
-     Картки стоять на тому ж тоні, що й полотно: друга заливка читалась як плита
-     на скоринці. Текст на такому полотні — світлий, інакше він тоне. */
+  /* Полотно — печена скоринка `#a06239` (той самий тон, що й у кадрів сторіз):
+     шапка клієнта, низ Android, меню, кожен екран. Картки — чорні: будь-який
+     другий коричневий був би п'ятою барвою. Текст — білий: чорний на скоринці
+     дає 4.3:1 і AA не тримає. */
   --bg-home: #a06239;
   --bg-0: #a06239;
-  --bg-1: var(--bg-home);
-  --bg-2: #9a5d35;
-  --bg-3: #96592f;
-  --bg-4: #8f5430;
+  --bg-1: #000000;
+  --bg-2: #000000;
+  --bg-3: #000000;
+  --bg-4: #000000;
 
-  --border: #b57a53;
-  --border-hover: #d9a273;
-  --border-subtle: #a96d45;
+  --border: rgba(255, 255, 255, 0.32);
+  --border-hover: #ffffff;
+  --border-subtle: rgba(255, 255, 255, 0.2);
 
   --text-primary: #ffffff;
-  --text-secondary: #fff6ec;
-  --text-muted: #fffbf6;
-  --text-inverse: #3a1c08;
+  --text-secondary: #ffffff;
+  --text-muted: #ffffff;
+  --text-inverse: #000000;
   --text-on-scrim: #ffffff;
 
   --accent: #ffd9a3;
-  --brand-bread: #f3c08a;
-  --accent-dim: rgba(58, 28, 8, 0.34);
-  --accent-hover: #ffe7c2;
-  --accent-soft: rgba(58, 28, 8, 0.22);
+  --brand-bread: #a06239;
+  --brand-gold: #ffd9a3;
+  --brand-gold-ink: #000000;
+  --accent-dim: rgba(160, 98, 57, 0.55);
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(0, 0, 0, 0.35);
 
-  --data-1: #ffc0a8;
-  --data-2: #9fe8da;
+  --data-1: #ffd9a3;
+  --data-2: #ffffff;
   --data-3: #ffd9a3;
-  --data-4: #b6d0ff;
-  --data-5: #ffc2d9;
-  --data-6: #b9f0cd;
-  --data-0: #f0d8c2;
+  --data-4: #ffffff;
+  --data-5: #ffd9a3;
+  --data-6: #ffffff;
+  --data-0: #ffffff;
 
-  --tint-1: #8f4f33;
-  --tint-2: #7d5a3c;
-  --tint-3: #82563f;
+  --tint-1: #000000;
+  --tint-2: #000000;
+  --tint-3: #000000;
 
-  --green: #eafaf1;
-  --green-dim: rgba(40, 18, 4, 0.3);
-  --red: #fff4ef;
-  --red-dim: rgba(40, 18, 4, 0.3);
-  --yellow: #fff8ea;
-  --yellow-dim: rgba(40, 18, 4, 0.3);
+  --green: #ffffff;
+  --green-dim: rgba(255, 255, 255, 0.14);
+  --red: #ffffff;
+  --red-dim: rgba(255, 255, 255, 0.14);
+  --yellow: #ffffff;
+  --yellow-dim: rgba(255, 255, 255, 0.14);
 
-  --surface: #96592f;
-  --surface-hover: #8f5430;
-  --surface-active: #8a4f2c;
-  --surface-overlay: rgba(30, 14, 4, 0.5);
-  --surface-modal: #8f5430;
-  --selection-bg: rgba(255, 217, 163, 0.28);
+  --surface: #000000;
+  --surface-hover: #121212;
+  --surface-active: #1c1c1c;
+  --surface-overlay: rgba(0, 0, 0, 0.6);
+  --surface-modal: #000000;
+  --selection-bg: rgba(255, 217, 163, 0.3);
 
-  --hairline: rgba(255, 246, 236, 0.16);
-  --card-bg: #8f5430;
-  --card-border: rgba(255, 246, 236, 0.18);
-  --shadow-card: 0 1px 2px rgba(30, 14, 4, 0.35), 0 10px 26px -18px rgba(30, 14, 4, 0.7);
-  --sidebar-bg: #a06239;
-  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(30, 14, 4, 0.55);
-  --field-bg: #8a4f2c;
-  --field-bg-raised: #96592f;
-  --switch-knob: #fff8ef;
-  --field-ring: 0 0 0 1px rgba(255, 246, 236, 0.14);
+  --hairline: rgba(255, 255, 255, 0.26);
+  --card-bg: #000000;
+  --card-border: rgba(255, 255, 255, 0.26);
+  --shadow-card: none;
+  --sidebar-bg: #000000;
+  --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(0, 0, 0, 0.7);
+  --field-bg: #121212;
+  --field-bg-raised: #1c1c1c;
+  --switch-knob: #ffffff;
+  --field-ring: 0 0 0 1px rgba(255, 255, 255, 0.22);
 
   --chrome-header-bg: #a06239;
   --chrome-bottom-bg: #a06239;
-  --bg-page: var(--chrome-header-bg);
-  --modal-scrim: rgba(30, 14, 4, 0.6);
+  --bg-page: #a06239;
+  --modal-scrim: rgba(0, 0, 0, 0.6);
 
-  --gradient-page: linear-gradient(180deg, #a06239 0%, #96602f 48%, #8f5430 100%);
-  --panel-sheet: #8f5430;
-  --field-line: rgba(255, 246, 236, 0.2);
-  --story-pitch-ink: #fff6ec;
+  --gradient-page: var(--bg-page);
+  --gradient-brand: linear-gradient(135deg, #a06239 0%, #ffd9a3 100%);
+  --gradient-brand-deep: linear-gradient(135deg, #a06239 0%, #000000 100%);
+  --panel-sheet: #000000;
+  --field-line: rgba(255, 255, 255, 0.25);
+  /* Плитки й кадри-заглушки — та сама скоринка, лише глибша: на полотні
+     кремова плитка читалась як чужий колір із іншої теми. */
+  --gradient-tile-1: linear-gradient(135deg, #000000 0%, #1c1c1c 100%);
+  --gradient-tile-2: linear-gradient(135deg, #1c1c1c 0%, #212121 100%);
+  --tile-1-ink: #ffd9a3;
+  --story-pitch-ink: #ffffff;
   --showcase-ink: #ffffff;
-  --glass-stroke: rgba(255, 246, 236, 0.24);
-  --glass-stroke-soft: rgba(255, 246, 236, 0.14);
-  --glass-shadow: 0 18px 50px -26px rgba(30, 14, 4, 0.6);
+  --glass-stroke: rgba(255, 255, 255, 0.28);
+  --glass-stroke-soft: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 18px 50px -26px rgba(0, 0, 0, 0.65);
 
-  --skool-card-bg: #a06239;
+  --skool-card-bg: #000000;
   --skool-page-bg: #a06239;
-  --skool-line: rgba(255, 246, 236, 0.18);
+  --skool-line: rgba(255, 255, 255, 0.26);
   --skool-ink: #ffffff;
-  --skool-muted: #fff6ec;
+  --skool-muted: #ffffff;
   --skool-cta: #ffd9a3;
-  --skool-chip-active: rgba(255, 246, 236, 0.16);
-  --skool-link: #ffe7c2;
+  --skool-chip-active: #000000;
+  --skool-link: #ffd9a3;
 
   color-scheme: dark;
 }

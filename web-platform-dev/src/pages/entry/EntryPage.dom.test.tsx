@@ -149,9 +149,9 @@ describe("головна-сторіз", () => {
     fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
 
     expect(screen.getAllByRole("menuitemradio").map((item) => item.textContent?.trim())).toEqual([
-      "Палянична",
-      "Світла",
-      "Темна",
+      "Паляниця",
+      "День",
+      "Ніч",
     ]);
   });
 
