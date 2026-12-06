@@ -65,6 +65,9 @@ const name = await dialog.prompt("Назва:", { validate: (v) => (v.trim() ? n
 ширинах. Сторінки платформи поза Telegram порожні (чекають `initData`). Інлайн у адмінці рахує
 `npm run check:inline`.
 
+Процедура перед правкою (що прочитати, які токени виписати, який екран повторити), вимірювані
+умови «професійно» й чекліст перед показом — `skills/wwwuabot-visual/SKILL.md`.
+
 ## Знаки
 
 Іконки — `<Icon name="home" size={16} />` з `@wwwuabot/shared`. Окремого списку іконок у
