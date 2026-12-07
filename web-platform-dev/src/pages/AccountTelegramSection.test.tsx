@@ -27,7 +27,7 @@ import { AccountTelegramSection } from "./AccountTelegramSection";
 const USER: UserProfileData = {
   id: 42,
   telegram: {
-    id: 372567448,
+    id: 100000001,
     first_name: "Сергій",
     last_name: "Дискант",
     username: "DiskantSergiy",

@@ -17,7 +17,7 @@ import type { UserProfileData } from "./types";
 const USER: UserProfileData = {
   id: 42,
   telegram: {
-    id: 372567448,
+    id: 100000001,
     first_name: "Diskant Sergiy",
     last_name: "",
     username: "DiskantSergiy",

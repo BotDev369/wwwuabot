@@ -29,7 +29,7 @@ import {
 } from "./access";
 import type { ManagedScenario } from "./types";
 
-const OWNER = 372567448;
+const OWNER = 100000001;
 const GALYA = 1049272067;
 
 const NO_VIEWERS: number[] = [];
@@ -87,7 +87,7 @@ describe("колонка `admin_ids`", () => {
   });
 
   it("числа й рядки з колонки читаються однаково: id у JSON буває обома", () => {
-    expect(pageAdminIds(`[${GALYA}, "372567448"]`)).toEqual([GALYA, OWNER]);
+    expect(pageAdminIds(`[${GALYA}, "100000001"]`)).toEqual([GALYA, OWNER]);
   });
 
   it("дублі й перебір прибираються на записі — у JSON-колонці `CHECK` не поставити", () => {

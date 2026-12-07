@@ -24,7 +24,7 @@ import type { ShopOrder } from "@wwwuabot/shared/shop";
 import { notifyOrder } from "./orders-notice";
 import type { ShopScope } from "./shops";
 
-const OWNER = 372567448;
+const OWNER = 100000001;
 const ADMIN = 1049272067;
 const BUYER = 6281898553;
 

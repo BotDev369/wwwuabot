@@ -25,7 +25,7 @@ const { AccountTelegramSection } = await import("./AccountTelegramSection");
 
 const USER: UserProfileData = {
   id: 42,
-  telegram: { id: 372567448, first_name: "Сергій", username: "DiskantSergiy" },
+  telegram: { id: 100000001, first_name: "Сергій", username: "DiskantSergiy" },
 };
 
 const MAIN = "Публічний профіль";

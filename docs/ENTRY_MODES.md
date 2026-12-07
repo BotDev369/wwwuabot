@@ -134,7 +134,8 @@
 `registry.json` (`layout/registry-rows.ts`), тож deep link `?startapp=p_<key>` відкриває не білий
 каркас, а той самий набір пунктів, що в базі; після відповіді перемагають рядки з бази. Перевірити
 дерево **на проді** живим підписом: `BOT_TOKEN=… npm run check:prod-screens` — єдиний секрет тут
-токен бота, telegram-id власника типово вже в скрипті (`docs/TEST_ACCOUNTS.md`).
+токен бота й telegram-id власника; id не тримаємо в репозиторії — передається як `--user=` або
+`ADMIN_TELEGRAM_ID` (`docs/TEST_ACCOUNTS.md`).
 
 ## Власник підтверджує прохання
 

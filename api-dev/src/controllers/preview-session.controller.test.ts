@@ -11,7 +11,7 @@ import { verifyInitDataPayload } from "@wwwuabot/shared/security/telegram";
 import { handlePreviewSession } from "./preview-session.controller";
 
 const TOKEN = "123456:TEST-BOT-TOKEN";
-const OWNER = 372567448;
+const OWNER = 100000001;
 const KEY = "0123456789abcdef0123456789abcdef";
 
 function env(overrides: Partial<Env> = {}): Env {

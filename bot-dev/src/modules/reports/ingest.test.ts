@@ -64,7 +64,7 @@ function env(overrides: Partial<Env> = {}): Env {
     BOT_TOKEN: "token",
     DB: {} as D1Database,
     AGENT_REPORT_KEY: KEY,
-    ADMIN_TELEGRAM_ID: "372567448",
+    ADMIN_TELEGRAM_ID: "100000001",
     ...overrides,
   } as Env;
 }

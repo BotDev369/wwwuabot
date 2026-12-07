@@ -13,7 +13,7 @@ import { describe, expect, it } from "vitest";
 import type { Env } from "../../shared/types";
 import { listPublicShops, managedShopId, shopStaffIds, type ShopScope } from "./shops";
 
-const OWNER = 372567448;
+const OWNER = 100000001;
 const GALYA = 1049272067;
 const STRANGER = 999;
 

@@ -18,7 +18,7 @@ import {
   updateMyDate,
 } from "./my-dates.service";
 
-const ME = 372567448;
+const ME = 100000001;
 const OTHER = 1049272067;
 
 interface Captured {

@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import { hasAccess, parseOwnerTelegramId } from "./access";
 
-const OWNER = "372567448";
+const OWNER = "100000001";
 
 describe("допуск у продукт", () => {
   it("⛔ без `inviter_id` продукт закритий", () => {
@@ -41,30 +41,30 @@ describe("допуск у продукт", () => {
   });
 
   it("власник із секрету має доступ без запрошення", () => {
-    expect(hasAccess({ user_id: 372567448, inviter_id: null }, OWNER)).toBe(true);
-    expect(hasAccess({ user_id: 372567448 }, OWNER)).toBe(true);
+    expect(hasAccess({ user_id: 100000001, inviter_id: null }, OWNER)).toBe(true);
+    expect(hasAccess({ user_id: 100000001 }, OWNER)).toBe(true);
   });
 
   it("⛔ секрет власника не відкриває інших", () => {
     expect(hasAccess({ user_id: 555, inviter_id: null }, OWNER)).toBe(false);
     expect(hasAccess({ user_id: 372567449, inviter_id: null }, OWNER)).toBe(false);
     // Рядок у колонці — збій, а не збіг: власник у базі має ціле число.
-    expect(hasAccess({ user_id: "372567448", inviter_id: null }, OWNER)).toBe(false);
+    expect(hasAccess({ user_id: "100000001", inviter_id: null }, OWNER)).toBe(false);
   });
 
   it("⛔ без секрету винячку немає: продукт лишається закритим", () => {
-    const owner = { user_id: 372567448, inviter_id: null };
+    const owner = { user_id: 100000001, inviter_id: null };
     expect(hasAccess(owner)).toBe(false);
     expect(hasAccess(owner, "")).toBe(false);
     expect(hasAccess(owner, "   ")).toBe(false);
     expect(hasAccess(owner, "abc")).toBe(false);
-    expect(hasAccess(owner, "372567448,555")).toBe(false);
-    expect(hasAccess(owner, "-372567448")).toBe(false);
+    expect(hasAccess(owner, "100000001,555")).toBe(false);
+    expect(hasAccess(owner, "-100000001")).toBe(false);
   });
 
   it("розбір секрету: лише ціле Telegram-id", () => {
-    expect(parseOwnerTelegramId("372567448")).toBe(372567448);
-    expect(parseOwnerTelegramId("  372567448 ")).toBe(372567448);
+    expect(parseOwnerTelegramId("100000001")).toBe(100000001);
+    expect(parseOwnerTelegramId("  100000001 ")).toBe(100000001);
     expect(parseOwnerTelegramId("")).toBeNull();
     expect(parseOwnerTelegramId("abc")).toBeNull();
     expect(parseOwnerTelegramId("1e3")).toBeNull();

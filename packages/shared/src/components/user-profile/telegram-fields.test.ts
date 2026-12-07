@@ -18,7 +18,7 @@ import { telegramFields } from "./telegram-fields";
 
 /** Те, що Telegram реально надіслав про акаунт із порожнім прізвищем. */
 const PAYLOAD = {
-  id: 372567448,
+  id: 100000001,
   first_name: "Diskant Sergiy",
   last_name: "",
   username: "DiskantSergiy",

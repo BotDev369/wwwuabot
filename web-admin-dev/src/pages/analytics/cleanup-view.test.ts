@@ -37,13 +37,13 @@ describe("прибирання журналу", () => {
       ...initialCleanupForm(RANGE),
       period: "all",
       scope: "user",
-      userId: "372567448",
+      userId: "100000001",
       surface: "platform",
       kind: "view",
     });
 
     expect("request" in built && built.request).toEqual({
-      userId: 372567448,
+      userId: 100000001,
       surface: "platform",
       kind: "view",
     });

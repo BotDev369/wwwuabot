@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Доказ `/api/screens` на проді: справжній 200 із `communities` у дереві.
- * Потрібен один секрет — `BOT_TOKEN` бота прода; `--user` не секрет
- * (`docs/ENTRY_MODES.md`, `docs/TEST_ACCOUNTS.md`).
+ * Потрібен один секрет — `BOT_TOKEN` бота прода; `--user` не секрет, але й
+ * не типове значення: telegram-id у репозиторії не тримаємо, його дає
+ * `--user=` або `ADMIN_TELEGRAM_ID` (`docs/ENTRY_MODES.md`, `docs/TEST_ACCOUNTS.md`).
  * @module scripts/check-prod-screens
  */
 
@@ -15,7 +16,7 @@ const args = process.argv.slice(2);
 const urlArg = args.find((a) => a.startsWith("--url="))?.slice(6);
 const userArg = args.find((a) => a.startsWith("--user="))?.slice(7);
 const origin = (urlArg ?? PLATFORM).replace(/\/+$/, "");
-const userId = Number(userArg ?? process.env.ADMIN_TELEGRAM_ID ?? 372567448);
+const userId = Number(userArg ?? process.env.ADMIN_TELEGRAM_ID ?? NaN);
 
 const token = process.env.BOT_TOKEN?.trim() ?? "";
 
@@ -32,7 +33,9 @@ if (!token) {
   );
 }
 if (!Number.isInteger(userId) || userId <= 0) {
-  fail(`--user має бути telegram-id, а не «${userArg}».`);
+  fail(
+    `немає telegram-id: дай --user=<id> або ADMIN_TELEGRAM_ID (у репозиторії його не тримаємо).`,
+  );
 }
 
 /** `initData` так, як його підписує Telegram: HMAC(HMAC("WebAppData", token), check). */
