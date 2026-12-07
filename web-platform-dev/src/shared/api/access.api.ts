@@ -12,12 +12,13 @@
  * @module web-platform-dev/src/shared/api/access.api
  */
 
+import { apiPath } from "@wwwuabot/shared/api/client";
 import { telegramAuthHeaders } from "@wwwuabot/shared/security/telegram";
 
 /** Надіслати прохання про допуск. `false` — не збереглося. */
 export async function sendAccessRequest(text: string): Promise<boolean> {
   try {
-    const response = await fetch("/api/user/access-request", {
+    const response = await fetch(apiPath("/api/user/access-request"), {
       method: "POST",
       headers: { "Content-Type": "application/json", ...telegramAuthHeaders() },
       body: JSON.stringify({ text }),

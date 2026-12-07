@@ -10,6 +10,20 @@
  * При використанні передайте `credentials: "same-origin"` для web-admin.
  */
 
+/**
+ * База API для цієї сторінки. Порожня скрізь, крім локального прев'ю в панелі:
+ * хост прев'ю перехоплює `/api/*` своїм 403, тож Vite віддає той самий API під
+ * `/bridge/*` (міст у `web-platform-dev/dev/local-api.ts`). У збірку й деплой
+ * значення не входить.
+ */
+const ENV = (import.meta as ImportMeta & { env?: Record<string, unknown> }).env;
+export const API_BASE = typeof ENV?.VITE_API_BASE === "string" ? ENV.VITE_API_BASE : "";
+
+/** Шлях API з урахуванням бази: `/api/x` → `/bridge/x`, коли база задана. */
+export function apiPath(endpoint: string): string {
+  return API_BASE && endpoint.startsWith("/api/") ? `${API_BASE}${endpoint.slice(4)}` : endpoint;
+}
+
 export interface ApiClientOptions {
   /** Додаткові заголовки (напр. `X-Telegram-Init-Data` з `telegramAuthHeaders()`). */
   headers?: Record<string, string>;
@@ -33,7 +47,7 @@ export async function apiFetch<T = unknown>(
 ): Promise<T> {
   const { headers = {}, fetchOptions = {}, onUnauthorized } = options;
 
-  const response = await fetch(endpoint, {
+  const response = await fetch(apiPath(endpoint), {
     ...fetchOptions,
     headers: {
       "Content-Type": "application/json",

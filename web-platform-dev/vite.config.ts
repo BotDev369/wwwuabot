@@ -1,9 +1,10 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import path from "path";
 
+import { localApiBridge } from "./dev/local-api.ts";
 import { telegramPreviewSession } from "./dev/telegram-session.ts";
 import { entryGatePlugin } from "@wwwuabot/shared/security/entry-gate-vite";
 
@@ -53,45 +54,71 @@ function fixHtml() {
  */
 const NO_WORKER = process.env.WEB_PREVIEW_NO_WORKER === "1";
 
-export default defineConfig({
-  // `telegramPreviewSession()` стоїть першим: він реєструє свою адресу сесії
-  // (`dev/telegram-session.ts`) у мідлварах раніше за плагін Cloudflare, який
-  // інакше віддав би цей шлях воркеру.
-  plugins: [
-    // Гейт стоїть першим: його стилі мають потрапити в голову до першого кадру.
-    entryGatePlugin({ preview: true }),
-    telegramPreviewSession(),
-    ...(NO_WORKER ? [] : [cloudflare()]),
-    react(),
-    tailwindcss(),
-    fixHtml(),
-  ],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
-  server: {
-    allowedHosts: [".monkeycode-ai.live"],
-    // Артефакти Playwright (трейси, знімки) лягають у корінь воркспейсу, і без
-    // цього рядка Vite перезавантажує сторінку посеред прогону e2e.
-    watch: { ignored: ["**/e2e-artifacts/**"] },
-    proxy: {
-      "/api": {
-        // Локально API піднімається окремим `wrangler dev` на 8788, тож це
-        // значення за замовчуванням. Кероване прев'ю не має права піднімати
-        // другий процес (воно віддає зовні лише один порт), тому ціль
-        // перекривається змінною — на задеплоєний дев-воркер.
-        target: process.env.API_DEV_URL ?? "http://localhost:8788",
-        changeOrigin: true,
+/** Корінь репозиторію: там лежить `.env.local` — єдине місце для ключів. */
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+/**
+ * Локальний запуск — **без прапорців у командному рядку**. Токен дев-бота й
+ * telegram-id прев'ю беруться з кореневого `.env.local` (`.gitignore`), тому
+ * в терміналі немає ні секретів, ні id. Явна змінна оточення сильніша за файл:
+ * так можна підмінити акаунт на один прогін, не редагуючи нічого.
+ */
+export default defineConfig(({ mode }) => {
+  const rootEnv = loadEnv(mode, REPO_ROOT, "");
+  const previewEnv: NodeJS.ProcessEnv = {
+    ...process.env,
+    BOT_TOKEN_DEV: process.env.BOT_TOKEN_DEV ?? rootEnv.BOT_TOKEN,
+    PREVIEW_TELEGRAM_ID: process.env.PREVIEW_TELEGRAM_ID ?? rootEnv.PREVIEW_TELEGRAM_ID,
+  };
+  // Локально API піднімається окремим `wrangler dev` на 8788. Кероване прев'ю не
+  // має права піднімати другий процес, тож там ціль перекривається `API_DEV_URL`
+  // (у кореневому `.env.local` — задеплоєний дев-воркер).
+  const apiTarget = process.env.API_DEV_URL ?? rootEnv.API_DEV_URL ?? "http://localhost:8788";
+
+  return {
+    // `telegramPreviewSession()` стоїть перед плагіном Cloudflare: він реєструє
+    // свою адресу сесії (`dev/telegram-session.ts`) раніше, ніж той віддав би
+    // цей шлях воркеру.
+    plugins: [
+      // Гейт стоїть першим: його стилі мають потрапити в голову до першого кадру.
+      entryGatePlugin({ preview: true }),
+      telegramPreviewSession(previewEnv),
+      localApiBridge(apiTarget),
+      ...(NO_WORKER ? [] : [cloudflare()]),
+      react(),
+      tailwindcss(),
+      fixHtml(),
+    ],
+    resolve: {
+      alias: {
+        "@": path.resolve(__dirname, "./src"),
       },
     },
-  },
-  build: {
-    outDir: "dist",
-    // Мапи не потрібні: браузерного Sentry немає, а шар асетів віддає все, що
-    // лежить у `dist`, тож `.map` став би публічним файлом на 4 МБ (C1 в
-    // `docs/CLOUDFLARE_AUDIT.md`). Джерела й так у репозиторії.
-    sourcemap: false,
-  },
+    server: {
+      // Хости панелі прев'ю сюди не вписуємо: вони змінюються щосесії. Змінна
+      // `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<хост>` додає поточний хост
+      // на один запуск, і рядок при цьому не їде в репозиторій.
+      allowedHosts: [".monkeycode-ai.live"],
+      // Артефакти Playwright (трейси, знімки) лягають у корінь воркспейсу, і без
+      // цього рядка Vite перезавантажує сторінку посеред прогону e2e.
+      watch: { ignored: ["**/e2e-artifacts/**"] },
+      proxy: {
+        "/api": {
+          target: apiTarget,
+          changeOrigin: true,
+        },
+      },
+    },
+    // У прев'ю панелі браузер питає `/bridge/*`: хост прев'ю блокує `/api/*`
+    // своїм 403. Міст — `dev/local-api.ts`, відповідь із `Content-Length`,
+    // як статичний файл.
+    define: NO_WORKER ? { "import.meta.env.VITE_API_BASE": JSON.stringify("/bridge") } : undefined,
+    build: {
+      outDir: "dist",
+      // Мапи не потрібні: браузерного Sentry немає, а шар асетів віддає все, що
+      // лежить у `dist`, тож `.map` став би публічним файлом на 4 МБ (C1 в
+      // `docs/CLOUDFLARE_AUDIT.md`). Джерела й так у репозиторії.
+      sourcemap: false,
+    },
+  };
 });

@@ -40,7 +40,7 @@ describe("підпис сесії прев'ю", () => {
     const payload = await verifyInitDataPayload(signInitData(IDENTITY), TOKEN);
 
     expect(payload?.userId).toBe(IDENTITY.userId);
-    expect(payload?.user.first_name).toBe("Preview");
+    expect(payload?.user.first_name).toBe("Buffy");
     expect(Date.now() / 1000 - (payload?.authDate ?? 0)).toBeLessThan(60);
   });
 

@@ -79,7 +79,12 @@ export function signInitData(
 ): string {
   const params: Record<string, string> = {
     query_id: `AAA${identity.userId}`,
-    user: JSON.stringify({ id: identity.userId, first_name: "Preview", language_code: "uk" }),
+    user: JSON.stringify({
+      id: identity.userId,
+      first_name: "Buffy",
+      last_name: "(тест)",
+      language_code: "uk",
+    }),
     chat_type: "private",
     auth_date: String(Math.floor(now / 1000)),
   };

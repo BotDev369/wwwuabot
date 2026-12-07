@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiPath } from "@wwwuabot/shared/api/client";
 import { telegramAuthHeaders } from "@wwwuabot/shared/security/telegram";
 
 /**
@@ -61,7 +62,9 @@ export function useAccess(): Access {
     let cancelled = false;
     void (async () => {
       try {
-        const response = await fetch("/api/user/access", { headers: telegramAuthHeaders() });
+        const response = await fetch(apiPath("/api/user/access"), {
+          headers: telegramAuthHeaders(),
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const body = (await response.json()) as AccessResponse;
         if (!cancelled) setAllowed(body.allowed === true);

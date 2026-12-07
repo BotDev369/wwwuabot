@@ -65,10 +65,28 @@ Cloudflare Worker: Telegram Mini App для wwwuabot (React 19 + Vite 8 + Tailwi
 |---|---|
 | `BOT_TOKEN_DEV` | токен **дев**-бота — те саме значення, що в секреті `BOT_TOKEN` в `api-dev` |
 | `PREVIEW_TELEGRAM_ID` | Telegram-id, від чиєї особи відкривається прев'ю: власник або запрошена людина. Список через кому: перший — типовий, решта — для `?as=<id>` |
-| `API_DEV_URL` | адреса задеплоєного `api-dev` — туди йде `/api/*` (див. `vite.config.ts`) |
+| `API_DEV_URL` | адреса `api-dev` для `/api/*`: локально `http://127.0.0.1:8788` (`wrangler dev --remote`), у прев'ю — те саме значення |
 
 Без перших двох сервер розробки друкує в лог попередження, а прев'ю лишається
 порожнім — це названа причина, а не поломка.
+
+**Локально — без прапорців:** `npm --prefix web-platform-dev run dev:local`.
+`vite.config.ts` бере `BOT_TOKEN_DEV`, `PREVIEW_TELEGRAM_ID` і `API_DEV_URL` з кореневого
+`.env.local` (у git не їде), тож у терміналі немає ні секретів, ні id. На `localhost` гейт
+першого кадру не блокує ніколи: сторінка відкривається як звичайний локальний застосунок.
+
+**Прев'ю в панелі:** хост панелі щоразу новий, тому його не вписують у `vite.config.ts`.
+Його додає змінна на один запуск: `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<хост> \
+WEB_PREVIEW_NO_WORKER=1 vite --host 0.0.0.0 --port 3005 --strictPort`. Без неї Vite
+відповідає «Blocked request», і в панелі видно порожній екран.
+
+**API теж локальний:** `cd api-dev && npx wrangler dev --remote --port 8788` — воркер
+працює на машині, а ресурси (D1, R2, KV, `bot-dev`) бере справжні дев-ові. Хост панелі
+прев'ю не пропускає відповіді з `api-dev.diskomate.workers.dev` (своя сторінка Cloudflare
+«DNS points to prohibited IP») і блокує шляхи з `api`, тому браузер у цьому режимі питає
+`/bridge/*`; міст `dev/local-api.ts` пересилає їх у `API_DEV_URL` і віддає буферизовану
+відповідь із `Content-Length`. Підпис `initData` перевіряє сам `api-dev`, міст нічого не
+послаблює.
 
 **Два акаунти на одній адресі.** `?as=<id>` підписує сесію від іншого id зі
 списку (`/?as=6281898553`) — так один прогін перевіряє і власника, і звичайну
