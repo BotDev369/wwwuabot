@@ -88,7 +88,7 @@ describe("PlatformSidebar", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("ставить «Головну» першим пунктом, а зверху — слово, тему й один хрестик", () => {
+  it("ставить «Головну» першим пунктом, а зверху — слово й один хрестик", () => {
     const onClose = vi.fn();
     render(
       <MemoryRouter initialEntries={["/trackers"]}>
@@ -101,20 +101,19 @@ describe("PlatformSidebar", () => {
     );
     expect(labels[0]).toBe("Головна");
 
-    // Верхній рядок: слово «Меню» ліворуч, праворуч — тема й закриття, як
-    // в адмінці. Тема — один знак поруч із хрестиком, а не список над пунктами.
+    // Верхній рядок: слово «Меню» ліворуч, праворуч — лише закриття.
     const top = document.querySelector(".wb-platform-menutop");
     expect(top?.querySelector(".wb-platform-menutop__word")?.textContent).toBe(MENU_LABEL);
     const actions = top?.querySelector(".wb-platform-menutop__actions");
     expect(actions?.querySelectorAll(".wb-platform-close")).toHaveLength(1);
-    const theme = actions?.querySelector(".wb-platform-theme");
-    const themeTrigger = theme?.querySelector(".wb-theme-btn");
-    expect(themeTrigger).not.toBeUndefined();
-    // Тема стоїть перед хрестиком: [тема][✕], як у сайдбарі адмінки.
-    expect(actions?.lastElementChild?.classList.contains("wb-platform-close")).toBe(true);
-    expect(theme?.querySelectorAll('[role="radio"]')).toHaveLength(0);
-    fireEvent.click(themeTrigger as HTMLElement);
-    expect(theme?.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3);
+    expect(actions?.querySelector(".wb-platform-theme")).toBeNull();
+
+    // Тема — рядком у самій шухляді: три рівні варіанти, жодної випадайки над
+    // пунктами. Вибір стоїть до списку, тож відкривати нічого не треба.
+    const themes = document.querySelector(".wb-platform-themes");
+    expect(themes?.querySelectorAll('[role="radio"]')).toHaveLength(3);
+    expect(themes?.querySelectorAll('[role="menuitemradio"]')).toHaveLength(0);
+    expect(themes?.nextElementSibling?.classList.contains("wb-platform-nav")).toBe(true);
     // Ні фото з ім'ям, ні пошуку в меню немає: це список розділів.
     expect(document.querySelector(".wb-platform-account")).toBeNull();
     expect(document.querySelector(".wb-platform-search")).toBeNull();
@@ -171,26 +170,26 @@ describe("PlatformSidebar", () => {
     expect(document.activeElement).toBe(document.querySelector(".wb-platform-close"));
   });
 
-  it("перемикає тему тією самою круглою кнопкою", () => {
+  it("перемикає тему рядком у шухляді, не закриваючи її", () => {
+    const onClose = vi.fn();
     render(
       <MemoryRouter initialEntries={["/trackers"]}>
-        <PlatformSidebar screens={ROWS} pathname="/trackers" open onClose={() => undefined} />
+        <PlatformSidebar screens={ROWS} pathname="/trackers" open onClose={onClose} />
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
     const active = (): string | null =>
       screen
-        .getAllByRole("menuitemradio")
-        .find((option) => option.getAttribute("aria-checked") === "true")?.textContent ?? null;
-    const before = active();
+        .getAllByRole("radio")
+        .find((option) => option.getAttribute("aria-checked") === "true")
+        ?.getAttribute("aria-label") ?? null;
+    expect(active()).toBe("Паляниця");
 
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Ніч" }));
-    fireEvent.click(screen.getByRole("button", { name: /Тема/ }));
+    fireEvent.click(screen.getByRole("radio", { name: "Ніч" }));
 
-    // Позначка стоїть на вибраній темі, а не «перемикається навпіл».
+    // Позначка стоїть на вибраній темі, меню лишається відкритим.
     expect(active()).toBe("Ніч");
-    expect(before).not.toBe("Ніч");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

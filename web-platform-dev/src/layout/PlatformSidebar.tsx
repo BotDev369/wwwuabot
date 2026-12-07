@@ -9,7 +9,7 @@
 import { useEffect, useRef, type ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
 import { MENU_LABEL, SideBar } from "@wwwuabot/ui/nav";
-import { Icon, ThemeButton } from "@wwwuabot/shared";
+import { Icon, ThemePicker } from "@wwwuabot/shared";
 import type { ScreenRow } from "@wwwuabot/shared/screens";
 import { PlatformNavList } from "./PlatformNavList";
 import { platformNav, type PlatformNavGroup } from "./screen-nav";
@@ -95,9 +95,6 @@ export function PlatformSidebar({
           <div className="wb-platform-menutop">
             <p className="wb-platform-menutop__word">{MENU_LABEL}</p>
             <div className="wb-platform-menutop__actions">
-              <div className="wb-platform-theme">
-                <ThemeButton compact />
-              </div>
               <button
                 type="button"
                 className="wb-platform-close"
@@ -111,6 +108,11 @@ export function PlatformSidebar({
           </div>
         }
       >
+        {/* Тема — рядком у самій шухляді, а не випадайкою з верхнього рядка:
+            список над пунктами накривав їх і зсувався, коли відкривався. */}
+        <div className="wb-platform-themes">
+          <ThemePicker />
+        </div>
         <PlatformNavList
           groups={shown}
           label="Навігація платформи"

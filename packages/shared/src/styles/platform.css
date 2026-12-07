@@ -597,8 +597,13 @@
 .wb-platform-menutop__actions {
   display: flex;
   align-items: center;
-  /* Тема й хрестик — дві різні дії: 12px, щоб пальцем не влучати в сусідню. */
   gap: var(--sp-3);
+}
+
+/* Вибір теми стоїть у самій шухляді, під верхнім рядком: берег той самий, що
+   в пунктів, і нічого не накриває. */
+.wb-platform-themes {
+  padding: var(--sp-1) var(--sidebar-pad) var(--sp-2);
 }
 
 /* Тема й закриття — одна мірка й одне скло. На акцентній поверхні обрізана
@@ -642,30 +647,6 @@
      90% виходив 38 px замість ширини шухляди. */
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
-}
-
-/* Меню теми випадає з-під **верхнього рядка**, а не з-під самого знака: знак
-   стоїть на правому краї, і список шириною 216 px притискався правим краєм до
-   нього, а лівим — до краю шухляди. Тепер це панель на 90% ширини меню,
-   по центру: з обох боків той самий берег, і рядки не липнуть до краю. */
-.wb-platform-theme,
-.wb-platform-theme .wb-theme {
-  position: static;
-}
-
-/* Скло не робить обгортку тлом для меню: інакше 90% мірялись би від 42 px
-   кружечка. Сам знак уже має те саме скло. */
-.wb-platform-theme {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.wb-platform-theme .wb-theme-menu {
-  top: calc(100% + var(--sp-1));
-  right: auto;
-  left: 5%;
-  width: 90%;
-  min-width: 0;
 }
 
 .wb-platform-theme:active,

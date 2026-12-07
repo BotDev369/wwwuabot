@@ -103,9 +103,10 @@ describe("каркас", () => {
     // власного кольору шапки — усе береться з теми.
     expect(document.documentElement.getAttribute("data-tone")).toBeNull();
     expect(document.documentElement.getAttribute("style") ?? "").not.toContain("--chrome-");
-    // Тема — один знак у меню: три назви живуть у його маленькому меню, а не
-    // списком у хромі й не кнопкою в хедері.
-    expect(screen.getByRole("button", { name: /Тема/ })).toBeTruthy();
+    // Тема — рядок у шухляді меню: три рівні варіанти на власному місці, а не
+    // кнопка в хедері й не список поверх пунктів.
+    expect(screen.getByRole("radiogroup", { name: "Тема" })).toBeTruthy();
+    expect(screen.getAllByRole("radio")).toHaveLength(3);
     expect(document.querySelector(".wb-platform")).not.toBeNull();
   });
 

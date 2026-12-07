@@ -65,12 +65,15 @@ describe("стандарт хедера й теми", () => {
     }
   });
 
-  it("вибір теми — одне меню з трьох назв, без списку в хромі", () => {
+  it("вибір теми — знак із меню в хромі, а рядок із трьох варіантів — у поверхні", () => {
     const source = read("../../../packages/shared/src/components/StyleToggle.tsx");
 
+    // Хром (адмінка, сторіз, обкладинка) — один знак із меню з трьох назв.
     expect(source).toContain("wb-theme-menu");
     expect(source).toContain("menuitemradio");
-    // `radiogroup` був списком трьох рядків — саме на нього скаржились.
-    expect(source).not.toContain("radiogroup");
+    // Шухляда платформи — `ThemePicker`: три рівні варіанти рядком, без випадайки.
+    // Це не список у хромі: `radiogroup` живе в окремому компоненті поверхні.
+    expect(source).toContain("export function ThemePicker");
+    expect(source).toContain('role="radiogroup"');
   });
 });

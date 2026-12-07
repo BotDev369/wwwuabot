@@ -1,5 +1,5 @@
 {
-  "version": "0ca8daa",
+  "version": "1113b52",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -114,7 +114,7 @@
     {
       "file": "blocks.css",
       "tokens": 0,
-      "classes": 231
+      "classes": 235
     },
     {
       "file": "components.css",
@@ -179,7 +179,7 @@
     {
       "file": "platform.css",
       "tokens": 8,
-      "classes": 167
+      "classes": 166
     },
     {
       "file": "research.css",
@@ -5342,10 +5342,14 @@
           "wb-theme",
           "wb-theme--compact",
           "wb-theme-btn",
+          "wb-theme-choice",
+          "wb-theme-choice__icon",
+          "wb-theme-choice__label",
           "wb-theme-item",
           "wb-theme-item__icon",
           "wb-theme-item__label",
-          "wb-theme-menu"
+          "wb-theme-menu",
+          "wb-theme-picker"
         ]
       }
     ],
@@ -6407,11 +6411,10 @@
           "wb-platform-sidebar",
           "wb-platform-sidebar--open",
           "wb-platform-theme",
+          "wb-platform-themes",
           "wb-showcase-list",
           "wb-showcase-row",
-          "wb-theme",
-          "wb-theme-btn",
-          "wb-theme-menu"
+          "wb-theme-btn"
         ]
       },
       {

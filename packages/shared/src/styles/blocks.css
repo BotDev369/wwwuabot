@@ -1871,3 +1871,71 @@
 .wb-theme-item__label {
   flex: 1 1 auto;
 }
+
+/* Вибір теми в самій поверхні: три рівні клітинки в один ряд. Список-випадайка
+   над пунктами накривав їх і міняв місце разом зі своїм верхнім рядком, тож у
+   шухляді платформи вибір стоїть на власному місці й не рухається. */
+.wb-theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid var(--glass-stroke-soft);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill);
+}
+
+.wb-theme-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--sp-2) var(--sp-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+@media (hover: hover) {
+  .wb-theme-choice:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+}
+
+.wb-theme-choice.is-active {
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, var(--card-bg));
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+}
+
+.wb-theme-choice:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.wb-theme-choice__icon {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.wb-theme-choice__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

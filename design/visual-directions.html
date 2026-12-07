@@ -284,8 +284,9 @@
         animation: none;
       }
 
+      /* Верхній рядок + рядок вибору теми — список починається під ними. */
       .frame .wb-platform-nav {
-        max-height: calc(100% - 68px);
+        max-height: calc(100% - 148px);
         overflow-y: auto;
       }
 
@@ -693,20 +694,6 @@
         <div class="frame-wrap">
           <p class="frame-cap">Сторіз · 1 з 3</p>
           <div class="frame frame-story" data-theme="palianytsia" data-role="story-1">
-            <div class="wb-app-header">
-              <span class="tg-title">ПАЛЯНИЦЯ</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M6 9l6 6 6-6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-
             <main class="wb-showcase wb-stories">
               <div class="wb-stories-track">
                 <article class="wb-story">
@@ -828,20 +815,6 @@
         <div class="frame-wrap">
           <p class="frame-cap">Сторіз · 2 з 3</p>
           <div class="frame frame-story" data-theme="palianytsia" data-role="story-2">
-            <div class="wb-app-header">
-              <span class="tg-title">ПАЛЯНИЦЯ</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M6 9l6 6 6-6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-
             <main class="wb-showcase wb-stories">
               <div class="wb-stories-track">
                 <article class="wb-story">
@@ -963,20 +936,6 @@
         <div class="frame-wrap">
           <p class="frame-cap">Сторіз · 3 з 3 · дії</p>
           <div class="frame frame-story" data-theme="palianytsia" data-role="story-3">
-            <div class="wb-app-header">
-              <span class="tg-title">ПАЛЯНИЦЯ</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M6 9l6 6 6-6"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </div>
-
             <main class="wb-showcase wb-stories">
               <div class="wb-stories-track">
                 <article class="wb-story">
@@ -1195,8 +1154,8 @@
         </div>
       </div>
 
-      <!-- ═══ Меню платформи: закрите й з відкритим вибором теми ═══ -->
-      <div class="frames">
+      <!-- ═══ Меню платформи: вибір теми рядком у шухляді ═══ -->
+      <div class="frames" id="menu">
         <div class="frame-wrap">
           <p class="frame-cap">Меню</p>
           <div class="frame frame-menu" data-theme="palianytsia" data-role="menu">
@@ -1204,9 +1163,31 @@
               <div class="wb-platform-menutop">
                 <p class="wb-platform-menutop__word">Меню</p>
                 <div class="wb-platform-menutop__actions">
-                  <div class="wb-platform-theme wb-theme wb-theme--compact">
-                    <button class="wb-theme-btn" type="button" aria-label="Тема: Паляниця">
-                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <button class="wb-platform-close" type="button" aria-label="Закрити меню">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M6 6l12 12M18 6L6 18"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wb-platform-themes">
+                <div class="wb-theme-picker" role="radiogroup" aria-label="Тема">
+                  <button
+                    class="wb-theme-choice is-active"
+                    type="button"
+                    role="radio"
+                    aria-checked="true"
+                    aria-label="Паляниця"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                         <circle
                           cx="12"
                           cy="12"
@@ -1223,18 +1204,56 @@
                           stroke-linecap="round"
                         />
                       </svg>
-                    </button>
-                  </div>
-                  <button class="wb-platform-close" type="button" aria-label="Закрити меню">
-                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M6 6l12 12M18 6L6 18"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                      />
-                    </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">Паляниця</span>
+                  </button>
+                  <button
+                    class="wb-theme-choice"
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    aria-label="День"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">День</span>
+                  </button>
+                  <button
+                    class="wb-theme-choice"
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    aria-label="Ніч"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">Ніч</span>
                   </button>
                 </div>
               </div>
@@ -1475,20 +1494,37 @@
         </div>
 
         <div class="frame-wrap">
-          <p class="frame-cap">Меню · вибір теми відкритий</p>
-          <div class="frame frame-menu" data-theme="palianytsia" data-role="menu-theme">
+          <p class="frame-cap">Меню · тема «Ніч»</p>
+          <div class="frame frame-menu" data-theme="dark" data-role="menu-theme">
             <aside class="wb-platform-sidebar wb-platform-sidebar--open">
               <div class="wb-platform-menutop">
                 <p class="wb-platform-menutop__word">Меню</p>
                 <div class="wb-platform-menutop__actions">
-                  <div class="wb-platform-theme wb-theme wb-theme--compact">
-                    <button
-                      class="wb-theme-btn"
-                      type="button"
-                      aria-expanded="true"
-                      aria-label="Тема: Паляниця"
-                    >
-                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <button class="wb-platform-close" type="button" aria-label="Закрити меню">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M6 6l12 12M18 6L6 18"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wb-platform-themes">
+                <div class="wb-theme-picker" role="radiogroup" aria-label="Тема">
+                  <button
+                    class="wb-theme-choice"
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    aria-label="Паляниця"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
                         <circle
                           cx="12"
                           cy="12"
@@ -1505,93 +1541,56 @@
                           stroke-linecap="round"
                         />
                       </svg>
-                    </button>
-                    <div class="wb-theme-menu" role="menu" aria-label="Тема">
-                      <button
-                        class="wb-theme-item is-active"
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked="true"
-                      >
-                        <span class="wb-theme-item__icon">
-                          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle
-                              cx="12"
-                              cy="12"
-                              r="4"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            />
-                            <path
-                              d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                            />
-                          </svg>
-                        </span>
-                        <span class="wb-theme-item__label">Паляниця</span>
-                      </button>
-                      <button
-                        class="wb-theme-item"
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked="false"
-                      >
-                        <span class="wb-theme-item__icon">
-                          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle
-                              cx="12"
-                              cy="12"
-                              r="4"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            />
-                            <path
-                              d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                            />
-                          </svg>
-                        </span>
-                        <span class="wb-theme-item__label">День</span>
-                      </button>
-                      <button
-                        class="wb-theme-item"
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked="false"
-                      >
-                        <span class="wb-theme-item__icon">
-                          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                              d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linejoin="round"
-                            />
-                          </svg>
-                        </span>
-                        <span class="wb-theme-item__label">Ніч</span>
-                      </button>
-                    </div>
-                  </div>
-                  <button class="wb-platform-close" type="button" aria-label="Закрити меню">
-                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        d="M6 6l12 12M18 6L6 18"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                      />
-                    </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">Паляниця</span>
+                  </button>
+                  <button
+                    class="wb-theme-choice"
+                    type="button"
+                    role="radio"
+                    aria-checked="false"
+                    aria-label="День"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="4"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">День</span>
+                  </button>
+                  <button
+                    class="wb-theme-choice is-active"
+                    type="button"
+                    role="radio"
+                    aria-checked="true"
+                    aria-label="Ніч"
+                  >
+                    <span class="wb-theme-choice__icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    </span>
+                    <span class="wb-theme-choice__label">Ніч</span>
                   </button>
                 </div>
               </div>

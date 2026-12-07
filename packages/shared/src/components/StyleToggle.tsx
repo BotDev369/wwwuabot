@@ -99,6 +99,43 @@ export function ThemeButton({ compact = false }: { compact?: boolean }): ReactEl
   );
 }
 
+/**
+ * `ThemePicker` — вибір теми **рядком у самій поверхні**, без випадайки.
+ *
+ * У шухляді платформи меню теми висіло над першими пунктами, накривало їх і
+ * зсувалось разом зі своїм верхнім рядком — вибір «скакав». Тепер три теми
+ * стоять трьома рівними клітинками на власному місці: відкривати нічого, і
+ * жоден пункт не ховається під списком.
+ */
+export function ThemePicker(): ReactElement {
+  const { scheme, setScheme } = useStyleTheme();
+
+  return (
+    <div className="wb-theme-picker" role="radiogroup" aria-label={THEME_LABEL}>
+      {THEMES.map((theme) => {
+        const active = theme.id === scheme;
+        return (
+          <button
+            key={theme.id}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            aria-label={theme.label}
+            title={theme.hint}
+            className={`wb-theme-choice${active ? " is-active" : ""}`}
+            onClick={() => setScheme(theme.id)}
+          >
+            <span className="wb-theme-choice__icon">
+              <Icon name={themeIcon(theme.id)} size={18} />
+            </span>
+            <span className="wb-theme-choice__label">{theme.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ─── Legacy exports (deprecated) ──────────────────────────────────────── */
 
 /** @deprecated Use ThemeButton instead */

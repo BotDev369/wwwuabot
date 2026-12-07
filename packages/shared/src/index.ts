@@ -1,5 +1,5 @@
 // ── Theme / Colors ───────────────────────────────────────────────────
-export { ThemeButton } from "./components/StyleToggle";
+export { ThemeButton, ThemePicker } from "./components/StyleToggle";
 // Legacy — deprecated
 export { StylePicker, ThemeToggle } from "./components/StyleToggle";
 
