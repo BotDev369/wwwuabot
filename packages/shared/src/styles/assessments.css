@@ -63,7 +63,7 @@
 
 .wb-score-value {
   font-size: var(--text-4xl);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   line-height: 1;
   color: var(--text-primary);
   /* Табуляція: «52» і «8» мусять стояти на місці, інакше список результатів
@@ -181,7 +181,7 @@
 .wb-run-question {
   margin: 0;
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   line-height: 1.4;
   color: var(--text-primary);
 }

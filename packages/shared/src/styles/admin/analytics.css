@@ -353,7 +353,7 @@
 .ana-matrix-row--action .ana-matrix-label {
   padding-left: calc(var(--sp-4) + var(--sp-3));
   color: var(--text-secondary);
-  font-weight: normal;
+  font-weight: var(--weight-normal);
 }
 
 .ana-matrix-value {

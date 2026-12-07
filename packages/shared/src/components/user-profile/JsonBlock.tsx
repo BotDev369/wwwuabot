@@ -19,13 +19,17 @@ export function JsonBlock({ label, value }: { label: string; value: unknown }) {
     border: "none",
     cursor: "pointer",
     color: "var(--accent, #6c5ce7)",
-    fontSize: 13,
+    fontSize: "var(--text-sm)",
     padding: 0,
   } as const;
 
   return (
     <div style={{ marginBottom: 8 }}>
-      <div style={{ fontSize: 13, color: "var(--text-muted, #888)", marginBottom: 4 }}>{label}</div>
+      <div
+        style={{ fontSize: "var(--text-sm)", color: "var(--text-muted, #888)", marginBottom: 4 }}
+      >
+        {label}
+      </div>
       {!expanded ? (
         <button onClick={() => setExpanded(true)} style={toggleStyle}>
           ▸ {summary}
@@ -40,7 +44,7 @@ export function JsonBlock({ label, value }: { label: string; value: unknown }) {
               background: "var(--bg-2, #1a1a2e)",
               padding: 8,
               borderRadius: 6,
-              fontSize: 11,
+              fontSize: "var(--text-xs)",
               overflow: "auto",
               margin: 0,
               whiteSpace: "pre-wrap",

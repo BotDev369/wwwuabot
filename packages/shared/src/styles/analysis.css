@@ -45,7 +45,7 @@
 
 .an-hero__title {
   margin: 0;
-  font-size: clamp(1.75rem, 7.2vw, 2.25rem);
+  font-size: clamp(var(--text-2xl), 7.2vw, var(--text-3xl));
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
   line-height: 1.05;
@@ -723,7 +723,7 @@
 
 .an-profile__name {
   margin: 0;
-  font-size: clamp(1.75rem, 7vw, 2.125rem);
+  font-size: clamp(var(--text-2xl), 7vw, var(--text-3xl));
   font-weight: var(--weight-black);
   letter-spacing: -0.03em;
   line-height: 1.05;

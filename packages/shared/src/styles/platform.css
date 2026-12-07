@@ -468,8 +468,8 @@
   margin: 0;
   max-width: 24ch;
   font-family: var(--font-display);
-  font-size: clamp(26px, 7vw, 32px);
-  font-weight: 800;
+  font-size: clamp(var(--text-xl), 7vw, var(--text-3xl));
+  font-weight: var(--weight-extrabold);
   line-height: 1.12;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -479,8 +479,8 @@
 .wb-screen-head__lead {
   margin: var(--sp-1) 0 0;
   max-width: 42ch;
-  font-size: var(--text-md, 15px);
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   line-height: 1.45;
   color: var(--text-secondary);
   text-wrap: pretty;
@@ -493,18 +493,28 @@
   flex: 1;
   min-height: 0;
   gap: var(--sp-3);
+  /* Список займає всю шухляду: 81% екрана — це міра самої шухляди
+     (`--menu-w`), а не колонки всередині неї. */
   width: 100%;
-  max-width: 620px;
-  margin-inline: auto;
   padding: var(--sp-2) var(--sidebar-pad) var(--sidebar-pad);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* Довгий список гортається пальцем, а не смугою: видима смуга поверх
+     полотна теми читалась як обрізаний край меню. */
+  scrollbar-width: none;
+}
+
+.wb-platform-nav::-webkit-scrollbar {
+  display: none;
 }
 
 /* Блоки пунктів — папір, а не ще одне скло: на акцентному тлі меню
-   напівпрозора плишка зливалась із ним і текст губився. */
+   напівпрозора плишка зливалась із ним і текст губився. Легка тінь під
+   блоком відділяє його від полотна, не роблячи другою карткою: колір і
+   глибина тіні — в токені теми (`--menu-shadow`). */
 .wb-platform-nav .wb-showcase-list {
   background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--menu-shadow);
 }
 
 .wb-platform-nav .wb-showcase-row {
@@ -516,17 +526,18 @@
   font-weight: var(--weight-semibold);
 }
 
-/* Меню — **увесь екран**, і воно накриває наш хедер разом із крохами: у
-   відкритому стані над сторінкою лишається тільки сама поверхня меню зі своїм
-   верхнім рядком. Вузька шухляда різала і назви пунктів, і пальці, а хедер,
-   що визирав із-під неї, читався як друга сторінка під меню.
+/* Меню — шухляда **81% ширини екрана** з правого краю: сторінка під нею
+   лишається видимою вузькою смугою, і дотик по ній закриває меню. На широкому
+   екрані шухляда не росте далі 620 px — інакше пункти розповзались би на
+   пів-монітора.
    Поверхня — акцент шапки з прозорістю та склом: крізь неї видно, де людина
    стояла, і вона ж належить продуктові, а не сторінці під нею. */
 .wb-platform-sidebar {
   position: fixed;
-  inset: 0;
+  inset: 0 0 0 auto;
   z-index: 1000;
-  width: 100%;
+  width: 81%;
+  max-width: 620px;
   min-width: 0;
   padding-bottom: var(--safe-bottom);
   border: 0;
@@ -626,6 +637,35 @@
   border-radius: inherit;
   background: none;
   color: inherit;
+  /* Скло — на самому знаку: `backdrop-filter` на обгортці робив її тлом для
+     меню теми (абсолютний нащадок міряє відсотки від неї), і список шириною
+     90% виходив 38 px замість ширини шухляди. */
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+/* Меню теми випадає з-під **верхнього рядка**, а не з-під самого знака: знак
+   стоїть на правому краї, і список шириною 216 px притискався правим краєм до
+   нього, а лівим — до краю шухляди. Тепер це панель на 90% ширини меню,
+   по центру: з обох боків той самий берег, і рядки не липнуть до краю. */
+.wb-platform-theme,
+.wb-platform-theme .wb-theme {
+  position: static;
+}
+
+/* Скло не робить обгортку тлом для меню: інакше 90% мірялись би від 42 px
+   кружечка. Сам знак уже має те саме скло. */
+.wb-platform-theme {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.wb-platform-theme .wb-theme-menu {
+  top: calc(100% + var(--sp-1));
+  right: auto;
+  left: 5%;
+  width: 90%;
+  min-width: 0;
 }
 
 .wb-platform-theme:active,
@@ -808,7 +848,7 @@
 }
 .wb-disc-bar-mark {
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
 }
 .wb-disc-bar-login {
@@ -816,7 +856,7 @@
   margin-right: calc(var(--sp-2) * -1);
   padding: var(--sp-2);
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--skool-muted);
 }
 /* Меню смуги каталогу — **той самий** знак і та сама кнопка, що на кожному
@@ -861,7 +901,7 @@
 }
 .wb-disc-top-mark {
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
 }
 .wb-disc-inner {
@@ -885,14 +925,14 @@
 .wb-disc-title {
   margin: 0;
   font-size: var(--skool-hero-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.5;
   text-align: center;
 }
 .wb-disc-create {
   margin: var(--sp-1) 0 0;
   font-size: var(--skool-link-size);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   text-align: center;
   color: var(--skool-ink);
 }
@@ -1006,7 +1046,7 @@
 }
 .wb-disc-filter-title {
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   padding: 0;
 }
 .wb-disc-option {
@@ -1092,7 +1132,7 @@
   justify-content: center;
   height: 100%;
   font-size: var(--text-6xl);
-  font-weight: 800;
+  font-weight: var(--weight-extrabold);
   color: var(--skool-muted);
 }
 .wb-disc-info {
@@ -1117,7 +1157,7 @@
   height: 32px;
   border-radius: var(--radius-sm);
   background: var(--skool-card-bg);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   font-size: var(--skool-meta-size);
 }
 .wb-disc-avatar-img {
@@ -1127,7 +1167,7 @@
 }
 .wb-disc-name {
   font-size: var(--skool-name-size);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   line-height: 1.5;
   color: var(--skool-ink);
 }
@@ -1174,7 +1214,7 @@
   fill: currentColor;
 }
 .wb-disc-price {
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 /* Телефон Skool Discover — числа з `getComputedStyle` живого
    `skool.com/discovery` на 390 (ті самі на 360):
@@ -1220,7 +1260,7 @@
   }
   .wb-disc-search-input {
     font-size: var(--skool-mobile-input);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   .wb-disc-chips {
     margin-top: var(--sp-4);
@@ -1291,10 +1331,10 @@
   }
   /* Назва й ціна на телефоні — 500, як у Skool: 700 читалося як заголовок. */
   .wb-disc-name {
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   .wb-disc-price {
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
   .wb-disc-meta {
     gap: var(--sp-3);
@@ -1375,7 +1415,7 @@ main.wb-comm {
   background: var(--skool-cta);
   color: var(--cta-ink);
   font-size: var(--skool-meta-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-bar-logo-img {
   width: 100%;
@@ -1385,7 +1425,7 @@ main.wb-comm {
 .wb-comm-bar-name {
   overflow: hidden;
   font-size: var(--skool-name-size);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   line-height: 1.2;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1399,7 +1439,7 @@ main.wb-comm {
   color: var(--skool-muted);
   font-family: inherit;
   font-size: var(--skool-body-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
 }
 .wb-comm-body {
@@ -1418,7 +1458,7 @@ main.wb-comm {
   min-width: 0;
   margin: 0;
   font-size: var(--skool-title-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.5;
 }
 .wb-comm-stars {
@@ -1440,7 +1480,7 @@ main.wb-comm {
   gap: var(--sp-2);
   margin: 0 0 var(--sp-3);
   font-size: var(--skool-meta-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--skool-muted);
 }
 .wb-comm-heart {
@@ -1482,7 +1522,7 @@ main.wb-comm {
   height: 100%;
   color: var(--skool-muted);
   font-size: var(--text-5xl);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-facts {
   display: grid;
@@ -1496,7 +1536,7 @@ main.wb-comm {
   gap: var(--sp-2);
   min-width: 0;
   font-size: var(--skool-body-size);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   line-height: 1.5;
   color: var(--skool-ink);
 }
@@ -1518,7 +1558,7 @@ main.wb-comm {
   color: var(--cta-ink);
   font-family: inherit;
   font-size: var(--skool-body-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
 }
 .wb-comm-join:disabled {
@@ -1557,7 +1597,7 @@ main.wb-comm {
   gap: var(--sp-2);
   margin: 0;
   font-size: var(--skool-title-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-filter {
   display: inline-flex;
@@ -1596,7 +1636,7 @@ main.wb-comm {
   color: var(--skool-muted);
   font-family: inherit;
   font-size: var(--skool-date-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   cursor: pointer;
 }
 .wb-comm-reviews-list {
@@ -1622,7 +1662,7 @@ main.wb-comm {
   background: var(--skool-card-bg);
   color: var(--skool-ink);
   font-size: var(--skool-meta-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-review-photo {
   width: 100%;
@@ -1647,7 +1687,7 @@ main.wb-comm {
 }
 .wb-comm-review-name {
   font-size: var(--skool-body-size);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 .wb-comm-review-text {
   margin: var(--sp-1) 0 0;
@@ -1672,7 +1712,7 @@ main.wb-comm {
 .wb-comm-form-title {
   margin: 0;
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-form-hint {
   margin: 0;
@@ -1712,7 +1752,7 @@ main.wb-comm {
   border-radius: var(--radius-xs);
   background: var(--skool-cta);
   color: var(--cta-ink);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .wb-comm-form-actions {
   display: flex;
@@ -1747,7 +1787,7 @@ main.wb-comm {
   }
   .wb-comm-bar-name {
     font-size: var(--skool-comm-title-size);
-    font-weight: 700;
+    font-weight: var(--weight-bold);
     line-height: 1.5;
   }
   .wb-comm-bar-action {
@@ -1758,14 +1798,14 @@ main.wb-comm {
   }
   .wb-comm-rating {
     font-size: var(--skool-meta-size);
-    font-weight: 400;
+    font-weight: var(--weight-normal);
   }
   .wb-comm-cover {
     border-radius: var(--radius);
   }
   .wb-comm-fact {
     font-size: var(--skool-meta-size);
-    font-weight: 700;
+    font-weight: var(--weight-bold);
   }
   .wb-comm-join {
     min-height: var(--skool-mobile-cta);
@@ -1774,10 +1814,8 @@ main.wb-comm {
   }
 }
 
-/* ═══ Меню Skool: біла шухляда ліворуч ══════════════════════════════════════
-   У Skool гамбургер відкриває не весь екран, а білу панель 278 завширшки:
-   затемнення на решті екрана, пошук зверху, пункти з сірими плитками 40.
-   Закриття — дотик поза шухлядою, без окремого слова. */
+/* Затемнення на решті екрана: дотик поза шухлядою і є закриття, без окремого
+   слова. */
 .wb-menu-backdrop {
   position: fixed;
   inset: 0;
@@ -1786,82 +1824,6 @@ main.wb-comm {
   border: 0;
   background: color-mix(in srgb, var(--photo-scrim) 64%, transparent);
   cursor: pointer;
-}
-
-.wb-platform-sidebar {
-  inset: 0;
-  width: 100%;
-  padding: 0 0 calc(var(--safe-bottom) + var(--sp-4));
-  border-radius: 0;
-  /* Шухляда — полотно теми: обрав «Темну» і меню темне, а не біла плита на
-     темному екрані. `--sidebar-bg` — та сама роль, що в сайдбара адмінки. */
-  background: var(--sidebar-bg);
-  /* Тінь — лише коли шухляда відкрита: закрита стоїть за екраном, але її
-     тінь просвічувала смугою ~40 px на лівому краї всієї сторінки. */
-  box-shadow: none;
-  transform: translateX(100%);
-  overflow-y: auto;
-}
-
-.wb-platform-sidebar--open {
-  transform: none;
-  box-shadow: 0 12px 40px rgba(16, 24, 40, 0.18);
-}
-
-.wb-platform-menutop {
-  position: relative;
-  z-index: 2;
-  min-height: 44px;
-  padding: calc(var(--safe-top) + var(--sp-2)) var(--sp-4) var(--sp-1);
-  justify-content: flex-end;
-}
-
-.wb-platform-menutop__word {
-  display: none;
-}
-
-.wb-platform-sidebar .wb-nav-menu {
-  max-width: none;
-  gap: 0;
-  padding: 0 var(--sp-4);
-}
-
-.wb-platform-sidebar .wb-nav-section {
-  gap: 0;
-}
-
-.wb-platform-sidebar .wb-nav-item {
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--skool-ink);
-  font-size: var(--skool-name-size);
-  font-weight: 600;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.wb-platform-sidebar .wb-nav-item--active {
-  border: 0;
-  background: none;
-  color: var(--skool-ink);
-  box-shadow: none;
-}
-
-.wb-platform-sidebar .wb-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  margin-right: var(--sp-3);
-  border-radius: var(--radius-sm);
-  background: var(--skool-card-bg);
-  color: var(--skool-ink);
 }
 
 /* ═══ Сторінка спільноти: дві колонки Skool ════════════════════════════════
@@ -1901,7 +1863,7 @@ main.wb-comm {
 .wb-comm-side-name {
   margin: 0;
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--skool-ink);
 }
 
@@ -1926,13 +1888,13 @@ main.wb-comm {
   gap: var(--sp-1);
   padding: var(--sp-2) 0;
   font-size: var(--skool-name-size);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   color: var(--skool-ink);
 }
 
 .wb-comm-side-stat span {
   font-size: var(--skool-meta-size);
-  font-weight: 400;
+  font-weight: var(--weight-normal);
   color: var(--skool-muted);
 }
 
@@ -1968,10 +1930,13 @@ main.wb-comm {
   }
 }
 
-/* Пункти меню Skool — рядки без плашок: сіра плитка 40, назва 18/600. */
+/* Пункти меню — рядки без плашок під знаками й без плитки навколо рядка:
+   меню вже стоїть на папері теми, і кожна підкладка додавала ще одну рамку.
+   Край, знак, підпис і стрілка стоять на одному кроці (`--sp-3`), тож
+   рядок не косить від краю до краю. */
 .wb-platform-sidebar .wb-showcase-row {
-  min-height: 48px;
-  padding: 0;
+  min-height: 52px;
+  padding: 0 var(--sp-3);
   gap: var(--sp-3);
   border: 0;
   border-radius: 0;
@@ -1981,38 +1946,43 @@ main.wb-comm {
 
 .wb-platform-sidebar .wb-showcase-row-icon {
   display: inline-flex;
+  flex: 0 0 24px;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background: var(--skool-card-bg);
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  background: none;
   /* Знак пункту — золото дії (DESIGN_AGREED §2), а не білий текст. */
   color: var(--accent);
   font-size: var(--skool-name-size);
 }
 
+/* Підпис пункту — той самий рівень, що й тіло екрана (16px / 500), а не
+   окремий «великий жирний» кегль: пунктів дванадцять, і кожен, набраний
+   заголовком, глушив сам екран. Меню читається як список дій, а не як
+   друга обкладинка. */
 .wb-platform-sidebar .wb-showcase-row-label {
   color: var(--skool-ink);
-  font-size: var(--skool-name-size);
-  font-weight: 600;
+  font-size: var(--skool-body-size);
+  font-weight: var(--weight-medium);
 }
 
 .wb-platform-sidebar .wb-showcase-row[aria-current="page"] {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
 }
 
 .wb-platform-sidebar .wb-showcase-row[aria-current="page"] .wb-showcase-row-label {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
 }
 
 .wb-comm-heart-label {
   margin-left: var(--sp-2);
   color: var(--skool-muted);
   font-size: var(--skool-meta-size);
-  font-weight: 400;
+  font-weight: var(--weight-normal);
 }
 
 @media (max-width: 679px) {
@@ -2035,9 +2005,11 @@ main.wb-comm {
   box-shadow: none;
 }
 
+/* Тон розділу лишається в знаку, а не в підкладці: у меню плашки під
+   іконками не потрібні в жодній темі. */
 .wb-platform-sidebar .wb-showcase-row-icon[data-tone] {
-  border-radius: var(--radius-sm);
-  background: var(--skool-card-bg);
+  border-radius: 0;
+  background: none;
   color: var(--accent);
   box-shadow: none;
 }
@@ -2046,8 +2018,18 @@ main.wb-comm {
   color: var(--accent);
 }
 
+/* Стрілка переходу в кінці кожного пункту: без неї рядок читався як вибір,
+   а не як місце, куди ведуть. Знак — золото дії, як і решта знаків меню. */
 .wb-platform-sidebar .wb-showcase-row-more {
-  display: none;
+  display: flex;
+  color: var(--accent);
+}
+
+/* Пункти ділить волосяна лінія, а не відступ: блок лишається одним папером,
+   а рядки читаються окремо. Лінія мусить стояти після `li { border: 0 }`,
+   інакше та сама специфічність гасить її. */
+.wb-platform-sidebar .wb-platform-nav .wb-showcase-list > li + li {
+  border-top: 1px solid var(--menu-line);
 }
 
 /* Смуга сторінки спільноти на широкому екрані — 64 з лінією 0.8, як у Skool:
@@ -2073,12 +2055,6 @@ main.wb-comm {
     padding: 0 var(--sp-6);
     font-size: var(--skool-body-size);
   }
-}
-
-/* Пункти меню починаються з 16, як у Skool: рядок тягнеться до краю панелі,
-   а плитка 40 стоїть на тій самій лінії, що й поле пошуку. */
-.wb-platform-sidebar .wb-platform-nav {
-  padding: 0 var(--sp-4);
 }
 
 /* ═══ Єдине полотно ═══════════════════════════════════════════════════════════

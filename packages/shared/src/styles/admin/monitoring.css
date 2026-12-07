@@ -86,7 +86,7 @@
 }
 
 .mon-kpi-label {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.02em;
 }
 
@@ -104,7 +104,7 @@
 
 .mon-kpi-value {
   font-size: var(--text-2xl);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   letter-spacing: -0.02em;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -112,7 +112,7 @@
 
 .mon-kpi-delta {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -201,7 +201,7 @@
 
 .mon-panel-title {
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   /* Підпис панелі — тон панелі з палітри теми, а не сірий: сірих підписів на

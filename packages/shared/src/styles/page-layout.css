@@ -147,7 +147,7 @@
 
 .page-error h1 {
   font-size: var(--text-6xl);
-  font-weight: 800;
+  font-weight: var(--weight-extrabold);
   color: var(--text-muted);
   margin: 0 0 8px;
 }

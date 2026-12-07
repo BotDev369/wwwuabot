@@ -64,7 +64,11 @@ export function UserEditModal({ userId, onClose, onSaved }: Props) {
 
           {edit.error && (
             <div
-              style={{ padding: "8px 12px", color: "var(--color-error, #ef4444)", fontSize: 13 }}
+              style={{
+                padding: "8px 12px",
+                color: "var(--color-error, #ef4444)",
+                fontSize: "var(--text-sm)",
+              }}
             >
               {edit.error}
             </div>

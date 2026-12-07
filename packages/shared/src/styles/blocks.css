@@ -1813,8 +1813,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 184px;
-  padding: var(--sp-1);
+  /* Меню теми відкривається з меню платформи, де підписи — 16px: пункт вибору
+     не може бути дрібнішим за те, з-під чого він випав. */
+  min-width: 216px;
+  padding: var(--sp-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card-bg);
@@ -1826,14 +1828,17 @@
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
-  min-height: 40px;
+  /* Рядок теми — мірка тіла (44px / 17px / 500): 15px читались як підказка,
+     а не як варіанти вибору. */
+  min-height: 44px;
   padding: var(--sp-2) var(--sp-3);
   border: none;
   border-radius: var(--radius-md);
   background: none;
   color: var(--text-secondary);
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
   text-align: left;
   cursor: pointer;
 }

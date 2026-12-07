@@ -43,7 +43,7 @@ function Pill({ label, tone }: { label: string; tone: { bg: string; color: strin
         color: tone.color,
         padding: "2px 10px",
         borderRadius: 9999,
-        fontSize: 13,
+        fontSize: "var(--text-sm)",
         fontWeight: 600,
       }}
     >

@@ -25,7 +25,7 @@ export function ExtraFieldsCard({
             <label
               style={{
                 display: "block",
-                fontSize: 12,
+                fontSize: "var(--text-xs)",
                 fontWeight: 600,
                 marginBottom: 2,
                 color: "var(--text-secondary)",
@@ -38,7 +38,7 @@ export function ExtraFieldsCard({
               rows={HEAVY_KEY_HINTS.some((hint) => key.includes(hint)) ? 4 : 1}
               value={value}
               onChange={(e) => onChange(key, e.target.value)}
-              style={{ fontFamily: "var(--font-mono, monospace)", fontSize: 12 }}
+              style={{ fontFamily: "var(--font-mono, monospace)", fontSize: "var(--text-xs)" }}
             />
           </div>
         ))}

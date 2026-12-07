@@ -382,7 +382,7 @@
   }
 
   .wb-story-note {
-    font-size: clamp(0.9375rem, 4.2vw, 1.0625rem);
+    font-size: clamp(var(--text-base), 4.2vw, var(--text-md));
   }
 }
 
@@ -475,7 +475,9 @@
   outline-offset: 2px;
 }
 
-/* Знак — єдиний теплий акцент у списку: золото на темному склі. */
+/* Знак — єдиний теплий акцент у списку: золото на темному склі.
+   Підпис лишається основним кольором: акцент фарбує знаки, а не текст
+   (DESIGN_AGREED §2), і саме тому всі три кадри читаються однаково. */
 .wb-story-action-icon {
   display: flex;
   flex: 0 0 30px;
@@ -483,10 +485,10 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  border: 1px solid color-mix(in srgb, var(--showcase-ink) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--showcase-ink) 12%, transparent);
-  color: var(--showcase-ink);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
 }
 
 .wb-story-action-label {
@@ -608,7 +610,9 @@
 
 .wb-stories-theme .wb-theme-btn {
   background: color-mix(in srgb, var(--showcase-ink) 22%, transparent);
-  color: var(--showcase-ink);
+  /* Тема — знак дії, тож золото: той самий акцент, що в іконок дій і в
+     кнопки теми в хромі. */
+  color: var(--accent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }

@@ -87,7 +87,7 @@ export function ThemeButton({ compact = false }: { compact?: boolean }): ReactEl
                 }}
               >
                 <span className="wb-theme-item__icon">
-                  <Icon name={themeIcon(theme.id)} size={18} />
+                  <Icon name={themeIcon(theme.id)} size={20} />
                 </span>
                 <span className="wb-theme-item__label">{theme.label}</span>
               </button>

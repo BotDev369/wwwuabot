@@ -50,7 +50,7 @@
 .shop-catalog .shop-catalog-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.25;
   letter-spacing: -0.015em;
 }
@@ -192,7 +192,7 @@
 .shop-store .shop-card-price {
   margin: 3px 0 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.2;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -818,8 +818,8 @@
   margin: 0;
   max-width: 22ch;
   font-family: var(--font-ui);
-  font-size: clamp(24px, 6.4vw, 30px);
-  font-weight: 700;
+  font-size: clamp(var(--skool-title-size), 6.4vw, var(--text-2xl));
+  font-weight: var(--weight-bold);
   line-height: 1.06;
   letter-spacing: -0.03em;
   color: var(--text-inverse);
@@ -992,7 +992,7 @@
 .shop-store .shop-store-catalog-title {
   margin: 0;
   font-size: var(--text-md);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   line-height: 1.25;
   letter-spacing: -0.015em;
   color: var(--text-primary);

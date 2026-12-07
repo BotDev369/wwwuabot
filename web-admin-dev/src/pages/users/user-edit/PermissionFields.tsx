@@ -6,7 +6,7 @@ import { PERMISSIONS, ROLES, STATUSES, TARIFFS } from "./constants";
 function FormRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <label style={{ minWidth: 100, fontSize: 13, fontWeight: 600 }}>{label}</label>
+      <label style={{ minWidth: 100, fontSize: "var(--text-sm)", fontWeight: 600 }}>{label}</label>
       {children}
     </div>
   );
@@ -56,7 +56,7 @@ function PermissionChip({
       onClick={onToggle}
       style={{
         padding: "4px 10px",
-        fontSize: 12,
+        fontSize: "var(--text-xs)",
         borderRadius: 6,
         border: `1px solid ${active ? "var(--accent, #6366f1)" : "var(--border, #e5e7eb)"}`,
         background: active ? "var(--accent, #6366f1)" : "var(--bg-secondary, #f9fafb)",
@@ -118,7 +118,14 @@ export function PermissionFields({
         </FormRow>
 
         <div>
-          <label style={{ display: "block", fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+          <label
+            style={{
+              display: "block",
+              fontSize: "var(--text-sm)",
+              fontWeight: 600,
+              marginBottom: 6,
+            }}
+          >
             Дозволи
           </label>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>

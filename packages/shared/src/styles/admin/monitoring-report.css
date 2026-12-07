@@ -31,7 +31,7 @@
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   white-space: nowrap;
 }
 
@@ -91,7 +91,7 @@
 /* ── Динаміка всіх показників ────────────────────────────────────────────── */
 
 .mon-dyn-label {
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   color: var(--text-primary);
 }
 

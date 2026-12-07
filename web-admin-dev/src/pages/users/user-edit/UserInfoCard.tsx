@@ -10,7 +10,15 @@ export function UserInfoCard({ user }: { user: UserRow | null }) {
           <Icon name="users" /> Інформація
         </span>
       </div>
-      <div style={{ padding: 12, display: "flex", flexDirection: "column", gap: 8, fontSize: 13 }}>
+      <div
+        style={{
+          padding: 12,
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          fontSize: "var(--text-sm)",
+        }}
+      >
         <div>
           <strong>ID:</strong> {user?.user_id}
         </div>
