@@ -324,3 +324,66 @@ describe("бренд однаковий у трьох темах", () => {
     expectAa(token(themes[0].body, "brand-gold-ink"), GOLD, "підпис на золоті");
   });
 });
+
+/**
+ * Тема з кольоровим полотном не має нейтральних (чорних, сірих) поверхонь.
+ *
+ * Це той самий дефект, що власник бачив на скрінах: сторіз сонячні, а картки й
+ * хедери — чорні. Сторож міряє **тон**: якщо полотно кольорове, кожна поверхня
+ * мусить бути його ступенем (та сама родина тону, помітна насиченість), а не
+ * чужою нейтраллю. Для «Дня» й «Ночі» полотно безбарвне — там перевірка не діє.
+ */
+describe("поверхні — та сама родина тону, що й полотно", () => {
+  /** HSL-тон і насиченість: 0–360° і 0–1. */
+  function hueAndSaturation(hex: string): { hue: number; saturation: number } {
+    const rgb = hexToRgb(hex);
+    if (!rgb) return { hue: 0, saturation: 0 };
+    const [r, g, b] = [rgb.r / 255, rgb.g / 255, rgb.b / 255];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const light = (max + min) / 2;
+    const delta = max - min;
+    const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * light - 1));
+    let hue = 0;
+    if (delta !== 0) {
+      if (max === r) hue = ((g - b) / delta) % 6;
+      else if (max === g) hue = (b - r) / delta + 2;
+      else hue = (r - g) / delta + 4;
+      hue = (hue * 60 + 360) % 360;
+    }
+    return { hue, saturation };
+  }
+
+  const themes = [...themeBlocks(sheet("tokens.css")), ...themeBlocks(sheet("themes.css"))];
+
+  for (const theme of themes) {
+    const page = hueAndSaturation(token(theme.body, "bg-page"));
+    if (page.saturation < 0.3) continue;
+
+    it(`${theme.id}: поверхні не випадають у чорне чи сіре`, () => {
+      for (const name of [
+        "bg-1",
+        "bg-2",
+        "bg-3",
+        "bg-4",
+        "surface",
+        "surface-modal",
+        "card-bg",
+        "sidebar-bg",
+        "field-bg",
+        "field-bg-raised",
+        "skool-card-bg",
+      ] as const) {
+        const surface = hueAndSaturation(token(theme.body, name));
+        expect(surface.saturation, `${theme.id}: --${name} — нейтральна пляма`).toBeGreaterThan(
+          0.25,
+        );
+        const distance = Math.min(
+          Math.abs(surface.hue - page.hue),
+          360 - Math.abs(surface.hue - page.hue),
+        );
+        expect(distance, `${theme.id}: --${name} випадає з тону полотна`).toBeLessThanOrEqual(14);
+      }
+    });
+  }
+});

@@ -1778,7 +1778,8 @@
   border: none;
   border-radius: var(--radius-full);
   background: var(--surface);
-  color: var(--text-secondary);
+  /* Знак — золото дії: іконки в продукті акцентні, а не ще один рядок тексту. */
+  color: var(--accent);
   cursor: pointer;
   transition:
     background var(--duration-fast) var(--ease),
@@ -1845,9 +1846,15 @@
 }
 
 .wb-theme-item.is-active {
-  background: color-mix(in srgb, var(--brand-bread) 14%, var(--card-bg));
+  /* Активний стан — золото: у «Паляниці» `--brand-bread` = `--card-bg`, і
+     колишня суміш не відрізнялась від звичайного рядка взагалі. */
+  background: color-mix(in srgb, var(--accent) 18%, var(--card-bg));
   color: var(--text-primary);
   font-weight: var(--weight-semibold);
+}
+
+.wb-theme-item.is-active .wb-theme-item__icon {
+  color: var(--accent);
 }
 
 .wb-theme-item__icon {

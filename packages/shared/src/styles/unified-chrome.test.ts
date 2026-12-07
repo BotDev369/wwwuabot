@@ -119,3 +119,124 @@ describe("один колір хрома й полотна на весь про�
     expect(shell).not.toMatch(/setProperty\(\s*["']--(?:head-hue|bg-page|surface)/);
   });
 });
+
+/**
+ * Похідні токени (`--glass-fill`, `--row-bg`, `--row-title-color`,
+ * `--focus-ring-color`) оголошені в `tokens.css` через `var(--surface)` /
+ * `var(--field-bg)` / `var(--accent)`. `var()` підставляється на тому елементі,
+ * де токен оголошено, тобто на `:root` зі світлою поверхнею, і в спадок іде вже
+ * світле значення. Через це кнопки меню, гамбургер і рядки ставали білими
+ * плашками на скоринці. Тема мусить переоголосити їх на своїй поверхні.
+ */
+describe("похідні токени беруть поверхню своєї теми", () => {
+  const themes = [
+    ...read("packages/shared/src/styles/themes.css").matchAll(
+      /\[data-theme="([a-z]+)"\]\s*\{([\s\S]*?)\n\}/g,
+    ),
+  ].map(([, id, body]) => ({ id, body }));
+
+  it("тема переоголошує скло, рядок і фокус — інакше вони світлі", () => {
+    expect(themes.map((theme) => theme.id)).toEqual(["dark", "palianytsia"]);
+    for (const theme of themes) {
+      for (const token of [
+        "glass-fill",
+        "glass-fill-strong",
+        "row-bg",
+        "row-title-color",
+        "focus-ring-color",
+      ]) {
+        expect(theme.body, `${theme.id}: --${token} мусить бути в темі`).toMatch(
+          new RegExp(`--${token}:`),
+        );
+      }
+    }
+  });
+
+  it("знаки дій — золото теми, а не ще один текст", () => {
+    const withAccent = [
+      ["packages/shared/src/styles/app-chrome.css", ".wb-menubtn"],
+      ["packages/shared/src/styles/platform.css", ".wb-platform-sidebar .wb-showcase-row-icon"],
+    ] as const;
+    for (const [file, selector] of withAccent) {
+      const rule = rulesOf(file)
+        .filter((entry) => entry.selector === selector)
+        .at(-1);
+      expect(rule?.body ?? "", `${file} ${selector}`).toContain("color: var(--accent)");
+    }
+  });
+});
+
+/**
+ * Хром — **рівно колір полотна**, і суцільний. Це вимога власника: всі хедери,
+ * полотна й футери (включно з низом Android) одного кольору з фоном сторінки.
+ *
+ * Сторож стоїть тому, що порушення виглядає як «трохи глибша смуга»: 9%
+ * прозорості або `color-mix` із текстом дають інший тон, щойно під смугою
+ * проїжджає вміст. Побачити це можна лише на телефоні.
+ */
+describe("хром — суцільний колір полотна в кожній темі", () => {
+  /** Плоский hex токена з блоку теми; `undefined`, якщо його там немає. */
+  function hex(body: string, name: string): string | undefined {
+    return body.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\s*;`, "i"))?.[1].toLowerCase();
+  }
+
+  const tokens = read("packages/shared/src/styles/tokens.css");
+  const light = tokens.match(/:root,\s*\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  const themes = [
+    ...read("packages/shared/src/styles/themes.css").matchAll(
+      /\[data-theme="([a-z]+)"\]\s*\{([\s\S]*?)\n\}/g,
+    ),
+  ].map(([, id, body]) => ({ id, body }));
+  const all = [{ id: "light", body: light }, ...themes];
+
+  it("шапка, низ Android і полотно — те саме значення в усіх темах", () => {
+    expect(all.map((theme) => theme.id)).toEqual(["light", "dark", "palianytsia"]);
+    for (const theme of all) {
+      const page = hex(theme.body, "bg-page");
+      expect(page, `${theme.id}: --bg-page мусить бути плоским hex`).toBeDefined();
+      expect(hex(theme.body, "chrome-header-bg"), `${theme.id}: шапка`).toBe(page);
+      expect(hex(theme.body, "chrome-bottom-bg"), `${theme.id}: низ`).toBe(page);
+    }
+  });
+
+  it("смуги хрому не мають прозорості, розмиття й мішанини з текстом", () => {
+    const bands = [
+      "packages/shared/src/styles/app-chrome.css",
+      "packages/shared/src/styles/subbar.css",
+      "packages/shared/src/styles/contextbar.css",
+      "packages/shared/src/styles/shop-storefront.css",
+      "packages/shared/src/styles/platform.css",
+    ];
+    const selectors = [
+      ".wb-app-header",
+      ".wb-topbar",
+      ".wb-tabbar",
+      ".wb-subbar",
+      ".wb-contextbar",
+      ".shop-store-bar",
+      ".wb-disc-top",
+      ".wb-disc-bar",
+    ];
+    for (const selector of selectors) {
+      const rules = bands.flatMap((file) =>
+        rulesOf(file)
+          .filter((entry) =>
+            entry.selector
+              .split(",")
+              .map((part) => part.trim())
+              .includes(selector),
+          )
+          .map((entry) => ({ file, ...entry })),
+      );
+      expect(rules.length, `${selector}: правило мусить існувати`).toBeGreaterThan(0);
+      for (const entry of rules) {
+        expect(entry.body, `${entry.file} ${selector}`).not.toMatch(/color-mix|transparent/);
+        for (const declaration of entry.body.match(/(?:-webkit-)?backdrop-filter:[^;]+/g) ?? []) {
+          expect(declaration.trim().replace("-webkit-", ""), `${entry.file} ${selector}`).toBe(
+            "backdrop-filter: none",
+          );
+        }
+      }
+    }
+  });
+});

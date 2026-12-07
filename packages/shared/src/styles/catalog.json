@@ -1,5 +1,5 @@
 {
-  "version": "cf6ff5e",
+  "version": "ee43121",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -128,7 +128,7 @@
     },
     {
       "file": "contextbar.css",
-      "tokens": 1,
+      "tokens": 0,
       "classes": 6
     },
     {
@@ -223,7 +223,7 @@
     },
     {
       "file": "themes.css",
-      "tokens": 171,
+      "tokens": 187,
       "classes": 0
     },
     {
@@ -290,7 +290,7 @@
       "name": "--bg-1",
       "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#f5f5f5",
-      "dark": "#000000",
+      "dark": "#96592f",
       "palette": "",
       "paletteDark": ""
     },
@@ -298,7 +298,7 @@
       "name": "--bg-2",
       "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#eeeeee",
-      "dark": "#000000",
+      "dark": "#9a5d35",
       "palette": "",
       "paletteDark": ""
     },
@@ -306,7 +306,7 @@
       "name": "--bg-3",
       "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#e8e8e8",
-      "dark": "#000000",
+      "dark": "#935631",
       "palette": "",
       "paletteDark": ""
     },
@@ -314,7 +314,7 @@
       "name": "--bg-4",
       "section": "Палітра: чотири кольори, і більше жодного",
       "light": "#e0e0e0",
-      "dark": "#000000",
+      "dark": "#8d5230",
       "palette": "",
       "paletteDark": ""
     },
@@ -458,7 +458,7 @@
       "name": "--card-bg",
       "section": "Картка",
       "light": "#f7f7f7",
-      "dark": "#000000",
+      "dark": "#8f5430",
       "palette": "",
       "paletteDark": ""
     },
@@ -722,7 +722,7 @@
       "name": "--field-bg",
       "section": "Поле вводу",
       "light": "#f0f0f0",
-      "dark": "#121212",
+      "dark": "#8a4f2c",
       "palette": "",
       "paletteDark": ""
     },
@@ -730,7 +730,7 @@
       "name": "--field-bg-raised",
       "section": "Поле вводу",
       "light": "#ffffff",
-      "dark": "#1c1c1c",
+      "dark": "#96592f",
       "palette": "",
       "paletteDark": ""
     },
@@ -770,7 +770,7 @@
       "name": "--focus-ring-color",
       "section": "Typography",
       "light": "var(--accent)",
-      "dark": "",
+      "dark": "var(--accent)",
       "palette": "",
       "paletteDark": ""
     },
@@ -826,7 +826,7 @@
       "name": "--glass-fill",
       "section": "Скло: хедер, меню й плашки пунктів",
       "light": "color-mix(in srgb, var(--surface) 58%, transparent)",
-      "dark": "",
+      "dark": "color-mix(in srgb, var(--surface) 58%, transparent)",
       "palette": "",
       "paletteDark": ""
     },
@@ -834,7 +834,7 @@
       "name": "--glass-fill-strong",
       "section": "Скло: хедер, меню й плашки пунктів",
       "light": "color-mix(in srgb, var(--surface) 78%, transparent)",
-      "dark": "",
+      "dark": "color-mix(in srgb, var(--surface) 78%, transparent)",
       "palette": "",
       "paletteDark": ""
     },
@@ -922,7 +922,7 @@
       "name": "--gradient-tile-1",
       "section": "День: світло екрана",
       "light": "linear-gradient(135deg, #f5f5f5 0%, #ffffff 100%)",
-      "dark": "linear-gradient(135deg, #000000 0%, #1c1c1c 100%)",
+      "dark": "linear-gradient(135deg, #96592f 0%, #8f5430 100%)",
       "palette": "",
       "paletteDark": ""
     },
@@ -930,7 +930,7 @@
       "name": "--gradient-tile-2",
       "section": "День: світло екрана",
       "light": "linear-gradient(135deg, #ffd9a3 0%, #ffffff 100%)",
-      "dark": "linear-gradient(135deg, #1c1c1c 0%, #212121 100%)",
+      "dark": "linear-gradient(135deg, #8f5430 0%, #8a4f2c 100%)",
       "palette": "",
       "paletteDark": ""
     },
@@ -938,7 +938,7 @@
       "name": "--gradient-wash",
       "section": "Спектр",
       "light": "radial-gradient(120% 80% at 0% 0%, var(--accent-soft), transparent 62%)",
-      "dark": "",
+      "dark": "radial-gradient(120% 80% at 0% 0%, var(--accent-soft), transparent 62%)",
       "palette": "",
       "paletteDark": ""
     },
@@ -954,7 +954,7 @@
       "name": "--green-dim",
       "section": "Спектр",
       "light": "rgba(0, 0, 0, 0.08)",
-      "dark": "rgba(255, 255, 255, 0.14)",
+      "dark": "rgba(255, 255, 255, 0.1)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1170,7 +1170,7 @@
       "name": "--panel-sheet",
       "section": "День: світло екрана",
       "light": "#ffffff",
-      "dark": "#000000",
+      "dark": "#8f5430",
       "palette": "",
       "paletteDark": ""
     },
@@ -1266,7 +1266,7 @@
       "name": "--red-dim",
       "section": "Спектр",
       "light": "rgba(0, 0, 0, 0.08)",
-      "dark": "rgba(255, 255, 255, 0.14)",
+      "dark": "rgba(255, 255, 255, 0.1)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1274,7 +1274,7 @@
       "name": "--row-bg",
       "section": "Рядок списку",
       "light": "var(--field-bg)",
-      "dark": "",
+      "dark": "var(--field-bg)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1290,7 +1290,7 @@
       "name": "--row-icon-color",
       "section": "Рядок списку",
       "light": "var(--text-secondary)",
-      "dark": "",
+      "dark": "var(--text-secondary)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1330,7 +1330,7 @@
       "name": "--row-title-color",
       "section": "Рядок списку",
       "light": "var(--text-primary)",
-      "dark": "",
+      "dark": "var(--text-primary)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1354,7 +1354,7 @@
       "name": "--row-trailing-color",
       "section": "Рядок списку",
       "light": "var(--text-muted)",
-      "dark": "",
+      "dark": "var(--text-muted)",
       "palette": "",
       "paletteDark": ""
     },
@@ -1458,7 +1458,7 @@
       "name": "--sidebar-bg",
       "section": "Сайдбар: крок пункту й берег",
       "light": "#fafafa",
-      "dark": "#000000",
+      "dark": "#96592f",
       "palette": "",
       "paletteDark": ""
     },
@@ -1522,7 +1522,7 @@
       "name": "--skool-card-bg",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f5f5f5",
-      "dark": "#000000",
+      "dark": "#8f5430",
       "palette": "",
       "paletteDark": ""
     },
@@ -1946,7 +1946,7 @@
       "name": "--surface",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#f5f5f5",
-      "dark": "#000000",
+      "dark": "#96592f",
       "palette": "",
       "paletteDark": ""
     },
@@ -1954,7 +1954,7 @@
       "name": "--surface-active",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#e8e8e8",
-      "dark": "#1c1c1c",
+      "dark": "#8a4f2c",
       "palette": "",
       "paletteDark": ""
     },
@@ -1962,7 +1962,7 @@
       "name": "--surface-hover",
       "section": "Skool: мірки сторінки спільноти",
       "light": "#eeeeee",
-      "dark": "#121212",
+      "dark": "#8f5430",
       "palette": "",
       "paletteDark": ""
     },
@@ -1970,7 +1970,7 @@
       "name": "--surface-modal",
       "section": "Скло: хедер, меню й плашки пунктів",
       "light": "#ffffff",
-      "dark": "#000000",
+      "dark": "#8f5430",
       "palette": "",
       "paletteDark": ""
     },
@@ -2162,7 +2162,7 @@
       "name": "--tint-1",
       "section": "Спектр",
       "light": "#f5f5f5",
-      "dark": "#000000",
+      "dark": "#9a5d35",
       "palette": "",
       "paletteDark": ""
     },
@@ -2170,7 +2170,7 @@
       "name": "--tint-2",
       "section": "Спектр",
       "light": "#eeeeee",
-      "dark": "#000000",
+      "dark": "#96592f",
       "palette": "",
       "paletteDark": ""
     },
@@ -2178,7 +2178,7 @@
       "name": "--tint-3",
       "section": "Спектр",
       "light": "#fafafa",
-      "dark": "#000000",
+      "dark": "#935631",
       "palette": "",
       "paletteDark": ""
     },
@@ -2266,7 +2266,7 @@
       "name": "--yellow-dim",
       "section": "Спектр",
       "light": "rgba(0, 0, 0, 0.08)",
-      "dark": "rgba(255, 255, 255, 0.14)",
+      "dark": "rgba(255, 255, 255, 0.1)",
       "palette": "",
       "paletteDark": ""
     },
@@ -2466,13 +2466,6 @@
       "selector": ".wb-composer",
       "value": "6px",
       "section": "Композер: швидке створення нотатки й оголошення"
-    },
-    {
-      "name": "--context-bar-fill",
-      "file": "contextbar.css",
-      "selector": ".wb-contextbar",
-      "value": "color-mix(in srgb, var(--chrome-bottom-bg) 96%, var(--text-primary))",
-      "section": ""
     },
     {
       "name": "--depth",

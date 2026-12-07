@@ -66,9 +66,9 @@ export function entryGateScript(options: EntryGateOptions = {}): string {
  */
 export const ENTRY_GATE_STYLES = `html[data-web-block] #root{display:none}
 .wb-entry-block{display:none}
-html[data-web-block] body{margin:0;background:#f6f1e7;color:#1b2430;font-family:"Onest","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
-html[data-web-block] .wb-entry-block{display:flex;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100dvh;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));text-align:center;background:radial-gradient(120% 60% at 50% 0,#fffdf8 0%,#f6f1e7 60%,#efe6d6 100%)}
+html[data-web-block] body{margin:0;background:#ffffff;color:#000000;font-family:"Onest","Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-web-block] .wb-entry-block{display:flex;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:100dvh;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));text-align:center;background:#ffffff}
 .wb-entry-block-mark{font-size:28px;line-height:1;color:#a06239}
-.wb-entry-block-kicker{margin:6px 0 0;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#9a8a68}
-.wb-entry-block-title{margin:0;font-size:clamp(26px,8vw,34px);font-weight:700;line-height:1.1;color:#171d26}
-.wb-entry-block-text{margin:2px 0 0;max-width:32ch;font-size:15px;line-height:1.5;color:#5f6873}`;
+.wb-entry-block-kicker{margin:6px 0 0;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#505050}
+.wb-entry-block-title{margin:0;font-size:clamp(26px,8vw,34px);font-weight:700;line-height:1.1;color:#000000}
+.wb-entry-block-text{margin:2px 0 0;max-width:32ch;font-size:15px;line-height:1.5;color:#505050}`;

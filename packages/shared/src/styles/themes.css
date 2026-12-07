@@ -9,10 +9,12 @@
  * акцент, статуси й нативний хром Telegram. Половині теми тут не місця:
  * недозадана роль повертає денну поверхню під нічним текстом.
  *
- * **Три кольори на тему, 60-30-10.** Полотно (60%) — це і фон екрана, і шапка
- * Telegram, і низ Android, і футер застосунку, і картки: один тон, а різницю
- * тримає волосяна межа. Друга поверхня (30%) — поля, рядки, меню. Золото
- * (10%) — дія й позначка вибору, одне на всі теми: продукт зветься Паляниця.
+ * **Три кольори на тему, 60-30-10.** Полотно (60%) — це фон екрана, шапка
+ * Telegram, низ Android і футер застосунку: один тон, а різницю тримає
+ * волосяна межа. Друга поверхня (30%) — картки, поля, рядки й меню: **ступінь
+ * того ж тону**, а не чорна чи сіра плита (у «Паляниці» — глибша скоринка).
+ * Золото (10%) — дія й позначка вибору, одне на всі теми: продукт зветься
+ * Паляниця.
  *
  * **Ролі ті самі, характер різний.** Міняються значення, не ролі: `--text-primary`
  * усюди текст, `--accent` усюди дія. Тому тема не ламає жодного екрана.
@@ -99,6 +101,20 @@
   --switch-knob: #ffffff;
   --field-ring: 0 0 0 1px rgba(255, 255, 255, 0.12);
 
+  /* Похідні від поверхні — **тут**, а не лише в `tokens.css`. `var()` у
+     значенні власного токена підставляється на тому елементі, де токен
+     оголошено (`:root` зі світлою поверхнею), і в спадок іде вже готовий
+     світлий колір. Саме звідси білі плашки кнопок меню й хедера в темній темі.
+     Переоголошення на поверхні теми повертає їм тон теми. */
+  --glass-fill: color-mix(in srgb, var(--surface) 58%, transparent);
+  --glass-fill-strong: color-mix(in srgb, var(--surface) 78%, transparent);
+  --row-bg: var(--field-bg);
+  --row-title-color: var(--text-primary);
+  --row-icon-color: var(--text-secondary);
+  --row-trailing-color: var(--text-muted);
+  --focus-ring-color: var(--accent);
+  --gradient-wash: radial-gradient(120% 80% at 0% 0%, var(--accent-soft), transparent 62%);
+
   --skool-card-bg: #121212;
   --skool-page-bg: #000000;
   --skool-line: #2e2e2e;
@@ -152,22 +168,24 @@
   color-scheme: dark;
 }
 
-/* ── Паляниця: печена скоринка, чорні картки, золото ──────────────────────
-   Типова тема продукту. 60% — полотно `#a06239` (шапка Telegram, низ
-   Android, футер і меню — той самий тон); 30% — картки й поля: чорні, бо
-   другий коричневий тон уже не входить у палітру; 10% — золото дії. Ролі ті
-   самі, що й у «Дня»: міняються лише значення. */
+/* ── Паляниця: печена скоринка, золото, жодного чорного поля ──────────────
+   Типова тема продукту. Полотно — `#a06239`, і **всі поверхні — його ступені**:
+   картки, поля, меню, модалки темніші на кілька відсотків, а не чорні. Чорне
+   поле на теплому полотні читалось як інший продукт (скарга: «сторіз сонячні,
+   а екрани чорні»); ступінь скоринки тримає і сонячний тон, і AA білого тексту.
+   Золото — 10% дії. Ролі ті самі, що й у «Дня»: міняються лише значення. */
 [data-theme="palianytsia"] {
   /* Полотно — печена скоринка `#a06239` (той самий тон, що й у кадрів сторіз):
-     шапка клієнта, низ Android, меню, кожен екран. Картки — чорні: будь-який
-     другий коричневий був би п'ятою барвою. Текст — білий: чорний на скоринці
-     дає 4.3:1 і AA не тримає. */
+     шапка клієнта, низ Android, меню, кожен екран. Картки — той самий тон,
+     глибший: чорний був п'ятою барвою і рвав сонячний настрій (сторож —
+     `styles/contrast.test.ts`, «поверхні — та сама скоринка»). Текст — білий:
+     чорний на скоринці дає 4.3:1 і AA не тримає. */
   --bg-home: #a06239;
   --bg-0: #a06239;
-  --bg-1: #000000;
-  --bg-2: #000000;
-  --bg-3: #000000;
-  --bg-4: #000000;
+  --bg-1: #96592f;
+  --bg-2: #9a5d35;
+  --bg-3: #935631;
+  --bg-4: #8d5230;
 
   --border: rgba(255, 255, 255, 0.32);
   --border-hover: #ffffff;
@@ -195,34 +213,46 @@
   --data-6: #ffffff;
   --data-0: #ffffff;
 
-  --tint-1: #000000;
-  --tint-2: #000000;
-  --tint-3: #000000;
+  --tint-1: #9a5d35;
+  --tint-2: #96592f;
+  --tint-3: #935631;
 
   --green: #ffffff;
-  --green-dim: rgba(255, 255, 255, 0.14);
+  --green-dim: rgba(255, 255, 255, 0.1);
   --red: #ffffff;
-  --red-dim: rgba(255, 255, 255, 0.14);
+  --red-dim: rgba(255, 255, 255, 0.1);
   --yellow: #ffffff;
-  --yellow-dim: rgba(255, 255, 255, 0.14);
+  --yellow-dim: rgba(255, 255, 255, 0.1);
 
-  --surface: #000000;
-  --surface-hover: #121212;
-  --surface-active: #1c1c1c;
+  --surface: #96592f;
+  --surface-hover: #8f5430;
+  --surface-active: #8a4f2c;
   --surface-overlay: rgba(0, 0, 0, 0.6);
-  --surface-modal: #000000;
+  --surface-modal: #8f5430;
   --selection-bg: rgba(255, 217, 163, 0.3);
 
   --hairline: rgba(255, 255, 255, 0.26);
-  --card-bg: #000000;
+  --card-bg: #8f5430;
   --card-border: rgba(255, 255, 255, 0.26);
   --shadow-card: none;
-  --sidebar-bg: #000000;
+  --sidebar-bg: #96592f;
   --sidebar-shadow: 1px 0 0 var(--hairline), 8px 0 24px -18px rgba(0, 0, 0, 0.7);
-  --field-bg: #121212;
-  --field-bg-raised: #1c1c1c;
+  --field-bg: #8a4f2c;
+  --field-bg-raised: #96592f;
   --switch-knob: #ffffff;
   --field-ring: 0 0 0 1px rgba(255, 255, 255, 0.22);
+
+  /* Похідні від поверхні — на самій поверхні «Паляниці»: інакше вони
+     успадковують світлі значення з `:root` і стають білими плашками
+     (кнопки меню, гамбургер, рядки). */
+  --glass-fill: color-mix(in srgb, var(--surface) 58%, transparent);
+  --glass-fill-strong: color-mix(in srgb, var(--surface) 78%, transparent);
+  --row-bg: var(--field-bg);
+  --row-title-color: var(--text-primary);
+  --row-icon-color: var(--text-secondary);
+  --row-trailing-color: var(--text-muted);
+  --focus-ring-color: var(--accent);
+  --gradient-wash: radial-gradient(120% 80% at 0% 0%, var(--accent-soft), transparent 62%);
 
   --chrome-header-bg: #a06239;
   --chrome-bottom-bg: #a06239;
@@ -232,12 +262,12 @@
   --gradient-page: var(--bg-page);
   --gradient-brand: linear-gradient(135deg, #a06239 0%, #ffd9a3 100%);
   --gradient-brand-deep: linear-gradient(135deg, #a06239 0%, #000000 100%);
-  --panel-sheet: #000000;
+  --panel-sheet: #8f5430;
   --field-line: rgba(255, 255, 255, 0.25);
   /* Плитки й кадри-заглушки — та сама скоринка, лише глибша: на полотні
      кремова плитка читалась як чужий колір із іншої теми. */
-  --gradient-tile-1: linear-gradient(135deg, #000000 0%, #1c1c1c 100%);
-  --gradient-tile-2: linear-gradient(135deg, #1c1c1c 0%, #212121 100%);
+  --gradient-tile-1: linear-gradient(135deg, #96592f 0%, #8f5430 100%);
+  --gradient-tile-2: linear-gradient(135deg, #8f5430 0%, #8a4f2c 100%);
   --tile-1-ink: #ffd9a3;
   --story-pitch-ink: #ffffff;
   --showcase-ink: #ffffff;
@@ -245,7 +275,7 @@
   --glass-stroke-soft: rgba(255, 255, 255, 0.16);
   --glass-shadow: 0 18px 50px -26px rgba(0, 0, 0, 0.65);
 
-  --skool-card-bg: #000000;
+  --skool-card-bg: #8f5430;
   --skool-page-bg: #a06239;
   --skool-line: rgba(255, 255, 255, 0.26);
   --skool-ink: #ffffff;

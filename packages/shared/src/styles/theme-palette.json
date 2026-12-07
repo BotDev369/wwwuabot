@@ -71,11 +71,15 @@
     "palianytsia": [
       "bg-0",
       "bg-1",
+      "bg-2",
+      "bg-3",
+      "bg-4",
+      "card-bg",
       "field-bg",
-      "field-bg-raised",
       "border",
       "border-hover",
       "border-subtle",
+      "text-inverse",
       "accent"
     ]
   }
