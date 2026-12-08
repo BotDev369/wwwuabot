@@ -121,9 +121,18 @@ async function sync(dir = SRC) {
   }
 
   const known = new Map(
-    (await d1("SELECT code, hash FROM kb_section")).map((row) => [row.code, row.hash]),
+    (await d1("SELECT code, hash, title, tags FROM kb_section")).map((row) => [row.code, row]),
   );
-  const changed = sections.filter((section) => known.get(section.code) !== section.hash);
+  // Хеш — це тіло; заголовок і теги теж зміст, і пошук їх зважує, тож вони в порівнянні.
+  const changed = sections.filter((section) => {
+    const previous = known.get(section.code);
+    return (
+      !previous ||
+      previous.hash !== section.hash ||
+      previous.title !== section.title ||
+      (previous.tags ?? "") !== (section.tags ?? "")
+    );
+  });
   console.log(`Джерело: ${sections.length} розділів; змін: ${changed.length}`);
 
   if (changed.length >= 10) await ensureFreshSnapshot();
@@ -272,8 +281,9 @@ async function exportCache() {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const positional = args.filter((arg) => !arg.startsWith("--"));
 const limitFlag = args.indexOf("--limit");
+// Значення прапорців — не слова запиту: інакше «search деплой --limit 4» шукає «деплой 4».
+const positional = args.filter((arg, index) => !arg.startsWith("--") && index !== limitFlag + 1);
 
 try {
   if (command === "schema") await schema();

@@ -36,6 +36,18 @@ Author a file with front matter in `.local/kb/src/`, then publish:
 node scripts/kb.mjs sync                   # pushes .local/kb/src/*.md, takes a snapshot
 ```
 
+Importing an existing document keeps its text verbatim — sections are cut at `##`, merged while
+under 7 KB, and a block over 10 KB is split at `###`, then at paragraphs:
+
+```bash
+node scripts/kb-import.mjs docs/TOKENS.md --doc tokens --domain UI-COLOR --tags "токени,колір"
+```
+
+Codes are `PREFIX-NN` where the prefix is the domain's first word (`UI-COLOR` → `UI-07`). Section N
+of a document keeps the code it already has in D1, so re-importing never renumbers what agents cite.
+The prefix counter is seeded from D1 **and** from `.local/kb/src/`, so importing document after
+document in separate runs cannot hand out the same code twice.
+
 `sync` refuses a repeated code, a body over 12 KB and a missing `code`/`doc`/`domain`/`title`.
 A batch of 10+ sections requires a snapshot younger than 7 days; `sync` takes one before the batch
 when there is none. Every publish appends `kb_revision`, so no edit is ever lost. Snapshots are
