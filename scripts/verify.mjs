@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 /**
- * Гейт одною командою: склад і порядок — як у трьох гейт-джобах
- * `.github/workflows/deploy.yml` (`checks-static` → `checks-tests` →
- * `checks-browser`) плюс звітні кроки джоби `report`, зупинка на першому
- * падінні, у кінці — крок для повтору.
+ * Гейт одною командою: склад і порядок — як у гейт-джобах
+ * `.github/workflows/deploy.yml` плюс звітні кроки джоби `report`, зупинка на
+ * першому падінні, у кінці — крок для повтору.
  * `--only=<частина>` жене частину кроків, `--group=<група>` — одну групу,
  * `--no-audit` — без `npm audit` (потрібен інтернет). Локально кроки завжди
  * послідовні: у CI групи біжать на різних раннерах, а тут ядер менше, ніж
@@ -77,8 +76,10 @@ const STEPS = [
   { group: "static", name: "prettier", cmd: "npx prettier --check ." },
   // Дрейф `docs/` проти бази знань: документ у git змінюється частіше, ніж хтось
   // згадує про імпорт, і база інакше тихо віддає переписаний абзац як чинний.
-  // Потрібен `CLOUDFLARE_API_TOKEN`: без нього крок червоний — це гейт, не порада.
-  { group: "kb", name: "kb:stale", cmd: "npm run kb:stale" },
+  // `needs` — не «порада»: без токена крок **пропускається**, як у форк-PR у CI.
+  // Інакше пуш став би неможливим для всіх, у кого токена немає, а дрейф усе одно
+  // ловить `checks-kb` перед деплоєм.
+  { group: "kb", name: "kb:stale", cmd: "npm run kb:stale", needs: "CLOUDFLARE_API_TOKEN" },
   // Тести біжать шардами (4 джоби), покриття зводить `checks-coverage`;
   // локально — тим самим прогоном, що й `npm test`.
   { group: "tests", name: "test:coverage", cmd: "npm run test:coverage" },
@@ -170,10 +171,19 @@ if (!drift) {
   }
 
   const startedAt = Date.now();
+  const skipped = [];
   let done = 0;
   let failed = null;
 
   for (const [i, step] of steps.entries()) {
+    if (step.needs && !process.env[step.needs]) {
+      skipped.push(step);
+      done += 1;
+      console.log(
+        `\n— ${i + 1}/${steps.length}  ${step.group} · ${step.name} — пропущено: немає ${step.needs}`,
+      );
+      continue;
+    }
     console.log(`\n▶ ${i + 1}/${steps.length}  ${step.group} · ${step.name}`);
     const at = Date.now();
     const ok = spawnSync(step.cmd, { stdio: "inherit", shell: true }).status === 0;
@@ -197,7 +207,11 @@ if (!drift) {
     );
     process.exitCode = 1;
   } else if (steps.length) {
-    console.log(`\n✓ Усі ${done} кроків зелені за ${time(Date.now() - startedAt)}.`);
+    const missing = [...new Set(skipped.map((step) => step.needs))].join(", ");
+    console.log(
+      `\n✓ ${done - skipped.length} кроків зелені за ${time(Date.now() - startedAt)}` +
+        (skipped.length ? `; пропущено ${skipped.length} — немає ${missing}.` : "."),
+    );
     // Штамп — лише за **повний** прогін без `--only`/`--group`/`--no-audit`:
     // частковий зелений прогін не про той деплой, що поїде (`scripts/verify-stamp.mjs`).
     if (!only && !group && !noAudit && done === STEPS.length) {
