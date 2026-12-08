@@ -166,6 +166,32 @@ jobs:
       - name: Format check
         run: npx prettier --check .
 
+  # База знань — джерело правди для `docs/`, тож розбіжність мусить валити білд,
+  # а не чекати, поки хтось згадає про ручну команду. Джоба без `deps`:
+  # `scripts/kb.mjs` ходить у Cloudflare REST на `node:`-модулях, тож `npm ci`
+  # тут — чиста трата, а крок коштує секунди й не подовжує критичний шлях.
+  #
+  # Секретів у форк-PR немає — там крок каже це прямо й пропускається: червоний
+  # хрест за відсутність нашого токена не сказав би про код нічого.
+  checks-kb:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Docs drift against the knowledge base
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "Немає секретів Cloudflare (форк-PR) — перевірку дрейфу не запускаю."
+            exit 0
+          fi
+          npm run kb:stale
+
   # Тести — шардами: 66 с послідовної роботи (run 45983379607) діляться між
   # раннерами, а покриття зводить `checks-coverage` в одному місці. Шарди
   # тестів не бачать git-історії — вона потрібна лише підлозі покриття.
@@ -313,6 +339,7 @@ jobs:
         checks-gates,
         checks-types,
         checks-format,
+        checks-kb,
         checks-tests,
         checks-coverage,
         checks-browser,
@@ -329,12 +356,13 @@ jobs:
           GATES: ${{ needs['checks-gates'].result }}
           TYPES: ${{ needs['checks-types'].result }}
           FORMAT: ${{ needs['checks-format'].result }}
+          KB: ${{ needs['checks-kb'].result }}
           TESTS: ${{ needs['checks-tests'].result }}
           COVERAGE: ${{ needs['checks-coverage'].result }}
           BROWSER: ${{ needs['checks-browser'].result }}
         run: |
           failed=0
-          groups="lint:$LINT gates:$GATES types:$TYPES format:$FORMAT tests:$TESTS coverage:$COVERAGE browser:$BROWSER"
+          groups="lint:$LINT gates:$GATES types:$TYPES format:$FORMAT kb:$KB tests:$TESTS coverage:$COVERAGE browser:$BROWSER"
           for group in $groups; do
             name=${group%%:*}
             result=${group#*:}

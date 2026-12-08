@@ -98,7 +98,11 @@ content problems: re-importing moves the document onto the current splitter and 
 made it in, keeping the codes of the sections that already exist. A **missing file** means a doc
 row with nothing behind it — `node scripts/kb-import.mjs --remove <doc-id>`.
 
-The command reads only: nothing is published until you re-import and `sync`. Exit code is 1 when
+The command reads only: nothing is published until you re-import and `sync`.
+
+It is a build step, not a habit: the `checks-kb` job in `.github/workflows/deploy.yml` runs
+`npm run kb:stale` with the Cloudflare secrets, so a document edited without a re-import turns
+`Deploy` red. Fork PRs have no secrets; there the step says so and skips. Exit code is 1 when
 anything differs, so it can gate a check; a clean run prints one line. `docs/KB.md` itself is
 deliberately not in the base — it is the instruction for the base, not knowledge inside it.
 

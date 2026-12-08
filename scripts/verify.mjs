@@ -24,6 +24,7 @@ const GATE_JOBS = [
   "checks-gates",
   "checks-types",
   "checks-format",
+  "checks-kb",
   "checks-tests",
   "checks-coverage",
   "checks-browser",
@@ -74,6 +75,10 @@ const STEPS = [
   { group: "static", name: "typecheck", cmd: "npm run typecheck" },
   // Формат — окрема джоба `checks-format`: у спільній він стояв за типами.
   { group: "static", name: "prettier", cmd: "npx prettier --check ." },
+  // Дрейф `docs/` проти бази знань: документ у git змінюється частіше, ніж хтось
+  // згадує про імпорт, і база інакше тихо віддає переписаний абзац як чинний.
+  // Потрібен `CLOUDFLARE_API_TOKEN`: без нього крок червоний — це гейт, не порада.
+  { group: "kb", name: "kb:stale", cmd: "npm run kb:stale" },
   // Тести біжать шардами (4 джоби), покриття зводить `checks-coverage`;
   // локально — тим самим прогоном, що й `npm test`.
   { group: "tests", name: "test:coverage", cmd: "npm run test:coverage" },
