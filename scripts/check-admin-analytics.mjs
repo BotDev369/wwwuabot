@@ -722,7 +722,7 @@ async function main() {
     await seed(await login());
     proxy = await startProxy();
 
-    browser = await chromium.launch();
+    browser = await chromium.launch({ args: ["--no-sandbox", "--disable-gpu"] });
     for (const viewport of [
       { width: 1280, height: 900 },
       { width: 390, height: 844 },
