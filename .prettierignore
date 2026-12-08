@@ -15,3 +15,6 @@ packages/shared/src/styles/catalog.json
 
 # Концепт власника (4.html) — референс дизайну, не код: 3 МБ з base64-картинками.
 4.html
+
+# DDL бази знань: SQL, а не JS — у prettier для нього немає парсера (перевірка падає на ньому).
+kb/schema.sql

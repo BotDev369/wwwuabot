@@ -1,0 +1,67 @@
+# Knowledge base
+
+**Owner of fact:** how to read and publish the internal knowledge base. Product rules stay in
+`AGENTS.md` and `docs/`; anything that is knowledge rather than a rule lives in the base.
+
+The base is private: D1 `wwwuabot-kb-db` + R2 `wwwuabot-kb` + worker `kb`. It is the source of
+truth. `.local/kb/` is only a cache — one command rebuilds it.
+
+## Sections, not files
+
+A **section** is one thing an agent reads at once. Each section has a stable code `DOMAIN-NN`
+(`GATE-01`, `API-01`, `OPS-03`). Domains: `RULE`, `DATA`, `API`, `UI-COLOR`, `GATE`, `SHOP`,
+`SPEND`, `OPS`. A section body is at most 8 KB inline; 8–12 KB moves to R2 (`kb/sec/<code>/<rev>.md`)
+and the row keeps only a pointer. Above 12 KB the section is split.
+
+Tables: `kb_doc`, `kb_section`, `kb_revision` (every publish, append-only), `kb_alias` (old code →
+current), `kb_link` (`kb:DATA-07` mentions), `kb_snapshot` (export receipts), `kb_fts` (FTS5).
+
+## Reading
+
+```bash
+node scripts/kb.mjs search "деплой доказ"   # prefix FTS over title, body, tags
+node scripts/kb.mjs get OPS-03             # one section, whole body
+node scripts/kb.mjs codes                  # the code registry
+node scripts/kb.mjs export                 # rebuild .local/kb/sections/ + INDEX.md + MAP.md
+```
+
+Search and read go through the worker HTTP API (`KB_URL`/`KB_TOKEN` in `.local/kb.env`, never in
+the repo). A code is an address: `search GATE-01` returns it first, exact.
+
+## Publishing
+
+Author a file with front matter in `.local/kb/src/`, then publish:
+
+```bash
+node scripts/kb.mjs sync                   # pushes .local/kb/src/*.md, takes a snapshot
+```
+
+`sync` refuses a repeated code, a body over 12 KB and a missing `code`/`doc`/`domain`/`title`.
+A batch of 10+ sections requires a snapshot younger than 7 days; `sync` takes one before the batch
+when there is none. Every publish appends `kb_revision`, so no edit is ever lost. Snapshots are
+stored twice: R2 `kb/export/<id>/sections.jsonl` and `.local/kb/export/<id>/`.
+
+## Restoring
+
+1. `node scripts/kb.mjs schema` — recreates tables and the FTS index on an empty D1.
+2. `node scripts/kb.mjs sync <dir-with-restored-sections>` — or replay a snapshot: each line of
+   `sections.jsonl` is one section row with its body.
+3. `node scripts/kb.mjs export` — rebuilds the local cache.
+
+## Infrastructure
+
+```bash
+node scripts/kb.mjs schema      # DDL from kb/schema.sql
+node scripts/kb-deploy.mjs      # uploads kb/worker/src over the REST API, sets KB_TOKEN
+```
+
+`kb-deploy.mjs` needs `CLOUDFLARE_API_TOKEN` and reports the `workers.dev` URL; it writes `KB_URL`
+and `KB_TOKEN` to `.local/kb.env`. Worker source: `kb/worker/src/index.mjs`. Schema: `kb/schema.sql`.
+
+There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`, and the
+comparison is constant-time.
+
+## What does not belong here
+
+Rules, prohibitions and conventions stay in `AGENTS.md` and `docs/` — they are read on every task
+and must not depend on a network call. Section bodies are never committed: the repository is public.

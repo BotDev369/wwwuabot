@@ -1,0 +1,293 @@
+#!/usr/bin/env node
+/**
+ * Knowledge base CLI — the one command an agent needs.
+ *
+ *   node scripts/kb.mjs schema          create tables + FTS index in D1
+ *   node scripts/kb.mjs sync [dir]      publish `.local/kb/src/*.md` (default) into the base
+ *   node scripts/kb.mjs search "…"      prefix FTS search over the HTTP API
+ *   node scripts/kb.mjs get GATE-01     one section, whole body
+ *   node scripts/kb.mjs codes           the code registry
+ *   node scripts/kb.mjs export          rebuild the local cache in `.local/kb/sections/`
+ *
+ * The base is the source of truth; `.local/kb/` is a cache that one command rebuilds.
+ * Section bodies never live in this repository: the repo keeps rules, the base keeps knowledge.
+ *
+ * @module scripts/kb
+ */
+
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { d1, isoNow, r2Get, r2Put, readKbEnv, ROOT } from "./lib/kb.mjs";
+
+const SRC = join(ROOT, ".local", "kb", "src");
+const CACHE = join(ROOT, ".local", "kb", "sections");
+/** Один розділ — те, що агент читає за раз: до 8 КБ у D1, до 12 КБ — уже в R2. */
+const INLINE_MAX = 8192;
+const HARD_MAX = 12288;
+const CODE_RE = /^[A-Z]{2,6}-\d{2}$/;
+
+const sha256 = (text) => createHash("sha256").update(text, "utf8").digest("hex");
+
+function parseSection(file) {
+  const text = readFileSync(file, "utf8");
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!match) throw new Error(`${file}: очікую шапку --- між метаданими й тілом`);
+
+  const meta = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const kv = line.match(/^([a-z_]+):\s*(.*)$/);
+    if (kv) meta[kv[1]] = kv[2].trim();
+  }
+  for (const key of ["code", "doc", "domain", "title"]) {
+    if (!meta[key]) throw new Error(`${file}: у шапці немає «${key}»`);
+  }
+  if (!CODE_RE.test(meta.code)) {
+    throw new Error(`${file}: код «${meta.code}» не у форматі ДОМЕН-NN (напр. GATE-01)`);
+  }
+
+  const body = `${match[2].trim()}\n`;
+  const bytes = Buffer.byteLength(body, "utf8");
+  if (bytes > HARD_MAX) throw new Error(`${file}: ${bytes} Б > ${HARD_MAX} Б — поділи розділ`);
+
+  return { ...meta, body, bytes, hash: sha256(body) };
+}
+
+async function schema() {
+  const sql = readFileSync(join(ROOT, "kb", "schema.sql"), "utf8");
+  const statements = sql
+    .split(/;\s*\n/)
+    .map((statement) => statement.trim())
+    .filter((statement) => statement.replace(/^--.*$/gm, "").trim().length > 0);
+  for (const statement of statements) await d1(statement);
+  console.log(`✓ схема: ${statements.length} інструкцій застосовано до wwwuabot-kb-db`);
+}
+
+async function dumpSections() {
+  const rows = await d1(
+    `SELECT s.code, s.title, s.doc_id, s.body, s.body_bytes, s.r2_key, s.tags, s.updated_at, d.domain
+       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+      ORDER BY d.domain, s.doc_id, s.section_no, s.code`,
+  );
+  for (const row of rows) {
+    if (!row.body && row.r2_key) row.body = await r2Get(row.r2_key);
+  }
+  return rows;
+}
+
+async function takeSnapshot(kind) {
+  const rows = await dumpSections();
+  const stamp = isoNow().replace(/[-:]/g, "").slice(0, 15);
+  const id = `${stamp}-${kind}`;
+  const jsonl = `${rows.map((row) => JSON.stringify(row)).join("\n")}\n`;
+  const bytes = Buffer.byteLength(jsonl, "utf8");
+  const r2Key = `kb/export/${id}/sections.jsonl`;
+
+  await r2Put(r2Key, jsonl, "application/x-ndjson; charset=utf-8");
+  const local = join(ROOT, ".local", "kb", "export", id);
+  mkdirSync(local, { recursive: true });
+  writeFileSync(join(local, "sections.jsonl"), jsonl);
+  await d1(
+    "INSERT INTO kb_snapshot (id, sections, bytes, r2_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+    [id, rows.length, bytes, r2Key, isoNow()],
+  );
+  console.log(
+    `✓ знімок ${id}: ${rows.length} розділів, ${bytes} Б (R2 + .local, пам'ять = дві копії)`,
+  );
+  return id;
+}
+
+/** Гейт довговічності: пачка ≥10 розділів не публікується без знімка молодшого за 7 днів. */
+async function ensureFreshSnapshot() {
+  const rows = await d1("SELECT id, created_at FROM kb_snapshot ORDER BY created_at DESC LIMIT 1");
+  const last = rows[0];
+  const ageDays = last ? (Date.now() - Date.parse(last.created_at)) / 86_400_000 : Infinity;
+  if (ageDays <= 7) return;
+  console.log("Пачка ≥10 розділів, а свіжого знімка немає — роблю його ПЕРЕД публікацією.");
+  await takeSnapshot("pre-batch");
+}
+
+async function sync(dir = SRC) {
+  const files = readdirSync(dir)
+    .filter((file) => file.endsWith(".md"))
+    .sort();
+  if (!files.length) throw new Error(`${dir}: немає жодного .md`);
+  const sections = files.map((file) => parseSection(join(dir, file)));
+
+  const seen = new Set();
+  for (const section of sections) {
+    if (seen.has(section.code)) throw new Error(`код ${section.code} повторюється`);
+    seen.add(section.code);
+  }
+
+  const known = new Map(
+    (await d1("SELECT code, hash FROM kb_section")).map((row) => [row.code, row.hash]),
+  );
+  const changed = sections.filter((section) => known.get(section.code) !== section.hash);
+  console.log(`Джерело: ${sections.length} розділів; змін: ${changed.length}`);
+
+  if (changed.length >= 10) await ensureFreshSnapshot();
+
+  const now = isoNow();
+  for (const section of sections) {
+    await d1(
+      `INSERT INTO kb_doc (id, title, domain, owner_file, status, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, 'active', ?5, ?5)
+       ON CONFLICT(id) DO UPDATE SET title = excluded.title, domain = excluded.domain,
+         owner_file = excluded.owner_file, updated_at = excluded.updated_at`,
+      [section.doc, section.doc_title ?? section.title, section.domain, section.owner ?? null, now],
+    );
+  }
+
+  for (const section of changed) {
+    const previous = await d1(
+      "SELECT COALESCE(MAX(rev), 0) AS rev FROM kb_revision WHERE code = ?1",
+      [section.code],
+    );
+    const rev = (previous[0]?.rev ?? 0) + 1;
+    let r2Key = null;
+    if (section.bytes > INLINE_MAX) {
+      r2Key = `kb/sec/${section.code}/${rev}.md`;
+      await r2Put(r2Key, section.body, "text/markdown; charset=utf-8");
+    }
+
+    await d1(
+      `INSERT INTO kb_section
+         (code, doc_id, title, body, body_bytes, hash, r2_key, section_no, tags, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+       ON CONFLICT(code) DO UPDATE SET doc_id = excluded.doc_id, title = excluded.title,
+         body = excluded.body, body_bytes = excluded.body_bytes, hash = excluded.hash,
+         r2_key = excluded.r2_key, section_no = excluded.section_no, tags = excluded.tags,
+         updated_at = excluded.updated_at`,
+      [
+        section.code,
+        section.doc,
+        section.title,
+        r2Key ? "" : section.body,
+        section.bytes,
+        section.hash,
+        r2Key,
+        Number(section.no ?? 1),
+        section.tags ?? "",
+        now,
+      ],
+    );
+    await d1(
+      `INSERT INTO kb_revision (code, rev, title, body, note, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6)`,
+      [section.code, rev, section.title, section.body, section.note ?? null, now],
+    );
+    await d1("DELETE FROM kb_fts WHERE code = ?1", [section.code]);
+    await d1("INSERT INTO kb_fts (code, title, body, tags) VALUES (?1, ?2, ?3, ?4)", [
+      section.code,
+      section.title,
+      section.body,
+      section.tags ?? "",
+    ]);
+
+    await d1("DELETE FROM kb_link WHERE from_code = ?1", [section.code]);
+    const targets = new Set(
+      [...section.body.matchAll(/kb:([A-Z]{2,6}-\d{2})/g)]
+        .map((match) => match[1])
+        .filter((code) => code !== section.code),
+    );
+    for (const target of targets) {
+      await d1("INSERT OR IGNORE INTO kb_link (from_code, to_code) VALUES (?1, ?2)", [
+        section.code,
+        target,
+      ]);
+    }
+
+    console.log(
+      `  ${section.code}  ${section.title}  ${section.bytes} Б  rev ${rev}${r2Key ? " → R2" : ""}`,
+    );
+  }
+
+  if (changed.length) await takeSnapshot("post-sync");
+  else console.log("Змін немає — знімок не потрібен, база й кеш уже збігаються.");
+}
+
+async function api(path) {
+  const { url, token } = readKbEnv();
+  if (!url || !token) {
+    throw new Error("Немає KB_URL/KB_TOKEN — спершу `node scripts/kb-deploy.mjs`");
+  }
+  const res = await fetch(`${url}${path}`, { headers: { authorization: `Bearer ${token}` } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${path} → ${res.status} ${JSON.stringify(data)}`);
+  return data;
+}
+
+async function search(query, limit) {
+  const data = await api(`/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+  if (!data.results?.length) return console.log(`Порожньо: «${query}»`);
+  for (const row of data.results) {
+    const score = typeof row.score === "number" ? row.score.toFixed(2) : "—";
+    console.log(`${row.code}  ${String(row.domain).padEnd(8)} ${row.title}  [${score}]`);
+    if (row.snippet) console.log(`         ${row.snippet.replace(/\s+/g, " ")}`);
+  }
+  console.log(`${data.results.length} з ${data.count} — запит «${query}»`);
+}
+
+async function get(code) {
+  const data = await api(`/section/${encodeURIComponent(code.toUpperCase())}`);
+  console.log(`# ${data.code} · ${data.title}`);
+  console.log(`${data.domain} · doc ${data.doc_id} · ${data.bytes} Б · ${data.updated_at}`);
+  console.log("");
+  console.log(data.body);
+  if (data.links.length) console.log(`\nПов'язані: ${data.links.join(", ")}`);
+}
+
+async function codes() {
+  const rows = await d1(
+    `SELECT s.code, s.title, s.body_bytes, d.domain
+       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+      ORDER BY d.domain, s.doc_id, s.section_no, s.code`,
+  );
+  for (const row of rows) {
+    console.log(`${row.code.padEnd(9)} ${String(row.body_bytes).padStart(6)} Б  ${row.title}`);
+  }
+  console.log(`${rows.length} розділів`);
+}
+
+async function exportCache() {
+  const rows = await dumpSections();
+  mkdirSync(CACHE, { recursive: true });
+  for (const row of rows) {
+    const head = `---\ncode: ${row.code}\ndoc: ${row.doc_id}\ndomain: ${row.domain}\ntitle: ${row.title}\n---\n\n`;
+    writeFileSync(join(CACHE, `${row.code}.md`), head + row.body);
+  }
+  const index = rows.map((row) => `- ${row.code} — ${row.title} (${row.body_bytes} Б)`).join("\n");
+  writeFileSync(join(ROOT, ".local", "kb", "INDEX.md"), `# Коди розділів\n\n${index}\n`);
+  const byDomain = new Map();
+  for (const row of rows) byDomain.set(row.domain, [...(byDomain.get(row.domain) ?? []), row]);
+  const map = [...byDomain]
+    .map(
+      ([domain, list]) =>
+        `## ${domain}\n\n${list.map((row) => `- ${row.code} — ${row.title}`).join("\n")}`,
+    )
+    .join("\n\n");
+  writeFileSync(join(ROOT, ".local", "kb", "MAP.md"), `# Карта бази\n\n${map}\n`);
+  console.log(`✓ кеш .local/kb: ${rows.length} розділів + INDEX.md + MAP.md`);
+}
+
+const [command, ...args] = process.argv.slice(2);
+const positional = args.filter((arg) => !arg.startsWith("--"));
+const limitFlag = args.indexOf("--limit");
+
+try {
+  if (command === "schema") await schema();
+  else if (command === "sync") await sync(positional[0] ?? SRC);
+  else if (command === "search")
+    await search(positional.join(" "), Number(args[limitFlag + 1]) || 8);
+  else if (command === "get") await get(positional[0] ?? "");
+  else if (command === "codes") await codes();
+  else if (command === "export") await exportCache();
+  else {
+    console.log("Вжиток: node scripts/kb.mjs <schema|sync|search|get|codes|export> [аргументи]");
+    process.exitCode = command ? 1 : 0;
+  }
+} catch (error) {
+  console.error(`✗ ${error.message}`);
+  process.exitCode = 1;
+}

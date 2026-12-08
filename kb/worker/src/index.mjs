@@ -1,0 +1,153 @@
+/**
+ * `kb` — read-only HTTP API over the knowledge base.
+ *
+ * Bindings: `DB` (D1 `wwwuabot-kb-db`), `KB` (R2 `wwwuabot-kb`), `KB_TOKEN` (secret).
+ * There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`,
+ * because the base holds internal knowledge and a `workers.dev` host is world-readable.
+ *
+ * Routes: `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
+ *
+ * Deploy: `node scripts/kb-deploy.mjs` (REST upload, no wrangler needed).
+ */
+
+const CODE_RE = /^[A-Z]{2,6}-\d{2}$/;
+const MAX_LIMIT = 25;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+async function digest(value) {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+}
+
+/** Constant-time compare: the token is a password, so length and content both leak. */
+async function authorized(request, expected) {
+  if (!expected) return false;
+  const header = request.headers.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token) return false;
+  const [given, real] = await Promise.all([digest(token), digest(expected)]);
+  let diff = given.length ^ real.length;
+  for (let i = 0; i < given.length; i += 1) diff |= given[i] ^ real[i];
+  return diff === 0;
+}
+
+/**
+ * SQLite has no Ukrainian stemmer, so every token becomes a prefix query:
+ * `деплой` matches `деплою`, `деплойment`-suffixed forms and compounds.
+ */
+function toMatch(query) {
+  const tokens = query
+    .toLowerCase()
+    .replace(/["'*()]/g, " ")
+    .split(/\s+/)
+    .filter((token) => token.length > 1)
+    .slice(0, 6);
+  return tokens.map((token) => `"${token}"*`).join(" ");
+}
+
+const SECTION_COLUMNS = `s.code, s.title, s.doc_id, d.domain, s.updated_at`;
+
+async function search(url, env) {
+  const q = (url.searchParams.get("q") ?? "").trim();
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 8, 1), MAX_LIMIT);
+  if (q.length < 2) return json({ error: "query too short", q }, 400);
+
+  const rows = [];
+  const code = q.toUpperCase();
+
+  // A code is an address, not a search term: ask for it directly first.
+  if (CODE_RE.test(code)) {
+    const exact = await env.DB.prepare(
+      `SELECT ${SECTION_COLUMNS}, '' AS snippet, 0 AS score
+         FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+        WHERE s.code = ?1`,
+    )
+      .bind(code)
+      .first();
+    if (exact) rows.push({ ...exact, exact: true });
+  }
+
+  const match = toMatch(q);
+  if (match) {
+    const found = await env.DB.prepare(
+      `SELECT ${SECTION_COLUMNS},
+              snippet(kb_fts, 2, '[', ']', '…', 14) AS snippet,
+              bm25(kb_fts, 0.0, 4.0, 1.0, 2.0) AS score
+         FROM kb_fts f
+         JOIN kb_section s ON s.code = f.code
+         JOIN kb_doc d ON d.id = s.doc_id
+        WHERE kb_fts MATCH ?1
+        ORDER BY score
+        LIMIT ?2`,
+    )
+      .bind(match, limit)
+      .all();
+    for (const row of found.results ?? []) {
+      if (!rows.some((seen) => seen.code === row.code)) rows.push(row);
+    }
+  }
+
+  return json({ q, count: rows.length, results: rows.slice(0, limit) });
+}
+
+async function get(code, env, depth = 0) {
+  const row = await env.DB.prepare(
+    `SELECT s.code, s.title, s.body, s.r2_key, s.tags, s.updated_at,
+            s.doc_id, d.title AS doc_title, d.domain, d.owner_file
+       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+      WHERE s.code = ?1`,
+  )
+    .bind(code)
+    .first();
+
+  if (!row) {
+    if (depth === 0) {
+      const alias = await env.DB.prepare("SELECT code FROM kb_alias WHERE alias = ?1")
+        .bind(code)
+        .first();
+      if (alias) return get(alias.code, env, depth + 1);
+    }
+    return json({ error: "not found", code }, 404);
+  }
+
+  let body = row.body;
+  if (!body && row.r2_key) {
+    const object = await env.KB.get(row.r2_key);
+    body = object ? await object.text() : "";
+  }
+
+  const links = await env.DB.prepare(
+    "SELECT to_code FROM kb_link WHERE from_code = ?1 ORDER BY to_code",
+  )
+    .bind(row.code)
+    .all();
+
+  return json({
+    ...row,
+    body,
+    links: (links.results ?? []).map((link) => link.to_code),
+    bytes: new TextEncoder().encode(body).length,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    if (!(await authorized(request, env.KB_TOKEN))) return json({ error: "unauthorized" }, 401);
+
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      const row = await env.DB.prepare("SELECT COUNT(*) AS sections FROM kb_section").first();
+      return json({ ok: true, sections: row?.sections ?? 0 });
+    }
+    if (url.pathname === "/search") return search(url, env);
+
+    const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
+    if (section) return get(section[1].toUpperCase(), env);
+
+    return json({ error: "not found", routes: ["/search?q=", "/section/<code>", "/health"] }, 404);
+  },
+};

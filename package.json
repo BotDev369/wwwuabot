@@ -50,6 +50,8 @@
     "check:db": "node scripts/check-db.mjs",
     "check:tenancy": "node scripts/check-tenancy.mjs",
     "doc:api": "node scripts/doc-api.mjs",
+    "kb": "node scripts/kb.mjs",
+    "kb:deploy": "node scripts/kb-deploy.mjs",
     "doc:style": "node scripts/build-style-catalog.mjs",
     "check:style": "node scripts/build-style-catalog.mjs --check",
     "check:quality": "node scripts/check-quality.mjs",
