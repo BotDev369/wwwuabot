@@ -62,6 +62,46 @@ A batch of 10+ sections requires a snapshot younger than 7 days; `sync` takes on
 when there is none. Every publish appends `kb_revision`, so no edit is ever lost. Snapshots are
 stored twice: R2 `kb/export/<id>/sections.jsonl` and `.local/kb/export/<id>/`.
 
+## Checking for drift
+
+A document changes in git far more often than anyone re-imports it, and a stale base keeps
+answering with text the owner already rewrote. One command answers whether the base still matches
+the repo:
+
+```bash
+npm run kb:stale                 # or: node scripts/kb.mjs stale
+```
+
+It cuts every owned file with the same code the importer uses (`scripts/lib/kb-split.mjs`) and
+compares each section's body hash and heading with D1, so it names *what* changed, not just that
+something did. Four kinds of drift are told apart, because they need different answers:
+
+```
+Текст у файлі інший, ніж у базі:
+  docs/ICONS.md: розділ 2 «Знаки: один знак = одне значення» — тіло в файлі інше (UI-44)
+
+Текст той самий, межі розділів інші:
+  docs/COLLECTIONS.md (collections, DATA): 5 розділів у файлі, 3 у базі — текст той самий
+
+Текст у базі обривається — файл довший:
+  docs/GAMES.md (games, DATA): у базі 1 розділів, у файлі 2 — початок збігається
+
+Файл є, у базі його немає:
+  docs/NEW.md: у базі немає — спершу node scripts/kb-import.mjs docs/NEW.md
+
+Розійшлися 2 з 105 документів бази:
+  текст змінено — 1, розкладка інша — 0, обірвано в базі — 1
+```
+
+**Text changed** is an edit to read. **Same text, other cuts** and **base stops early** are not
+content problems: re-importing moves the document onto the current splitter and appends what never
+made it in, keeping the codes of the sections that already exist. A **missing file** means a doc
+row with nothing behind it — `node scripts/kb-import.mjs --remove <doc-id>`.
+
+The command reads only: nothing is published until you re-import and `sync`. Exit code is 1 when
+anything differs, so it can gate a check; a clean run prints one line. `docs/KB.md` itself is
+deliberately not in the base — it is the instruction for the base, not knowledge inside it.
+
 ## Restoring
 
 ```bash
@@ -76,6 +116,10 @@ temporary database first — that is how the snapshot is proven to be a real bac
 ```bash
 KB_D1_NAME=kb-restore-probe node scripts/kb.mjs restore 20261208T125851-manual
 ```
+
+A restore replaces the target completely — sections, documents and links, not just the codes the
+snapshot happens to contain. Because that wipes whatever else is there, a non-empty target is
+refused unless you pass `--force`; the rehearsal below needs neither, since its database is empty.
 
 It reads from `.local/kb/export/<id>/` and falls back to R2 `kb/export/<id>/`, so it works after the
 local cache is gone. Snapshots taken before documents and links were split out still restore: doc

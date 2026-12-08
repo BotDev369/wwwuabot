@@ -7,6 +7,7 @@
  *   node scripts/kb.mjs search "…"      prefix FTS search over the HTTP API
  *   node scripts/kb.mjs get GATE-01     one section, whole body
  *   node scripts/kb.mjs codes           the code registry
+ *   node scripts/kb.mjs stale           which docs/ files no longer match the base
  *   node scripts/kb.mjs export          rebuild the local cache in `.local/kb/sections/`
  *
  * The base is the source of truth; `.local/kb/` is a cache that one command rebuilds.
@@ -19,6 +20,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { d1, d1DatabaseId, isoNow, r2Get, r2Put, readKbEnv, ROOT } from "./lib/kb.mjs";
+import { splitDocument } from "./lib/kb-split.mjs";
 
 const SRC = join(ROOT, ".local", "kb", "src");
 const CACHE = join(ROOT, ".local", "kb", "sections");
@@ -80,7 +82,8 @@ async function dumpSections() {
 
 async function takeSnapshot(kind) {
   const rows = await dumpSections();
-  const stamp = isoNow().replace(/[-:]/g, "").slice(0, 15);
+  // Мілісекунди в id: знімок перед пачкою й одразу після неї інакше впав би на тій самій секунді.
+  const stamp = isoNow().replace(/[-:.]/g, "").slice(0, 17);
   const id = `${stamp}-${kind}`;
   const jsonl = `${rows.map((row) => JSON.stringify(row)).join("\n")}\n`;
   const bytes = Buffer.byteLength(jsonl, "utf8");
@@ -149,16 +152,21 @@ async function sync(dir = SRC) {
   }
 
   const known = new Map(
-    (await d1("SELECT code, hash, title, tags FROM kb_section")).map((row) => [row.code, row]),
+    (await d1("SELECT code, hash, title, tags, section_no FROM kb_section")).map((row) => [
+      row.code,
+      row,
+    ]),
   );
-  // Хеш — це тіло; заголовок і теги теж зміст, і пошук їх зважує, тож вони в порівнянні.
+  // Хеш — це тіло; заголовок, теги й місце в документі теж зміст: заголовок пошук зважує,
+  // а `section_no` — це порядок читання, і він міняється, коли розділ переїхав.
   const changed = sections.filter((section) => {
     const previous = known.get(section.code);
     return (
       !previous ||
       previous.hash !== section.hash ||
       previous.title !== section.title ||
-      (previous.tags ?? "") !== (section.tags ?? "")
+      (previous.tags ?? "") !== (section.tags ?? "") ||
+      Number(previous.section_no) !== Number(section.no ?? 1)
     );
   });
   console.log(`Джерело: ${sections.length} розділів; змін: ${changed.length}`);
@@ -339,12 +347,178 @@ async function exportCache() {
 }
 
 /**
- * Відновлення зі знімка в **порожню** базу: схема, документи, розділи, FTS, посилання.
+ * Чи ще збігається база з документами в репо.
+ *
+ * Імпорт — це свідомий крок, а правка файлу в git — ні: без цієї команди база
+ * старіла б мовчки, і агент читав би давно змінений абзац як чинний. Перевірка
+ * ріже документ тим самим кодом, що й імпорт, і порівнює кожен розділ із D1:
+ * тому вона бачить не лише «файл новіший», а й що саме змінилося.
+ */
+async function stale() {
+  const rows = await d1(
+    `SELECT s.code, s.doc_id, s.section_no, s.title, s.hash, d.owner_file, d.domain
+       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+      ORDER BY s.doc_id, s.section_no, s.code`,
+  );
+  const byDoc = new Map();
+  for (const row of rows) {
+    if (!byDoc.has(row.doc_id)) byDoc.set(row.doc_id, []);
+    byDoc.get(row.doc_id).push(row);
+  }
+
+  /** Файли, які в репо живуть навмисно: інструкція до самої бази. */
+  const REPO_ONLY = new Set(["docs/KB.md"]);
+  // Дві різні хвороби виглядають однаково: власник переписав текст — чи документ зайшов
+  // старішим різачем, і межі розділів інші. Це вирішує порівняння всього тексту, тому
+  // вони й лежать нарізно: перше треба перечитати очима, друге — просто перезібрати.
+  const text = [];
+  const layout = [];
+  const partial = [];
+  const gone = [];
+  const fresh = [];
+  let textDocs = 0;
+  let layoutDocs = 0;
+  let partialDocs = 0;
+  const norm = (value) => value.replace(/\s+/g, " ").trim();
+
+  for (const [doc, list] of byDoc) {
+    const owner = list[0].owner_file;
+    const found = [];
+    let split = null;
+    if (!owner) {
+      gone.push(`  ${doc}: у базі без owner_file — звідки взято, невідомо`);
+    } else {
+      const path = join(ROOT, owner);
+      if (!existsSync(path)) {
+        gone.push(`  ${owner} → ${doc}: файлу немає, а ${list.length} розділів у базі лишились`);
+      } else {
+        split = splitDocument(readFileSync(path, "utf8"));
+        const { sections } = split;
+        for (const [index, section] of sections.entries()) {
+          const have = list.find((row) => Number(row.section_no) === index + 1);
+          if (!have) {
+            found.push(
+              `  ${owner}: з'явився розділ ${index + 1} «${section.title}» — у базі його немає`,
+            );
+            continue;
+          }
+          // Тіло, яке бачить база, — це те, що лишилось після trim: різач може віддати
+          // шматок із пробілом на краю, і без trim хеш розійшовся б на самому пробілі.
+          const body = `${section.body.trim()}\n`;
+          if (have.hash !== sha256(body)) {
+            found.push(
+              `  ${owner}: розділ ${index + 1} «${section.title}» — тіло в файлі інше (${have.code})`,
+            );
+          } else if (have.title !== section.title) {
+            found.push(
+              `  ${owner}: розділ ${index + 1} — заголовок став «${section.title}» (${have.code})`,
+            );
+          }
+        }
+        for (const row of list) {
+          if (Number(row.section_no) <= sections.length) continue;
+          found.push(
+            `  ${owner}: у базі лишився ${row.code} «${row.title}» — у файлі цього розділу немає`,
+          );
+        }
+      }
+    }
+    if (!found.length || !split) continue;
+
+    const stored = await d1(
+      "SELECT body, r2_key FROM kb_section WHERE doc_id = ?1 ORDER BY section_no, code",
+      [doc],
+    );
+    for (const row of stored) {
+      if (!row.body && row.r2_key) row.body = await r2Get(row.r2_key);
+    }
+    const fileSections = split.sections;
+    const storedText = norm(stored.map((row) => row.body ?? "").join("\n"));
+    const fileText = norm(fileSections.map((section) => section.body).join("\n"));
+    if (storedText === fileText) {
+      layoutDocs += 1;
+      layout.push(
+        `  ${owner} (${doc}, ${list[0].domain}): ${fileSections.length} розділів у файлі, ` +
+          `${list.length} у базі — текст той самий`,
+      );
+    } else if (fileText.startsWith(storedText)) {
+      // База містить початок файлу й обривається — це не правка, а імпорт, що не доїхав
+      // (або дописаний абзац у кінці): перші розділи збігаються, далі порожньо.
+      partialDocs += 1;
+      partial.push(
+        `  ${owner} (${doc}, ${list[0].domain}): у базі ${list.length} розділів, ` +
+          `у файлі ${fileSections.length} — початок збігається`,
+      );
+    } else {
+      textDocs += 1;
+      text.push(...found);
+    }
+  }
+
+  // Новий файл у docs/ ніхто не імпортував — це теж дрейф, лише іншого роду.
+  const owners = new Set(rows.map((row) => row.owner_file).filter(Boolean));
+  for (const name of readdirSync(join(ROOT, "docs"))) {
+    if (!name.endsWith(".md") || REPO_ONLY.has(`docs/${name}`)) continue;
+    if (owners.has(`docs/${name}`)) continue;
+    fresh.push(`  docs/${name}: у базі немає — спершу node scripts/kb-import.mjs docs/${name}`);
+  }
+
+  if (!text.length && !layout.length && !partial.length && !gone.length && !fresh.length) {
+    console.log(`✓ ${byDoc.size} документів збігаються з базою — імпортувати нічого`);
+    return;
+  }
+
+  const section = (heading, lines, hint) => {
+    if (!lines.length) return;
+    console.log(heading);
+    console.log(lines.join("\n"));
+    if (hint) console.log(hint);
+    console.log("");
+  };
+  section(
+    "Текст у файлі інший, ніж у базі:",
+    text,
+    "  Полагодити: `node scripts/kb-import.mjs <файл> --doc <id> --domain <DOMAIN>`, потім `node scripts/kb.mjs sync`.",
+  );
+  section(
+    "Текст той самий, межі розділів інші:",
+    layout,
+    "  Це документ, розібраний старішим різачем — імпорт перенесе його на поточний, без правок тексту.",
+  );
+  section(
+    "Текст у базі обривається — файл довший:",
+    partial,
+    "  Переімпорт допише решту; коди наявних розділів не зміняться.",
+  );
+  section(
+    "Файлу немає, а розділи в базі лишились:",
+    gone,
+    "  Прибрати: `node scripts/kb-import.mjs --remove <doc-id>`.",
+  );
+  section("Файл є, у базі його немає:", fresh);
+
+  const total = textDocs + layoutDocs + partialDocs + gone.length + fresh.length;
+  console.log(`Розійшлися ${total} з ${byDoc.size} документів бази:`);
+  console.log(
+    `  текст змінено — ${textDocs}, розкладка інша — ${layoutDocs}, ` +
+      `обірвано в базі — ${partialDocs}`,
+  );
+  if (gone.length) console.log(`  файлу немає — ${gone.length}`);
+  if (fresh.length) console.log(`  не імпортовано — ${fresh.length}`);
+  process.exitCode = 1;
+}
+
+/**
+ * Відновлення зі знімка: схема, документи, розділи, FTS, посилання.
  *
  * Це не `sync` із кешу: знімок — те, що база віддавала в момент знімка, тож
  * відновлення перевіряє саме пам'ять, а не джерело в `.local/`.
+ *
+ * Непорожню ціль команда замінює повністю: інакше в ній лишились би розділи
+ * і документи, яких у знімку немає, і «відновлено» означало б «змішано».
+ * Через це потрібен явний `--force`.
  */
-async function restore(target) {
+async function restore(target, { force = false } = {}) {
   // У порожній базі таблиці знімків ще немає — питаємо її лише коли id не задано.
   let snapshotId = target;
   if (!snapshotId) {
@@ -371,6 +545,14 @@ async function restore(target) {
 
   await schema();
   const targetName = process.env.KB_D1_NAME ?? "wwwuabot-kb-db";
+  const live = await d1("SELECT COUNT(*) AS n FROM kb_section");
+  const liveCount = live[0]?.n ?? 0;
+  if (liveCount && !force) {
+    throw new Error(
+      `у ${targetName} вже ${liveCount} розділів — відновлення їх замінить (${"`--force`"}, щоб погодитись)`,
+    );
+  }
+  if (liveCount) console.log(`Ціль непорожня: ${liveCount} розділів буде замінено знімком`);
   console.log(`Відновлення ${snapshotId} → ${targetName}`);
 
   const lines = (await readPart("sections.jsonl")).split("\n").filter(Boolean);
@@ -396,6 +578,12 @@ async function restore(target) {
     docs = [...seen.values()];
   }
 
+  // Повна заміна, а не домішування: у базі не має лишитись нічого, чого немає в знімку.
+  await d1("DELETE FROM kb_fts");
+  await d1("DELETE FROM kb_link");
+  await d1("DELETE FROM kb_section");
+  await d1("DELETE FROM kb_doc");
+
   for (const doc of docs) {
     await d1(
       `INSERT OR REPLACE INTO kb_doc (id, title, domain, owner_file, status, created_at, updated_at)
@@ -404,7 +592,6 @@ async function restore(target) {
     );
   }
 
-  await d1("DELETE FROM kb_fts");
   for (const section of sections) {
     await d1(
       `INSERT OR REPLACE INTO kb_section
@@ -480,12 +667,14 @@ try {
     await search(positional.join(" "), Number(args[limitFlag + 1]) || 8);
   else if (command === "get") await get(positional[0] ?? "");
   else if (command === "codes") await codes();
+  else if (command === "stale") await stale();
   else if (command === "export") await exportCache();
   else if (command === "snapshot") await takeSnapshot("manual");
-  else if (command === "restore") await restore(positional[0]);
+  else if (command === "restore") await restore(positional[0], { force: args.includes("--force") });
   else {
     console.log(
-      "Вжиток: node scripts/kb.mjs <schema|sync|snapshot|restore|search|get|codes|export> [аргументи]",
+      "Вжиток: node scripts/kb.mjs " +
+        "<schema|sync|snapshot|restore|search|get|codes|stale|export> [аргументи]",
     );
     process.exitCode = command ? 1 : 0;
   }

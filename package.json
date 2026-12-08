@@ -51,6 +51,7 @@
     "check:tenancy": "node scripts/check-tenancy.mjs",
     "doc:api": "node scripts/doc-api.mjs",
     "kb": "node scripts/kb.mjs",
+    "kb:stale": "node scripts/kb.mjs stale",
     "kb:import": "node scripts/kb-import.mjs",
     "kb:verify": "node scripts/kb-verify.mjs",
     "kb:deploy": "node scripts/kb-deploy.mjs",
