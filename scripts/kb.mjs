@@ -16,9 +16,9 @@
  */
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { d1, isoNow, r2Get, r2Put, readKbEnv, ROOT } from "./lib/kb.mjs";
+import { d1, d1DatabaseId, isoNow, r2Get, r2Put, readKbEnv, ROOT } from "./lib/kb.mjs";
 
 const SRC = join(ROOT, ".local", "kb", "src");
 const CACHE = join(ROOT, ".local", "kb", "sections");
@@ -60,12 +60,15 @@ async function schema() {
     .map((statement) => statement.trim())
     .filter((statement) => statement.replace(/^--.*$/gm, "").trim().length > 0);
   for (const statement of statements) await d1(statement);
-  console.log(`✓ схема: ${statements.length} інструкцій застосовано до wwwuabot-kb-db`);
+  const target = process.env.KB_D1_NAME ?? "wwwuabot-kb-db";
+  await d1DatabaseId(target);
+  console.log(`✓ схема: ${statements.length} інструкцій застосовано до ${target}`);
 }
 
 async function dumpSections() {
   const rows = await d1(
-    `SELECT s.code, s.title, s.doc_id, s.body, s.body_bytes, s.r2_key, s.tags, s.updated_at, d.domain
+    `SELECT s.code, s.title, s.doc_id, s.body, s.body_bytes, s.hash, s.r2_key, s.section_no,
+            s.tags, s.updated_at, d.domain
        FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
       ORDER BY d.domain, s.doc_id, s.section_no, s.code`,
   );
@@ -81,15 +84,40 @@ async function takeSnapshot(kind) {
   const id = `${stamp}-${kind}`;
   const jsonl = `${rows.map((row) => JSON.stringify(row)).join("\n")}\n`;
   const bytes = Buffer.byteLength(jsonl, "utf8");
-  const r2Key = `kb/export/${id}/sections.jsonl`;
 
-  await r2Put(r2Key, jsonl, "application/x-ndjson; charset=utf-8");
+  /**
+   * Знімок — це вся база, а не лише тіла: без `docs.json` відновлення втратило б
+   * назви й домени документів, без `links.json` — зв'язки між розділами.
+   */
+  const docs = await d1(
+    "SELECT id, title, domain, owner_file, status, created_at, updated_at FROM kb_doc ORDER BY id",
+  );
+  const links = await d1("SELECT from_code, to_code FROM kb_link ORDER BY from_code, to_code");
+  const manifest = {
+    id,
+    created_at: isoNow(),
+    sections: rows.length,
+    docs: docs.length,
+    links: links.length,
+    bytes,
+  };
+  const parts = {
+    "sections.jsonl": [jsonl, "application/x-ndjson; charset=utf-8"],
+    "docs.json": [`${JSON.stringify(docs, null, 2)}\n`, "application/json; charset=utf-8"],
+    "links.json": [`${JSON.stringify(links, null, 2)}\n`, "application/json; charset=utf-8"],
+    "manifest.json": [`${JSON.stringify(manifest, null, 2)}\n`, "application/json; charset=utf-8"],
+  };
+
   const local = join(ROOT, ".local", "kb", "export", id);
   mkdirSync(local, { recursive: true });
-  writeFileSync(join(local, "sections.jsonl"), jsonl);
+  for (const [name, [data, contentType]] of Object.entries(parts)) {
+    await r2Put(`kb/export/${id}/${name}`, data, contentType);
+    writeFileSync(join(local, name), data);
+  }
+
   await d1(
     "INSERT INTO kb_snapshot (id, sections, bytes, r2_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-    [id, rows.length, bytes, r2Key, isoNow()],
+    [id, rows.length, bytes, `kb/export/${id}/sections.jsonl`, isoNow()],
   );
   console.log(
     `✓ знімок ${id}: ${rows.length} розділів, ${bytes} Б (R2 + .local, пам'ять = дві копії)`,
@@ -286,10 +314,140 @@ async function exportCache() {
   console.log(`✓ кеш .local/kb: ${rows.length} розділів + INDEX.md + MAP.md`);
 }
 
+/**
+ * Відновлення зі знімка в **порожню** базу: схема, документи, розділи, FTS, посилання.
+ *
+ * Це не `sync` із кешу: знімок — те, що база віддавала в момент знімка, тож
+ * відновлення перевіряє саме пам'ять, а не джерело в `.local/`.
+ */
+async function restore(target) {
+  // У порожній базі таблиці знімків ще немає — питаємо її лише коли id не задано.
+  let snapshotId = target;
+  if (!snapshotId) {
+    const latest = await d1("SELECT id FROM kb_snapshot ORDER BY created_at DESC LIMIT 1");
+    snapshotId = latest[0]?.id;
+  }
+  if (!snapshotId) {
+    throw new Error("Немає жодного знімка: передай id — `node scripts/kb.mjs restore <id>`");
+  }
+
+  const local = join(ROOT, ".local", "kb", "export", snapshotId);
+  const readPart = async (name) => {
+    const path = join(local, name);
+    if (existsSync(path)) return readFileSync(path, "utf8");
+    return r2Get(`kb/export/${snapshotId}/${name}`);
+  };
+  const readOptional = async (name, fallback) => {
+    try {
+      return await readPart(name);
+    } catch {
+      return fallback;
+    }
+  };
+
+  await schema();
+  const targetName = process.env.KB_D1_NAME ?? "wwwuabot-kb-db";
+  console.log(`Відновлення ${snapshotId} → ${targetName}`);
+
+  const lines = (await readPart("sections.jsonl")).split("\n").filter(Boolean);
+  const sections = lines.map((line) => JSON.parse(line));
+  let docs = JSON.parse(await readOptional("docs.json", "[]"));
+  const links = JSON.parse(await readOptional("links.json", "[]"));
+
+  // Старий знімок без `docs.json`: документ збирається з його розділів.
+  if (!docs.length) {
+    const seen = new Map();
+    for (const section of sections) {
+      if (seen.has(section.doc_id)) continue;
+      seen.set(section.doc_id, {
+        id: section.doc_id,
+        title: section.title,
+        domain: section.domain,
+        owner_file: null,
+        status: "active",
+        created_at: section.updated_at,
+        updated_at: section.updated_at,
+      });
+    }
+    docs = [...seen.values()];
+  }
+
+  for (const doc of docs) {
+    await d1(
+      `INSERT OR REPLACE INTO kb_doc (id, title, domain, owner_file, status, created_at, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
+      [doc.id, doc.title, doc.domain, doc.owner_file, doc.status, doc.created_at, doc.updated_at],
+    );
+  }
+
+  await d1("DELETE FROM kb_fts");
+  for (const section of sections) {
+    await d1(
+      `INSERT OR REPLACE INTO kb_section
+         (code, doc_id, title, body, body_bytes, hash, r2_key, section_no, tags, updated_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+      [
+        section.code,
+        section.doc_id,
+        section.title,
+        section.body ?? "",
+        section.body_bytes,
+        section.hash ?? sha256(section.body ?? ""),
+        section.r2_key ?? null,
+        section.section_no ?? 1,
+        section.tags ?? "",
+        section.updated_at,
+      ],
+    );
+    await d1("INSERT INTO kb_fts (code, title, body, tags) VALUES (?1, ?2, ?3, ?4)", [
+      section.code,
+      section.title,
+      section.body ?? "",
+      section.tags ?? "",
+    ]);
+  }
+
+  // Старий знімок без `links.json`: зв'язки збираються з посилань `kb:CODE` у тілах.
+  const pairs = links.length
+    ? links
+    : sections.flatMap((section) =>
+        [...(section.body ?? "").matchAll(/kb:([A-Z]{2,6}-\d{2})/g)]
+          .map((match) => ({ from_code: section.code, to_code: match[1] }))
+          .filter((pair) => pair.to_code !== section.code),
+      );
+  for (const pair of pairs) {
+    await d1("INSERT OR IGNORE INTO kb_link (from_code, to_code) VALUES (?1, ?2)", [
+      pair.from_code,
+      pair.to_code,
+    ]);
+  }
+
+  await d1(
+    `INSERT OR REPLACE INTO kb_snapshot (id, sections, bytes, r2_key, created_at)
+     VALUES (?1, ?2, ?3, ?4, ?5)`,
+    [
+      snapshotId,
+      sections.length,
+      Buffer.byteLength(lines.join("\n"), "utf8"),
+      `kb/export/${snapshotId}/sections.jsonl`,
+      isoNow(),
+    ],
+  );
+
+  const bodies = sections.filter((section) => section.r2_key).length;
+  console.log(
+    `✓ відновлено: ${sections.length} розділів, ${docs.length} документів, ${pairs.length} зв'язків` +
+      `, ${bodies} тіл у R2`,
+  );
+}
+
 const [command, ...args] = process.argv.slice(2);
 const limitFlag = args.indexOf("--limit");
 // Значення прапорців — не слова запиту: інакше «search деплой --limit 4» шукає «деплой 4».
-const positional = args.filter((arg, index) => !arg.startsWith("--") && index !== limitFlag + 1);
+// Без `--limit` (limitFlag = -1) не відкидається нічого: інакше зникав перший аргумент.
+const positional = args.filter(
+  (arg, index) => !arg.startsWith("--") && !(limitFlag >= 0 && index === limitFlag + 1),
+);
 
 try {
   if (command === "schema") await schema();
@@ -299,8 +457,12 @@ try {
   else if (command === "get") await get(positional[0] ?? "");
   else if (command === "codes") await codes();
   else if (command === "export") await exportCache();
+  else if (command === "snapshot") await takeSnapshot("manual");
+  else if (command === "restore") await restore(positional[0]);
   else {
-    console.log("Вжиток: node scripts/kb.mjs <schema|sync|search|get|codes|export> [аргументи]");
+    console.log(
+      "Вжиток: node scripts/kb.mjs <schema|sync|snapshot|restore|search|get|codes|export> [аргументи]",
+    );
     process.exitCode = command ? 1 : 0;
   }
 } catch (error) {

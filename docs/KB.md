@@ -64,10 +64,23 @@ stored twice: R2 `kb/export/<id>/sections.jsonl` and `.local/kb/export/<id>/`.
 
 ## Restoring
 
-1. `node scripts/kb.mjs schema` — recreates tables and the FTS index on an empty D1.
-2. `node scripts/kb.mjs sync <dir-with-restored-sections>` — or replay a snapshot: each line of
-   `sections.jsonl` is one section row with its body.
-3. `node scripts/kb.mjs export` — rebuilds the local cache.
+```bash
+node scripts/kb.mjs snapshot                 # sections + docs + links + manifest, to R2 and .local
+node scripts/kb.mjs restore [snapshot-id]    # replay latest (or named) into an empty database
+```
+
+`restore` creates the schema, then writes documents, sections, the FTS index and links. It targets
+the database named in `KB_D1_NAME` (default `wwwuabot-kb-db`), so a restore is rehearsed on an empty
+temporary database first — that is how the snapshot is proven to be a real backup, not a hope:
+
+```bash
+KB_D1_NAME=kb-restore-probe node scripts/kb.mjs restore 20261208T125851-manual
+```
+
+It reads from `.local/kb/export/<id>/` and falls back to R2 `kb/export/<id>/`, so it works after the
+local cache is gone. Snapshots taken before documents and links were split out still restore: doc
+rows are rebuilt from sections and links from `kb:` mentions. Revisions are not in a snapshot — they
+record past publishes, not current state.
 
 ## Infrastructure
 

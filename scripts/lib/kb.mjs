@@ -51,16 +51,20 @@ export async function cf(path, init = {}) {
   return data.result;
 }
 
-let databaseId = null;
+const databaseIds = new Map();
 
-/** D1 id за іменем: ім'я читається, uuid — ні, тож у коді тримаємо ім'я. */
-export async function d1DatabaseId(name = D1_NAME) {
-  if (databaseId) return databaseId;
+/**
+ * D1 id за іменем: ім'я читається, uuid — ні, тож у коді тримаємо ім'я.
+ * `KB_D1_NAME` перемикає ціль — так відновлення зі знімка перевіряється на
+ * порожній тимчасовій базі, не торкаючись робочої.
+ */
+export async function d1DatabaseId(name = process.env.KB_D1_NAME || D1_NAME) {
+  if (databaseIds.has(name)) return databaseIds.get(name);
   const databases = await cf("/d1/database");
   const found = databases.find((database) => database.name === name);
   if (!found) throw new Error(`Бази D1 «${name}» немає в акаунті`);
-  databaseId = found.uuid;
-  return databaseId;
+  databaseIds.set(name, found.uuid);
+  return found.uuid;
 }
 
 /** Один SQL-запит; повертає `results` першого результату. */

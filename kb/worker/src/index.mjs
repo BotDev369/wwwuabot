@@ -48,11 +48,13 @@ function toMatch(query) {
     .split(/\s+/)
     .filter((token) => token.length > 1)
     .slice(0, 6);
+  // Групи з'єднуються явним `AND`: неявний AND між дужковими виразами FTS5 не
+  // приймає (`syntax error near "("`), тож багатослівний запит лягав би в 400.
   return tokens
     .map((token) =>
       token.length >= 8 ? `("${token}"* OR "${token.slice(0, 6)}"*)` : `("${token}"*)`,
     )
-    .join(" ");
+    .join(" AND ");
 }
 
 const SECTION_COLUMNS = `s.code, s.title, s.doc_id, d.domain, s.updated_at`;
@@ -144,16 +146,25 @@ export default {
   async fetch(request, env) {
     if (!(await authorized(request, env.KB_TOKEN))) return json({ error: "unauthorized" }, 401);
 
-    const url = new URL(request.url);
-    if (url.pathname === "/health") {
-      const row = await env.DB.prepare("SELECT COUNT(*) AS sections FROM kb_section").first();
-      return json({ ok: true, sections: row?.sections ?? 0 });
+    try {
+      return await route(request, env);
+    } catch (error) {
+      // Без тексту помилки зламаний запит виглядає як порожній 500 і його нема як лікувати.
+      return json({ error: "failed", message: String(error?.message ?? error) }, 500);
     }
-    if (url.pathname === "/search") return search(url, env);
-
-    const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
-    if (section) return get(section[1].toUpperCase(), env);
-
-    return json({ error: "not found", routes: ["/search?q=", "/section/<code>", "/health"] }, 404);
   },
 };
+
+async function route(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname === "/health") {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS sections FROM kb_section").first();
+    return json({ ok: true, sections: row?.sections ?? 0 });
+  }
+  if (url.pathname === "/search") return search(url, env);
+
+  const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
+  if (section) return get(section[1].toUpperCase(), env);
+
+  return json({ error: "not found", routes: ["/search?q=", "/section/<code>", "/health"] }, 404);
+}
