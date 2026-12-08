@@ -52,6 +52,7 @@
     "doc:api": "node scripts/doc-api.mjs",
     "kb": "node scripts/kb.mjs",
     "kb:import": "node scripts/kb-import.mjs",
+    "kb:verify": "node scripts/kb-verify.mjs",
     "kb:deploy": "node scripts/kb-deploy.mjs",
     "doc:style": "node scripts/build-style-catalog.mjs",
     "check:style": "node scripts/build-style-catalog.mjs --check",

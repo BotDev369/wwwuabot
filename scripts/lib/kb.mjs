@@ -67,9 +67,12 @@ export async function d1DatabaseId(name = process.env.KB_D1_NAME || D1_NAME) {
   return found.uuid;
 }
 
-/** Один SQL-запит; повертає `results` першого результату. */
-export async function d1(sql, params = []) {
-  const id = await d1DatabaseId();
+/**
+ * Один SQL-запит; повертає `results` першого результату.
+ * `name` — щоб одна перевірка порівнювала дві бази в одному процесі (`kb-verify`).
+ */
+export async function d1(sql, params = [], name = process.env.KB_D1_NAME || D1_NAME) {
+  const id = await d1DatabaseId(name);
   const result = await cf(`/d1/database/${id}/query`, {
     method: "POST",
     headers: { "content-type": "application/json" },

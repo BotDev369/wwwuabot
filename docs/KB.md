@@ -82,6 +82,18 @@ local cache is gone. Snapshots taken before documents and links were split out s
 rows are rebuilt from sections and links from `kb:` mentions. Revisions are not in a snapshot — they
 record past publishes, not current state.
 
+### Proving the backup
+
+```bash
+npm run kb:verify                 # newest snapshot; or: npm run kb:verify <snapshot-id>
+```
+
+This is the repeatable rehearsal: it creates a throwaway D1, restores the snapshot into it and asks
+both databases the same questions — section codes, per-domain counts, FTS hits for fixed queries,
+link count and the byte size of bodies kept in R2. Any difference fails the command (exit 1), and
+the temporary database is deleted even then. The live base is only read, so the check is safe to run
+before trimming `docs/`.
+
 ## Infrastructure
 
 ```bash

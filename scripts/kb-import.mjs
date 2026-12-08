@@ -55,6 +55,33 @@ function headingBlocks(text) {
   return { title, blocks: blocks.filter((block) => block.lines.join("").trim()) };
 }
 
+/**
+ * Один абзац — це шматок до порожнього рядка, але в словнику весь список може
+ * бути одним «абзацом» на 13 КБ. Тоді ріжемо за рядками, а рядок, довший за
+ * межу, — останнім засобом, по літерах: краще нерівний розділ, ніж відмова.
+ */
+function splitLong(text) {
+  const pieces = [];
+  let buffer = [];
+
+  for (const line of text.split("\n")) {
+    buffer.push(line);
+    if (bytes(buffer.join("\n")) > TARGET_BYTES) {
+      pieces.push(buffer.join("\n"));
+      buffer = [];
+    }
+  }
+  if (buffer.length) pieces.push(buffer.join("\n"));
+
+  return pieces.flatMap((piece) => {
+    if (bytes(piece) <= HARD_BYTES) return [piece];
+    const chars = [...piece];
+    const chunks = [];
+    for (let i = 0; i < chars.length; i += 5000) chunks.push(chars.slice(i, i + 5000).join(""));
+    return chunks;
+  });
+}
+
 /** A block body too long for one section: cut at `###`, else at paragraphs. */
 function cutLong(heading, body) {
   const parts = [];
@@ -78,15 +105,24 @@ function cutLong(heading, body) {
       continue;
     }
     let buffer = [];
-    for (const paragraph of text.split(/\n{2,}/)) {
-      buffer.push(paragraph);
-      if (bytes(buffer.join("\n\n")) > TARGET_BYTES) {
-        parts.push({ heading: subsection.heading || heading, text: buffer.join("\n\n") });
-        buffer = [];
-      }
-    }
-    if (buffer.length)
+    const flush = () => {
+      if (!buffer.length) return;
       parts.push({ heading: subsection.heading || heading, text: buffer.join("\n\n") });
+      buffer = [];
+    };
+
+    for (const paragraph of text.split(/\n{2,}/)) {
+      if (bytes(paragraph) > HARD_BYTES) {
+        flush();
+        for (const piece of splitLong(paragraph)) {
+          parts.push({ heading: subsection.heading || heading, text: piece });
+        }
+        continue;
+      }
+      buffer.push(paragraph);
+      if (bytes(buffer.join("\n\n")) > TARGET_BYTES) flush();
+    }
+    flush();
   }
   return parts;
 }
