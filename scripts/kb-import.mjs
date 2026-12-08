@@ -177,6 +177,36 @@ async function nextFreeCode(prefix) {
   }
 }
 
+/** Джерело цього документа: файли, чия шапка каже `doc: <id>`. */
+function clearSource(doc) {
+  mkdirSync(SRC, { recursive: true });
+  for (const name of readdirSync(SRC)) {
+    if (!name.endsWith(".md")) continue;
+    const text = readFileSync(join(SRC, name), "utf8");
+    if (text.match(/^doc: (.+)$/m)?.[1]?.trim() === doc) unlinkSync(join(SRC, name));
+  }
+}
+
+/**
+ * Прибрати з бази розділи, яких у документі більше немає.
+ *
+ * Без цього коротший документ лишає по собі хвіст: пошук віддає розділ, якого
+ * власник уже видалив, і агент читає не те, що є. Ревізії не чіпаємо — історія
+ * це доказ змін, а не поточний стан.
+ */
+async function prune(doc, keep = new Set()) {
+  const rows = await d1("SELECT code FROM kb_section WHERE doc_id = ?1", [doc]);
+  const orphan = rows.map((row) => row.code).filter((code) => !keep.has(code));
+  for (const code of orphan) {
+    await d1("DELETE FROM kb_fts WHERE code = ?1", [code]);
+    await d1("DELETE FROM kb_link WHERE from_code = ?1 OR to_code = ?1", [code]);
+    await d1("DELETE FROM kb_alias WHERE code = ?1", [code]);
+    await d1("DELETE FROM kb_section WHERE code = ?1", [code]);
+    console.log(`  − ${code} прибрано з бази: розділу в документі більше немає`);
+  }
+  return orphan;
+}
+
 async function main() {
   const [file, ...flags] = process.argv.slice(2);
   const flag = (name) => {
@@ -185,6 +215,18 @@ async function main() {
   };
   const doc = flag("doc");
   const domain = flag("domain");
+
+  // Документ зник або розділився: його розділи прибираються без нового файлу.
+  if (file === "--remove") {
+    const target = flags.find((arg) => !arg.startsWith("--"));
+    if (!target) throw new Error("Вжиток: node scripts/kb-import.mjs --remove <doc-id>");
+    clearSource(target);
+    const orphan = await prune(target);
+    await d1("DELETE FROM kb_doc WHERE id = ?1", [target]);
+    console.log(`✓ ${target}: прибрано ${orphan.length} розділів (ревізії лишились як історія)`);
+    return;
+  }
+
   if (!file || !doc || !domain) {
     throw new Error(
       'Вжиток: node scripts/kb-import.mjs <документ.md> --doc <id> --domain <DOMAIN> [--tags "…"]',
@@ -204,12 +246,7 @@ async function main() {
   const prefix = domain.split("-")[0];
   const codes = [];
 
-  mkdirSync(SRC, { recursive: true });
-  for (const name of readdirSync(SRC)) {
-    if (!name.endsWith(".md")) continue;
-    const text = readFileSync(join(SRC, name), "utf8");
-    if (text.match(/^doc: (.+)$/m)?.[1]?.trim() === doc) unlinkSync(join(SRC, name));
-  }
+  clearSource(doc);
 
   for (const [index, section] of sections.entries()) {
     const code = existing[index]?.code ?? (await nextFreeCode(prefix));
@@ -233,10 +270,14 @@ async function main() {
     codes.push({ code, title: section.title, bytes: bytes(body) });
   }
 
+  const removed = await prune(doc, new Set(codes.map((row) => row.code)));
+
   console.log(`✓ ${basename(file)} → ${codes.length} розділів (doc ${doc}, ${domain})`);
   for (const row of codes) {
     console.log(`  ${row.code}  ${String(row.bytes).padStart(6)} Б  ${row.title}`);
   }
+  if (removed.length)
+    console.log(`  документ коротшав: прибрано ${removed.length} старих розділів`);
   console.log(
     `Коди ${slug(doc)} збережені в D1 при повторному імпорті; публікація — node scripts/kb.mjs sync`,
   );

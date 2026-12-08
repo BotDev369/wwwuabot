@@ -48,6 +48,15 @@ of a document keeps the code it already has in D1, so re-importing never renumbe
 The prefix counter is seeded from D1 **and** from `.local/kb/src/`, so importing document after
 document in separate runs cannot hand out the same code twice.
 
+Re-importing a **shorter** document removes the sections it no longer has: a tail left in the base
+would answer searches with text the owner already deleted. Removed lines lose their row, FTS entry,
+links and aliases; `kb_revision` keeps them as history, because history is evidence of change, not
+current state. A whole document goes away the same way:
+
+```bash
+node scripts/kb-import.mjs --remove <doc-id>     # sections + doc row; revisions stay
+```
+
 `sync` refuses a repeated code, a body over 12 KB and a missing `code`/`doc`/`domain`/`title`.
 A batch of 10+ sections requires a snapshot younger than 7 days; `sync` takes one before the batch
 when there is none. Every publish appends `kb_revision`, so no edit is ever lost. Snapshots are

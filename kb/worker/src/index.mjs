@@ -36,8 +36,10 @@ async function authorized(request, expected) {
 }
 
 /**
- * SQLite has no Ukrainian stemmer, so every token becomes a prefix query:
- * `деплой` matches `деплою`, `деплойment`-suffixed forms and compounds.
+ * SQLite has no Ukrainian stemmer, so a token becomes a prefix query: `деплой`
+ * matches `деплою` and compounds. Prefix alone still misses the other suffix of
+ * the same stem (`здешевити` ↔ `здешевлювати`), so a long token also tries its
+ * first six letters as a second prefix.
  */
 function toMatch(query) {
   const tokens = query
@@ -46,7 +48,11 @@ function toMatch(query) {
     .split(/\s+/)
     .filter((token) => token.length > 1)
     .slice(0, 6);
-  return tokens.map((token) => `"${token}"*`).join(" ");
+  return tokens
+    .map((token) =>
+      token.length >= 8 ? `("${token}"* OR "${token.slice(0, 6)}"*)` : `("${token}"*)`,
+    )
+    .join(" ");
 }
 
 const SECTION_COLUMNS = `s.code, s.title, s.doc_id, d.domain, s.updated_at`;

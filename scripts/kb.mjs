@@ -212,7 +212,13 @@ async function sync(dir = SRC) {
     );
   }
 
-  if (changed.length) await takeSnapshot("post-sync");
+  // Знімок потрібен не лише після запису: прибирання розділів (коротший документ)
+  // змінює стан бази повз sync, тож розбіжність кількости з останнім знімком — теж привід.
+  const latest = await d1("SELECT sections FROM kb_snapshot ORDER BY created_at DESC LIMIT 1");
+  const live = await d1("SELECT COUNT(*) AS n FROM kb_section");
+  const drifted = latest[0]?.sections !== (live[0]?.n ?? 0);
+
+  if (changed.length || drifted) await takeSnapshot("post-sync");
   else console.log("Змін немає — знімок не потрібен, база й кеш уже збігаються.");
 }
 
