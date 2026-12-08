@@ -163,10 +163,34 @@ async function sync(dir = SRC) {
   });
   console.log(`Джерело: ${sections.length} розділів; змін: ${changed.length}`);
 
+  // Перерваний прогін міг лишити розділ без рядка FTS: тоді він є, а пошук його не бачить,
+  // і `changed` його вже не назве — тіло ж не змінилося. Тому полагоджуємо такі розділи.
+  const orphanFts = await d1(
+    `SELECT s.code, s.title, s.tags, s.r2_key, s.body FROM kb_section s
+      WHERE NOT EXISTS (SELECT 1 FROM kb_fts f WHERE f.code = s.code)`,
+  );
+  for (const row of orphanFts) {
+    let body = row.body ?? "";
+    if (!body && row.r2_key) body = await r2Get(row.r2_key);
+    await d1("INSERT INTO kb_fts (code, title, body, tags) VALUES (?1, ?2, ?3, ?4)", [
+      row.code,
+      row.title,
+      body,
+      row.tags ?? "",
+    ]);
+  }
+  if (orphanFts.length) console.log(`Полагоджено FTS для ${orphanFts.length} розділів`);
+
   if (changed.length >= 10) await ensureFreshSnapshot();
 
   const now = isoNow();
+  // Документ один на багато розділів: без цієї згортки синхронізація писала б той самий рядок
+  // стільки разів, скільки в документі розділів.
+  const documents = new Map();
   for (const section of sections) {
+    if (!documents.has(section.doc)) documents.set(section.doc, section);
+  }
+  for (const section of documents.values()) {
     await d1(
       `INSERT INTO kb_doc (id, title, domain, owner_file, status, created_at, updated_at)
        VALUES (?1, ?2, ?3, ?4, 'active', ?5, ?5)
