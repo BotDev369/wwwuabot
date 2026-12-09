@@ -113,6 +113,11 @@ async function main() {
   };
   const doc = flag("doc");
   const domain = flag("domain");
+  /**
+   * `--local` — знання, якого в git немає: шапка без `owner`, статус `local`.
+   * Інакше `kb:stale` вважав би такий документ файлом, що зник із репо.
+   */
+  const local = flags.includes("--local");
 
   // Документ зник або розділився: його розділи прибираються без нового файлу.
   if (file === "--remove") {
@@ -159,7 +164,7 @@ async function main() {
       `domain: ${domain}`,
       `title: ${section.title}`,
       `tags: ${tags}`,
-      `owner: ${relative(ROOT, join(ROOT, file))}`,
+      ...(local ? ["status: local"] : [`owner: ${relative(ROOT, join(ROOT, file))}`]),
       `no: ${index + 1}`,
       "---",
       "",

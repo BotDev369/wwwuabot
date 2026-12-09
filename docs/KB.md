@@ -57,6 +57,16 @@ current state. A whole document goes away the same way:
 node scripts/kb-import.mjs --remove <doc-id>     # sections + doc row; revisions stay
 ```
 
+Knowledge that has no file in git — an idea list, a plan — is published the same way and marked
+`--local`: the section header says `status: local` and carries no `owner`.
+
+```bash
+node scripts/kb-import.mjs .local/PLAN.md --doc plan --domain OPS --local
+```
+
+`kb:stale` skips such a document and prints it as a count: the base knows it is local, not that
+it lost its file. A document with a file and no `status` line stays `active` and is compared.
+
 `sync` refuses a repeated code, a body over 12 KB and a missing `code`/`doc`/`domain`/`title`.
 A batch of 10+ sections requires a snapshot younger than 7 days; `sync` takes one before the batch
 when there is none. Every publish appends `kb_revision`, so no edit is ever lost. Snapshots are

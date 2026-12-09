@@ -201,10 +201,17 @@ async function sync(dir = SRC) {
   for (const section of documents.values()) {
     await d1(
       `INSERT INTO kb_doc (id, title, domain, owner_file, status, created_at, updated_at)
-       VALUES (?1, ?2, ?3, ?4, 'active', ?5, ?5)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?6)
        ON CONFLICT(id) DO UPDATE SET title = excluded.title, domain = excluded.domain,
-         owner_file = excluded.owner_file, updated_at = excluded.updated_at`,
-      [section.doc, section.doc_title ?? section.title, section.domain, section.owner ?? null, now],
+         owner_file = excluded.owner_file, status = excluded.status, updated_at = excluded.updated_at`,
+      [
+        section.doc,
+        section.doc_title ?? section.title,
+        section.domain,
+        section.owner || null,
+        section.status ?? "active",
+        now,
+      ],
     );
   }
 
@@ -356,7 +363,7 @@ async function exportCache() {
  */
 async function stale() {
   const rows = await d1(
-    `SELECT s.code, s.doc_id, s.section_no, s.title, s.hash, d.owner_file, d.domain
+    `SELECT s.code, s.doc_id, s.section_no, s.title, s.hash, d.owner_file, d.domain, d.status
        FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
       ORDER BY s.doc_id, s.section_no, s.code`,
   );
@@ -376,6 +383,12 @@ async function stale() {
   const partial = [];
   const gone = [];
   const fresh = [];
+  /**
+   * Знанання без файлу в git: шапка каже `status: local`, і власника в репо немає.
+   * Звіряти його нема з чим, і мовчазний пропуск звів би його з «невідомо звідки»,
+   * тому такі документи рахуються й друкуються окремим рядком.
+   */
+  let localDocs = 0;
   let textDocs = 0;
   let layoutDocs = 0;
   let partialDocs = 0;
@@ -385,7 +398,9 @@ async function stale() {
     const owner = list[0].owner_file;
     const found = [];
     let split = null;
-    if (!owner) {
+    if (list[0].status === "local") {
+      localDocs += 1;
+    } else if (!owner) {
       gone.push(`  ${doc}: у базі без owner_file — звідки взято, невідомо`);
     } else {
       const path = join(ROOT, owner);
@@ -463,8 +478,10 @@ async function stale() {
     fresh.push(`  docs/${name}: у базі немає — спершу node scripts/kb-import.mjs docs/${name}`);
   }
 
+  const localNote = localDocs ? ` (${localDocs} локальних без файлу)` : "";
+
   if (!text.length && !layout.length && !partial.length && !gone.length && !fresh.length) {
-    console.log(`✓ ${byDoc.size} документів збігаються з базою — імпортувати нічого`);
+    console.log(`✓ ${byDoc.size - localDocs} документів збігаються з базою${localNote}`);
     return;
   }
 
@@ -505,6 +522,7 @@ async function stale() {
   );
   if (gone.length) console.log(`  файлу немає — ${gone.length}`);
   if (fresh.length) console.log(`  не імпортовано — ${fresh.length}`);
+  if (localDocs) console.log(`  локальних без файлу — ${localDocs} (не звіряються, це норма)`);
   process.exitCode = 1;
 }
 

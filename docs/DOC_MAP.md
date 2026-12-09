@@ -5,51 +5,53 @@
 
 ## Який документ відкрити під задачу
 
-Реєстр «що є» — [`README.md`](./README.md); ця таблиця — «що відкрити, коли я саме це роблю».
+Код після документа — його адреса в базі: `node scripts/kb.mjs get RULE-02` віддає розділ
+цілком. Таблиця каже, **що відкрити, коли я саме це роблю**; реєстр «що є» —
+[`README.md`](./README.md).
 Великі сховища (`CONTENT_MODEL`, `DATA_MODEL`, `DESIGN_SYSTEM`) читати з
 початку не потрібно: правило нижче каже, який саме розділ має сенс.
 
-| Задача | Спершу відкрити | Потім |
+| Задача | Спершу відкрити · код бази | Потім |
 |---|---|---|
-| Новий REST-ендпоінт | [`RECIPES.md`](./RECIPES.md) §1, валідація тіла — §1a, [`API.md`](./API.md) (група доступу) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
-| Нова таблиця або колонка D1 | [`RECIPES.md`](./RECIPES.md) §2, [`D1_OPS.md`](./D1_OPS.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) |
-| Перейменування / перебудова таблиці | [`RECIPES.md`](./RECIPES.md) §3, [`D1_OPS.md`](./D1_OPS.md) «Перебудова» | — |
-| Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) | [`API.md`](./API.md), [`DATA_MODEL.md`](./DATA_MODEL.md) |
-| Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) §10, [`GLOSSARY.md`](./GLOSSARY.md) | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — правило 14 |
-| Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) — кирпичик чи стиль оболонки |
-| Екран платформи (TWA) | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) — архетип і секції, [`RECIPES.md`](./RECIPES.md) §5, [`PLATFORM.md`](./PLATFORM.md) — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) — розмітка |
-| Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) — терміни екрана |
-| Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md), [`TOKENS.md`](./TOKENS.md) | [`SURFACES.md`](./SURFACES.md) або [`MESSAGES.md`](./MESSAGES.md) — якщо це поверхня |
-| Колір, тема, позначення вибору | [`STYLE_COLOR.md`](./STYLE_COLOR.md), [`THEMES.md`](./THEMES.md) | [`TOKENS.md`](./TOKENS.md) — значення |
-| Діалог, вибір, кнопка, сайдбар | [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | [`SURFACES.md`](./SURFACES.md), [`COLLECTIONS.md`](./COLLECTIONS.md) |
-| Таблиця, список у `DataTable` | [`STYLE_TABLE.md`](./STYLE_TABLE.md) | [`COLLECTIONS.md`](./COLLECTIONS.md) — рядок і фільтри |
-| Підпис, акаунт, знак рядка контенту | [`STYLE_CONTENT.md`](./STYLE_CONTENT.md) | [`ICONS.md`](./ICONS.md), [`COLLECTIONS.md`](./COLLECTIONS.md) |
-| Тема: схема, шрифт, застосування | [`THEMES.md`](./THEMES.md) | [`VISIBILITY.md`](./VISIBILITY.md) — публічність |
-| Магазин: замовлення, статуси, оповіщення | [`SHOPS.md`](./SHOPS.md) | [`PRODUCTS.md`](./PRODUCTS.md), [`SHOP_UI.md`](./SHOP_UI.md) |
-| Сторінка з шаблону | [`PAGES.md`](./PAGES.md) | [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) — адреса й контент |
-| Видимість, профіль | [`VISIBILITY.md`](./VISIBILITY.md) | [`ADS.md`](./ADS.md), [`GAMES.md`](./GAMES.md) |
-| Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
-| Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md), код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
-| Повторна доставка вебхука, дубль замовлення чи повідомлення | [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) | [`MESSAGES.md`](./MESSAGES.md), [`SHOP_ORDERS.md`](./SHOP_ORDERS.md) |
-| Відповідь третьої сторони, Hyrum's Law, контракт API | [`EXTERNAL.md`](./EXTERNAL.md) | [`API.md`](./API.md), [`SECURITY.md`](./SECURITY.md) |
-| Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) | — |
-| Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) | [`API.md`](./API.md) — групи доступу |
-| Модель спільноти: видимість, доступ, життєвий цикл | [`COMMUNITY_MODEL.md`](./COMMUNITY_MODEL.md) | [`COMMUNITIES.md`](./COMMUNITIES.md) — історія й кроки, [`ENTRY_MODES.md`](./ENTRY_MODES.md) — вступ |
-| Меню, ряди навігації, адреси екранів | [`NAVIGATION.md`](./NAVIGATION.md) | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) — хром, [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) — рядок реєстру |
-| Шари продукту: спільнота, простір, фічі, акаунт | [`COMMUNITIES.md`](./COMMUNITIES.md) | [`FEATURES.md`](./FEATURES.md) — фічі, [`BACKLOG.md`](./BACKLOG.md) — черга |
-| Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) | [`STYLE_COLOR.md`](./STYLE_COLOR.md) — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) — гейти |
-| Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) | [`BACKLOG.md`](./BACKLOG.md), [`STATE.md`](./STATE.md) — звідки береться борг |
-| Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) — контракт джерела | [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) — збір і сховище, [`SPENDING_SET.md`](./SPENDING_SET.md) — набір і повнота, [`SPENDING_UI.md`](./SPENDING_UI.md) — екрани, [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиці |
-| Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) | [`DATA_MODEL.md`](./DATA_MODEL.md) — таблиця й власник |
-| Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md), [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) |
-| Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) |
-| Журнал дій: що пишеться і як читається | [`EVENTS.md`](./EVENTS.md) — карта | [`EVENTS_WRITE.md`](./EVENTS_WRITE.md), [`EVENTS_READ.md`](./EVENTS_READ.md), [`EVENTS_CHECKPOINTS.md`](./EVENTS_CHECKPOINTS.md), [`EVENTS_ADMIN.md`](./EVENTS_ADMIN.md) |
-| Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) | [`CI_TRIAGE.md`](./CI_TRIAGE.md) — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) — час прогону |
-| Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) — що саме перевіряє деплой |
-| Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) | [`QUALITY_GATE.md`](./QUALITY_GATE.md) — пороги й реєстр |
-| Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) | [`AGENTS.md`](../AGENTS.md) — адреса, не копія |
-| Написати коментар у коді | [`COMMENTS.md`](./COMMENTS.md) | — |
-| Зрозуміти, чому так | [`DECISIONS.md`](./DECISIONS.md) | — |
+| Новий REST-ендпоінт | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §1, валідація тіла — §1a, [`API.md`](./API.md) · `API-01` (група доступу) | [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` — таблиця й власник |
+| Нова таблиця або колонка D1 | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §2, [`D1_OPS.md`](./D1_OPS.md) · `DATA-15` | [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` |
+| Перейменування / перебудова таблиці | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §3, [`D1_OPS.md`](./D1_OPS.md) · `DATA-15` «Перебудова» | — |
+| Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) · `DATA-25` | [`API.md`](./API.md) · `API-01`, [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` |
+| Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §10, [`GLOSSARY.md`](./GLOSSARY.md) · `RULE-11` | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41` — правило 14 |
+| Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) · `UI-35` — кирпичик чи стиль оболонки |
+| Екран платформи (TWA) | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) · `UI-21` — архетип і секції, [`RECIPES.md`](./RECIPES.md) · `OPS-01` §5, [`PLATFORM.md`](./PLATFORM.md) · `UI-45` — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) · `UI-25` — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41` — розмітка |
+| Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) · `RULE-11` — терміни екрана |
+| Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41`, [`TOKENS.md`](./TOKENS.md) · `UI-13` | [`SURFACES.md`](./SURFACES.md) · `UI-31` або [`MESSAGES.md`](./MESSAGES.md) · `DATA-25` — якщо це поверхня |
+| Колір, тема, позначення вибору | [`STYLE_COLOR.md`](./STYLE_COLOR.md) · `UI-23`, [`THEMES.md`](./THEMES.md) · `UI-32` | [`TOKENS.md`](./TOKENS.md) · `UI-13` — значення |
+| Діалог, вибір, кнопка, сайдбар | [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) · `UI-42` | [`SURFACES.md`](./SURFACES.md) · `UI-31`, [`COLLECTIONS.md`](./COLLECTIONS.md) · `DATA-12` |
+| Таблиця, список у `DataTable` | [`STYLE_TABLE.md`](./STYLE_TABLE.md) · `UI-20` | [`COLLECTIONS.md`](./COLLECTIONS.md) · `DATA-12` — рядок і фільтри |
+| Підпис, акаунт, знак рядка контенту | [`STYLE_CONTENT.md`](./STYLE_CONTENT.md) · `UI-34` | [`ICONS.md`](./ICONS.md) · `UI-44`, [`COLLECTIONS.md`](./COLLECTIONS.md) · `DATA-12` |
+| Тема: схема, шрифт, застосування | [`THEMES.md`](./THEMES.md) · `UI-32` | [`VISIBILITY.md`](./VISIBILITY.md) · `DATA-31` — публічність |
+| Магазин: замовлення, статуси, оповіщення | [`SHOPS.md`](./SHOPS.md) · `SHOP-06` | [`PRODUCTS.md`](./PRODUCTS.md) · `SHOP-01`, [`SHOP_UI.md`](./SHOP_UI.md) · `SHOP-08` |
+| Сторінка з шаблону | [`PAGES.md`](./PAGES.md) · `DATA-09` | [`CONTENT_MODEL.md`](./CONTENT_MODEL.md) · `DATA-23` — адреса й контент |
+| Видимість, профіль | [`VISIBILITY.md`](./VISIBILITY.md) · `DATA-31` | [`ADS.md`](./ADS.md) · `SHOP-10`, [`GAMES.md`](./GAMES.md) · `DATA-43` |
+| Самооцінка «Розвиток» | [`ASSESSMENTS.md`](./ASSESSMENTS.md) · `DATA-06` | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) · `DATA-27` |
+| Заголовки безпеки, CORS, CSP | [`SECURITY.md`](./SECURITY.md) · `API-06`, код — `packages/shared/src/security/headers.ts`, стережить `npm test` |
+| Повторна доставка вебхука, дубль замовлення чи повідомлення | [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) · `API-02` | [`MESSAGES.md`](./MESSAGES.md) · `DATA-25`, [`SHOP_ORDERS.md`](./SHOP_ORDERS.md) · `SHOP-04` |
+| Відповідь третьої сторони, Hyrum's Law, контракт API | [`EXTERNAL.md`](./EXTERNAL.md) · `API-08` | [`API.md`](./API.md) · `API-01`, [`SECURITY.md`](./SECURITY.md) · `API-06` |
+| Доступ, адмін-гейт, ідентичність | [`API.md`](./API.md) · `API-01` (групи доступу), [`PLATFORM_SCREENS.md`](./PLATFORM_SCREENS.md) · `UI-43` | — |
+| Вступ у продукт і в проєкт, запрошення | [`ENTRY_MODES.md`](./ENTRY_MODES.md) · `RULE-07` | [`API.md`](./API.md) · `API-01` — групи доступу |
+| Модель спільноти: видимість, доступ, життєвий цикл | [`COMMUNITY_MODEL.md`](./COMMUNITY_MODEL.md) · `RULE-17` | [`COMMUNITIES.md`](./COMMUNITIES.md) · `RULE-03` — історія й кроки, [`ENTRY_MODES.md`](./ENTRY_MODES.md) · `RULE-07` — вступ |
+| Меню, ряди навігації, адреси екранів | [`NAVIGATION.md`](./NAVIGATION.md) · `UI-29` | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) · `UI-25` — хром, [`SCREEN_TEXTS.md`](./SCREEN_TEXTS.md) · `UI-27` — рядок реєстру |
+| Шари продукту: спільнота, простір, фічі, акаунт | [`COMMUNITIES.md`](./COMMUNITIES.md) · `RULE-03` | [`FEATURES.md`](./FEATURES.md) · `RULE-27` — фічі, [`BACKLOG.md`](./BACKLOG.md) · `OPS-10` — черга |
+| Що заборонено в інтерфейсі (емодзі, діалоги, стилі) | [`UI_RULES.md`](./UI_RULES.md) · `UI-01` | [`STYLE_COLOR.md`](./STYLE_COLOR.md) · `UI-23` — токени, [`QUALITY_GATE.md`](./QUALITY_GATE.md) · `GATE-01` — гейти |
+| Як відпрацьовується один запит власника | [`AGENT_LOOP.md`](./AGENT_LOOP.md) · `RULE-33` | [`BACKLOG.md`](./BACKLOG.md) · `OPS-10`, [`STATE.md`](./STATE.md) · `OPS-26` — звідки береться борг |
+| Дані Є-data: договори, платежі, звіти | [`SPENDING.md`](./SPENDING.md) · `SPEND-01` — контракт джерела | [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md) · `SPEND-04` — збір і сховище, [`SPENDING_SET.md`](./SPENDING_SET.md) · `SPEND-07` — набір і повнота, [`SPENDING_UI.md`](./SPENDING_UI.md) · `SPEND-09` — екрани, [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` — таблиці |
+| Де зберігати нові дані (пристрій / KV / D1 / R2) | [`STORAGE.md`](./STORAGE.md) · `OPS-28` | [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` — таблиця й власник |
+| Що здешевлювати далі з витрат | [`RESOURCE_PLAN.md`](./RESOURCE_PLAN.md) · `OPS-14` | [`D1_QUERY_COST.md`](./D1_QUERY_COST.md) · `OPS-30`, [`CLOUDFLARE_AUDIT.md`](./CLOUDFLARE_AUDIT.md) · `OPS-05` |
+| Мониторинг, падіння, зрізи | [`MONITORING.md`](./MONITORING.md) · `OPS-17` | [`QUALITY_GATE.md`](./QUALITY_GATE.md) · `GATE-01` |
+| Журнал дій: що пишеться і як читається | [`EVENTS.md`](./EVENTS.md) · `DATA-51` — карта | [`EVENTS_WRITE.md`](./EVENTS_WRITE.md) · `DATA-17`, [`EVENTS_READ.md`](./EVENTS_READ.md) · `DATA-44`, [`EVENTS_CHECKPOINTS.md`](./EVENTS_CHECKPOINTS.md) · `DATA-39`, [`EVENTS_ADMIN.md`](./EVENTS_ADMIN.md) · `DATA-33` |
+| Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) · `OPS-03` | [`CI_TRIAGE.md`](./CI_TRIAGE.md) · `OPS-04` — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) · `OPS-20` — час прогону |
+| Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) · `OPS-20` | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) · `OPS-03` — що саме перевіряє деплой |
+| Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) · `GATE-02` | [`QUALITY_GATE.md`](./QUALITY_GATE.md) · `GATE-01` — пороги й реєстр |
+| Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) · `RULE-23` | [`AGENTS.md`](../AGENTS.md) — адреса, не копія |
+| Написати коментар у коді | [`COMMENTS.md`](./COMMENTS.md) · `OPS-02` | — |
+| Зрозуміти, чому так | [`DECISIONS.md`](./DECISIONS.md) · `RULE-34` | — |
 
 ## Куди писати нове
 
