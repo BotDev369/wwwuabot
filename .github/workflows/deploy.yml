@@ -184,9 +184,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          # Вивід дрейфу дублюється в зведення прогону: лог джоби читають лише
-          # ті, у кого є права на репозиторій, а сторінку run видно всім. Без
-          # цього червоний `checks-kb` каже «exit code 1» і більше нічого.
+          # Вивід дрейфу дублюється в зведення прогону і в анотацію: лог джоби
+          # читають лише ті, у кого є права на репозиторій, а сторінку run
+          # видно всім. Без цього червоний `checks-kb` каже «exit code 1» і
+          # більше нічого — саме так причина ховалася два прогони поспіль.
           set -o pipefail
           echo "### Дрейф docs/ проти бази знань" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
@@ -196,10 +197,23 @@ jobs:
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # Токен є, а акаунта немає — це не дрейф, а неповні секрети. Скажи це
+          # прямо, інакше крок падає за секунду без жодного слова про причину.
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Немає CLOUDFLARE_ACCOUNT_ID — дрейф не перевірити." |
+              tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=checks-kb::Немає секрету CLOUDFLARE_ACCOUNT_ID — дрейф не перевірити."
+            exit 1
+          fi
           status=0
-          npm run kb:stale 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          output=$(npm run kb:stale 2>&1) || status=$?
+          printf '%s\n' "$output" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" -ne 0 ]; then
+            # Анотація — це те, що видно на сторінці run без входу в лог.
+            reason=$(printf '%s' "$output" | tail -8 | tr '\n' '|' | sed 's/%/%25/g')
+            echo "::error title=checks-kb::код $status: $reason"
             echo "" >> "$GITHUB_STEP_SUMMARY"
             echo "**Дрейф: крок упав (код $status).** Переімпортуй файли зі списку вище." >> "$GITHUB_STEP_SUMMARY"
           fi
