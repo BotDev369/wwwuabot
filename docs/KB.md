@@ -28,6 +28,34 @@ node scripts/kb.mjs export                 # rebuild .local/kb/sections/ + INDEX
 Search and read go through the worker HTTP API (`KB_URL`/`KB_TOKEN` in `.local/kb.env`, never in
 the repo). A code is an address: `search GATE-01` returns it first, exact.
 
+## Reading in the admin panel
+
+The admin panel reads the base at `/#/docs`. The browser never holds `KB_TOKEN`: it calls `api-dev`,
+and `api-dev` calls the worker `kb` over a **service binding**.
+
+Three read-only routes under the admin gate:
+
+```
+GET /api/admin/kb/docs              # documents with section codes
+GET /api/admin/kb/search?q=…        # FTS search, q shorter than 2 → 400
+GET /api/admin/kb/section/<code>    # one section with its body
+```
+
+The controller is `api-dev/src/controllers/kb-admin.controller.ts`, the routes are in
+`api-dev/src/routes/kb.ts`. The reply of `kb` goes back unchanged, so the panel cannot show text the
+base does not have. The panel only reads: a document changes by import and `sync`, not in the panel.
+
+Two parts make the route work, and both are needed:
+
+- **Binding `KB`** — `[[services]] binding = "KB"` with `service = "kb"` in `api-dev/wrangler.toml`.
+  It is already in the file; there is nothing to set by hand.
+- **Secret `KB_TOKEN`** — a Cloudflare Secret on the worker **`api-dev`**, with the same value as
+  `KB_TOKEN` in `.local/kb.env` (the token that `kb-deploy.mjs` set on the worker `kb`).
+
+Without either one the routes answer `503 {"error":"kb_unavailable"}`; a network failure to `kb`
+answers `502 {"error":"kb_unreachable"}`. To change the token, set it on `kb` and on `api-dev`
+together — one token, two workers.
+
 ## Publishing
 
 Author a file with front matter in `.local/kb/src/`, then publish:
