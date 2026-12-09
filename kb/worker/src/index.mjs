@@ -5,7 +5,7 @@
  * There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`,
  * because the base holds internal knowledge and a `workers.dev` host is world-readable.
  *
- * Routes: `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
+ * Routes: `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
  *
  * Deploy: `node scripts/kb-deploy.mjs` (REST upload, no wrangler needed).
  */
@@ -102,6 +102,32 @@ async function search(url, env) {
   return json({ q, count: rows.length, results: rows.slice(0, limit) });
 }
 
+/**
+ * The registry view: every document with its codes in reading order.
+ * One query per table, grouped in memory — the admin list needs names and codes,
+ * not bodies, and N+1 queries would make opening the page cost a hundred round trips.
+ */
+async function docs(env) {
+  const documents = await env.DB.prepare(
+    "SELECT id, title, domain, status, updated_at FROM kb_doc ORDER BY domain, title, id",
+  ).all();
+  const sections = await env.DB.prepare(
+    "SELECT code, doc_id, title, section_no FROM kb_section ORDER BY doc_id, section_no, code",
+  ).all();
+
+  const byId = new Map((documents.results ?? []).map((row) => [row.id, { ...row, sections: [] }]));
+  for (const row of sections.results ?? []) {
+    byId.get(row.doc_id)?.sections.push({
+      code: row.code,
+      title: row.title,
+      section_no: row.section_no,
+    });
+  }
+
+  const list = [...byId.values()];
+  return json({ count: list.length, docs: list });
+}
+
 async function get(code, env, depth = 0) {
   const row = await env.DB.prepare(
     `SELECT s.code, s.title, s.body, s.r2_key, s.tags, s.updated_at,
@@ -161,10 +187,14 @@ async function route(request, env) {
     const row = await env.DB.prepare("SELECT COUNT(*) AS sections FROM kb_section").first();
     return json({ ok: true, sections: row?.sections ?? 0 });
   }
+  if (url.pathname === "/docs") return docs(env);
   if (url.pathname === "/search") return search(url, env);
 
   const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
   if (section) return get(section[1].toUpperCase(), env);
 
-  return json({ error: "not found", routes: ["/search?q=", "/section/<code>", "/health"] }, 404);
+  return json(
+    { error: "not found", routes: ["/docs", "/search?q=", "/section/<code>", "/health"] },
+    404,
+  );
 }

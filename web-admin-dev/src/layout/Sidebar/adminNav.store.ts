@@ -14,6 +14,7 @@ import type { IconName } from "@wwwuabot/shared";
 import deskLabels from "../../pages/desk/desk-labels.json";
 import featuresLabels from "../../pages/features/features-labels.json";
 import projectsLabels from "../../pages/projects/projects-labels.json";
+import docsLabels from "../../pages/docs/docs-labels.json";
 
 // ── Types ────────────────────────────────────────────────────────
 
@@ -69,6 +70,9 @@ const DEFAULT_SECTIONS: AdminNavSection[] = [
       // (код, репозиторій), і це найчастіший привід відкрити панель без
       // конкретної задачі.
       { to: "/monitoring", label: "Моніторинг", icon: "bar-chart" },
+      // Документація — там само: «як це влаштовано» читають тоді ж, коли
+      // дивляться стан проєкту. База — джерело, панель лише читає її.
+      { to: "/docs", label: docsLabels.nav, icon: "book" },
       // Є-data — поруч із моніторингом: це та сама «повна картина», лише про
       // гроші громади, а не про код і репозиторій.
       { to: "/spending", label: "Є-data", icon: "wallet" },

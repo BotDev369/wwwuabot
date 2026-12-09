@@ -1,5 +1,5 @@
 {
-  "version": "1113b52",
+  "version": "c521227",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -35,6 +35,11 @@
       "file": "admin/index.css",
       "tokens": 0,
       "classes": 0
+    },
+    {
+      "file": "admin/kb-docs.css",
+      "tokens": 0,
+      "classes": 27
     },
     {
       "file": "admin/monitoring-report.css",
@@ -3751,6 +3756,40 @@
       }
     ],
     "admin/index.css": [],
+    "admin/kb-docs.css": [
+      {
+        "section": "",
+        "names": [
+          "kb-body",
+          "kb-code",
+          "kb-code--active",
+          "kb-code-list",
+          "kb-code-tag",
+          "kb-code-title",
+          "kb-doc",
+          "kb-doc-tag",
+          "kb-doc-title",
+          "kb-domain",
+          "kb-empty",
+          "kb-error",
+          "kb-hint",
+          "kb-layout",
+          "kb-link",
+          "kb-links",
+          "kb-placeholder",
+          "kb-reader",
+          "kb-reader-head",
+          "kb-reader-meta",
+          "kb-reader-title",
+          "kb-result",
+          "kb-result--active",
+          "kb-result-head",
+          "kb-result-snippet",
+          "kb-results",
+          "kb-side"
+        ]
+      }
+    ],
     "admin/monitoring-report.css": [
       {
         "section": "",

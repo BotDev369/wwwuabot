@@ -57,9 +57,16 @@ bucket_name = "wwwuabot-spending-dev"
 binding = "BOT"
 service = "bot-dev"
 
+# База знань — окремий воркер `kb`. Читання з адмінки йде через нього, а не
+# з D1 напряму: таблиці бази мають одного власника (`kb`), і другий читач
+# почав би жити за її схемою. Токен `KB_TOKEN` — Cloudflare Secret api-dev.
+[[services]]
+binding = "KB"
+service = "kb"
+
 [vars]
-# ADMIN_SECRET, BOT_TOKEN, SECRET_TOKEN, SENTRY_DSN, GITHUB_MONITOR_TOKEN і
-# CF_MONITOR_TOKEN — задаються через Cloudflare Dashboard (Secrets).
+# ADMIN_SECRET, BOT_TOKEN, SECRET_TOKEN, SENTRY_DSN, GITHUB_MONITOR_TOKEN,
+# CF_MONITOR_TOKEN і KB_TOKEN — задаються через Cloudflare Dashboard (Secrets).
 #
 # `MONITOR_GITHUB_REPO` — не секрет: це просто адреса репозиторію, з якого
 # знімається зріз моніторингу. Токен (`GITHUB_MONITOR_TOKEN`) потрібен лише

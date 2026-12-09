@@ -497,6 +497,17 @@
     "inMenu": false
   },
   {
+    "key": "admin.docs",
+    "surface": "admin",
+    "path": null,
+    "route": "/docs",
+    "parent": null,
+    "title": "Документація",
+    "icon": "book",
+    "sort": 65,
+    "inMenu": false
+  },
+  {
     "key": "admin.spending",
     "surface": "admin",
     "path": null,

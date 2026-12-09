@@ -1,0 +1,231 @@
+/* ─── Документація (база знань) у панелі ──────────────────────────────────────
+   Дві колонки: реєстр документів із кодами й тіло відкритого розділу. Тіло —
+   `pre-wrap`, бо база зберігає markdown дослівно; читач не має перетворювати
+   документ на іншу розмітку. Кольори — тільки токени теми. */
+
+.kb-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-4);
+  min-height: 0;
+}
+
+.kb-side,
+.kb-reader {
+  padding: var(--sp-4);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+}
+
+.kb-side {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.kb-hint {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.kb-doc + .kb-doc {
+  margin-top: var(--sp-4);
+}
+
+.kb-domain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.kb-doc-tag {
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.kb-doc-title {
+  margin: 2px 0 var(--sp-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.kb-code-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kb-code,
+.kb-result,
+.kb-link {
+  display: flex;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-1) var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.kb-code:hover,
+.kb-result:hover {
+  background: var(--bg-2);
+}
+
+.kb-code--active,
+.kb-result--active {
+  background: var(--bg-3);
+}
+
+.kb-code-tag {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.kb-code-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.kb-results {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kb-result {
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kb-result-head {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: baseline;
+}
+
+.kb-result-snippet {
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kb-reader {
+  min-height: 240px;
+}
+
+.kb-reader-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.kb-reader-title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.kb-reader-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.kb-body {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.kb-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.kb-link {
+  width: auto;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.kb-link:hover {
+  background: var(--bg-2);
+}
+
+.kb-empty,
+.kb-error {
+  margin: var(--sp-2) 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.kb-error {
+  color: var(--red);
+}
+
+.kb-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 200px;
+  color: var(--text-muted);
+}
+
+.kb-placeholder svg {
+  width: 32px;
+  height: 32px;
+}
+
+@media (max-width: 900px) {
+  .kb-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--sp-3);
+  }
+
+  .kb-side {
+    max-height: none;
+  }
+}
