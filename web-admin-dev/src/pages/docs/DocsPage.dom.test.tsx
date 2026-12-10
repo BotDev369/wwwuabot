@@ -87,9 +87,62 @@ describe("DocsPage", () => {
     expect(api.read).toHaveBeenCalledWith("GATE-01");
     expect(await screen.findByText(/Кроки й межі/)).toBeTruthy();
     expect(screen.getByText(labels.linked)).toBeTruthy();
+    // Перший `# …` бази повторює назву читача — його не малюємо вдруге.
+    expect(screen.getAllByRole("heading", { name: SECTION.title })).toHaveLength(1);
 
     await userEvent.click(screen.getByRole("button", { name: "GATE-02" }));
     await waitFor(() => expect(api.read).toHaveBeenLastCalledWith("GATE-02"));
+  });
+
+  it("малює markdown замість зірочок і зворотних лапок", async () => {
+    api.read.mockResolvedValueOnce({
+      ...SECTION,
+      body: [
+        "# Заголовок-дубль",
+        "",
+        "## Розділ",
+        "",
+        "**Жирний** текст із `кодом` та [підписом](./API.md).",
+        "",
+        "- перший",
+        "- другий",
+        "",
+        "1. один",
+        "2. два",
+        "",
+        "---",
+        "",
+        "```ts",
+        "const x = 1;",
+        "```",
+      ].join("\n"),
+    });
+
+    const { container } = render(<DocsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /GATE-01/ }));
+
+    expect(await screen.findByRole("heading", { name: "Розділ" })).toBeTruthy();
+    expect(screen.getByText("Жирний")).toBeTruthy();
+    expect(screen.getByText("кодом")).toBeTruthy();
+    expect(screen.getByText(/підписом/)).toBeTruthy();
+    expect(screen.getByText("const x = 1;")).toBeTruthy();
+    expect(container.querySelectorAll("li")).toHaveLength(4);
+    expect(container.querySelector("ol")).not.toBeNull();
+    expect(container.textContent).not.toContain("**");
+    expect(container.textContent).not.toContain("```");
+    expect(container.textContent).not.toContain("[підписом]");
+    expect(screen.queryByText("Заголовок-дубль")).toBeNull();
+  });
+
+  it("закриває читач і повертає підказку", async () => {
+    render(<DocsPage />);
+    await userEvent.click(await screen.findByRole("button", { name: /GATE-01/ }));
+    await screen.findByText(/Кроки й межі/);
+
+    await userEvent.click(screen.getByRole("button", { name: labels.close }));
+
+    expect(screen.queryByText(/Кроки й межі/)).toBeNull();
+    expect(screen.getByText(labels.pickSection)).toBeTruthy();
   });
 
   it("пошук іде в базу й показує результат замість реєстру", async () => {

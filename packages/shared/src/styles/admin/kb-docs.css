@@ -1,7 +1,8 @@
 /* ─── Документація (база знань) у панелі ──────────────────────────────────────
    Дві колонки: реєстр документів із кодами й тіло відкритого розділу. Тіло —
-   `pre-wrap`, бо база зберігає markdown дослівно; читач не має перетворювати
-   документ на іншу розмітку. Кольори — тільки токени теми. */
+   звичайні абзаци (`KbBody` перетворює markdown у розмітку): моноширинний
+   шрифт лишається тільки за код. На телефоні читач — повний екран зі своєю
+   кнопкою закриття. Кольори — тільки токени теми. */
 
 .kb-layout {
   flex: 1;
@@ -140,12 +141,19 @@
 
 .kb-reader-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-2);
+  align-items: flex-start;
+  gap: var(--sp-3);
   margin-bottom: var(--sp-3);
   padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.kb-reader-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
 }
 
 .kb-reader-title {
@@ -153,6 +161,7 @@
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .kb-reader-meta {
@@ -160,14 +169,78 @@
   color: var(--text-muted);
 }
 
+.kb-reader-close {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.kb-reader-close:hover {
+  background: var(--bg-2);
+  color: var(--text-primary);
+}
+
 .kb-body {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: 1.6;
   color: var(--text-primary);
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.kb-para {
+  margin: 0 0 var(--sp-3);
+}
+
+.kb-para:last-child {
+  margin-bottom: 0;
+}
+
+.kb-heading {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.kb-body > .kb-heading:first-child {
+  margin-top: 0;
+}
+
+.kb-list {
+  margin: 0 0 var(--sp-3);
+  padding-left: var(--sp-5);
+}
+
+.kb-list li + li {
+  margin-top: 2px;
+}
+
+.kb-pre {
+  margin: 0 0 var(--sp-3);
+  padding: var(--sp-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-x: auto;
+}
+
+.kb-inline {
+  padding: 0 var(--sp-1);
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
 }
 
 .kb-links {
@@ -227,5 +300,31 @@
 
   .kb-side {
     max-height: none;
+  }
+
+  /* Порожній читач на телефоні тільки відсуває список — ховаємо його. */
+  .kb-reader:not(.kb-reader--open) {
+    display: none;
+  }
+
+  /* Відкритий розділ — повний екран: список лишається під ним, а кнопка
+     закриття завжди зверху, навіть коли текст прокрутили. */
+  .kb-reader--open {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    margin: 0;
+    padding: var(--sp-4);
+    border: 0;
+    border-radius: 0;
+    background: var(--card-bg);
+    overflow-y: auto;
+  }
+
+  .kb-reader--open .kb-reader-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--card-bg);
   }
 }
