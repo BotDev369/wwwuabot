@@ -1,7 +1,7 @@
 /**
- * Тіло розділу бази знань: простий markdown стає звичайною розміткою.
- * Заголовки, абзаци, списки, блоки коду, жирний текст і код у рядку — без
- * `dangerouslySetInnerHTML`: текст із бази ніколи не стає розміткою.
+ * Тіло розділу бази знань: простий markdown стає звичайною розміткою без
+ * `dangerouslySetInnerHTML`. Перший `# …` повторює назву читача — його
+ * пропускаємо; розділювач `|---|` задає шапку таблиці.
  *
  * @module web-admin-dev/src/pages/docs/KbBody
  */
@@ -12,20 +12,31 @@ type Block =
   | { kind: "heading"; level: number; text: string }
   | { kind: "para"; lines: string[] }
   | { kind: "list"; ordered: boolean; items: string[] }
-  | { kind: "code"; text: string };
+  | { kind: "code"; text: string }
+  | { kind: "table"; header: string[]; rows: string[][] };
 
 const FENCE = "```";
 const HEADING = /^(#{1,6})\s+(.+)$/;
 const BULLET = /^[-*]\s+(.+)$/;
 const NUMBERED = /^\d+[.)]\s+(.+)$/;
-const LINK = /\[([^\]]+)\]\((?:[^()]*)\)/g;
+const TABLE_ROW = /^\|.*\|$/;
+const TABLE_SEPARATOR = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
+const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[([^\]]+)\]\([^()]*\))/g;
 
-/** Розбір тексту на блоки. Markdown-таблиць і цитат база не містить. */
+function cells(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
 function parseKbBody(source: string): Block[] {
-  const lines = source.split("\n").map((line) => line.trimEnd());
+  const lines = source.split("\n");
   const blocks: Block[] = [];
+  for (let i = 0; i < lines.length; i += 1) lines[i] = lines[i].trimEnd();
 
-  // Перший заголовок `# …` повторює назву, яку вже показав читач, — пропускаємо.
   let index = 0;
   while (index < lines.length && lines[index].trim() === "") index += 1;
   if (index < lines.length && /^#\s+/.test(lines[index])) index += 1;
@@ -56,6 +67,22 @@ function parseKbBody(source: string): Block[] {
       continue;
     }
 
+    if (TABLE_ROW.test(line.trim())) {
+      const rows: string[][] = [];
+      let header: string[] | null = null;
+      while (index < lines.length && TABLE_ROW.test(lines[index].trim())) {
+        const row = cells(lines[index]);
+        if (TABLE_SEPARATOR.test(lines[index].trim())) {
+          header ??= rows.pop() ?? null;
+        } else {
+          rows.push(row);
+        }
+        index += 1;
+      }
+      blocks.push({ kind: "table", header: header ?? rows.shift() ?? [], rows });
+      continue;
+    }
+
     const ordered = line.match(NUMBERED) !== null;
     if (ordered || line.match(BULLET)) {
       const items: string[] = [];
@@ -81,43 +108,48 @@ function parseKbBody(source: string): Block[] {
 }
 
 function isParagraphLine(line: string): boolean {
+  const text = line.trim();
   return (
-    line.trim() !== "" &&
-    line.trim() !== "---" &&
-    !line.trim().startsWith(FENCE) &&
-    !HEADING.test(line) &&
-    !BULLET.test(line) &&
-    !NUMBERED.test(line)
+    text !== "" &&
+    text !== "---" &&
+    !text.startsWith(FENCE) &&
+    !HEADING.test(text) &&
+    !BULLET.test(text) &&
+    !NUMBERED.test(text) &&
+    !TABLE_ROW.test(text)
   );
 }
 
-/** Посилання лишає лише підпис: шляхів усередині бази читач не відкриває. */
-function plainText(text: string, key: string): ReactNode[] {
-  return text
-    .split(/(\*\*[^*]+\*\*)/g)
-    .filter(Boolean)
-    .map((chunk, index) => {
-      const bold = chunk.match(/^\*\*([^*]+)\*\*$/);
-      if (bold) return <strong key={`${key}-b${index}`}>{bold[1]}</strong>;
-      return chunk.replace(LINK, "$1");
-    });
-}
-
 function inline(text: string, key: string): ReactNode[] {
-  return text
-    .split(/(`[^`]+`)/g)
-    .filter(Boolean)
-    .map((chunk, index) => {
-      const code = chunk.match(/^`([^`]+)`$/);
-      if (code) {
-        return (
-          <code key={`${key}-c${index}`} className="kb-inline">
-            {code[1]}
-          </code>
-        );
-      }
-      return <Fragment key={`${key}-t${index}`}>{plainText(chunk, `${key}-${index}`)}</Fragment>;
-    });
+  const nodes: ReactNode[] = [];
+  let last = 0;
+  let order = 0;
+
+  for (const match of text.matchAll(INLINE)) {
+    const token = match[0];
+    const at = match.index ?? 0;
+    if (at > last) nodes.push(text.slice(last, at));
+
+    if (token.startsWith("`")) {
+      nodes.push(
+        <code key={`${key}-c${order}`} className="kb-inline">
+          {token.slice(1, -1)}
+        </code>,
+      );
+    } else if (token.startsWith("**")) {
+      nodes.push(<strong key={`${key}-b${order}`}>{token.slice(2, -2)}</strong>);
+    } else {
+      nodes.push(
+        <Fragment key={`${key}-l${order}`}>{inline(match[2], `${key}-l${order}`)}</Fragment>,
+      );
+    }
+
+    last = at + token.length;
+    order += 1;
+  }
+
+  if (last < text.length) nodes.push(text.slice(last));
+  return nodes;
 }
 
 export function KbBody({ text }: { text: string }) {
@@ -151,6 +183,33 @@ export function KbBody({ text }: { text: string }) {
                 <li key={`${key}-${itemIndex}`}>{inline(item, `${key}-${itemIndex}`)}</li>
               ))}
             </Tag>
+          );
+        }
+
+        if (block.kind === "table") {
+          return (
+            <div key={key} className="kb-table-wrap">
+              <table className="kb-table">
+                <thead>
+                  <tr>
+                    {block.header.map((cell, cellIndex) => (
+                      <th key={`${key}-h${cellIndex}`}>{inline(cell, `${key}-h${cellIndex}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={`${key}-r${rowIndex}`}>
+                      {row.map((cell, cellIndex) => (
+                        <td key={`${key}-r${rowIndex}c${cellIndex}`}>
+                          {inline(cell, `${key}-r${rowIndex}c${cellIndex}`)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
 
