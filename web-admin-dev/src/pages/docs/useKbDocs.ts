@@ -82,6 +82,14 @@ export function useKbDocs() {
     };
   }, [query]);
 
+  /** Закрити читач: список лишається, вибір знімається. */
+  const close = useCallback(() => {
+    setOpenCode(null);
+    setSection(null);
+    setSectionStatus("idle");
+    setSectionError("");
+  }, []);
+
   const open = useCallback(async (code: string) => {
     setOpenCode(code);
     setSectionStatus("loading");
@@ -110,6 +118,7 @@ export function useKbDocs() {
     searchError,
     openCode,
     open,
+    close,
     section,
     sectionStatus,
     sectionError,

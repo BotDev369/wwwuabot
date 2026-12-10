@@ -1,5 +1,5 @@
 {
-  "version": "c521227",
+  "version": "087d81a",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -39,7 +39,7 @@
     {
       "file": "admin/kb-docs.css",
       "tokens": 0,
-      "classes": 27
+      "classes": 35
     },
     {
       "file": "admin/monitoring-report.css",
@@ -3772,13 +3772,21 @@
           "kb-domain",
           "kb-empty",
           "kb-error",
+          "kb-heading",
           "kb-hint",
+          "kb-inline",
           "kb-layout",
           "kb-link",
           "kb-links",
+          "kb-list",
+          "kb-para",
           "kb-placeholder",
+          "kb-pre",
           "kb-reader",
+          "kb-reader--open",
+          "kb-reader-close",
           "kb-reader-head",
+          "kb-reader-info",
           "kb-reader-meta",
           "kb-reader-title",
           "kb-result",

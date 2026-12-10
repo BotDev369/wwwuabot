@@ -9,6 +9,7 @@
 import { Icon } from "@wwwuabot/shared";
 import { PageTopbar } from "../../layout/PageTopbar";
 import { useKbDocs } from "./useKbDocs";
+import { KbBody } from "./KbBody";
 import labels from "./docs-labels.json";
 
 export function DocsPage() {
@@ -24,12 +25,14 @@ export function DocsPage() {
     searchError,
     openCode,
     open,
+    close,
     section,
     sectionStatus,
     sectionError,
   } = useKbDocs();
 
   const searchingNow = query.trim().length >= 2;
+  const readerOpen = sectionStatus !== "idle" || section !== null;
 
   return (
     <>
@@ -118,16 +121,26 @@ export function DocsPage() {
             )}
           </aside>
 
-          <section className="kb-reader">
+          <section className={readerOpen ? "kb-reader kb-reader--open" : "kb-reader"}>
             {sectionStatus === "idle" && section ? (
               <>
                 <div className="kb-reader-head">
-                  <h2 className="kb-reader-title">{section.title}</h2>
-                  <span className="kb-reader-meta">
-                    {section.code} · {section.domain} · {section.doc_title}
-                  </span>
+                  <div className="kb-reader-info">
+                    <h2 className="kb-reader-title">{section.title}</h2>
+                    <span className="kb-reader-meta">
+                      {section.code} · {section.domain} · {section.doc_title}
+                    </span>
+                  </div>
+                  <button
+                    className="kb-reader-close"
+                    onClick={close}
+                    aria-label={labels.close}
+                    title={labels.close}
+                  >
+                    <Icon name="close" />
+                  </button>
                 </div>
-                <pre className="kb-body">{section.body}</pre>
+                <KbBody text={section.body} />
                 {section.links.length > 0 && (
                   <div className="kb-links">
                     <span className="kb-reader-meta">{labels.linked}</span>
@@ -142,9 +155,19 @@ export function DocsPage() {
             ) : sectionStatus === "loading" ? (
               <p className="kb-empty">{labels.loading}</p>
             ) : sectionStatus === "error" ? (
-              <p className="kb-error">
-                {labels.openFailed}: {sectionError}
-              </p>
+              <div className="kb-reader-head">
+                <p className="kb-error">
+                  {labels.openFailed}: {sectionError}
+                </p>
+                <button
+                  className="kb-reader-close"
+                  onClick={close}
+                  aria-label={labels.close}
+                  title={labels.close}
+                >
+                  <Icon name="close" />
+                </button>
+              </div>
             ) : (
               <div className="kb-placeholder">
                 <Icon name="book" />
