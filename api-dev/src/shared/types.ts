@@ -111,6 +111,14 @@ export interface Env {
   CF_MONITOR_TOKEN?: string;
   /** Account id Cloudflare (не секрет): `/accounts/{id}/analytics` етапу 2. */
   MONITOR_CF_ACCOUNT_ID?: string;
+  /**
+   * Service binding до воркера `kb` — база знань для адмінки. Сам воркер
+   * закритий токеном `KB_TOKEN`, тож без пари біндинг + секрет маршрут
+   * відповідає 503, а решта API працює.
+   */
+  KB?: Fetcher;
+  /** Токен `kb` (той самий `KB_TOKEN`, що й у воркері бази). */
+  KB_TOKEN?: string;
   /** Binding Cloudflare `CF_VERSION_METADATA` — дає `id` релізу для Sentry. */
   CF_VERSION_METADATA?: { id?: string };
 }

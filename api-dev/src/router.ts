@@ -18,6 +18,7 @@ import {
   handlePlatformPageRead,
 } from "./controllers/scenarios-admin.controller";
 import { handleSearchReindex } from "./controllers/search.controller";
+import { matchKbRoute } from "./routes/kb";
 import { matchScreensRoute } from "./routes/screens";
 import { handleMyDates } from "./controllers/my-dates.controller";
 import { handleAnalysisSets } from "./controllers/analysis-sets.controller";
@@ -237,6 +238,8 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     return handleSearchReindex(request, env);
   }
 
+  const kb = matchKbRoute(request, env, pathname);
+  if (kb) return kb; // база знань
   // ── Admin: Users CRUD ──────────────────────────────────────────
   if (pathname === "/api/admin/users/list" && request.method === "GET") {
     return handleListUsers(request, env);
