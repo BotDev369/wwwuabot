@@ -41,7 +41,7 @@ function Avatar({ conversation }: { conversation: Conversation }): ReactElement 
         <img src={photoUrl} alt="" loading="lazy" />
       ) : (
         // Літера — без окремого класу: комірка вже тримає розмір, колір і
-        // центрування, а зайвий клас без правила — це тихо нічого (AGENTS.md §7).
+        // центрування, а зайвий клас без правила — це тихо нічого (docs/PROJECT_RULES.md §7).
         peerInitial(conversation.peer)
       )}
     </span>

@@ -21,7 +21,7 @@ node scripts/kb.mjs search "деплой доказ"  # пошук по базі
 
 | Документ | База |
 |---|---|
-| [`../AGENTS.md`](../AGENTS.md) | RULE · RULE-01, RULE-36, RULE-37, RULE-38, RULE-39, RULE-40, RULE-41 |
+| [`./PROJECT_RULES.md`](./PROJECT_RULES.md) | RULE · RULE-01, RULE-36, RULE-37, RULE-38, RULE-39, RULE-40, RULE-41 |
 | [`DOC_MAP.md`](./DOC_MAP.md) | RULE · RULE-02, RULE-42, RULE-43 |
 | [`KB.md`](./KB.md) | — |
 | [`STATE.md`](./STATE.md) | OPS · OPS-26, OPS-27 |

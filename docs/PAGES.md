@@ -59,7 +59,7 @@
 
 Це той самий рядок контенту: у нього та сама адреса (`slug`) і те саме `page_data`. Друга таблиця
 дала б друге сховище одного `PageConfig` і друге правило «яка сторінка для цього URL»
-(`AGENTS.md` §7). Власника шукає індекс `idx_platform_pages_owner` (`packages/shared/src/database/tables.ts`).
+(`PROJECT_RULES.md` §7). Власника шукає індекс `idx_platform_pages_owner` (`packages/shared/src/database/tables.ts`).
 
 **Власник і адміни — дві ролі, а не два власники.** Сторінку веде не завжди одна людина: у магазину
 товари заводить один, а замовлення приймає інший. Роль читає `pageRole`

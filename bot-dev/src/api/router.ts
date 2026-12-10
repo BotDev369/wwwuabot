@@ -9,7 +9,7 @@ import type { Env } from "../shared/types/env";
  * Bot HTTP router — only the Telegram webhook endpoint.
  *
  * Усі адмін-ендпоїнти живуть в `api-dev` за cookie-сесією
- * (`/api/bot/*`) — див. AGENTS.md §5.
+ * (`/api/bot/*`) — див. docs/PROJECT_RULES.md §5.
  */
 export async function handleRequest(
   request: Request,

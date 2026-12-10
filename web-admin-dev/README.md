@@ -4,7 +4,7 @@ Cloudflare Worker: адмін-панель wwwuabot (React 19 + Vite 8 + Page Bu
 
 ## Налаштування
 
-- **D1:** немає — усі дані йдуть через service binding `API` (див. `AGENTS.md` §3)
+- **D1:** немає — усі дані йдуть через service binding `API` (див. `docs/PROJECT_RULES.md` §3)
 - **Service binding:** `API` → `api-dev`
 - **Секрети:** `ADMIN_SECRET` — пароль входу і ключ підпису cookie `admin_session`
 - **Середовище:** `ENVIRONMENT = "dev"` — задеплоєний лише дев-воркер, прода немає
@@ -41,4 +41,4 @@ Mini App (`bot-dev/src/modules/admin/admin-panel.ts`, адреса — `WEB_ADMI
 ## Мобільний
 
 Адмінку теж відкривають з телефону: бічна панель — виїзний drawer (`aside.app-drawer`, спільний із
-TWA), `100dvh`, safe-area. Правила дизайну — `AGENTS.md` §3: різниця між оболонками лише в логіці.
+TWA), `100dvh`, safe-area. Правила дизайну — `docs/PROJECT_RULES.md` §3: різниця між оболонками лише в логіці.

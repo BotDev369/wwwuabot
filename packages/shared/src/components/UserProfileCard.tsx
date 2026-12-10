@@ -30,7 +30,7 @@ export type { UserProfileCardProps, UserProfileData };
  *
  * **Аватар стоїть у блоці імені, а не окремим рядом.** Фото в людини одне (своє
  * на платформі, а як його ще немає — те, що дає Telegram), і другий блок з тим
- * самим іменем був би другою копією одного факту (AGENTS.md §7).
+ * самим іменем був би другою копією одного факту (docs/PROJECT_RULES.md §7).
  */
 export function UserProfileCard({
   user,

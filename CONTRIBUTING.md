@@ -1,7 +1,7 @@
 # Contributing to wwwuabot
 
 Правила для розробників і AI-агентів. **Єдиний власник правил, архітектури й заборон —
-[`AGENTS.md`](AGENTS.md)**; тут лишається рівно те, що потрібне перед пушем.
+[`docs/PROJECT_RULES.md`](docs/PROJECT_RULES.md)**; тут лишається рівно те, що потрібне перед пушем.
 
 ---
 
@@ -42,7 +42,7 @@ npm run format:check # Prettier
 
 | Що потрібно | Документ |
 |---|---|
-| Правила, архітектура, доменні терміни, заборони | [`AGENTS.md`](AGENTS.md) |
+| Правила, архітектура, доменні терміни, заборони | [`docs/PROJECT_RULES.md`](docs/PROJECT_RULES.md) |
 | Типова задача крок за кроком: ендпоїнт, колонка D1, кирпичик, екран, тест | [`docs/RECIPES.md`](docs/RECIPES.md) |
 | Пороги гейтів, леджер боргу | [`docs/QUALITY_GATE.md`](docs/QUALITY_GATE.md) |
 | Покажчик усієї документації | [`docs/README.md`](docs/README.md) |

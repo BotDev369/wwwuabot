@@ -9,7 +9,7 @@
  * лишає по собі запису в базі.
  *
  * Ідентичність береться **тільки** з підписаного `initData` (`resolveUserId`):
- * жоден заголовок чи параметр не називає автора (`AGENTS.md` §7).
+ * жоден заголовок чи параметр не називає автора (`docs/PROJECT_RULES.md` §7).
  *
  * @module api-dev/src/controllers/pages.controller
  */

@@ -57,7 +57,7 @@ describe("список дат — та сама таблиця, що й усюд
     for (const selector of [".wb-date-sort", ".wb-date-modal-footer", ".wb-date-bulk"]) {
       expect(phone, selector).toContain(selector);
     }
-    // Тап-таргет 44px — не косметика (AGENTS.md §3).
+    // Тап-таргет 44px — не косметика (docs/PROJECT_RULES.md §3).
     expect(rule(phone, ".wb-date-sort > select")).toContain("min-height: 44px");
     expect(rule(wide, ".wb-date-modal-footer > .wb-btn")).toContain("min-height: 44px");
   });

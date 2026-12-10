@@ -104,7 +104,7 @@ describe("ComposerModal", () => {
 
   it("показує вкладки зі складу — крім тих, чийого обробника не передали", () => {
     // У панелі дошки немає: без обробника цієї вкладки немає — порожній пункт,
-    // який нічого не вміє зберегти, ми не показуємо (AGENTS.md §7).
+    // який нічого не вміє зберегти, ми не показуємо (docs/PROJECT_RULES.md §7).
     for (const label of labelsExcept("ad")) expect(html).toContain(label);
     expect(html).not.toContain('aria-label="Оголошення"');
   });

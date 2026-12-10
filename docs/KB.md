@@ -1,7 +1,7 @@
 # Knowledge base
 
 **Owner of fact:** how to read and publish the internal knowledge base. Product rules stay in
-`AGENTS.md` and `docs/`; anything that is knowledge rather than a rule lives in the base.
+`PROJECT_RULES.md` and `docs/`; anything that is knowledge rather than a rule lives in the base.
 
 The base is private: D1 `wwwuabot-kb-db` + R2 `wwwuabot-kb` + worker `kb`. It is the source of
 truth. `.local/kb/` is only a cache — one command rebuilds it.
@@ -196,5 +196,5 @@ comparison is constant-time.
 
 ## What does not belong here
 
-Rules, prohibitions and conventions stay in `AGENTS.md` and `docs/` — they are read on every task
+Rules, prohibitions and conventions stay in `PROJECT_RULES.md` and `docs/` — they are read on every task
 and must not depend on a network call. Section bodies are never committed: the repository is public.

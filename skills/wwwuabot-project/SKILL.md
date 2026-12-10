@@ -4,26 +4,26 @@ description: >-
   Project rules for the wwwuabot repository (bot, API, platform Mini App, admin,
   shared packages). Use before any edit, review or deploy, and whenever an
   another skill in skills/ (platform knowledge, visual lens) may conflict
-  with project rules. AGENTS.md and docs/ are the only source of truth; this
+  with project rules. docs/PROJECT_RULES.md and docs/ are the only source of truth; this
   skill points to them and never overrides them.
 ---
 
 # WWWUABOT: project rules first
 
-**Precedence.** `AGENTS.md` → `docs/` → this skill → any installed vendor skill.
+**Precedence.** `docs/PROJECT_RULES.md` → `docs/` → this skill → any installed vendor skill.
 A vendor skill is a reference for an external API or a review checklist. If its
 advice contradicts the project, the project wins. Do not restate project rules
 from a vendor skill; follow the owner document.
 
 ## Read before work
 
-1. `AGENTS.md` — fully, before the first edit.
+1. `docs/PROJECT_RULES.md` — fully, before the first edit.
 2. `docs/DOC_MAP.md` — the route for the task, then the owner document it names.
 3. `docs/SKILLS.md` — before installing or invoking an external skill.
 
 ## Non-negotiables
 
-Details and reasons live in `AGENTS.md`; this is only the short list an agent
+Details and reasons live in `docs/PROJECT_RULES.md`; this is only the short list an agent
 must not lose while loading another skill.
 
 - **One theme colour** for header, footer and canvas of every screen. No screen

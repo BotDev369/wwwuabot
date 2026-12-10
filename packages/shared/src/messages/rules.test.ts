@@ -5,7 +5,7 @@
  * ламається мовчки. `conversationPair` — розмова стає двома рядками (і кожен
  * бачить половину переписки); `sanitizeMessageBody` — обрізаний текст у базі;
  * `peerLabel` — чуже ім'я замість того, яким людину назвав той, хто дивиться
- * (AGENTS.md §2); `peerPublicLabel(..., "telegram")` — позначка перед іменем на
+ * (docs/PROJECT_RULES.md §2); `peerPublicLabel(..., "telegram")` — позначка перед іменем на
  * платформі, з якої Telegram робить або посилання (`@`), або хештег (`#`).
  *
  * @module @wwwuabot/shared/messages/rules.test

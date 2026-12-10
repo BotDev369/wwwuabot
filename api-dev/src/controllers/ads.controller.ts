@@ -9,7 +9,7 @@
  *   GET    /api/public/ads  — дошка: показане іншими, без авторизації
  *
  * Ідентичність береться **тільки** з підписаного `initData` (`resolveUserId`):
- * жоден заголовок чи параметр не називає власника (AGENTS.md §7). Дошка
+ * жоден заголовок чи параметр не називає власника (docs/PROJECT_RULES.md §7). Дошка
  * публічна — і це безпечно саме тому, що видимість відбирає **запит до бази**
  * (`AdsService.board`), а не цей файл.
  *
@@ -64,7 +64,7 @@ export async function handleUserAds(request: Request, env: Env): Promise<Respons
         Number.isInteger(id) && id > 0 ? id : undefined,
       );
       // Немає рядка або він чужий — **однакова** відповідь: код відповіді теж
-      // сказав би, що чуже оголошення існує (AGENTS.md §7).
+      // сказав би, що чуже оголошення існує (docs/PROJECT_RULES.md §7).
       if (!ad) return json({ ok: false, error: "Not found" }, 404);
 
       return json({ ok: true, ad });

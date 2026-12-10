@@ -97,7 +97,7 @@ export async function handlePublicUsers(request: Request, env: Env): Promise<Res
  * GET /api/public/users/:id — профіль однієї людини.
  *
  * Закритий профіль і неіснуючий віддають **однаковий** 404: різні коди
- * сказали б, що людина в нас є, але сховалась (AGENTS.md §7).
+ * сказали б, що людина в нас є, але сховалась (docs/PROJECT_RULES.md §7).
  */
 export async function handlePublicUser(request: Request, env: Env, id: string): Promise<Response> {
   const userId = Number(id);

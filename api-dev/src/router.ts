@@ -93,7 +93,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   // ── Єдиний адмін-гейт ─────────────────────────────────────────
   // Потрібно, бо api/ має власний публічний URL і доступний напряму, в обхід
   // web-admin. Це ЄДИНИЙ спосіб авторизувати адмін-дію: секретів у заголовках
-  // (X-Admin-Secret, X-Bot-Token) не існує — див. AGENTS.md §5 і §7.
+  // (X-Admin-Secret, X-Bot-Token) не існує — див. docs/PROJECT_RULES.md §5 і §7.
   const deniedAdmin = await enforceAdminAccess(request, env, pathname);
   if (deniedAdmin) return deniedAdmin;
 
@@ -178,7 +178,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
 
   // ── Трекери: стрічка, записи дня, групи й дві поверхні на читання ──
   // Один домен — один модуль (`api-dev/src/routes/trackers.ts`): коли додались
-  // групи й копія пачкою, список шляхів перетнув межу файлу (`AGENTS.md` §3).
+  // групи й копія пачкою, список шляхів перетнув межу файлу (`docs/PROJECT_RULES.md` §3).
   const trackers = matchTrackersRoute(request, env, pathname);
   if (trackers) return trackers;
 

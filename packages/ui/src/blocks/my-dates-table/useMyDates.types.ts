@@ -2,7 +2,7 @@
  * Типи хука екрана «Дати».
  *
  * Виділено з `useMyDates.ts`, щоб сам хук лишався читабельним
- * (AGENTS.md §3, кристалева ясність).
+ * (docs/PROJECT_RULES.md §3, кристалева ясність).
  *
  * @module packages/ui/src/blocks/my-dates-table/useMyDates.types
  */

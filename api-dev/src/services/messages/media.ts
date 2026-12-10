@@ -34,7 +34,7 @@ export type UploadOutcome =
   | { kind: "unavailable" }
   | { kind: "no_link" };
 
-/** Колонки читаємо за іменами, а не `SELECT *` (AGENTS.md §7). */
+/** Колонки читаємо за іменами, а не `SELECT *` (docs/PROJECT_RULES.md §7). */
 const COLUMNS = "id, r2_key, mime, bytes";
 /** Ті самі колонки з префіксом таблиці — для запиту, де є `JOIN`. */
 const JOINED_COLUMNS = "md.id, md.r2_key, md.mime, md.bytes";

@@ -31,7 +31,7 @@ export const WORKSPACES = [
   "web-admin-dev",
 ];
 
-/** Дві оболонки одного продукту (див. `AGENTS.md` §3). */
+/** Дві оболонки одного продукту (див. `docs/PROJECT_RULES.md` §3). */
 export const SHELLS = ["web-platform-dev", "web-admin-dev"];
 
 /**

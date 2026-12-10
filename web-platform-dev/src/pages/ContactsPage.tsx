@@ -45,7 +45,7 @@
  * оболонки (та сама межа, що в нотатках і панелі теми).
  *
  * Шлях власний (`/contacts`), а не `slug` рядка `scenarios`: список збирається
- * з даних людини (таблиця `contacts`), а не з `page_data` (AGENTS.md §7).
+ * з даних людини (таблиця `contacts`), а не з `page_data` (docs/PROJECT_RULES.md §7).
  *
  * @module web-platform-dev/src/pages/ContactsPage
  */

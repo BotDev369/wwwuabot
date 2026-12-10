@@ -11,7 +11,7 @@ Cloudflare Worker: єдиний REST API для wwwuabot (D1 + KV).
 
 `ADMIN_SECRET` — пароль входу в адмінку й ключ підпису cookie `admin_session`.
 Усі адмін-маршрути (`/api/admin/*`, `/api/portal/*`, `/api/bot/*`) авторизуються
-виключно цією cookie — секретів у заголовках немає (`AGENTS.md` §5 і §7).
+виключно цією cookie — секретів у заголовках немає (`docs/PROJECT_RULES.md` §5 і §7).
 
 Ідентичність користувача береться **тільки** з підписаного Telegram `initData`
 (`src/shared/identity.ts`): `resolveUserId()` — обовʼязкова, `tryResolveUserId()` — для

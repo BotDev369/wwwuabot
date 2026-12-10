@@ -7,7 +7,7 @@
  *
  * **Видалення питається.** Нативний `confirm` у Telegram Mini App не працює, а
  * рядок з текстом людини не відновлюється, тому підтвердження — спільний
- * `useDialog()` (`AGENTS.md` §4).
+ * `useDialog()` (`docs/PROJECT_RULES.md` §4).
  *
  * @module web-admin-dev/src/pages/messages/RequestModal
  */

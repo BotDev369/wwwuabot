@@ -105,7 +105,7 @@ function telegramText(value: unknown): string | undefined {
  * Значення поля для показу.
  *
  * Юзернейм — єдине поле, яке ми добираємо: Telegram віддає його без позначки, а
- * в продукті `@` належить **лише** Telegram-акаунту (AGENTS.md §2), тож саме тут
+ * в продукті `@` належить **лише** Telegram-акаунту (docs/PROJECT_RULES.md §2), тож саме тут
  * він і стоїть — на відміну від імені на платформі, яке йде з `#`.
  */
 function displayValue(key: string, value: unknown): string | undefined {

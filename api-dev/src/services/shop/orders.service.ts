@@ -27,7 +27,7 @@
  *
  * **Рядки бази, позначка в розмові й товари за номерами живуть не тут**
  * (`orders-rows.ts`, `orders-notice.ts`, `products.service.ts`): цей файл — самі
- * правила, і жодного `snake_case` він не бачить (`AGENTS.md` §3).
+ * правила, і жодного `snake_case` він не бачить (`docs/PROJECT_RULES.md` §3).
  *
  * @module api-dev/src/services/shop/orders.service
  */

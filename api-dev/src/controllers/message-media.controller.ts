@@ -58,7 +58,7 @@ export async function handleMessageMediaUpload(request: Request, env: Env): Prom
     const outcome = await uploadMessageMedia(env, identity.userId, peer, file);
 
     // Та сама відмова, що й в неіснуючої розмови: інша виказала б, що переписка
-    // з цією людиною є (AGENTS.md §7).
+    // з цією людиною є (docs/PROJECT_RULES.md §7).
     if (outcome.kind === "no_link") {
       return json({ ok: false, error: "Розмови з цією людиною немає" }, 404);
     }

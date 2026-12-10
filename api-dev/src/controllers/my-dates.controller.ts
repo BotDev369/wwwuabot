@@ -101,7 +101,7 @@ export async function handleMyDates(request: Request, env: Env): Promise<Respons
 
       // Порожні рядки — це «стерти значення», а не «не передавати»: форма
       // присилає все поля, і спроба відрізнити їх лише довжиною змусила б
-      // відправляти спеціальні маркери (AGENTS.md §7).
+      // відправляти спеціальні маркери (docs/PROJECT_RULES.md §7).
       const updated = await updateMyDate(env.DB, userId, id, {
         date,
         type: type === undefined ? undefined : normalizeType(type),

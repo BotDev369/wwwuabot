@@ -49,7 +49,7 @@ describe("UserProfileCard", () => {
     const html = renderToStaticMarkup(<UserProfileCard user={USER} />);
 
     // Фото — частина блоку імені: другий блок із тим самим іменем був би другою
-    // копією одного факту (AGENTS.md §7).
+    // копією одного факту (docs/PROJECT_RULES.md §7).
     const avatar = html.indexOf("wb-account-photo--lg");
     expect(avatar).toBeGreaterThan(html.indexOf("wb-profile--handle"));
     expect(avatar).toBeLessThan(html.indexOf("Дані від Telegram"));
