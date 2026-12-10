@@ -12,7 +12,7 @@
 бо на нього посилається код. Хром оболонки — `.wb-app*`, `.wb-appbar*`, `.wb-nav*`, `.wb-tabbar*`,
 `.wb-subbar*`, `.wb-contextbar*`, `.wb-topbar*`, `.wb-page*`, `.wb-auth*`, `.wb-splash`,
 `.wb-profile*`, `.wb-handle*` (`app-chrome.css`, `subbar.css`, `contextbar.css`); перелік —
-`AGENTS.md` §3, точний склад — `npm run check:css`.
+`PROJECT_RULES.md` §3, точний склад — `npm run check:css`.
 
 - Сторінка, що скролиться всередині панелі, додає `.wb-page-scroll`: каркас панелі тримає
   `overflow: hidden`, тож прокрутку дає собі сторінка.

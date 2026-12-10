@@ -168,7 +168,7 @@ async function readItem(db: D1Database, id: number): Promise<AccessRequestItem |
  *
  * **Автор мусить існувати.** `user_id` — обов'язкова колонка, і рядок про
  * людину, якої немає в базі, був би зверненням у порожнечу. Тому перевірка
- * перед записом: незнайдений номер — 404, а не рядок-сирота (AGENTS.md §7).
+ * перед записом: незнайдений номер — 404, а не рядок-сирота (docs/PROJECT_RULES.md §7).
  */
 async function createItem(request: Request, db: D1Database): Promise<Response> {
   const body = await readRequestBody(request);
@@ -199,7 +199,7 @@ async function createItem(request: Request, db: D1Database): Promise<Response> {
  *
  * Автора не рухаємо: він сказав те, що сказав, і переписувати його слова під
  * іншою людиною — підміна, а не редагування. `404` і для неіснуючого, і для
- * чужого номера не розрізняються: коду відповіді теж не можна довіряти (AGENTS.md §7).
+ * чужого номера не розрізняються: коду відповіді теж не можна довіряти (docs/PROJECT_RULES.md §7).
  */
 async function updateItem(request: Request, db: D1Database): Promise<Response> {
   const body = await readRequestBody(request);

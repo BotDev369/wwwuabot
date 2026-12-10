@@ -49,7 +49,7 @@
 | Довести, що коміт на проді | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) · `OPS-03` | [`CI_TRIAGE.md`](./CI_TRIAGE.md) · `OPS-04` — коли деплой упав, [`CI_PIPELINE.md`](./CI_PIPELINE.md) · `OPS-20` — час прогону |
 | Чому прогін CI довгий або де розподілити роботу | [`CI_PIPELINE.md`](./CI_PIPELINE.md) · `OPS-20` | [`DEPLOY_PROOF.md`](./DEPLOY_PROOF.md) · `OPS-03` — що саме перевіряє деплой |
 | Тест під дотиком або перевірка в браузері | [`TEST_LAYERS.md`](./TEST_LAYERS.md) · `GATE-02` | [`QUALITY_GATE.md`](./QUALITY_GATE.md) · `GATE-01` — пороги й реєстр |
-| Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) · `RULE-23` | [`AGENTS.md`](../AGENTS.md) — адреса, не копія |
+| Написати або винести правило | [`DOC_GROWTH.md`](./DOC_GROWTH.md) · `RULE-23` | [`PROJECT_RULES.md`](./PROJECT_RULES.md) — адреса, не копія |
 | Написати коментар у коді | [`COMMENTS.md`](./COMMENTS.md) · `OPS-02` | — |
 | Зрозуміти, чому так | [`DECISIONS.md`](./DECISIONS.md) · `RULE-34` | — |
 
@@ -57,7 +57,7 @@
 
 | Що з'явилось | Куди |
 |---|---|
-| Нове правило, заборона, конвенція | `AGENTS.md` (відповідний §) |
+| Нове правило, заборона, конвенція | `PROJECT_RULES.md` (відповідний §) |
 | Нова тема, яка заслуговує документа | новий маленький `.md` у `docs/` + рядок у таблиці вище |
 | Правило про повторний вхід або мутацію з ключем | [`IDEMPOTENCY.md`](./IDEMPOTENCY.md) |
 | Правило про зовнішній контракт або недовірені дані | [`EXTERNAL.md`](./EXTERNAL.md) |
@@ -65,7 +65,7 @@
 | Новий рецепт | [`RECIPES.md`](./RECIPES.md) |
 | Нове пояснення, яке проситься в код | стандарт — [`COMMENTS.md`](./COMMENTS.md), потім рядок у документі теми |
 | Ухвалене рішення, до якого треба повертатися | рядок у доменному файлі реєстру (карта — [`DECISIONS.md`](./DECISIONS.md)) |
-| Тема, довша за три рядки, або секція `AGENTS.md`, що переросла | алгоритм винесення — [`DOC_GROWTH.md`](./DOC_GROWTH.md), потім тема і рядок у покажчику вище |
+| Тема, довша за три рядки, або секція `PROJECT_RULES.md`, що переросла | алгоритм винесення — [`DOC_GROWTH.md`](./DOC_GROWTH.md), потім тема і рядок у покажчику вище |
 | Новий гейт або поріг | [`QUALITY_GATE.md`](./QUALITY_GATE.md); якщо гейт про одну тему — документ цієї теми (напр. `check:db` — у [`DATA_MODEL.md`](./DATA_MODEL.md)) |
 | Новий шар перевірки або браузерний доказ | [`TEST_LAYERS.md`](./TEST_LAYERS.md) |
 | Зміна в розподілі роботи CI | [`CI_PIPELINE.md`](./CI_PIPELINE.md) |
@@ -77,7 +77,7 @@
 | Правило про самооцінку й інструмент | [`ASSESSMENTS.md`](./ASSESSMENTS.md); ліцензії та зміст інструментів — у `AssessmentTest.sources` (код) |
 | Правило про розподіл результатів між людьми | [`ASSESSMENT_PEERS.md`](./ASSESSMENT_PEERS.md) |
 | Правило про поверхню або колекцію | [`SURFACES.md`](./SURFACES.md), [`MESSAGES.md`](./MESSAGES.md) / [`COLLECTIONS.md`](./COLLECTIONS.md); номер правила — у [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) |
-| Новий клас | спочатку правило в `packages/shared/src/styles/`, тоді вжиток; перелік — `AGENTS.md` §3 |
+| Новий клас | спочатку правило в `packages/shared/src/styles/`, тоді вжиток; перелік — `PROJECT_RULES.md` §3 |
 | Нова іконка | спершу правило 26 — [`ICONS.md`](./ICONS.md), тоді `packages/shared/src/components/icons.tsx` (перелік імен — у коді) |
 | Правило про джерело Є-data або його межі | [`SPENDING.md`](./SPENDING.md); збір і сховище — [`SPENDING_COLLECTOR.md`](./SPENDING_COLLECTOR.md); набір і повнота — [`SPENDING_SET.md`](./SPENDING_SET.md); екрани — [`SPENDING_UI.md`](./SPENDING_UI.md) |
 | Новий ендпоїнт | нікуди вручну: `npm run doc:api` перегенеровує [`API.md`](./API.md) |

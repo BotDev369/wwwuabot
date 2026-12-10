@@ -16,12 +16,12 @@
  *      (`src/api/router.ts`) теж приймається — як хвіст наявного файлу.
  *   4. **Свіжість генерованого** (`docs/API.md`): його збирають із роутера, тож
  *      він не може розійтися з кодом.
- *   5. `AGENTS.md §N` з документа чи коду мусить вести в наявний § `AGENTS.md`:
+ *   5. `docs/PROJECT_RULES.md §N` з документа чи коду мусить вести в наявний § `docs/PROJECT_RULES.md`:
  *      розділи переписують, а номери в коментарях лишаються — і ведуть у нікуди.
  *   6. **Згадка документа з коду, конфігу чи SQL** (`docs/…md` у коментарі, `wrangler.toml`
  *      чи міграції) мусить існувати. Посилання всередині `.md` гейт бачить, а те, що
  *      написав код, — ні, і саме там документ зникає мовчки.
- *   7. **Секційний бюджет `AGENTS.md`**: секція, що переросла у власну тему, друкується
+ *   7. **Секційний бюджет `docs/PROJECT_RULES.md`**: секція, що переросла у власну тему, друкується
  *      попередженням (процедура винесення — `docs/DOC_GROWTH.md`).
  *   8. **Межа редагування (~35 KB).** Інструменти читають лише перші ~35 KB файлу: довший
  *      документ **читається**, але правка в хвості «не знаходить» текст — і не скаржиться.
@@ -51,7 +51,7 @@ import { API_DOC, renderApiDoc } from "./lib/api-routes.mjs";
 
 /**
  * Типовий бюджет документа: червоний прапорець на 200 рядках, критично на 400
- * (правило кристалевості з `AGENTS.md` §3 діє й на документи).
+ * (правило кристалевості з `docs/PROJECT_RULES.md` §3 діє й на документи).
  */
 const BUDGET = { warnLines: 200, errorLines: 400, warnKb: 24, errorKb: 64 };
 
@@ -64,7 +64,7 @@ const BUDGET = { warnLines: 200, errorLines: 400, warnKb: 24, errorKb: 64 };
  * а гортають.
  */
 const BUDGET_RIGHTS = {
-  "AGENTS.md": {
+  "docs/PROJECT_RULES.md": {
     warnLines: 260,
     warnKb: 34,
     reason:
@@ -215,14 +215,14 @@ for (const [file, render] of Object.entries(GENERATED)) {
 
 // ── 5. § документа з нумерами — мусить існувати ──────────────────────────
 
-const SECTIONS_DOC = "AGENTS.md";
+const SECTIONS_DOC = "docs/PROJECT_RULES.md";
 const addressed = new Set();
 for (const line of readLines(SECTIONS_DOC)) {
   const m = /^#{1,3}\s+(\d+(?:\.\d+)*)\./.exec(line);
   if (m) addressed.add(m[1]);
 }
 
-const SECTION_REF_RE = /AGENTS\.md`?\s*§\s*(\d+(?:\.\d+)*)/g;
+const SECTION_REF_RE = /PROJECT_RULES\.md`?\s*§\s*(\d+(?:\.\d+)*)/g;
 const codeFiles = [
   ...WORKSPACES.flatMap((w) => walk(join(w, "src"), (p) => /\.[cm]?[jt]sx?$/.test(p))),
   ...walk("scripts", (p) => p.endsWith(".mjs")),
@@ -262,7 +262,7 @@ for (const file of walk(".", (p) => DOC_REF_LANG.test(p) && !isTestFile(p) && vi
   });
 }
 
-// ── 1c. Секційний бюджет AGENTS.md ────────────────────────────────────────
+// ── 1c. Секційний бюджет docs/PROJECT_RULES.md ────────────────────────────────────────
 // Бюджет файла (§1) ловить момент, коли документ уже не редагується. Цей — раніше
 // й корисніше: він каже, коли **секція правил** перестала правилом бути й стала
 // документом. Сигнал, за яким тему виносять заздалегідь, а не коли вже нічого.

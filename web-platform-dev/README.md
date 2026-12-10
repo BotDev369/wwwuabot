@@ -16,7 +16,7 @@ Cloudflare Worker: Telegram Mini App для wwwuabot (React 19 + Vite 8 + Tailwi
 
 Правила (резинова верстка, `100dvh` + `var(--safe-*)`, `viewport-fit=cover`, тап-таргети ≥ 44px,
 афорданси без `:hover`, **ніяких** `alert` / `confirm` / `prompt` — тільки `useDialog()`) —
-`AGENTS.md` §3 і §4.
+`docs/PROJECT_RULES.md` §3 і §4.
 
 ## Роути
 

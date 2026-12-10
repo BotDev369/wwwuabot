@@ -34,7 +34,7 @@ interface PageRendererProps {
   showZoneLabels?: boolean;
 }
 
-/** Мітки зон редактора: іконка зі спільного набору, а не емодзі (`AGENTS.md` §4). */
+/** Мітки зон редактора: іконка зі спільного набору, а не емодзі (`docs/PROJECT_RULES.md` §4). */
 const ZONE_LABELS: Record<string, { icon: IconName; label: string }> = {
   sidebar: { icon: "sidebar-toggle", label: "Sidebar" },
   header: { icon: "tabs", label: "Header" },

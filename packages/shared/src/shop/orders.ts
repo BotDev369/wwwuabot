@@ -298,7 +298,7 @@ export function orderNoticeText(order: ShopOrder, shopTitle: string): string {
  *
  * Один переклад на всіх, хто показує склад: позначку в розмові й екран
  * замовлень. Два рядки в тих двох місцях розійшлися б, і покупець із продавцем
- * читали б **різні** замовлення (`AGENTS.md` §7).
+ * читали б **різні** замовлення (`docs/PROJECT_RULES.md` §7).
  */
 export function orderItemsLabel(items: readonly OrderItem[]): string {
   return items.map((item) => `${item.title} × ${item.qty}`).join(", ");

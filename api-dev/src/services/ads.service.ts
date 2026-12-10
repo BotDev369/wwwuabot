@@ -4,7 +4,7 @@
  * **Власник стоїть у самому запиті** (`WHERE owner_id = ?`), а не окремою
  * перевіркою «а це моє?»: перевірку легко забути на новому шляху, а умову в
  * `WHERE` — ні. З тієї ж причини немає різних відповідей для «немає» та
- * «чуже»: обидві 404, бо код відповіді теж витік (AGENTS.md §7).
+ * «чуже»: обидві 404, бо код відповіді теж витік (docs/PROJECT_RULES.md §7).
  *
  * **Дошка читає те саме сховище, але іншим запитом.** У списку власника є
  * чернетки (`is_active = 0`), на дошці — тільки показане й лише від незаблокованих
@@ -26,7 +26,7 @@ const OWN_LIMIT = 200;
 export const BOARD_PAGE_SIZE = 60;
 const BOARD_PAGE_MAX = 120;
 
-/** Колонки читаємо за іменами, а не `SELECT *` (AGENTS.md §7). */
+/** Колонки читаємо за іменами, а не `SELECT *` (docs/PROJECT_RULES.md §7). */
 const COLUMNS = "id, owner_id, kind, title, body, price, place, is_active, created_at, updated_at";
 
 interface AdRecord {

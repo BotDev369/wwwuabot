@@ -2,7 +2,7 @@
  * Тексти екрана — блоки `text` у `page_data` його рядка `platform_screens`.
  *
  * Ключ тексту — `id` блока, значення — `props.content`: екран не тримає
- * жодного слова в коді, а адмінка править їх як контент (AGENTS.md §7).
+ * жодного слова в коді, а адмінка править їх як контент (docs/PROJECT_RULES.md §7).
  *
  * @module @wwwuabot/shared/screens
  */

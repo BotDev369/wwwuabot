@@ -37,7 +37,7 @@ export const MEDIA_LIMIT = 300;
 /** Скільки номерів файлів приймає один запит «дай ось ці». */
 const MEDIA_IDS_MAX = 400;
 
-/** Колонки читаємо за іменами, а не `SELECT *` (AGENTS.md §7). */
+/** Колонки читаємо за іменами, а не `SELECT *` (docs/PROJECT_RULES.md §7). */
 const COLUMNS = "id, shop_id, r2_key, mime, bytes, kind, created_at";
 
 interface MediaRow {

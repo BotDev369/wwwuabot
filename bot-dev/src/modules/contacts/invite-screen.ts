@@ -41,7 +41,7 @@ import { escapeHtml } from "../security/input-validation";
  *
  * Читаємо перелічені колонки, а не `SELECT *`: у `users` лежить `telegram_json`
  * — важка колонка, і тягнути її заради імені означало б платити за неї на
- * кожному переході за лінком (AGENTS.md §7).
+ * кожному переході за лінком (docs/PROJECT_RULES.md §7).
  */
 interface InviterRow {
   user_id: number;

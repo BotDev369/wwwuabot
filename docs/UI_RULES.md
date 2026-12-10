@@ -2,7 +2,7 @@
 
 **Власник факту:** чотири наскрізні заборони інтерфейсу — і причина кожної. Токени й вигляд
 живуть у [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) (карта номерів — [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md)), знаки — в [`ICONS.md`](./ICONS.md), гейти —
-у [`QUALITY_GATE.md`](./QUALITY_GATE.md). Правило в [`../AGENTS.md`](../AGENTS.md) §4 — адреса сюди.
+у [`QUALITY_GATE.md`](./QUALITY_GATE.md). Правило в [`./PROJECT_RULES.md`](./PROJECT_RULES.md) §4 — адреса сюди.
 
 ## Один колір хрома й полотна
 
@@ -10,7 +10,7 @@
 задає власного фону, градієнта, тону шапки чи білої смуги: джерело кольору — тема
 (`--chrome-header-bg`, `--chrome-bottom-bg`, `--bg-page`), поверхня карток — `--card-bg`. Тон
 розділу живе тільки в акцентних деталях (плитки, знаки) і хрома не фарбує. Стереже
-`packages/shared/src/styles/unified-chrome.test.ts` (текст CSS) і `npm run check:theme` (рендер: кожен екран × 3 теми, колір кожного видимого елемента мусить бути з теми; працює без секретів і в CI); правило — [`../AGENTS.md`](../AGENTS.md) §6.
+`packages/shared/src/styles/unified-chrome.test.ts` (текст CSS) і `npm run check:theme` (рендер: кожен екран × 3 теми, колір кожного видимого елемента мусить бути з теми; працює без секретів і в CI); правило — [`./PROJECT_RULES.md`](./PROJECT_RULES.md) §6.
 
 ## Емодзі в UI
 

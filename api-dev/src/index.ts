@@ -10,7 +10,7 @@ import type { Env } from "./shared/types";
 /**
  * API Worker — unified REST gateway for wwwuabot.
  *
- * All external endpoints live here (see AGENTS.md §3, «єдиний API-шлюз»).
+ * All external endpoints live here (see docs/PROJECT_RULES.md §3, «єдиний API-шлюз»).
  * Individual controllers handle business logic; this file is
  * the single entry point that Cloudflare Workers calls.
  *

@@ -49,7 +49,7 @@ describe("AccountTelegramSection", () => {
 
     expect(html).toContain("wb-account-head-title");
     expect(html).toContain("Сергій Дискант");
-    // Позначка `@` — лише в Telegram-юзернейма (AGENTS.md §2).
+    // Позначка `@` — лише в Telegram-юзернейма (docs/PROJECT_RULES.md §2).
     expect(html).toContain("@DiskantSergiy");
   });
 

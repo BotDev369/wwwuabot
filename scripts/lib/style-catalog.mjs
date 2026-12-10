@@ -18,7 +18,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isCss, ROOT, walk } from "./files.mjs";
 
-/** Папка, у якій живуть **усі** стилі проєкту (`AGENTS.md` §3). */
+/** Папка, у якій живуть **усі** стилі проєкту (`docs/PROJECT_RULES.md` §3). */
 export const STYLES_DIR = "packages/shared/src/styles";
 
 /** Куди пишеться каталог: його читає сторінка `/style` в адмінці. */

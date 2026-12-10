@@ -107,7 +107,7 @@ async function readNote(
  * Власник стоїть **у самому `WHERE`**, а не окремою перевіркою «це мій
  * розділ»: інакше чужий номер під своїм користувачем пройшов би перевірку й
  * переписав чужий рядок. З тієї ж причини не існує й різних відповідей для
- * «немає» та «чужий» — обидві 404, бо код відповіді теж витік (AGENTS.md §7).
+ * «немає» та «чужий» — обидві 404, бо код відповіді теж витік (docs/PROJECT_RULES.md §7).
  */
 async function saveNote(
   request: Request,
@@ -158,7 +158,7 @@ async function saveNote(
  * Власник стоїть **у самому `WHERE`**, тим самим правилом, що й у правці:
  * окремої перевірки «а це моє?» немає, бо її легко забути на новому шляху.
  * Нічого не видалено — 404, і та сама 404 на чужий номер: неіснуюча й чужа
- * нотатка відповідають однаково, бо код відповіді теж витік (AGENTS.md §7).
+ * нотатка відповідають однаково, бо код відповіді теж витік (docs/PROJECT_RULES.md §7).
  */
 async function deleteNote(
   request: Request,
@@ -209,7 +209,7 @@ async function handle(
  * `GET` / `POST` / `DELETE /api/notes` — нотатки людини.
  *
  * Ідентичність — тільки з підписаного `initData`: жоден заголовок чи параметр
- * не називає власника (AGENTS.md §7).
+ * не називає власника (docs/PROJECT_RULES.md §7).
  */
 export async function handleNotes(request: Request, env: Env): Promise<Response> {
   const identity = await resolveUserId(request, env);

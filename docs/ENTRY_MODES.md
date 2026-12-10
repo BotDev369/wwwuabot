@@ -1,7 +1,7 @@
 # Вхід: продукт і проєкт
 
 **Власник факту:** як людина потрапляє в продукт і в проєкт — два рівні, режими входу й місце
-майбутнього тарифу. Правило гейта — [`../AGENTS.md`](../AGENTS.md) §5; код —
+майбутнього тарифу. Правило гейта — [`./PROJECT_RULES.md`](./PROJECT_RULES.md) §5; код —
 `api-dev/src/shared/platform-gate.ts`, `api-dev/src/shared/tenant.ts`,
 `api-dev/src/controllers/tenant-entry.controller.ts`.
 

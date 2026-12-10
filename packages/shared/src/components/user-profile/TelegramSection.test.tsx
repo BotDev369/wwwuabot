@@ -37,7 +37,7 @@ describe("TelegramSection", () => {
     // Шапка — **до** полів: спершу впізнавання, далі подробиці.
     expect(html.indexOf("wb-account-head")).toBeGreaterThan(html.indexOf("wb-profile-title"));
     expect(html.indexOf("wb-profile-fields")).toBeGreaterThan(html.indexOf("wb-account-head"));
-    // Шапка показує повне ім'я й юзернейм із позначкою `@` (AGENTS.md §2).
+    // Шапка показує повне ім'я й юзернейм із позначкою `@` (docs/PROJECT_RULES.md §2).
     expect(html).toContain("Diskant Sergiy");
     expect(html).toContain("@DiskantSergiy");
   });

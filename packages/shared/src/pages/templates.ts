@@ -20,7 +20,7 @@
  * 2. **Другого місця, куди їде текст, немає.** У сховищі лежить `page_data`
  *    (`PageConfig`) — його рендерить `PageRenderer`, і з нього ж значення
  *    читаються назад. Поля — це **подання** того самого, а не друга копія
- *    (`AGENTS.md` §7).
+ *    (`docs/PROJECT_RULES.md` §7).
  *
  * **Де що лежить.** Таблиця шаблонів — у `template-list.ts`: вона росте рядками
  * (четвертий шаблон = рядок константи, а не гілка), і ліміт рядків про неї не
@@ -137,7 +137,7 @@ export interface PageTemplate {
    * Саме ім'я, а не тип: цей файл читає **сервер** (`api-dev`), а
    * `components/icons.tsx` — JSX, і воркер без `--jsx` його не збирає. Так
    * само влаштовані блоки Page Builder: `BlockDefinition.icon` — рядок, а
-   * `<Icon />` його приводить (`AGENTS.md` §5).
+   * `<Icon />` його приводить (`docs/PROJECT_RULES.md` §5).
    */
   icon: string;
   fields: readonly PageField[];
@@ -193,7 +193,7 @@ export function pageBlockId(template: PageTemplate, id: string): string {
  *
  * Тримається тут, а не «де треба»: те саме слово бачать список, сторінка,
  * посилання й бот, і друга функція «як зветься сторінка» розійшлася б із
- * першою (`AGENTS.md` §7).
+ * першою (`docs/PROJECT_RULES.md` §7).
  */
 export function pageTitle(template: PageTemplate, values: PageFieldValues): string {
   return (values[primaryField(template).key] ?? "").trim();

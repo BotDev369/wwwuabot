@@ -8,7 +8,7 @@ import type { Env } from "./shared/types";
  * Регресійні тести адмін-гейта — хребта безпеки api-dev.
  *
  * Гейт — це єдина річ, що відділяє адмін-дії від публічного URL `api-dev`.
- * Межа, яку він тримає (AGENTS.md §5 і §7): авторизує **тільки** cookie
+ * Межа, яку він тримає (docs/PROJECT_RULES.md §5 і §7): авторизує **тільки** cookie
  * `admin_session`. Секрети в заголовках (`X-Admin-Secret` / `X-Bot-Token`),
  * `/db-proxy` і легасі вебхук-ендпоїнти не існують — вони авторизували б
  * адмін-дію в обхід сесії. Ці тести фіксують межу, щоб вона не протекла знову.
@@ -117,7 +117,7 @@ describe("адмін-гейт", () => {
     expect(res.status).toBe(401);
   });
 
-  it("⛔ НЕ приймає секрет у заголовку (AGENTS.md §5)", async () => {
+  it("⛔ НЕ приймає секрет у заголовку (docs/PROJECT_RULES.md §5)", async () => {
     const res = await call("GET", "/api/admin/users/list", makeEnv(), {
       "X-Admin-Secret": ADMIN_SECRET,
       "X-Bot-Token": "anything",
@@ -136,7 +136,7 @@ describe("адмін-гейт", () => {
   });
 });
 
-// ── Легасі-поверхні, яких не існує (AGENTS.md §7) ────────────────
+// ── Легасі-поверхні, яких не існує (docs/PROJECT_RULES.md §7) ────────────────
 
 describe("видалені легасі-ендпоїнти", () => {
   const removed: Array<[string, string]> = [
