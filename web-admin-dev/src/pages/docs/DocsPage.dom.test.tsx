@@ -26,7 +26,13 @@ const labels = (await import("./docs-labels.json")).default;
 
 const ROWS = [
   { id: "osnova", parent_id: null, title: "Основа", body_bytes: 120, position: 1 },
-  { id: "osnova-vektor", parent_id: "osnova", title: "Знання — вектор", body_bytes: 60, position: 1 },
+  {
+    id: "osnova-vektor",
+    parent_id: "osnova",
+    title: "Знання — вектор",
+    body_bytes: 60,
+    position: 1,
+  },
   { id: "slovnyk", parent_id: null, title: "Словник", body_bytes: 80, position: 2 },
 ];
 
@@ -71,9 +77,7 @@ describe("DocsPage", () => {
     // Дитина схована, поки гілка закрита.
     expect(screen.queryByText("Знання — вектор")).toBeNull();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: `${labels.expand}: Основа` }),
-    );
+    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
 
     expect(screen.getByText("Знання — вектор")).toBeTruthy();
     // Пункт без дітей не має перемикача.

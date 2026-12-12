@@ -1,14 +1,11 @@
 /**
- * «Знання» — читач дерева записів в адмінці.
- *
- * Дерево, а не список документів: запис має назву, текст і батька, глибина не
- * обмежена. Заголовок розгортає гілку, назва відкриває текст у аркуші. Тому
- * великий запис може мати і власний текст, і діти — одне не ховає друге.
+ * «Знання» — читач дерева записів: заголовок розгортає гілку, назва відкриває
+ * текст у аркуші.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage
  */
 
-import { useState, type CSSProperties, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { Icon } from "@wwwuabot/shared";
 import { MenuModal } from "@wwwuabot/ui/menu";
 import { PageTopbar } from "../../layout/PageTopbar";
@@ -37,10 +34,7 @@ function NodeBranch({
   const hasChildren = node.children.length > 0;
 
   return (
-    <section
-      className={depth > 0 ? "wb-group wb-group--sub" : "wb-group"}
-      style={{ "--depth": depth } as CSSProperties}
-    >
+    <section className={depth > 0 ? "wb-group wb-group--sub" : "wb-group"}>
       <div className="wb-group-head kb-node-head">
         {hasChildren ? (
           <button

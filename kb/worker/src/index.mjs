@@ -273,18 +273,18 @@ async function route(request, env) {
   if (section) return get(section[1].toUpperCase(), env);
 
   return json(
-          {
-        error: "not found",
-        routes: [
-          "/tree",
-          "/node/<id>",
-          "/tree/search?q=",
-          "/docs",
-          "/search?q=",
-          "/section/<code>",
-          "/health",
-        ],
-      },
+    {
+      error: "not found",
+      routes: [
+        "/tree",
+        "/node/<id>",
+        "/tree/search?q=",
+        "/docs",
+        "/search?q=",
+        "/section/<code>",
+        "/health",
+      ],
+    },
     404,
   );
 }

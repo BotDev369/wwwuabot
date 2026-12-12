@@ -27,5 +27,6 @@
   "freshRecentHint": "15–60 хв",
   "freshStoppedHint": "понад годину",
   "freshUnknownHint": "час не прочитався",
-  "openProject": "Показати людей спільноти"
+  "openProject": "Показати людей спільноти",
+  "close": "Закрити"
 }

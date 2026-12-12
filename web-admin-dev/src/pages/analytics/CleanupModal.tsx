@@ -80,7 +80,7 @@ export function CleanupModal({
       <div className="wb-modal" onClick={(event) => event.stopPropagation()}>
         <div className="wb-modal-header">
           <h3 className="wb-modal-title">Очистити журнал</h3>
-          <button className="wb-modal-close" onClick={onClose} aria-label="Закрити">
+          <button className="wb-modal-close" onClick={onClose} aria-label={labels.close}>
             <Icon name="close" size={16} />
           </button>
         </div>

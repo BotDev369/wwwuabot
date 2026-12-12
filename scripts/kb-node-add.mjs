@@ -1,12 +1,7 @@
 #!/usr/bin/env node
 /**
- * Додати або оновити один запис дерева знань.
- *
- *   node scripts/kb-node-add.mjs <id> <батько|-> "Назва" "текст" [позиція]
- *
- * Запис — це назва, текст і батько; глибини немає, місце в дереві — ланцюг
- * батьків. Тіло пишеться і в `kb_node`, і в `kb_node_fts`: інакше пошук бачить
- * стару версію, поки хтось не перебудує індекс.
+ * Додати запис дерева: `node scripts/kb-node-add.mjs <id> <батько|-> "Назва" "текст" [позиція]`.
+ * Тіло пишеться і в `kb_node`, і в `kb_node_fts`, інакше пошук бачить стару версію.
  *
  * @module scripts/kb-node-add
  */
@@ -15,9 +10,7 @@ import { d1, isoNow } from "./lib/kb.mjs";
 
 const [id, parent, title, body, position] = process.argv.slice(2);
 if (!id || !parent || !title || body === undefined) {
-  throw new Error(
-    'Вжиток: node scripts/kb-node-add.mjs <id> <батько|-> "Назва" "текст" [позиція]',
-  );
+  throw new Error('Вжиток: node scripts/kb-node-add.mjs <id> <батько|-> "Назва" "текст" [позиція]');
 }
 
 const text = `${body.trim()}\n`;
