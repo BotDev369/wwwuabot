@@ -7,6 +7,7 @@
  */
 
 import { Fragment, type ReactNode } from "react";
+import { DataTable, type DataTableColumn } from "@wwwuabot/ui/table";
 
 type Block =
   | { kind: "heading"; level: number; text: string }
@@ -187,29 +188,25 @@ export function KbBody({ text }: { text: string }) {
         }
 
         if (block.kind === "table") {
+          // Таблиця markdown — та сама єдина таблиця проєкту (`DataTable`),
+          // а не друга розмітка поруч із нею.
+          const rows = block.rows.map((cells, id) => ({ id, cells }));
+          const columns: readonly DataTableColumn<(typeof rows)[number]>[] = block.header.map(
+            (cell, cellIndex) => ({
+              key: String(cellIndex),
+              header: inline(cell, `${key}-h${cellIndex}`),
+              render: (row) => inline(row.cells[cellIndex] ?? "", `${key}-r${row.id}c${cellIndex}`),
+            }),
+          );
+
           return (
-            <div key={key} className="kb-table-wrap">
-              <table className="kb-table">
-                <thead>
-                  <tr>
-                    {block.header.map((cell, cellIndex) => (
-                      <th key={`${key}-h${cellIndex}`}>{inline(cell, `${key}-h${cellIndex}`)}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, rowIndex) => (
-                    <tr key={`${key}-r${rowIndex}`}>
-                      {row.map((cell, cellIndex) => (
-                        <td key={`${key}-r${rowIndex}c${cellIndex}`}>
-                          {inline(cell, `${key}-r${rowIndex}c${cellIndex}`)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              key={key}
+              columns={columns}
+              rows={rows}
+              rowKey={(row) => String(row.id)}
+              empty=""
+            />
           );
         }
 

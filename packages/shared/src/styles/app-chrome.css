@@ -670,6 +670,66 @@
   --wb-table-surface: var(--bg-2);
 }
 
+/* «Документація» — список як меню платформи: полотно теми без сірої
+   підкладки, рядки без плиток, пункти ділить волосяна лінія. Це модифікатор
+   сторінки, не новий стиль: токени, мірки й шаблон ті самі. */
+.wb-page-body--docs {
+  background: var(--bg-page, var(--bg-0));
+  /* Крок вкладеності живе в трекерах; тут він потрібен для відступу
+     документа й без нього `calc` не має значення. */
+  --tracker-step: var(--sp-3);
+}
+
+/* Заголовок групи — рядок, а не плитка: на полотні його тримає сходинка. */
+.wb-page-body--docs .wb-group-head {
+  padding-inline: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* `trackers.css` імпортується після цього файла й заливає заголовок
+   підгрупи — тут заливку знімаємо знову. Документ — той самий кегль, що в
+   теми: рівень показують відступ і приглушений колір, а не розмір. */
+.wb-page-body--docs .wb-group--sub > .wb-group-head {
+  background: none;
+  box-shadow: none;
+}
+
+.wb-page-body--docs .wb-group--sub > .wb-group-head .wb-group-title {
+  font-size: var(--row-title-size);
+  color: var(--text-muted);
+}
+
+/* Назви переносяться: обрізана назва ховає саме те, що шукають. */
+.wb-page-body--docs .wb-group-title {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Записи — пункти меню платформи: без плитки, з лінією між сусідами. */
+.wb-page-body--docs .wb-menu-item {
+  border-radius: 0;
+  background: none;
+}
+
+/* Дотик має відгук, як у меню: заливку під пальцем дає базовий
+   `.wb-menu-item:hover` — тут її дублювати не треба. */
+.wb-page-body--docs .wb-menu-list {
+  gap: 0;
+}
+
+/* Рядки стоять у колонці свого документа, а не лівіше за нього: інакше
+   відступ документа читався б як вищий рівень. */
+.wb-page-body--docs .wb-group--sub > .wb-group-body > .wb-menu-list {
+  margin-inline-start: var(--tracker-step);
+}
+
+.wb-page-body--docs .wb-menu-list > .wb-menu-item + .wb-menu-item {
+  border-top: 1px solid var(--menu-line);
+}
+
 .wb-tabbar {
   position: fixed;
   left: 0;

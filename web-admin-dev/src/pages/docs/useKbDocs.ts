@@ -1,18 +1,23 @@
 /**
- * Стан сторінки документації: список, пошук і відкритий розділ.
+ * Стан сторінки «Знання»: дерево записів, пошук і відкритий запис.
  * Компонент лише рендерить — запити й переходи стану живуть тут (`docs/PROJECT_RULES.md` §3).
+ *
+ * Дерево збирається з плоского списку в пам'яті: база віддає батька кожного
+ * запису, а порядок — це `position` серед сусідів. Глибина не обмежена, тому
+ * обхід рекурсивний.
  *
  * @module web-admin-dev/src/pages/docs/useKbDocs
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  listKbDocs,
-  readKbSection,
-  searchKb,
-  type KbDoc,
-  type KbSearchResult,
-  type KbSection,
+  listKbTree,
+  readKbNode,
+  searchKbTree,
+  type KbNode,
+  type KbNodeBody,
+  type KbNodeHit,
+  type KbTreeNode,
 } from "../../shared/api/kb.api";
 
 export type KbStatus = "loading" | "idle" | "error";
@@ -24,24 +29,44 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Плоский список → дерево. Запис без батька в списку стає коренем. */
+function buildTree(rows: readonly KbNode[]): KbTreeNode[] {
+  const byId = new Map<string, KbTreeNode>();
+  for (const row of rows) byId.set(row.id, { ...row, children: [] });
+
+  const roots: KbTreeNode[] = [];
+  for (const node of byId.values()) {
+    const parent = node.parent_id === null ? null : byId.get(node.parent_id);
+    if (parent) parent.children.push(node);
+    else roots.push(node);
+  }
+
+  const sort = (list: KbTreeNode[]): void => {
+    list.sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
+    for (const node of list) sort(node.children);
+  };
+  sort(roots);
+  return roots;
+}
+
 export function useKbDocs() {
-  const [docs, setDocs] = useState<KbDoc[]>([]);
+  const [rows, setRows] = useState<KbNode[]>([]);
   const [status, setStatus] = useState<KbStatus>("loading");
   const [error, setError] = useState("");
 
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<KbSearchResult[]>([]);
+  const [results, setResults] = useState<KbNodeHit[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
 
-  const [openCode, setOpenCode] = useState<string | null>(null);
-  const [section, setSection] = useState<KbSection | null>(null);
-  const [sectionStatus, setSectionStatus] = useState<KbStatus>("idle");
-  const [sectionError, setSectionError] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [node, setNode] = useState<KbNodeBody | null>(null);
+  const [nodeStatus, setNodeStatus] = useState<KbStatus>("idle");
+  const [nodeError, setNodeError] = useState("");
 
   const load = useCallback(async () => {
     try {
-      setDocs(await listKbDocs());
+      setRows(await listKbTree());
       setError("");
       setStatus("idle");
     } catch (e) {
@@ -58,14 +83,14 @@ export function useKbDocs() {
 
   useEffect(() => {
     const text = query.trim();
-    // Один символ — не пошук: він знайшов би пів бази й виглядав би як випадковість.
+    // Один символ — не пошук: він знайшов би пів дерева й виглядав би як випадковість.
     if (text.length < MIN_QUERY) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       void (async () => {
         setSearching(true);
         try {
-          const found = await searchKb(text);
+          const found = await searchKbTree(text);
           if (cancelled) return;
           setResults(found);
           setSearchError("");
@@ -82,31 +107,34 @@ export function useKbDocs() {
     };
   }, [query]);
 
-  /** Закрити читач: список лишається, вибір знімається. */
+  const tree = useMemo(() => buildTree(rows), [rows]);
+
+  /** Закрити аркуш: дерево лишається, вибір знімається. */
   const close = useCallback(() => {
-    setOpenCode(null);
-    setSection(null);
-    setSectionStatus("idle");
-    setSectionError("");
+    setOpenId(null);
+    setNode(null);
+    setNodeStatus("idle");
+    setNodeError("");
   }, []);
 
-  const open = useCallback(async (code: string) => {
-    setOpenCode(code);
-    setSectionStatus("loading");
-    setSectionError("");
+  const open = useCallback(async (id: string) => {
+    setOpenId(id);
+    setNodeStatus("loading");
+    setNodeError("");
     try {
-      setSection(await readKbSection(code));
-      setSectionStatus("idle");
+      setNode(await readKbNode(id));
+      setNodeStatus("idle");
     } catch (e) {
-      setSectionError(messageOf(e));
-      setSectionStatus("error");
+      setNodeError(messageOf(e));
+      setNodeStatus("error");
     }
   }, []);
 
   const activeQuery = query.trim().length >= MIN_QUERY;
 
   return {
-    docs,
+    tree,
+    total: rows.length,
     status,
     error,
     load,
@@ -116,11 +144,11 @@ export function useKbDocs() {
     results: activeQuery ? results : [],
     searching: activeQuery && searching,
     searchError,
-    openCode,
+    openId,
     open,
     close,
-    section,
-    sectionStatus,
-    sectionError,
+    node,
+    nodeStatus,
+    nodeError,
   };
 }

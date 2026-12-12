@@ -1,74 +1,52 @@
 // @vitest-environment jsdom
 /**
- * «Документація»: дерево тем і документів, фільтри, пошук у базі й читання розділу.
+ * «Знання»: дерево записів, пошук і читання запису в аркуші.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage.dom.test
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = {
-  list: vi.fn(),
+  tree: vi.fn(),
   search: vi.fn(),
   read: vi.fn(),
 };
 
 vi.mock("../../shared/api/kb.api", () => ({
-  listKbDocs: (...args: unknown[]) => api.list(...args),
-  searchKb: (...args: unknown[]) => api.search(...args),
-  readKbSection: (...args: unknown[]) => api.read(...args),
+  listKbTree: (...args: unknown[]) => api.tree(...args),
+  searchKbTree: (...args: unknown[]) => api.search(...args),
+  readKbNode: (...args: unknown[]) => api.read(...args),
 }));
 
 const { DocsPage } = await import("./DocsPage");
 const labels = (await import("./docs-labels.json")).default;
 
-const DOCS = [
-  {
-    id: "gate",
-    title: "Гейти якості",
-    domain: "GATE",
-    status: "active",
-    updated_at: "2026-12-01",
-    sections: [
-      { code: "GATE-01", title: "Що перевіряє verify", section_no: 1 },
-      { code: "GATE-02", title: "Коди виходу", section_no: 2 },
-    ],
-  },
-  {
-    id: "roadmap",
-    title: "Черга ідей",
-    domain: "OPS",
-    status: "local",
-    updated_at: "2026-12-02",
-    sections: [{ code: "OPS-37", title: "База знань", section_no: 1 }],
-  },
+const ROWS = [
+  { id: "osnova", parent_id: null, title: "Основа", body_bytes: 120, position: 1 },
+  { id: "osnova-vektor", parent_id: "osnova", title: "Знання — вектор", body_bytes: 60, position: 1 },
+  { id: "slovnyk", parent_id: null, title: "Словник", body_bytes: 80, position: 2 },
 ];
 
-const SECTION = {
-  code: "GATE-01",
-  title: "Що перевіряє verify",
-  doc_id: "gate",
-  doc_title: "Гейти якості",
-  domain: "GATE",
-  tags: "",
-  updated_at: "2026-12-01",
-  body: "# Що перевіряє verify\n\nКроки й межі.",
-  bytes: 40,
-  links: ["GATE-02"],
+const NODE = {
+  id: "osnova-vektor",
+  parent_id: "osnova",
+  title: "Знання — вектор",
+  body: "# Знання — вектор\n\nЗапис показує напрям.",
+  body_bytes: 60,
+  updated_at: "2026-12-11",
+  path: ["Основа", "Знання — вектор"],
+  children: [],
 };
-
-/** Документ згорнутий, поки його не відкрили: розділи ховаються за назвою. */
-async function expandDoc(name: RegExp) {
-  await userEvent.click(await screen.findByRole("button", { name }));
-}
 
 beforeEach(() => {
   vi.clearAllMocks();
-  api.list.mockResolvedValue(DOCS);
+  localStorage.clear();
+  api.tree.mockResolvedValue(ROWS.map((row) => ({ ...row, updated_at: "2026-12-11" })));
   api.search.mockResolvedValue([]);
-  api.read.mockResolvedValue(SECTION);
+  api.read.mockResolvedValue(NODE);
 });
 
 afterEach(() => {
@@ -76,180 +54,114 @@ afterEach(() => {
 });
 
 describe("DocsPage", () => {
-  it("групує документи за темою й показує лічильники", async () => {
+  it("тримає назву, рахунок записів і пошук", async () => {
     render(<DocsPage />);
 
-    expect(await screen.findByRole("button", { name: /^ГейтиGATE/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Операції/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Гейти якості/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Черга ідей/ })).toBeTruthy();
-    expect(screen.getByText(labels.localDoc)).toBeTruthy();
-    // Розділи сховані, доки не відкрито документ.
-    expect(screen.queryByRole("button", { name: /GATE-01/ })).toBeNull();
+    expect(await screen.findByRole("heading", { name: labels.title })).toBeTruthy();
+    expect(screen.getByLabelText(labels.searchPlaceholder)).toBeTruthy();
+    expect(document.querySelector(".wb-topbar .wb-count")?.textContent).toBe("3");
+    expect(screen.queryByRole("button", { name: new RegExp(labels.clearChip) })).toBeNull();
   });
 
-  it("розгортає документ і показує його розділи", async () => {
+  it("показує корені дерева, а діти з'являються після розгортання", async () => {
     render(<DocsPage />);
 
-    await expandDoc(/Гейти якості/);
+    expect(await screen.findByText("Основа")).toBeTruthy();
+    expect(screen.getByText("Словник")).toBeTruthy();
+    // Дитина схована, поки гілка закрита.
+    expect(screen.queryByText("Знання — вектор")).toBeNull();
 
-    expect(screen.getByRole("button", { name: /GATE-01/ })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /GATE-02/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /OPS-37/ })).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: `${labels.expand}: Основа` }),
+    );
+
+    expect(screen.getByText("Знання — вектор")).toBeTruthy();
+    // Пункт без дітей не має перемикача.
+    expect(screen.queryByRole("button", { name: /Знання — вектор/ })).not.toBeNull();
+    expect(
+      screen.queryByRole("button", { name: new RegExp(`${labels.expand}: Знання`) }),
+    ).toBeNull();
   });
 
-  it("фільтр за темою ховає інші теми", async () => {
+  it("відкриває запис аркушем: шлях від кореня і текст", async () => {
     render(<DocsPage />);
-    await screen.findByRole("button", { name: /Черга ідей/ });
+    await screen.findByText("Основа");
+    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
+    await userEvent.click(screen.getByText("Знання — вектор"));
 
-    await userEvent.selectOptions(screen.getByLabelText(labels.filterDomain), "GATE");
-
-    expect(screen.getByRole("button", { name: /Гейти якості/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Черга ідей/ })).toBeNull();
+    expect(api.read).toHaveBeenCalledWith("osnova-vektor");
+    expect(await screen.findByText(/Запис показує напрям/)).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(screen.getByText("Основа / Знання — вектор")).toBeTruthy();
+    // Перший `# …` бази повторює заголовок аркуша — його не малюємо вдруге.
+    expect(screen.getAllByRole("heading", { name: NODE.title })).toHaveLength(1);
   });
 
-  it("фільтр за джерелом лишає тільки локальні документи", async () => {
+  it("закриває аркуш", async () => {
     render(<DocsPage />);
-    await screen.findByRole("button", { name: /Гейти якості/ });
+    await screen.findByText("Основа");
+    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
+    await userEvent.click(screen.getByText("Знання — вектор"));
+    await screen.findByText(/Запис показує напрям/);
 
-    await userEvent.selectOptions(screen.getByLabelText(labels.filterSource), "local");
+    await userEvent.click(screen.getByRole("button", { name: "Закрити" }));
 
-    expect(screen.getByRole("button", { name: /Черга ідей/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Гейти якості/ })).toBeNull();
+    expect(screen.queryByText(/Запис показує напрям/)).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("відкриває розділ: крихти, пов'язані коди й перехід далі", async () => {
-    render(<DocsPage />);
-    await expandDoc(/Гейти якості/);
-    await userEvent.click(screen.getByRole("button", { name: /GATE-01/ }));
-
-    expect(api.read).toHaveBeenCalledWith("GATE-01");
-    expect(await screen.findByText(/Кроки й межі/)).toBeTruthy();
-    expect(screen.getByText("Гейти / Гейти якості / GATE-01")).toBeTruthy();
-    expect(screen.getByText(labels.linked)).toBeTruthy();
-    // Перший `# …` бази повторює назву читача — його не малюємо вдруге.
-    expect(screen.getAllByRole("heading", { name: SECTION.title })).toHaveLength(1);
-
-    expect(screen.getByText("1 / 2")).toBeTruthy();
-    await userEvent.click(screen.getByRole("button", { name: labels.next }));
-    await waitFor(() => expect(api.read).toHaveBeenLastCalledWith("GATE-02"));
-  });
-
-  it("малює markdown замість зірочок і зворотних лапок", async () => {
-    api.read.mockResolvedValueOnce({
-      ...SECTION,
-      body: [
-        "# Duplicate title",
-        "",
-        "## Section",
-        "",
-        "**Bold** text with `code` and [`link`](./API.md).",
-        "",
-        "- first",
-        "- second",
-        "",
-        "1. one",
-        "2. two",
-        "",
-        "| Заголовок | Значення |",
-        "| --- | --- |",
-        "| X-Frame-Options | DENY |",
-        "",
-        "| A | B |",
-        "| C | D |",
-        "",
-        "---",
-        "",
-        "```ts",
-        "const x = 1;",
-        "```",
-      ].join("\n"),
-    });
-
-    const { container } = render(<DocsPage />);
-    await expandDoc(/Гейти якості/);
-    await userEvent.click(screen.getByRole("button", { name: /GATE-01/ }));
-
-    expect(await screen.findByRole("heading", { name: "Section" })).toBeTruthy();
-    expect(screen.getByText("Bold")).toBeTruthy();
-    expect(screen.getByText("code")).toBeTruthy();
-    expect(screen.getByText("link")).toBeTruthy();
-    expect(screen.getByText("const x = 1;")).toBeTruthy();
-    expect(screen.getByText("DENY")).toBeTruthy();
-    expect(container.querySelectorAll("li")).toHaveLength(4);
-    expect(container.querySelector("ol")).not.toBeNull();
-    expect(container.querySelectorAll("th")).toHaveLength(4);
-    expect(container.querySelectorAll("td")).toHaveLength(4);
-    expect(screen.getByText("C")).toBeTruthy();
-    expect(container.textContent).not.toContain("**");
-    expect(container.textContent).not.toContain("```");
-    expect(container.textContent).not.toContain("[link]");
-    expect(screen.queryByText("Duplicate title")).toBeNull();
-  });
-
-  it("закриває читач і повертає підказку", async () => {
-    render(<DocsPage />);
-    await expandDoc(/Гейти якості/);
-    await userEvent.click(screen.getByRole("button", { name: /GATE-01/ }));
-    await screen.findByText(/Кроки й межі/);
-
-    await userEvent.click(screen.getByRole("button", { name: labels.close }));
-
-    expect(screen.queryByText(/Кроки й межі/)).toBeNull();
-    expect(screen.getByText(labels.pickSection)).toBeTruthy();
-  });
-
-  it("пошук іде в базу й показує результат замість дерева", async () => {
+  it("пошук замінює дерево результатами й відкриває знайдений запис", async () => {
     api.search.mockResolvedValue([
       {
-        code: "DEPLOY-01",
-        title: "Деплой",
-        doc_id: "deploy",
-        domain: "OPS",
-        updated_at: "2026-12-03",
-        snippet: "кроки деплою",
+        id: "slovnyk",
+        title: "Словник",
+        parent_id: null,
+        body_bytes: 80,
+        snippet: "одне слово",
         score: 1,
       },
     ]);
 
     render(<DocsPage />);
-    await screen.findByRole("button", { name: /Гейти якості/ });
+    await screen.findByText("Основа");
 
-    await userEvent.type(screen.getByPlaceholderText(labels.searchPlaceholder), "деплой");
+    await userEvent.type(screen.getByLabelText(labels.searchPlaceholder), "словник");
 
-    expect(await screen.findByRole("button", { name: /DEPLOY-01/ })).toBeTruthy();
-    expect(api.search).toHaveBeenCalledWith("деплой");
-    expect(screen.queryByRole("button", { name: /Гейти якості/ })).toBeNull();
+    expect(await screen.findByText("одне слово")).toBeTruthy();
+    expect(api.search).toHaveBeenCalledWith("словник");
+    expect(screen.queryByText("Основа")).toBeNull();
+    expect(screen.getByRole("button", { name: `${labels.clearChip}: «словник»` })).toBeTruthy();
 
-    await userEvent.click(screen.getByRole("button", { name: /DEPLOY-01/ }));
-    await waitFor(() => expect(api.read).toHaveBeenLastCalledWith("DEPLOY-01"));
+    await userEvent.click(screen.getByText("Словник"));
+    expect(api.read).toHaveBeenCalledWith("slovnyk");
   });
 
-  it("порожній пошук каже про це, а не лишає старий список", async () => {
+  it("порожній пошук каже про це, а не лишає старе дерево", async () => {
     render(<DocsPage />);
-    await screen.findByRole("button", { name: /Гейти якості/ });
+    await screen.findByText("Основа");
 
-    await userEvent.type(screen.getByPlaceholderText(labels.searchPlaceholder), "безглуздя");
+    await userEvent.type(screen.getByLabelText(labels.searchPlaceholder), "безглуздя");
 
     expect(await screen.findByText(labels.searchEmpty)).toBeTruthy();
   });
 
-  it("⛔ збій списку дає повторити", async () => {
-    api.list.mockRejectedValueOnce(new Error("kb_unreachable"));
+  it("⛔ збій дерева дає повторити", async () => {
+    api.tree.mockRejectedValueOnce(new Error("kb_unreachable"));
 
     render(<DocsPage />);
 
     expect(await screen.findByText(`${labels.loadFailed}: kb_unreachable`)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: labels.retry }));
-    expect(await screen.findByRole("button", { name: /Гейти якості/ })).toBeTruthy();
+    expect(await screen.findByText("Основа")).toBeTruthy();
   });
 
-  it("⛔ збій читання розділу показує причину", async () => {
+  it("⛔ збій читання запису показує причину", async () => {
     api.read.mockRejectedValueOnce(new Error("not found"));
 
     render(<DocsPage />);
-    await expandDoc(/Гейти якості/);
-    await userEvent.click(screen.getByRole("button", { name: /GATE-01/ }));
+    await screen.findByText("Основа");
+    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
+    await userEvent.click(screen.getByText("Знання — вектор"));
 
     expect(await screen.findByText(`${labels.openFailed}: not found`)).toBeTruthy();
   });

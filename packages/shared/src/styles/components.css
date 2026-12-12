@@ -1395,6 +1395,19 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   overflow-wrap: anywhere;
 }
 
+/* Другий рядок пункту: код і місця. Дрібне й приглушене — це позначки, а не
+   назва; читають спершу слова, тому код не перший і без акценту. */
+.wb-menu-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  /* Коди стоять один під одним — цифри мусять мати однакову ширину. */
+  font-variant-numeric: tabular-nums;
+}
+
 /* Пояснення під підписом — тільки в пункту, якого ще немає: що саме там
    буде. У готового пункту його роботу видно за назвою. */
 .wb-menu-item-hint {

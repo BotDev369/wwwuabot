@@ -1,291 +1,18 @@
-/* ─── Документація (база знань) у панелі ──────────────────────────────────────
-   Дві колонки: реєстр документів із кодами й тіло відкритого розділу. Тіло —
-   звичайні абзаци (`KbBody` перетворює markdown у розмітку): моноширинний
-   шрифт лишається тільки за код. На телефоні читач — повний екран зі своєю
-   кнопкою закриття. Кольори — тільки токени теми. */
-
-.kb-layout {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: var(--sp-4);
-  align-items: start;
-  padding: var(--sp-4);
-  min-height: 0;
-}
-
-.kb-side,
-.kb-reader {
-  padding: var(--sp-4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--card-radius);
-  background: var(--card-bg);
-}
-
-.kb-side {
-  max-height: 100%;
-  overflow-y: auto;
-}
-
-.kb-hint {
-  margin: 0 0 var(--sp-3);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-/* Фільтри стоять над деревом: звузити список простіше, ніж гортати його. */
-.kb-filters {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
-}
-
-.kb-filter {
-  width: 100%;
-}
-
-.kb-group + .kb-group {
-  margin-top: var(--sp-1);
-}
-
-.kb-group-head {
-  display: flex;
-  gap: var(--sp-2);
-  align-items: center;
-  width: 100%;
-  padding: var(--sp-1) var(--sp-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  text-align: left;
-  cursor: pointer;
-}
-
-.kb-group-head:hover {
-  background: var(--bg-2);
-}
-
-.kb-group-name {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.kb-domain-code {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.kb-group-count {
-  margin-left: auto;
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
-.kb-group-body {
-  padding-left: var(--sp-4);
-}
-
-.kb-doc + .kb-doc {
-  margin-top: 2px;
-}
-
-.kb-doc-toggle {
-  display: flex;
-  gap: var(--sp-2);
-  align-items: center;
-  width: 100%;
-  padding: var(--sp-1) var(--sp-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.kb-doc-toggle:hover {
-  background: var(--bg-2);
-}
-
-.kb-doc-count {
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
-.kb-doc-tag {
-  padding: 0 var(--sp-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.kb-doc-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.kb-code-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-left: var(--sp-4);
-}
-
-.kb-code,
-.kb-result,
-.kb-link {
-  display: flex;
-  gap: var(--sp-2);
-  width: 100%;
-  padding: var(--sp-1) var(--sp-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  text-align: left;
-  cursor: pointer;
-}
-
-.kb-code:hover,
-.kb-result:hover {
-  background: var(--bg-2);
-}
-
-.kb-code--active,
-.kb-result--active {
-  background: var(--bg-3);
-}
-
-.kb-code-tag {
-  flex: 0 0 auto;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  line-height: 1.7;
-  color: var(--text-muted);
-}
-
-.kb-code-title {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.kb-results {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.kb-result {
-  flex-direction: column;
-  gap: 2px;
-}
-
-.kb-result-head {
-  display: flex;
-  gap: var(--sp-2);
-  align-items: baseline;
-}
-
-.kb-result-snippet {
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  color: var(--text-muted);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.kb-reader {
-  min-height: 240px;
-}
-
-.kb-reader-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-  padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.kb-reader-info {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--sp-1);
-  min-width: 0;
-}
-
-.kb-reader-title {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-  overflow-wrap: anywhere;
-}
-
-.kb-reader-meta {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-}
-
-.kb-crumbs {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-/* Перехід по документу внизу читача: де я і що далі. */
-.kb-pager {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border-subtle);
-}
-
-.kb-pager .wb-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.kb-reader-close {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.kb-reader-close:hover {
-  background: var(--bg-2);
-  color: var(--text-primary);
-}
+/* ─── Документація (база знань): markdown-тіло розділу ─────────────────────────
+   Каркас сторінки — готові кирпичики проєкту (`CollectionToolbar`,
+   `CollapsibleSection`, `DataTable`) і аркуш `MenuModal` (`.wb-sheet`). Тут
+   лишається лише те, чого в кирпичиків немає: як читається markdown-текст.
+   Моноширинний шрифт — тільки за код. Кольори — тільки токени теми. */
 
 .kb-body {
   font-size: var(--text-base);
   line-height: 1.6;
   color: var(--text-primary);
   overflow-wrap: anywhere;
+}
+
+.kb-body > :first-child {
+  margin-top: 0;
 }
 
 .kb-para {
@@ -301,10 +28,6 @@
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: 1.35;
-}
-
-.kb-body > .kb-heading:first-child {
-  margin-top: 0;
 }
 
 .kb-list {
@@ -328,28 +51,27 @@
   overflow-x: auto;
 }
 
-.kb-table-wrap {
-  margin: 0 0 var(--sp-3);
-  overflow-x: auto;
+/* Рядок дерева: перемикач дітей окремо від назви, бо запис може мати
+   і власний текст, і діти. Натиснути на назву — прочитати, на стрілку — розгорнути. */
+.kb-node-head {
+  display: flex;
+  align-items: stretch;
+  gap: var(--sp-1);
 }
 
-.kb-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
+.kb-node-toggle {
+  flex: none;
+  width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
 }
 
-.kb-table th,
-.kb-table td {
-  padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--border-subtle);
+.kb-node-open {
+  flex: 1;
+  min-width: 0;
   text-align: left;
-  vertical-align: top;
-}
-
-.kb-table th {
-  font-weight: var(--weight-semibold);
-  background: var(--bg-2);
 }
 
 .kb-inline {
@@ -358,90 +80,4 @@
   background: var(--bg-2);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-}
-
-.kb-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--border-subtle);
-}
-
-.kb-link {
-  width: auto;
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.kb-link:hover {
-  background: var(--bg-2);
-}
-
-.kb-empty,
-.kb-error {
-  margin: var(--sp-2) 0;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.kb-error {
-  color: var(--red);
-}
-
-.kb-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-2);
-  min-height: 200px;
-  color: var(--text-muted);
-}
-
-.kb-placeholder svg {
-  width: 32px;
-  height: 32px;
-}
-
-@media (max-width: 900px) {
-  .kb-layout {
-    grid-template-columns: minmax(0, 1fr);
-    padding: var(--sp-3);
-  }
-
-  .kb-side {
-    max-height: none;
-  }
-
-  /* Порожній читач на телефоні тільки відсуває список — ховаємо його. */
-  .kb-reader:not(.kb-reader--open) {
-    display: none;
-  }
-
-  /* Відкритий розділ — повний екран: список лишається під ним, а кнопка
-     закриття завжди зверху, навіть коли текст прокрутили. */
-  .kb-reader--open {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-overlay);
-    margin: 0;
-    padding: var(--sp-4);
-    border: 0;
-    border-radius: 0;
-    background: var(--card-bg);
-    overflow-y: auto;
-  }
-
-  .kb-reader--open .kb-reader-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--card-bg);
-  }
 }

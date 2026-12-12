@@ -1,5 +1,5 @@
 {
-  "version": "e85b748",
+  "version": "c70f328",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -39,7 +39,7 @@
     {
       "file": "admin/kb-docs.css",
       "tokens": 0,
-      "classes": 49
+      "classes": 6
     },
     {
       "file": "admin/monitoring-report.css",
@@ -108,8 +108,8 @@
     },
     {
       "file": "app-chrome.css",
-      "tokens": 2,
-      "classes": 148
+      "tokens": 3,
+      "classes": 155
     },
     {
       "file": "assessments.css",
@@ -124,7 +124,7 @@
     {
       "file": "components.css",
       "tokens": 36,
-      "classes": 226
+      "classes": 227
     },
     {
       "file": "contacts.css",
@@ -3372,6 +3372,13 @@
     },
     {
       "name": "--tracker-step",
+      "file": "app-chrome.css",
+      "selector": ".wb-page-body--docs",
+      "value": "var(--sp-3)",
+      "section": "Глобальний нижній футер (tab bar)"
+    },
+    {
+      "name": "--tracker-step",
       "file": "trackers.css",
       "selector": ".wb-trackers-page",
       "value": "var(--sp-3)",
@@ -3761,54 +3768,11 @@
         "section": "",
         "names": [
           "kb-body",
-          "kb-code",
-          "kb-code--active",
-          "kb-code-list",
-          "kb-code-tag",
-          "kb-code-title",
-          "kb-crumbs",
-          "kb-doc",
-          "kb-doc-count",
-          "kb-doc-tag",
-          "kb-doc-title",
-          "kb-doc-toggle",
-          "kb-domain-code",
-          "kb-empty",
-          "kb-error",
-          "kb-filter",
-          "kb-filters",
-          "kb-group",
-          "kb-group-body",
-          "kb-group-count",
-          "kb-group-head",
-          "kb-group-name",
           "kb-heading",
-          "kb-hint",
           "kb-inline",
-          "kb-layout",
-          "kb-link",
-          "kb-links",
           "kb-list",
-          "kb-pager",
           "kb-para",
-          "kb-placeholder",
-          "kb-pre",
-          "kb-reader",
-          "kb-reader--open",
-          "kb-reader-close",
-          "kb-reader-head",
-          "kb-reader-info",
-          "kb-reader-meta",
-          "kb-reader-title",
-          "kb-result",
-          "kb-result--active",
-          "kb-result-head",
-          "kb-result-snippet",
-          "kb-results",
-          "kb-side",
-          "kb-table",
-          "kb-table-wrap",
-          "wb-btn"
+          "kb-pre"
         ]
       }
     ],
@@ -4644,7 +4608,14 @@
       {
         "section": "Глобальний нижній футер (tab bar)",
         "names": [
+          "wb-group--sub",
+          "wb-group-body",
+          "wb-group-head",
+          "wb-group-title",
+          "wb-menu-item",
+          "wb-menu-list",
           "wb-page-body",
+          "wb-page-body--docs",
           "wb-page-scroll",
           "wb-tabbar",
           "wb-tabbar-badge",
@@ -5590,6 +5561,7 @@
           "wb-menu-item-hint",
           "wb-menu-item-icon",
           "wb-menu-item-label",
+          "wb-menu-item-meta",
           "wb-menu-item-more",
           "wb-menu-item-text",
           "wb-menu-list"
