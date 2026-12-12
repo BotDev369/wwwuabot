@@ -1,5 +1,5 @@
 {
-  "version": "c70f328",
+  "version": "dc9257a",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -39,7 +39,7 @@
     {
       "file": "admin/kb-docs.css",
       "tokens": 0,
-      "classes": 6
+      "classes": 9
     },
     {
       "file": "admin/monitoring-report.css",
@@ -3771,6 +3771,9 @@
           "kb-heading",
           "kb-inline",
           "kb-list",
+          "kb-node-head",
+          "kb-node-open",
+          "kb-node-toggle",
           "kb-para",
           "kb-pre"
         ]

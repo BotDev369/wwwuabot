@@ -126,6 +126,8 @@
 | `POST` | `/api/admin/features` | `handleFeatureUpdate` |
 | `ANY` | `/api/admin/kb/docs` | `handleKbDocs` |
 | `ANY` | `/api/admin/kb/search` | `handleKbSearch` |
+| `ANY` | `/api/admin/kb/tree` | `handleKbTree` |
+| `ANY` | `/api/admin/kb/tree/search` | `handleKbTreeSearch` |
 | `POST` | `/api/admin/monitoring/collect` | `handleMonitoringCollect` |
 | `GET` | `/api/admin/monitoring/summary` | `handleMonitoringSummary` |
 | `ANY` | `/api/admin/notes` | `handleAdminNotes` |
@@ -166,4 +168,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **137**.
+Усього шляхів: **139**.
