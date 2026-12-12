@@ -1,5 +1,5 @@
 /**
- * База знань для адмінки: реєстр документів, пошук і один розділ.
+ * База знань для адмінки: дерево записів, реєстр документів, пошук і один розділ.
  *
  * @module web-admin-dev/src/shared/api/kb.api
  */
@@ -17,6 +17,8 @@ export interface KbDoc {
   title: string;
   domain: string;
   status: string;
+  /** Шлях файла в репо; `null` — документ живе лише в основі (`status: local`). */
+  owner_file?: string | null;
   updated_at: string;
   sections: KbCodeRef[];
 }
@@ -43,6 +45,60 @@ export interface KbSection {
   body: string;
   bytes: number;
   links: string[];
+}
+
+/** Запис дерева: назва, текст і батько. Глибина не обмежена. */
+export interface KbNode {
+  id: string;
+  parent_id: string | null;
+  title: string;
+  body_bytes: number;
+  position: number;
+  updated_at: string;
+}
+
+export interface KbTreeNode extends KbNode {
+  children: KbTreeNode[];
+}
+
+export interface KbNodeHit {
+  id: string;
+  title: string;
+  parent_id: string | null;
+  body_bytes: number;
+  snippet: string;
+  score: number;
+}
+
+export interface KbNodeBody {
+  id: string;
+  parent_id: string | null;
+  title: string;
+  body: string;
+  body_bytes: number;
+  updated_at: string;
+  /** Ланцюг назв від кореня до цього запису. */
+  path: string[];
+  children: KbNode[];
+}
+
+/** Дерево записів без тіл: назви, батько, порядок. */
+export async function listKbTree(): Promise<KbNode[]> {
+  const res = await apiFetch<{ nodes: KbNode[] }>("/api/admin/kb/tree");
+  return res.nodes ?? [];
+}
+
+/** Пошук по записах дерева. */
+export async function searchKbTree(query: string, limit = 10): Promise<KbNodeHit[]> {
+  const res = await apiFetch<{ results: KbNodeHit[] }>(
+    `/api/admin/kb/tree/search?q=${encodeURIComponent(query)}&limit=${limit}`,
+  );
+  return res.results ?? [];
+}
+
+/** Один запис із тілом, шляхом і дітьми. */
+export async function readKbNode(id: string): Promise<KbNodeBody> {
+  return apiFetch<KbNodeBody>(`/api/admin/kb/node/${encodeURIComponent(id)}`);
 }
 
 /** Усі документи з їхніми кодами в порядку читання. */

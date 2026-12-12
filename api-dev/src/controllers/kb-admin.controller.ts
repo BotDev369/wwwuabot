@@ -1,5 +1,5 @@
 /**
- * Читання бази знань з адмінки: список документів, пошук і один розділ.
+ * Читання бази знань з адмінки: дерево записів, документи, пошук і один розділ.
  * База — окремий воркер `kb` за service binding; токен у браузер не потрапляє,
  * а шляхи під `/api/admin/` закриває єдиний адмін-гейт.
  *
@@ -49,6 +49,29 @@ export async function handleKbSearch(request: Request, env: Env): Promise<Respon
   if (query.length < 2) return json({ error: "query_too_short" }, 400);
   const limit = Number(url.searchParams.get("limit")) || 8;
   return readKb(env, `/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+}
+
+/** `GET /api/admin/kb/tree` — дерево записів без тіл. */
+export async function handleKbTree(_request: Request, env: Env): Promise<Response> {
+  return readKb(env, "/tree");
+}
+
+/** `GET /api/admin/kb/tree/search?q=…` — пошук по записах дерева. */
+export async function handleKbTreeSearch(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const query = (url.searchParams.get("q") ?? "").trim();
+  if (query.length < 2) return json({ error: "query_too_short" }, 400);
+  const limit = Number(url.searchParams.get("limit")) || 8;
+  return readKb(env, `/tree/search?q=${encodeURIComponent(query)}&limit=${limit}`);
+}
+
+const NODE_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,63}$/;
+
+/** `GET /api/admin/kb/node/<id>` — один запис із тілом, шляхом і дітьми. */
+export async function handleKbNode(_request: Request, env: Env, id: string): Promise<Response> {
+  const normalized = id.trim();
+  if (!NODE_RE.test(normalized)) return json({ error: "bad_id" }, 400);
+  return readKb(env, `/node/${encodeURIComponent(normalized)}`);
 }
 
 /** `GET /api/admin/kb/section/<code>` — один розділ із тілом. */

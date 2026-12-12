@@ -56,6 +56,30 @@ CREATE TABLE IF NOT EXISTS kb_snapshot (
   created_at TEXT NOT NULL
 );
 
+-- The tree of knowledge: one table, one kind of record.
+-- A record has a name, a text and a parent. Depth is not limited and not stored:
+-- a child is found by its `parent_id`, and the whole place is the chain of parents.
+-- `position` is the order of siblings only.
+CREATE TABLE IF NOT EXISTS kb_node (
+  id TEXT PRIMARY KEY,
+  parent_id TEXT,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  body_bytes INTEGER NOT NULL DEFAULT 0,
+  position INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_kb_node_parent ON kb_node (parent_id, position);
+
+-- Same idea as `kb_fts`: a standalone index over records, owned by the writer.
+CREATE VIRTUAL TABLE IF NOT EXISTS kb_node_fts USING fts5(
+  id UNINDEXED,
+  title,
+  body,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
 -- Standalone FTS5 table (its own copy, not external-content): D1 allows plain
 -- INSERT/DELETE here, so `sync` owns the index and no triggers can drift.
 CREATE VIRTUAL TABLE IF NOT EXISTS kb_fts USING fts5(

@@ -5,7 +5,12 @@
  * There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`,
  * because the base holds internal knowledge and a `workers.dev` host is world-readable.
  *
- * Routes: `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
+ * Routes: `GET /tree`, `GET /node/<id>`, `GET /tree/search?q=…&limit=…`,
+ * `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
+ *
+ * `/tree*` and `/node/*` read the record tree (`kb_node`): records with a name,
+ * a text and a parent, depth not limited. The older `/docs`, `/search` and
+ * `/section` still read the flat document tables.
  *
  * Deploy: `node scripts/kb-deploy.mjs` (REST upload, no wrangler needed).
  */
@@ -109,7 +114,7 @@ async function search(url, env) {
  */
 async function docs(env) {
   const documents = await env.DB.prepare(
-    "SELECT id, title, domain, status, updated_at FROM kb_doc ORDER BY domain, title, id",
+    "SELECT id, title, domain, status, owner_file, updated_at FROM kb_doc ORDER BY domain, title, id",
   ).all();
   const sections = await env.DB.prepare(
     "SELECT code, doc_id, title, section_no FROM kb_section ORDER BY doc_id, section_no, code",
@@ -126,6 +131,75 @@ async function docs(env) {
 
   const list = [...byId.values()];
   return json({ count: list.length, docs: list });
+}
+
+/** Дерево цілком: без тіл, щоб один запит давав усі назви й гілки. */
+async function tree(env) {
+  const rows = await env.DB.prepare(
+    "SELECT id, parent_id, title, body_bytes, position, updated_at FROM kb_node ORDER BY position, id",
+  ).all();
+  const list = rows.results ?? [];
+  return json({ count: list.length, nodes: list });
+}
+
+/** Один запис: тіло, шлях від кореня і діти для переходу далі. */
+async function nodeGet(id, env) {
+  const row = await env.DB.prepare(
+    "SELECT id, parent_id, title, body, body_bytes, updated_at FROM kb_node WHERE id = ?1",
+  )
+    .bind(id)
+    .first();
+  if (!row) return json({ error: "not found", id }, 404);
+
+  // Шлях — ланцюг батьків, тож глибина будь-яка, без номера рівня в таблиці.
+  const path = await env.DB.prepare(
+    `WITH RECURSIVE up(id, parent_id, title, level) AS (
+       SELECT id, parent_id, title, 0 FROM kb_node WHERE id = ?1
+       UNION ALL
+       SELECT n.id, n.parent_id, n.title, up.level + 1
+         FROM kb_node n JOIN up ON n.id = up.parent_id
+     )
+     SELECT title FROM up ORDER BY level DESC`,
+  )
+    .bind(id)
+    .all();
+  const children = await env.DB.prepare(
+    "SELECT id, title, body_bytes, position FROM kb_node WHERE parent_id = ?1 ORDER BY position, id",
+  )
+    .bind(id)
+    .all();
+
+  return json({
+    ...row,
+    path: (path.results ?? []).map((item) => item.title),
+    children: children.results ?? [],
+  });
+}
+
+/** Пошук по дереву: той самий префіксний підхід, інший індекс. */
+async function treeSearch(url, env) {
+  const q = (url.searchParams.get("q") ?? "").trim();
+  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 8, 1), MAX_LIMIT);
+  if (q.length < 2) return json({ error: "query too short", q }, 400);
+
+  const match = toMatch(q);
+  if (!match) return json({ q, count: 0, results: [] });
+
+  const found = await env.DB.prepare(
+    `SELECT n.id, n.title, n.parent_id, n.body_bytes,
+            snippet(kb_node_fts, 2, '[', ']', '…', 14) AS snippet,
+            bm25(kb_node_fts, 0.0, 4.0, 1.0) AS score
+       FROM kb_node_fts f
+       JOIN kb_node n ON n.id = f.id
+      WHERE kb_node_fts MATCH ?1
+      ORDER BY score
+      LIMIT ?2`,
+  )
+    .bind(match, limit)
+    .all();
+
+  const results = found.results ?? [];
+  return json({ q, count: results.length, results });
 }
 
 async function get(code, env, depth = 0) {
@@ -189,12 +263,28 @@ async function route(request, env) {
   }
   if (url.pathname === "/docs") return docs(env);
   if (url.pathname === "/search") return search(url, env);
+  if (url.pathname === "/tree") return tree(env);
+  if (url.pathname === "/tree/search") return treeSearch(url, env);
+
+  const node = url.pathname.match(/^\/node\/([A-Za-z0-9][A-Za-z0-9-]{0,63})$/);
+  if (node) return nodeGet(node[1], env);
 
   const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
   if (section) return get(section[1].toUpperCase(), env);
 
   return json(
-    { error: "not found", routes: ["/docs", "/search?q=", "/section/<code>", "/health"] },
+          {
+        error: "not found",
+        routes: [
+          "/tree",
+          "/node/<id>",
+          "/tree/search?q=",
+          "/docs",
+          "/search?q=",
+          "/section/<code>",
+          "/health",
+        ],
+      },
     404,
   );
 }
