@@ -1,78 +1,66 @@
 /**
- * «Знання» — читач дерева записів: заголовок розгортає гілку, назва відкриває
- * текст у аркуші.
+ * «Знання» — список груп, а не голе дерево.
+ *
+ * Список із 48 назв поспіль не читається: людина не знає, з чого почати й що
+ * лежить усередині. Тому сторінка показує корені дерева картками: назва, перший
+ * рядок тіла і кількість записів. Тап відкриває аркуш із текстом групи й
+ * рядками дітей — діти читаються так само, без вкладених перемикачів.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage
  */
 
-import { useState, type ReactElement } from "react";
+import { type ReactElement } from "react";
 import { Icon } from "@wwwuabot/shared";
 import { MenuModal } from "@wwwuabot/ui/menu";
 import { PageTopbar } from "../../layout/PageTopbar";
 import { useKbDocs } from "./useKbDocs";
-import { useDocsAccordion } from "./useDocsAccordion";
-import type { KbNodeHit, KbTreeNode } from "../../shared/api/kb.api";
+import type { KbNodeHit, KbNode } from "../../shared/api/kb.api";
 import { KbBody } from "./KbBody";
 import labels from "./docs-labels.json";
 
-/** Одна гілка дерева: перемикач дітей і кнопка «прочитати». */
-function NodeBranch({
+/** «1 запис», «2 записи», «5 записів» — число без слова не читається. */
+function countText(n: number): string {
+  const tail = n % 100;
+  if (tail >= 11 && tail <= 14) return `${n} ${labels.countMany}`;
+  const last = n % 10;
+  if (last === 1) return `${n} ${labels.countOne}`;
+  if (last >= 2 && last <= 4) return `${n} ${labels.countFew}`;
+  return `${n} ${labels.countMany}`;
+}
+
+/** Перший рядок тіла без заголовка: список має пояснювати назву, а не повторювати її. */
+function noteOf(text: string | undefined): string {
+  if (!text) return "";
+  const lines = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#") && line !== "---");
+  const note = (lines[0] ?? "").replace(/[`*]/g, "").trim();
+  return note.length > 140 ? `${note.slice(0, 137).trimEnd()}…` : note;
+}
+
+/** Рядок списку: назва, пояснення і кількість дітей. */
+function NodeRow({
   node,
-  depth,
-  isOpen,
-  onToggle,
+  childCount,
   onOpen,
 }: {
-  node: KbTreeNode;
-  depth: number;
-  isOpen: (key: string) => boolean;
-  onToggle: (key: string) => void;
+  node: KbNode;
+  childCount: number;
   onOpen: (id: string) => void;
 }): ReactElement {
-  const key = `node:${node.id}`;
-  const open = isOpen(key);
-  const hasChildren = node.children.length > 0;
+  const note = noteOf(node.note);
 
   return (
-    <section className={depth > 0 ? "wb-group wb-group--sub" : "wb-group"}>
-      <div className="wb-group-head kb-node-head">
-        {hasChildren ? (
-          <button
-            type="button"
-            className="wb-group-toggle kb-node-toggle"
-            aria-expanded={open}
-            aria-label={`${open ? labels.collapse : labels.expand}: ${node.title}`}
-            onClick={() => onToggle(key)}
-          >
-            <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
-          </button>
-        ) : (
-          <span className="kb-node-toggle" aria-hidden="true" />
-        )}
-        <button type="button" className="wb-menu-item kb-node-open" onClick={() => onOpen(node.id)}>
-          <span className="wb-menu-item-text">
-            <span className="wb-menu-item-label">{node.title}</span>
-          </span>
-          <span className="wb-menu-item-more">
-            <Icon name="chevron-right" size={18} />
-          </span>
-        </button>
-      </div>
-      {open && hasChildren && (
-        <div className="wb-group-body">
-          {node.children.map((child) => (
-            <NodeBranch
-              key={child.id}
-              node={child}
-              depth={depth + 1}
-              isOpen={isOpen}
-              onToggle={onToggle}
-              onOpen={onOpen}
-            />
-          ))}
-        </div>
-      )}
-    </section>
+    <button type="button" className="wb-menu-item" onClick={() => onOpen(node.id)}>
+      <span className="wb-menu-item-text">
+        <span className="wb-menu-item-label">{node.title}</span>
+        {note && <span className="wb-menu-item-meta">{note}</span>}
+      </span>
+      <span className="wb-menu-item-more">
+        {childCount > 0 ? countText(childCount) : <Icon name="chevron-right" size={18} />}
+      </span>
+    </button>
   );
 }
 
@@ -96,8 +84,6 @@ export function DocsPage() {
     nodeError,
   } = useKbDocs();
 
-  const accordion = useDocsAccordion();
-  const [showSettings, setShowSettings] = useState(false);
   const searchingNow = query.trim().length >= 2;
 
   return (
@@ -122,15 +108,6 @@ export function DocsPage() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className="wb-tools-add"
-                  aria-label={labels.settings}
-                  title={labels.settings}
-                  onClick={() => setShowSettings(true)}
-                >
-                  <Icon name="settings" />
-                </button>
               </div>
               {query.trim() && (
                 <div className="wb-tools-chips">
@@ -192,42 +169,22 @@ export function DocsPage() {
               <p className="empty-state-text">{labels.empty}</p>
             </div>
           ) : (
-            <div className="wb-group-body">
-              {tree.map((item) => (
-                <NodeBranch
-                  key={item.id}
-                  node={item}
-                  depth={0}
-                  isOpen={accordion.isOpen}
-                  onToggle={accordion.toggle}
-                  onOpen={(id) => void open(id)}
-                />
-              ))}
-            </div>
+            <>
+              <p className="wb-text-xs wb-text-muted">{labels.hint}</p>
+              <div className="wb-menu-list">
+                {tree.map((item) => (
+                  <NodeRow
+                    key={item.id}
+                    node={item}
+                    childCount={item.children.length}
+                    onOpen={(id) => void open(id)}
+                  />
+                ))}
+              </div>
+            </>
           )}
         </div>
       </div>
-
-      {showSettings && (
-        <MenuModal
-          title={labels.settingsTitle}
-          onClose={() => setShowSettings(false)}
-          content={
-            <div className="wb-tools">
-              <p className="wb-text-muted">{labels.treeSettings}</p>
-              <div className="wb-sheet-actions">
-                <button
-                  type="button"
-                  className="wb-btn wb-btn-secondary"
-                  onClick={() => setShowSettings(false)}
-                >
-                  {labels.done}
-                </button>
-              </div>
-            </div>
-          }
-        />
-      )}
 
       {openId !== null && (
         <MenuModal
@@ -250,19 +207,19 @@ export function DocsPage() {
                 <KbBody text={node.body} />
 
                 {node.children.length > 0 && (
-                  <div className="wb-tools-chips">
-                    <span className="wb-text-xs wb-text-muted">{labels.linked}</span>
-                    {node.children.map((child) => (
-                      <button
-                        key={child.id}
-                        type="button"
-                        className="wb-chip wb-tools-chip"
-                        onClick={() => void open(child.id)}
-                      >
-                        {child.title}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    <p className="wb-text-xs wb-text-muted kb-children-title">{labels.linked}</p>
+                    <div className="wb-menu-list">
+                      {node.children.map((child) => (
+                        <NodeRow
+                          key={child.id}
+                          node={child}
+                          childCount={0}
+                          onOpen={(id) => void open(id)}
+                        />
+                      ))}
+                    </div>
+                  </>
                 )}
               </>
             ) : null

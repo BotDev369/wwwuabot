@@ -55,6 +55,8 @@ export interface KbNode {
   body_bytes: number;
   position: number;
   updated_at: string;
+  /** Початок тіла — опис рядка в списку; у старій базі може бути відсутнім. */
+  note?: string;
 }
 
 export interface KbTreeNode extends KbNode {

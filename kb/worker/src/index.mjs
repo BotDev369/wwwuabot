@@ -214,10 +214,14 @@ async function docs(env) {
   return json({ count: list.length, docs: list });
 }
 
-/** Дерево цілком: без тіл, щоб один запит давав усі назви й гілки. */
+/**
+ * Дерево цілком: без тіл, щоб один запит давав усі назви й гілки.
+ * `note` — початок тіла: список без пояснень не читається, а тягти сім тіл
+ * окремими запитами задля одного рядка — сім зайвих кругів.
+ */
 async function tree(env) {
   const rows = await env.DB.prepare(
-    "SELECT id, parent_id, title, body_bytes, position, updated_at FROM kb_node ORDER BY position, id",
+    "SELECT id, parent_id, title, body_bytes, position, updated_at, substr(body, 1, 240) AS note FROM kb_node ORDER BY position, id",
   ).all();
   const list = rows.results ?? [];
   return json({ count: list.length, nodes: list });

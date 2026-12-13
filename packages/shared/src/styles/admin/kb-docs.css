@@ -51,27 +51,9 @@
   overflow-x: auto;
 }
 
-/* Рядок дерева: перемикач дітей окремо від назви, бо запис може мати
-   і власний текст, і діти. Натиснути на назву — прочитати, на стрілку — розгорнути. */
-.kb-node-head {
-  display: flex;
-  align-items: stretch;
-  gap: var(--sp-1);
-}
-
-.kb-node-toggle {
-  flex: none;
-  width: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-}
-
-.kb-node-open {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
+/* Підпис над рядками дітей в аркуші: тіло запису й перехід далі не зливаються. */
+.kb-children-title {
+  margin: var(--sp-4) 0 var(--sp-2);
 }
 
 .kb-inline {

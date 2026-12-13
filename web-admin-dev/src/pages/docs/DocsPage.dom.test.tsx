@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * «Знання»: дерево записів, пошук і читання запису в аркуші.
+ * «Знання»: групи записів, пошук і читання запису в аркуші.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage.dom.test
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = {
@@ -25,16 +25,45 @@ const { DocsPage } = await import("./DocsPage");
 const labels = (await import("./docs-labels.json")).default;
 
 const ROWS = [
-  { id: "osnova", parent_id: null, title: "Основа", body_bytes: 120, position: 1 },
+  {
+    id: "osnova",
+    parent_id: null,
+    title: "Основа",
+    body_bytes: 120,
+    position: 1,
+    updated_at: "2026-12-11",
+    note: "# Основа\n\nЗнання описують проєкт і показують напрям.",
+  },
   {
     id: "osnova-vektor",
     parent_id: "osnova",
     title: "Знання — вектор",
     body_bytes: 60,
     position: 1,
+    updated_at: "2026-12-11",
+    note: "# Знання — вектор\n\nЗапис показує напрям.",
   },
-  { id: "slovnyk", parent_id: null, title: "Словник", body_bytes: 80, position: 2 },
+  {
+    id: "slovnyk",
+    parent_id: null,
+    title: "Словник",
+    body_bytes: 80,
+    position: 2,
+    updated_at: "2026-12-11",
+    note: "# Словник\n\nОдне слово — одне значення.",
+  },
 ];
+
+const ROOT = {
+  id: "osnova",
+  parent_id: null,
+  title: "Основа",
+  body: "# Основа\n\nЗнання описують проєкт і показують напрям.",
+  body_bytes: 120,
+  updated_at: "2026-12-11",
+  path: ["Основа"],
+  children: [ROWS[1]],
+};
 
 const NODE = {
   id: "osnova-vektor",
@@ -47,12 +76,14 @@ const NODE = {
   children: [],
 };
 
+const byId: Record<string, unknown> = { osnova: ROOT, "osnova-vektor": NODE };
+
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  api.tree.mockResolvedValue(ROWS.map((row) => ({ ...row, updated_at: "2026-12-11" })));
+  api.tree.mockResolvedValue(ROWS);
   api.search.mockResolvedValue([]);
-  api.read.mockResolvedValue(NODE);
+  api.read.mockImplementation(async (id: string) => byId[id] ?? NODE);
 });
 
 afterEach(() => {
@@ -69,34 +100,31 @@ describe("DocsPage", () => {
     expect(screen.queryByRole("button", { name: new RegExp(labels.clearChip) })).toBeNull();
   });
 
-  it("показує корені дерева, а діти з'являються після розгортання", async () => {
+  it("показує групи з поясненням і кількістю записів", async () => {
     render(<DocsPage />);
 
     expect(await screen.findByText("Основа")).toBeTruthy();
     expect(screen.getByText("Словник")).toBeTruthy();
-    // Дитина схована, поки гілка закрита.
+    // Пояснення береться з першого рядка тіла, без заголовка.
+    expect(screen.getByText("Знання описують проєкт і показують напрям.")).toBeTruthy();
+    expect(screen.getByText(`1 ${labels.countOne}`)).toBeTruthy();
+    // Дитина схована, поки група не відкрита аркушем.
     expect(screen.queryByText("Знання — вектор")).toBeNull();
-
-    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
-
-    expect(screen.getByText("Знання — вектор")).toBeTruthy();
-    // Пункт без дітей не має перемикача.
-    expect(screen.queryByRole("button", { name: /Знання — вектор/ })).not.toBeNull();
-    expect(
-      screen.queryByRole("button", { name: new RegExp(`${labels.expand}: Знання`) }),
-    ).toBeNull();
   });
 
-  it("відкриває запис аркушем: шлях від кореня і текст", async () => {
+  it("відкриває групу аркушем: текст і рядки дітей", async () => {
     render(<DocsPage />);
     await screen.findByText("Основа");
-    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
+    await userEvent.click(screen.getByText("Основа"));
+
+    expect(api.read).toHaveBeenCalledWith("osnova");
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText(/Знання описують проєкт/)).toBeTruthy();
+
     await userEvent.click(screen.getByText("Знання — вектор"));
 
     expect(api.read).toHaveBeenCalledWith("osnova-vektor");
-    expect(await screen.findByText(/Запис показує напрям/)).toBeTruthy();
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    expect(screen.getByText("Основа / Знання — вектор")).toBeTruthy();
+    expect(await screen.findByText("Основа / Знання — вектор")).toBeTruthy();
     // Перший `# …` бази повторює заголовок аркуша — його не малюємо вдруге.
     expect(screen.getAllByRole("heading", { name: NODE.title })).toHaveLength(1);
   });
@@ -104,17 +132,16 @@ describe("DocsPage", () => {
   it("закриває аркуш", async () => {
     render(<DocsPage />);
     await screen.findByText("Основа");
-    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
-    await userEvent.click(screen.getByText("Знання — вектор"));
-    await screen.findByText(/Запис показує напрям/);
+    await userEvent.click(screen.getByText("Основа"));
+    await within(screen.getByRole("dialog")).findByText(/Знання описують проєкт/);
 
     await userEvent.click(screen.getByRole("button", { name: "Закрити" }));
 
-    expect(screen.queryByText(/Запис показує напрям/)).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("Знання описують проєкт і показують напрям.")).toBeTruthy();
   });
 
-  it("пошук замінює дерево результатами й відкриває знайдений запис", async () => {
+  it("пошук замінює список результатами й відкриває знайдений запис", async () => {
     api.search.mockResolvedValue([
       {
         id: "slovnyk",
@@ -140,7 +167,7 @@ describe("DocsPage", () => {
     expect(api.read).toHaveBeenCalledWith("slovnyk");
   });
 
-  it("порожній пошук каже про це, а не лишає старе дерево", async () => {
+  it("порожній пошук каже про це, а не лишає старий список", async () => {
     render(<DocsPage />);
     await screen.findByText("Основа");
 
@@ -164,8 +191,7 @@ describe("DocsPage", () => {
 
     render(<DocsPage />);
     await screen.findByText("Основа");
-    await userEvent.click(screen.getByRole("button", { name: `${labels.expand}: Основа` }));
-    await userEvent.click(screen.getByText("Знання — вектор"));
+    await userEvent.click(screen.getByText("Основа"));
 
     expect(await screen.findByText(`${labels.openFailed}: not found`)).toBeTruthy();
   });
