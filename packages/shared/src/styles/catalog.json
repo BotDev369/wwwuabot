@@ -1,5 +1,5 @@
 {
-  "version": "dc9257a",
+  "version": "9c2062c",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -39,7 +39,7 @@
     {
       "file": "admin/kb-docs.css",
       "tokens": 0,
-      "classes": 9
+      "classes": 7
     },
     {
       "file": "admin/monitoring-report.css",
@@ -3768,12 +3768,10 @@
         "section": "",
         "names": [
           "kb-body",
+          "kb-children-title",
           "kb-heading",
           "kb-inline",
           "kb-list",
-          "kb-node-head",
-          "kb-node-open",
-          "kb-node-toggle",
           "kb-para",
           "kb-pre"
         ]
