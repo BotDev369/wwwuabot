@@ -6,6 +6,7 @@
  *   node scripts/kb.mjs sync [dir]      publish `.local/kb/src/*.md` (default) into the base
  *   node scripts/kb.mjs search "…"      prefix FTS search over the HTTP API
  *   node scripts/kb.mjs get GATE-01     one section, whole body
+ *   node scripts/kb.mjs get A B C       several codes in one request (up to 12)
  *   node scripts/kb.mjs codes           the code registry
  *   node scripts/kb.mjs stale           which docs/ files no longer match the base
  *   node scripts/kb.mjs export          rebuild the local cache in `.local/kb/sections/`
@@ -311,13 +312,28 @@ async function search(query, limit) {
   console.log(`${data.results.length} з ${data.count} — запит «${query}»`);
 }
 
-async function get(code) {
-  const data = await api(`/section/${encodeURIComponent(code.toUpperCase())}`);
+function printSection(data) {
   console.log(`# ${data.code} · ${data.title}`);
   console.log(`${data.domain} · doc ${data.doc_id} · ${data.bytes} Б · ${data.updated_at}`);
   console.log("");
   console.log(data.body);
   if (data.links.length) console.log(`\nПов'язані: ${data.links.join(", ")}`);
+}
+
+async function get(code) {
+  printSection(await api(`/section/${encodeURIComponent(code.toUpperCase())}`));
+}
+
+/** Пачка: кілька кодів — один запит до бази замість N викликів. */
+async function getBatch(codes) {
+  const list = codes.map((code) => code.toUpperCase());
+  const data = await api(`/codes?codes=${encodeURIComponent(list.join(","))}`);
+  for (const section of data.sections) {
+    printSection(section);
+    console.log("");
+  }
+  if (data.missing.length) console.log(`Немає в базі: ${data.missing.join(", ")}`);
+  console.log(`${data.count} розділів із ${data.codes.length} — пачка кодів`);
 }
 
 async function codes() {
@@ -683,8 +699,10 @@ try {
   else if (command === "sync") await sync(positional[0] ?? SRC);
   else if (command === "search")
     await search(positional.join(" "), Number(args[limitFlag + 1]) || 8);
-  else if (command === "get") await get(positional[0] ?? "");
-  else if (command === "codes") await codes();
+  else if (command === "get") {
+    if (positional.length > 1) await getBatch(positional);
+    else await get(positional[0] ?? "");
+  } else if (command === "codes") await codes();
   else if (command === "stale") await stale();
   else if (command === "export") await exportCache();
   else if (command === "snapshot") await takeSnapshot("manual");

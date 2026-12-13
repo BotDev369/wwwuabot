@@ -6,7 +6,8 @@
  * because the base holds internal knowledge and a `workers.dev` host is world-readable.
  *
  * Routes: `GET /tree`, `GET /node/<id>`, `GET /tree/search?q=…&limit=…`,
- * `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /health`.
+ * `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`,
+ * `GET /codes?codes=RULE-01,OPS-03`, `GET /health`.
  *
  * `/tree*` and `/node/*` read the record tree (`kb_node`): records with a name,
  * a text and a parent, depth not limited. The older `/docs`, `/search` and
@@ -105,6 +106,86 @@ async function search(url, env) {
   }
 
   return json({ q, count: rows.length, results: rows.slice(0, limit) });
+}
+
+/**
+ * Кілька кодів одним запитом: агент читає кілька розділів за один виклик.
+ * Тіла йшли б окремими запитами, тому це і є та «пачка кодів», яку обіцяє база.
+ */
+const MAX_BATCH = 12;
+
+async function codesBatch(url, env) {
+  const raw = (url.searchParams.get("codes") ?? "")
+    .split(",")
+    .map((code) => code.trim().toUpperCase())
+    .filter((code) => CODE_RE.test(code));
+  const asked = [...new Set(raw)];
+  if (!asked.length) {
+    return json({ error: "bad codes", codes: url.searchParams.get("codes") }, 400);
+  }
+  if (asked.length > MAX_BATCH) {
+    return json({ error: "too many codes", max: MAX_BATCH, asked: asked.length }, 400);
+  }
+
+  // Старий код лишається адресою: alias веде на поточний, як і в `get`.
+  const aliasRows = await env.DB.prepare(
+    `SELECT alias, code FROM kb_alias WHERE alias IN (${asked.map((_, i) => `?${i + 1}`).join(", ")})`,
+  )
+    .bind(...asked)
+    .all();
+  const aliases = new Map((aliasRows.results ?? []).map((row) => [row.alias, row.code]));
+  const codes = [...new Set(asked.map((code) => aliases.get(code) ?? code))];
+
+  const marks = codes.map((_, index) => `?${index + 1}`).join(", ");
+  const rows = await env.DB.prepare(
+    `SELECT s.code, s.title, s.body, s.r2_key, s.tags, s.updated_at,
+            s.doc_id, d.title AS doc_title, d.domain, d.owner_file
+       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
+      WHERE s.code IN (${marks})`,
+  )
+    .bind(...codes)
+    .all();
+  const linkRows = await env.DB.prepare(
+    `SELECT from_code, to_code FROM kb_link
+      WHERE from_code IN (${marks}) ORDER BY to_code`,
+  )
+    .bind(...codes)
+    .all();
+
+  const byCode = new Map((rows.results ?? []).map((row) => [row.code, row]));
+  const linksByCode = new Map();
+  for (const link of linkRows.results ?? []) {
+    linksByCode.set(link.from_code, [...(linksByCode.get(link.from_code) ?? []), link.to_code]);
+  }
+
+  const sections = [];
+  const missing = [];
+  for (const code of codes) {
+    const row = byCode.get(code);
+    if (!row) {
+      missing.push(code);
+      continue;
+    }
+    let body = row.body;
+    if (!body && row.r2_key) {
+      const object = await env.KB.get(row.r2_key);
+      body = object ? await object.text() : "";
+    }
+    sections.push({
+      code: row.code,
+      title: row.title,
+      doc_id: row.doc_id,
+      doc_title: row.doc_title,
+      domain: row.domain,
+      tags: row.tags,
+      updated_at: row.updated_at,
+      body,
+      links: linksByCode.get(row.code) ?? [],
+      bytes: new TextEncoder().encode(body).length,
+    });
+  }
+
+  return json({ count: sections.length, codes, missing, sections });
 }
 
 /**
@@ -262,6 +343,7 @@ async function route(request, env) {
     return json({ ok: true, sections: row?.sections ?? 0 });
   }
   if (url.pathname === "/docs") return docs(env);
+  if (url.pathname === "/codes") return codesBatch(url, env);
   if (url.pathname === "/search") return search(url, env);
   if (url.pathname === "/tree") return tree(env);
   if (url.pathname === "/tree/search") return treeSearch(url, env);
@@ -280,6 +362,7 @@ async function route(request, env) {
         "/node/<id>",
         "/tree/search?q=",
         "/docs",
+        "/codes?codes=A,B",
         "/search?q=",
         "/section/<code>",
         "/health",

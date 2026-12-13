@@ -20,7 +20,7 @@ current), `kb_link` (`kb:DATA-07` mentions), `kb_snapshot` (export receipts), `k
 
 ```bash
 node scripts/kb.mjs search "деплой доказ"   # prefix FTS over title, body, tags
-node scripts/kb.mjs get OPS-03             # one section, whole body
+node scripts/kb.mjs get OPS-03             # one section; `get A B C` — up to 12 at once
 node scripts/kb.mjs codes                  # the code registry
 node scripts/kb.mjs export                 # rebuild .local/kb/sections/ + INDEX.md + MAP.md
 ```
