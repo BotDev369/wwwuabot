@@ -1,7 +1,6 @@
 import { useUsersStore } from "../../features/users/store";
 import { icons } from "@wwwuabot/shared";
 import { useDialog } from "@wwwuabot/ui/dialog";
-import { currentSessionSide } from "../../shared/api/session-side";
 
 const ico = (name: keyof typeof icons) => (
   <span
@@ -16,9 +15,7 @@ export function UserBulkBar() {
   const { selectedIds, clearSelection, bulk } = useUsersStore();
   const count = selectedIds.size;
 
-  // Кожна дія смуги — `POST /api/admin/users/bulk`, а він для стола закритий:
-  // показувати кнопки, що гарантовано дадуть 403, немає сенсу.
-  if (count === 0 || currentSessionSide() === "buffy") return null;
+  if (count === 0) return null;
 
   return (
     <div className="wb-bulk-bar">

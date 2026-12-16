@@ -906,7 +906,24 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Випадайка у рядку дій шапки ділить рядок з іншими, а не розтягує його на всю ширину. */
+.wb-topbar-right > .wb-select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 11rem;
+}
+
+.wb-topbar-right > .wb-input {
+  width: auto;
+  flex: 0 0 7rem;
+  min-width: 0;
 }
 
 /* ═══ Сторінка ═════════════════════════════════════════════════════════════ */
@@ -1036,6 +1053,23 @@
 .wb-tools-add svg {
   width: 18px;
   height: 18px;
+}
+
+/* Дія зі словом (`showLabel`): у рядку, де крім пошуку є лише вона, «+» без
+   підпису не каже, що створюють. Коло тоді стає пігулкою тієї самої висоти. */
+.wb-tools-add--label {
+  width: auto;
+  min-width: 0;
+  gap: var(--sp-1);
+  padding: 0 var(--sp-3);
+  border-radius: var(--btn-radius);
+}
+
+.wb-tools-add-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* ═══ Splash — перший кадр, поки невідомо, хто користувач ══════════════════ */

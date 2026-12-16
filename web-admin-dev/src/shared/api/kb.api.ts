@@ -1,5 +1,6 @@
 /**
- * База знань для адмінки: дерево записів, реєстр документів, пошук і один розділ.
+ * База знань для адмінки: записи з мітками (читання й запис), дерево записів,
+ * реєстр документів, пошук і один розділ.
  *
  * @module web-admin-dev/src/shared/api/kb.api
  */
@@ -57,6 +58,8 @@ export interface KbNode {
   updated_at: string;
   /** Початок тіла — опис рядка в списку; у старій базі може бути відсутнім. */
   note?: string;
+  /** Повне тіло: приходить лише з `listKbTree(true)`. */
+  body?: string;
 }
 
 export interface KbTreeNode extends KbNode {
@@ -84,9 +87,13 @@ export interface KbNodeBody {
   children: KbNode[];
 }
 
-/** Дерево записів без тіл: назви, батько, порядок. */
-export async function listKbTree(): Promise<KbNode[]> {
-  const res = await apiFetch<{ nodes: KbNode[] }>("/api/admin/kb/tree");
+/**
+ * Дерево записів. З `bodies` — разом із тілами: одне завантаження замість
+ * запиту на кожне натискання.
+ */
+export async function listKbTree(bodies = false): Promise<KbNode[]> {
+  const query = bodies ? "?bodies=1" : "";
+  const res = await apiFetch<{ nodes: KbNode[] }>(`/api/admin/kb/tree${query}`);
   return res.nodes ?? [];
 }
 
@@ -120,4 +127,114 @@ export async function searchKb(query: string, limit = 10): Promise<KbSearchResul
 /** Один розділ із тілом і пов'язаними кодами. */
 export async function readKbSection(code: string): Promise<KbSection> {
   return apiFetch<KbSection>(`/api/admin/kb/section/${encodeURIComponent(code)}`);
+}
+
+/* ─── Записи знань: одна таблиця, мітки замість батька ──────────────────────── */
+
+/** Що це за запис: факт виконаного, план чи фіксація процесу. */
+export type KnowledgeKind = "fact" | "plan" | "process";
+
+/** Один запис у списку: тіло обрізане до початку, мітки — усі. */
+export interface KnowledgeRecord {
+  id: string;
+  title: string;
+  kind: KnowledgeKind;
+  /** 1 — запис у фокусі. */
+  focus: number;
+  body_bytes: number;
+  updated_at: string;
+  note?: string;
+  labels: Record<string, string[]>;
+}
+
+/** Один запис цілком: тіло й мітки. */
+export interface KnowledgeFull extends KnowledgeRecord {
+  body: string;
+  created_at: string;
+}
+
+/** Що дають фільтри: поле, значення й скільки записів має кожне. */
+export interface KnowledgeFacets {
+  fields: { field: string; values: { value: string; count: number }[] }[];
+  kinds: { kind: string; count: number }[];
+  focus: { focus: number; count: number }[];
+  total: number;
+}
+
+/** Пара «поле мітки: значення» — один вибраний фільтр. */
+export interface KnowledgeFilter {
+  field: string;
+  value: string;
+}
+
+/** Те, що зберігається зі сторінки редагування. */
+export interface KnowledgeInput {
+  title: string;
+  body: string;
+  kind: KnowledgeKind;
+  focus: 0 | 1;
+  labels: Record<string, string[]>;
+}
+
+export interface KnowledgeQuery {
+  filters?: readonly KnowledgeFilter[];
+  kind?: KnowledgeKind | null;
+  focus?: 0 | 1 | null;
+  q?: string;
+  limit?: number;
+  offset?: number;
+}
+
+/** Список записів із фільтрами по мітках, типу й фокусу. */
+export async function listKnowledge(
+  query: KnowledgeQuery = {},
+): Promise<{ total: number; records: KnowledgeRecord[] }> {
+  const params = new URLSearchParams();
+  for (const filter of query.filters ?? [])
+    params.append("label", `${filter.field}:${filter.value}`);
+  if (query.kind) params.set("kind", query.kind);
+  if (query.focus !== null && query.focus !== undefined) params.set("focus", String(query.focus));
+  if (query.q) params.set("q", query.q);
+  if (query.limit) params.set("limit", String(query.limit));
+  if (query.offset) params.set("offset", String(query.offset));
+  const tail = params.toString();
+  return apiFetch<{ total: number; records: KnowledgeRecord[] }>(
+    `/api/admin/kb/knowledge${tail ? `?${tail}` : ""}`,
+  );
+}
+
+/** Значення фільтрів із лічбами: чіпи сторінки. */
+export async function readKnowledgeFacets(): Promise<KnowledgeFacets> {
+  return apiFetch<KnowledgeFacets>("/api/admin/kb/knowledge/facets");
+}
+
+/** Один запис із тілом і мітками. */
+export async function readKnowledge(id: string): Promise<KnowledgeFull> {
+  return apiFetch<KnowledgeFull>(`/api/admin/kb/knowledge/${encodeURIComponent(id)}`);
+}
+
+/** Зберегти запис цілком. */
+export async function saveKnowledge(id: string, input: KnowledgeInput): Promise<KnowledgeFull> {
+  return apiFetch<KnowledgeFull>(`/api/admin/kb/knowledge/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify(input),
+  });
+}
+
+/** Новий запис; id дає база. */
+export async function createKnowledge(input: KnowledgeInput): Promise<KnowledgeFull> {
+  return apiFetch<KnowledgeFull>("/api/admin/kb/knowledge", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8" },
+    body: JSON.stringify(input),
+  });
+}
+
+/** Видалити запис разом із мітками. */
+export async function deleteKnowledge(id: string): Promise<{ ok: boolean; id: string }> {
+  return apiFetch<{ ok: boolean; id: string }>(
+    `/api/admin/kb/knowledge/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );
 }

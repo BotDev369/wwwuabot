@@ -14,17 +14,11 @@ import { readBody } from "../shared/body";
 import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_TTL_SECONDS,
-  DESK_COOKIE_NAME,
-  DESK_PAYLOAD_PREFIX,
-  DESK_SESSION_TTL_SECONDS,
-  buildClearedDeskSessionCookie,
   buildClearedSessionCookie,
-  buildDeskSessionCookie,
   buildSessionCookie,
   hasValidSession,
   parseCookies,
   sessionExpiresAt,
-  sessionSide,
   sessionTokenExpiresAt,
   signSessionToken,
 } from "@wwwuabot/shared/security/session";
@@ -84,14 +78,7 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
   const parsed = await readBody(request, loginBody);
   if (!parsed.ok) return parsed.response;
 
-  // Пароль Buffy — окремий секрет і окрема cookie: вона входить тим самим
-  // екраном, але дістає лише стіл. Порівнюємо обидва варіанти до лічильника
-  // невдач, щоб друга спроба не виглядала як перша.
-  const buffySecret = env.DESK_BUFFY_SECRET;
-  const isAdmin = parsed.body.password === secret;
-  const isBuffy = Boolean(buffySecret) && parsed.body.password === buffySecret;
-
-  if (!isAdmin && !isBuffy) {
+  if (parsed.body.password !== secret) {
     await env.CONTENT_KV.put(rateKey, String(attempts + 1), {
       expirationTtl: LOGIN_WINDOW_SECONDS,
     });
@@ -100,23 +87,9 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
 
   await env.CONTENT_KV.delete(rateKey);
 
-  if (isBuffy) {
-    const deskToken = await signSessionToken(
-      `${DESK_PAYLOAD_PREFIX}${sessionExpiresAt(DESK_SESSION_TTL_SECONDS)}`,
-      secret,
-    );
-    return new Response(JSON.stringify({ ok: true, side: "buffy" }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Set-Cookie": buildDeskSessionCookie(deskToken, DESK_SESSION_TTL_SECONDS),
-      },
-    });
-  }
-
   const token = await signSessionToken(`admin:${sessionExpiresAt()}`, secret);
 
-  return new Response(JSON.stringify({ ok: true, side: "serhii" }), {
+  return new Response(JSON.stringify({ ok: true }), {
     status: 200,
     headers: {
       "Content-Type": "application/json",
@@ -125,11 +98,10 @@ export async function handleLogin(request: Request, env: Env): Promise<Response>
   });
 }
 
-/** POST /auth/logout — гасить обидва входи: чужий cookie не лишається жити. */
+/** POST /auth/logout — гасить сесію панелі. */
 export async function handleLogout(): Promise<Response> {
   const headers = new Headers({ "Content-Type": "application/json" });
   headers.append("Set-Cookie", buildClearedSessionCookie());
-  headers.append("Set-Cookie", buildClearedDeskSessionCookie());
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
 }
 
@@ -141,14 +113,12 @@ export async function handleLogout(): Promise<Response> {
  * нічого зайвого. Термін береться лише з перевіреного токена.
  */
 export async function handleAuthCheck(request: Request, env: Env): Promise<Response> {
-  const cookies = parseCookies(request.headers.get("Cookie"));
-  const side = await sessionSide(request, env.ADMIN_SECRET);
-  if (!side) return json({ authenticated: false, side: null, expiresAt: null });
+  const authed = await hasValidSession(request, env.ADMIN_SECRET);
+  if (!authed) return json({ authenticated: false, expiresAt: null });
 
-  const token = side === "buffy" ? cookies[DESK_COOKIE_NAME] : cookies[ADMIN_COOKIE_NAME];
+  const token = parseCookies(request.headers.get("Cookie"))[ADMIN_COOKIE_NAME];
   return json({
     authenticated: true,
-    side,
     expiresAt: token ? sessionTokenExpiresAt(token) : null,
   });
 }

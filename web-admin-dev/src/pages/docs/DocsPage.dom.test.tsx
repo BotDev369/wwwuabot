@@ -1,89 +1,85 @@
 // @vitest-environment jsdom
 /**
- * «Знання»: групи записів, пошук і читання запису в аркуші.
+ * «Знання»: ряд іконок фільтрів (випадаючі списки) і дерево записів.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage.dom.test
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = {
-  tree: vi.fn(),
-  search: vi.fn(),
+  list: vi.fn(),
+  facets: vi.fn(),
   read: vi.fn(),
+  save: vi.fn(),
+  create: vi.fn(),
+  remove: vi.fn(),
 };
 
 vi.mock("../../shared/api/kb.api", () => ({
-  listKbTree: (...args: unknown[]) => api.tree(...args),
-  searchKbTree: (...args: unknown[]) => api.search(...args),
-  readKbNode: (...args: unknown[]) => api.read(...args),
+  listKnowledge: (...args: unknown[]) => api.list(...args),
+  readKnowledgeFacets: (...args: unknown[]) => api.facets(...args),
+  readKnowledge: (...args: unknown[]) => api.read(...args),
+  saveKnowledge: (...args: unknown[]) => api.save(...args),
+  createKnowledge: (...args: unknown[]) => api.create(...args),
+  deleteKnowledge: (...args: unknown[]) => api.remove(...args),
 }));
+
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual<typeof import("react-router-dom")>("react-router-dom");
+  return { ...actual, useOutletContext: () => ({ setPageTitle: vi.fn() }) };
+});
 
 const { DocsPage } = await import("./DocsPage");
 const labels = (await import("./docs-labels.json")).default;
 
-const ROWS = [
-  {
-    id: "osnova",
-    parent_id: null,
-    title: "Основа",
-    body_bytes: 120,
-    position: 1,
-    updated_at: "2026-12-11",
-    note: "# Основа\n\nЗнання описують проєкт і показують напрям.",
+const RECORD = {
+  id: "agents",
+  title: "PROJECT_RULES.md",
+  kind: "fact",
+  focus: 1,
+  body_bytes: 340,
+  updated_at: "2026-12-14",
+  note: "# PROJECT_RULES.md\n\nПравила проєкту для агентів.",
+  labels: {
+    місце: ["база", "код"],
+    тема: ["правила проєкту"],
+    файл: ["docs/PROJECT_RULES.md"],
   },
-  {
-    id: "osnova-vektor",
-    parent_id: "osnova",
-    title: "Знання — вектор",
-    body_bytes: 60,
-    position: 1,
-    updated_at: "2026-12-11",
-    note: "# Знання — вектор\n\nЗапис показує напрям.",
-  },
-  {
-    id: "slovnyk",
-    parent_id: null,
-    title: "Словник",
-    body_bytes: 80,
-    position: 2,
-    updated_at: "2026-12-11",
-    note: "# Словник\n\nОдне слово — одне значення.",
-  },
-];
-
-const ROOT = {
-  id: "osnova",
-  parent_id: null,
-  title: "Основа",
-  body: "# Основа\n\nЗнання описують проєкт і показують напрям.",
-  body_bytes: 120,
-  updated_at: "2026-12-11",
-  path: ["Основа"],
-  children: [ROWS[1]],
 };
 
-const NODE = {
-  id: "osnova-vektor",
-  parent_id: "osnova",
-  title: "Знання — вектор",
-  body: "# Знання — вектор\n\nЗапис показує напрям.",
-  body_bytes: 60,
-  updated_at: "2026-12-11",
-  path: ["Основа", "Знання — вектор"],
-  children: [],
+const FULL = {
+  ...RECORD,
+  body: "# PROJECT_RULES.md\n\nПравила проєкту для агентів.",
+  created_at: "",
 };
 
-const byId: Record<string, unknown> = { osnova: ROOT, "osnova-vektor": NODE };
+const FACETS = {
+  fields: [
+    {
+      field: "місце",
+      values: [
+        { value: "база", count: 2 },
+        { value: "код", count: 1 },
+      ],
+    },
+  ],
+  kinds: [{ kind: "fact", count: 1 }],
+  focus: [{ focus: 1, count: 1 }],
+  total: 1,
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  api.tree.mockResolvedValue(ROWS);
-  api.search.mockResolvedValue([]);
-  api.read.mockImplementation(async (id: string) => byId[id] ?? NODE);
+  api.list.mockResolvedValue({ total: 1, records: [RECORD] });
+  api.facets.mockResolvedValue(FACETS);
+  api.read.mockResolvedValue(FULL);
+  api.save.mockImplementation(async (_id: string, input: typeof FULL) => ({ ...FULL, ...input }));
+  api.create.mockResolvedValue(FULL);
+  api.remove.mockResolvedValue({ ok: true, id: "agents" });
 });
 
 afterEach(() => {
@@ -91,108 +87,84 @@ afterEach(() => {
 });
 
 describe("DocsPage", () => {
-  it("тримає назву, рахунок записів і пошук", async () => {
+  it("показує іконки фільтрів, кнопку нового запису і дерево груп", async () => {
     render(<DocsPage />);
 
-    expect(await screen.findByRole("heading", { name: labels.title })).toBeTruthy();
-    expect(screen.getByLabelText(labels.searchPlaceholder)).toBeTruthy();
-    expect(document.querySelector(".wb-topbar .wb-count")?.textContent).toBe("3");
-    expect(screen.queryByRole("button", { name: new RegExp(labels.clearChip) })).toBeNull();
+    expect(await screen.findByLabelText(/^Тип:/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Фокус:/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Місце:/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: labels.newRecord })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /база/ })).toBeTruthy();
   });
 
-  it("показує групи з поясненням і кількістю записів", async () => {
+  it("вибір у випадаючому списку звужує список", async () => {
     render(<DocsPage />);
+    await screen.findByRole("button", { name: /база/ });
+    await userEvent.click(screen.getByLabelText(/^Місце:/));
+    const dialog = await screen.findByRole("dialog", { name: "Місце" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /база/ }));
 
-    expect(await screen.findByText("Основа")).toBeTruthy();
-    expect(screen.getByText("Словник")).toBeTruthy();
-    // Пояснення береться з першого рядка тіла, без заголовка.
-    expect(screen.getByText("Знання описують проєкт і показують напрям.")).toBeTruthy();
-    expect(screen.getByText(`1 ${labels.countOne}`)).toBeTruthy();
-    // Дитина схована, поки група не відкрита аркушем.
-    expect(screen.queryByText("Знання — вектор")).toBeNull();
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ filters: [{ field: "місце", value: "база" }] }),
+      ),
+    );
   });
 
-  it("відкриває групу аркушем: текст і рядки дітей", async () => {
+  it("знятий вибір прибирає фільтр", async () => {
     render(<DocsPage />);
-    await screen.findByText("Основа");
-    await userEvent.click(screen.getByText("Основа"));
+    await screen.findByRole("button", { name: /база/ });
+    await userEvent.click(screen.getByLabelText(/^Місце:/));
+    let dialog = await screen.findByRole("dialog", { name: "Місце" });
+    await userEvent.click(within(dialog).getByRole("button", { name: /база/ }));
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ filters: [{ field: "місце", value: "база" }] }),
+      ),
+    );
 
-    expect(api.read).toHaveBeenCalledWith("osnova");
+    await userEvent.click(screen.getByLabelText(/^Місце:/));
+    dialog = await screen.findByRole("dialog", { name: "Місце" });
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.filterAll }));
+
+    await waitFor(() =>
+      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ filters: [] })),
+    );
+  });
+
+  it("відкриває запис і показує мітки й текст", async () => {
+    render(<DocsPage />);
+    await userEvent.click(await screen.findByText(RECORD.title));
+
+    expect(api.read).toHaveBeenCalledWith("agents");
     const dialog = screen.getByRole("dialog");
-    expect(await within(dialog).findByText(/Знання описують проєкт/)).toBeTruthy();
-
-    await userEvent.click(screen.getByText("Знання — вектор"));
-
-    expect(api.read).toHaveBeenCalledWith("osnova-vektor");
-    expect(await screen.findByText("Основа / Знання — вектор")).toBeTruthy();
-    // Перший `# …` бази повторює заголовок аркуша — його не малюємо вдруге.
-    expect(screen.getAllByRole("heading", { name: NODE.title })).toHaveLength(1);
+    expect(await within(dialog).findByText(/Правила проєкту для агентів/)).toBeTruthy();
+    expect(within(dialog).getByText("Місце: база")).toBeTruthy();
   });
 
-  it("закриває аркуш", async () => {
+  it("редагує запис і зберігає назву", async () => {
     render(<DocsPage />);
-    await screen.findByText("Основа");
-    await userEvent.click(screen.getByText("Основа"));
-    await within(screen.getByRole("dialog")).findByText(/Знання описують проєкт/);
+    await userEvent.click(await screen.findByText(RECORD.title));
+    await screen.findByRole("dialog");
 
-    await userEvent.click(screen.getByRole("button", { name: "Закрити" }));
+    await userEvent.click(screen.getByRole("button", { name: labels.edit }));
+    const dialog = screen.getByRole("dialog");
+    const title = within(dialog).getByLabelText(labels.titleField);
+    await userEvent.clear(title);
+    await userEvent.type(title, "Нова назва");
+    await userEvent.click(screen.getByRole("button", { name: labels.save }));
 
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText("Знання описують проєкт і показують напрям.")).toBeTruthy();
+    expect(api.save).toHaveBeenCalledWith(
+      "agents",
+      expect.objectContaining({ title: "Нова назва", kind: "fact", focus: 1 }),
+    );
   });
 
-  it("пошук замінює список результатами й відкриває знайдений запис", async () => {
-    api.search.mockResolvedValue([
-      {
-        id: "slovnyk",
-        title: "Словник",
-        parent_id: null,
-        body_bytes: 80,
-        snippet: "одне слово",
-        score: 1,
-      },
-    ]);
-
+  it("⛔ збій списку дає повторити", async () => {
+    api.list.mockRejectedValueOnce(new Error("kb_unreachable"));
     render(<DocsPage />);
-    await screen.findByText("Основа");
-
-    await userEvent.type(screen.getByLabelText(labels.searchPlaceholder), "словник");
-
-    expect(await screen.findByText("одне слово")).toBeTruthy();
-    expect(api.search).toHaveBeenCalledWith("словник");
-    expect(screen.queryByText("Основа")).toBeNull();
-    expect(screen.getByRole("button", { name: `${labels.clearChip}: «словник»` })).toBeTruthy();
-
-    await userEvent.click(screen.getByText("Словник"));
-    expect(api.read).toHaveBeenCalledWith("slovnyk");
-  });
-
-  it("порожній пошук каже про це, а не лишає старий список", async () => {
-    render(<DocsPage />);
-    await screen.findByText("Основа");
-
-    await userEvent.type(screen.getByLabelText(labels.searchPlaceholder), "безглуздя");
-
-    expect(await screen.findByText(labels.searchEmpty)).toBeTruthy();
-  });
-
-  it("⛔ збій дерева дає повторити", async () => {
-    api.tree.mockRejectedValueOnce(new Error("kb_unreachable"));
-
-    render(<DocsPage />);
-
     expect(await screen.findByText(`${labels.loadFailed}: kb_unreachable`)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: labels.retry }));
-    expect(await screen.findByText("Основа")).toBeTruthy();
-  });
-
-  it("⛔ збій читання запису показує причину", async () => {
-    api.read.mockRejectedValueOnce(new Error("not found"));
-
-    render(<DocsPage />);
-    await screen.findByText("Основа");
-    await userEvent.click(screen.getByText("Основа"));
-
-    expect(await screen.findByText(`${labels.openFailed}: not found`)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /база/ })).toBeTruthy();
   });
 });

@@ -1,5 +1,5 @@
 {
-  "version": "9c2062c",
+  "version": "b366659",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -25,11 +25,6 @@
       "file": "admin/bot-settings.css",
       "tokens": 0,
       "classes": 17
-    },
-    {
-      "file": "admin/desk.css",
-      "tokens": 0,
-      "classes": 23
     },
     {
       "file": "admin/index.css",
@@ -109,7 +104,7 @@
     {
       "file": "app-chrome.css",
       "tokens": 3,
-      "classes": 155
+      "classes": 158
     },
     {
       "file": "assessments.css",
@@ -123,8 +118,8 @@
     },
     {
       "file": "components.css",
-      "tokens": 36,
-      "classes": 227
+      "tokens": 38,
+      "classes": 234
     },
     {
       "file": "contacts.css",
@@ -3329,6 +3324,13 @@
       "section": "Смуга керування колекцією (спільний кирпичик)"
     },
     {
+      "name": "--tools-gap",
+      "file": "components.css",
+      "selector": ".wb-tools-bar--icons",
+      "value": "var(--sp-1)",
+      "section": "Смуга керування колекцією (спільний кирпичик)"
+    },
+    {
       "name": "--tools-row-h",
       "file": "components.css",
       "selector": ".wb-tools-bar",
@@ -3340,6 +3342,13 @@
       "file": "components.css",
       "selector": ".wb-tools-bar",
       "value": "44px",
+      "section": "Смуга керування колекцією (спільний кирпичик)"
+    },
+    {
+      "name": "--tools-row-h",
+      "file": "components.css",
+      "selector": ".wb-tools-bar--icons",
+      "value": "40px",
       "section": "Смуга керування колекцією (спільний кирпичик)"
     },
     {
@@ -3704,61 +3713,6 @@
           "bs-stat__value",
           "bs-stats",
           "bs-value"
-        ]
-      }
-    ],
-    "admin/desk.css": [
-      {
-        "section": "Вибори над списком",
-        "names": [
-          "desk-filters",
-          "wb-input"
-        ]
-      },
-      {
-        "section": "Справа в модалці",
-        "names": [
-          "desk-danger",
-          "desk-empty",
-          "desk-error",
-          "desk-item-actions",
-          "desk-item-tags",
-          "wb-badge"
-        ]
-      },
-      {
-        "section": "Записи",
-        "names": [
-          "desk-entry",
-          "desk-entry-actions",
-          "desk-entry-author",
-          "desk-entry-body",
-          "desk-entry-head",
-          "desk-entry-when",
-          "wb-btn"
-        ]
-      },
-      {
-        "section": "Файли",
-        "names": [
-          "desk-file",
-          "desk-file-drop",
-          "desk-file-name",
-          "desk-file-size",
-          "desk-files"
-        ]
-      },
-      {
-        "section": "Композер у підвалі модалки",
-        "names": [
-          "desk-composer",
-          "desk-composer-row",
-          "desk-entry-actions",
-          "desk-file-drop",
-          "desk-filters",
-          "wb-btn",
-          "wb-input",
-          "wb-textarea"
         ]
       }
     ],
@@ -4632,6 +4586,8 @@
       {
         "section": "Шапка сторінки (topbar)",
         "names": [
+          "wb-input",
+          "wb-select",
           "wb-topbar",
           "wb-topbar-left",
           "wb-topbar-right",
@@ -4647,7 +4603,9 @@
           "wb-page-head",
           "wb-page-sticky",
           "wb-page-title",
-          "wb-tools-add"
+          "wb-tools-add",
+          "wb-tools-add--label",
+          "wb-tools-add-label"
         ]
       },
       {
@@ -5611,6 +5569,8 @@
           "wb-page-sticky",
           "wb-tools",
           "wb-tools-bar",
+          "wb-tools-bar--below",
+          "wb-tools-bar--icons",
           "wb-tools-btn",
           "wb-tools-btn--on",
           "wb-tools-btn--toggle",
@@ -5618,8 +5578,13 @@
           "wb-tools-chip-label",
           "wb-tools-chips",
           "wb-tools-controls",
+          "wb-tools-filter",
+          "wb-tools-filter--on",
+          "wb-tools-filter-label",
+          "wb-tools-filters",
           "wb-tools-search",
           "wb-tools-search--open",
+          "wb-tools-search--overlay",
           "wb-tools-search-clear",
           "wb-tools-search-icon",
           "wb-tools-summary"

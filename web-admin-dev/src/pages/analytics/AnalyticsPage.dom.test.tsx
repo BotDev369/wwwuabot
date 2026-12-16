@@ -25,7 +25,6 @@ vi.mock("../../shared/api/events.api", () => ({
 }));
 
 const { AnalyticsPage } = await import("./AnalyticsPage");
-const { rememberSessionSide } = await import("../../shared/api/session-side");
 const { DialogProvider } = await import("@wwwuabot/ui/dialog");
 
 const PERSON = { userId: 7, firstName: "Сергій", lastName: "Дискант", username: "DiskantSergiy" };
@@ -73,7 +72,6 @@ beforeEach(() => {
   // Вигляд екрана переживає перезавантаження вкладки — тест мусить починати
   // з чистого аркуша, інакше бачить режим попереднього тесту.
   sessionStorage.clear();
-  rememberSessionSide(null);
   api.summary.mockResolvedValue(SUMMARY);
   api.events.mockResolvedValue(list([botEvent]));
   api.matrix.mockResolvedValue({
@@ -277,14 +275,6 @@ describe("екран «Аналітика»", () => {
     render(<AnalyticsPage />);
 
     expect((await screen.findByRole("alert")).textContent).toContain("Сесія прострочена");
-  });
-
-  it("стільна сесія не бачить кнопки прибирання — 403 лишається на сервері", async () => {
-    rememberSessionSide("buffy");
-    render(<AnalyticsPage />);
-    await screen.findByText("Сергій Дискант");
-
-    expect(screen.queryByRole("button", { name: "Очистити журнал" })).toBeNull();
   });
 
   it("очищає журнал: спершу рахує, потім видаляє після підтвердження", async () => {

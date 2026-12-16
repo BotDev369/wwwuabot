@@ -51,7 +51,6 @@ import { matchMessagesRoute } from "./routes/messages";
 import { matchBotMessagesRoute } from "./routes/bot-messages";
 import { matchAccessRequestAdminRoute } from "./routes/access-requests";
 import { handleNotes, handleAdminNotes } from "./controllers/notes.controller";
-import { matchDeskRoute } from "./routes/desk";
 import { handleFavorites } from "./controllers/favorites.controller";
 import { handleAssessments } from "./controllers/assessments.controller";
 import { handleUserPages } from "./controllers/pages.controller";
@@ -270,9 +269,6 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
   if (pathname === "/api/admin/notes") {
     return handleAdminNotes(request, env);
   }
-
-  const desk = matchDeskRoute(request, env, pathname);
-  if (desk) return desk;
 
   // ── Admin: пошта про звернення зі сторінки відмови ─────────────
   // Список, створення, правка й видалення — усі під адмін-гейтом, як і сам

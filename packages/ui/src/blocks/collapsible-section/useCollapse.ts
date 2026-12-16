@@ -14,8 +14,8 @@ export interface UseCollapseReturn {
   toggle: () => void;
 }
 
-export function useCollapse(): UseCollapseReturn {
-  const [open, setOpen] = useState(false);
+export function useCollapse(initialOpen = false): UseCollapseReturn {
+  const [open, setOpen] = useState(initialOpen);
 
   const toggle = useCallback(() => setOpen((value) => !value), []);
 

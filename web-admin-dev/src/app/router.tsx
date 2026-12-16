@@ -17,7 +17,6 @@ import { SpendingCodesPage } from "../pages/spending/SpendingCodesPage";
 import { SpendingRecipientsPage } from "../pages/spending/SpendingRecipientsPage";
 import { SpendingSyncPage } from "../pages/spending/SpendingSyncPage";
 import { AnalyticsPage } from "../pages/analytics/AnalyticsPage";
-import { DeskPage } from "../pages/desk/DeskPage";
 import { DocsPage } from "../pages/docs/DocsPage";
 
 /**
@@ -28,7 +27,6 @@ import { DocsPage } from "../pages/docs/DocsPage";
  *                       CRUD з панелі (`/api/admin/access-requests`)
  * /analytics          — Аналітика поведінки: журнал дій людей (бот і платформа),
  *                       по користувачах або за діапазоном часу
- * /desk               — Стіл: спільний простір Сергія й Buffy на базі й R2
  * /docs               — Документація: читання бази знань (список із кодами,
  *                       пошук у базі, тіло розділу)
  * /monitoring         — Моніторинг проєкту: зрізи код/GitHub, динаміка, історія
@@ -64,7 +62,6 @@ export const router = createBrowserRouter([
       { path: "users", element: <UsersPage /> },
       { path: "messages", element: <AccessRequestsPage /> },
       { path: "analytics", element: <AnalyticsPage /> },
-      { path: "desk", element: <DeskPage /> },
       { path: "docs", element: <DocsPage /> },
       { path: "monitoring", element: <MonitoringPage /> },
       { path: "spending", element: <SpendingHubPage /> },

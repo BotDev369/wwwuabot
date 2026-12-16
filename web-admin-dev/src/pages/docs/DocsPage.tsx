@@ -1,24 +1,51 @@
 /**
- * «Знання» — список груп, а не голе дерево.
+ * «Знання» — дерево записів за групами.
  *
- * Список із 48 назв поспіль не читається: людина не знає, з чого почати й що
- * лежить усередині. Тому сторінка показує корені дерева картками: назва, перший
- * рядок тіла і кількість записів. Тап відкриває аркуш із текстом групи й
- * рядками дітей — діти читаються так само, без вкладених перемикачів.
- *
+ * Ряд 1: назва + гамбургер; ряд 2: пошук і «+»; ряд 3: фільтри з підписами.
+ * Далі: чипи активних фільтрів і групи зі списком записів усередині.
  * @module web-admin-dev/src/pages/docs/DocsPage
  */
 
-import { type ReactElement } from "react";
-import { Icon } from "@wwwuabot/shared";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
+import { useOutletContext } from "react-router-dom";
+import { Icon, type IconName } from "@wwwuabot/shared";
 import { MenuModal } from "@wwwuabot/ui/menu";
-import { PageTopbar } from "../../layout/PageTopbar";
+import { CollectionToolbar, type ToolbarChip, type ToolbarPicker } from "@wwwuabot/ui/collection";
+import { CollapsibleSection } from "@wwwuabot/ui/blocks/collapsible-section";
 import { useKbDocs } from "./useKbDocs";
-import type { KbNodeHit, KbNode } from "../../shared/api/kb.api";
+import { KnowledgeEditor } from "./KnowledgeEditor";
 import { KbBody } from "./KbBody";
+import type { KnowledgeFull, KnowledgeKind, KnowledgeRecord } from "../../shared/api/kb.api";
 import labels from "./docs-labels.json";
 
-/** «1 запис», «2 записи», «5 записів» — число без слова не читається. */
+type ShellContext = { setPageTitle: (title: string | null) => void };
+
+const KIND_TEXT: Record<KnowledgeKind, string> = {
+  fact: labels.kindFact,
+  plan: labels.kindPlan,
+  process: labels.kindProcess,
+};
+
+const FIELD_ICONS: Record<string, IconName> = {
+  місце: "folder",
+  тема: "tag",
+  файл: "page",
+};
+
+const FALLBACK_ICONS: readonly IconName[] = ["filter", "sliders", "book", "hash", "globe"];
+
+const BLANK: KnowledgeFull = {
+  id: "",
+  title: "",
+  body: "",
+  kind: "fact",
+  focus: 0,
+  body_bytes: 0,
+  created_at: "",
+  updated_at: "",
+  labels: { місце: [], тема: [] },
+};
+
 function countText(n: number): string {
   const tail = n % 100;
   if (tail >= 11 && tail <= 14) return `${n} ${labels.countMany}`;
@@ -28,201 +55,336 @@ function countText(n: number): string {
   return `${n} ${labels.countMany}`;
 }
 
-/** Перший рядок тіла без заголовка: список має пояснювати назву, а не повторювати її. */
-function noteOf(text: string | undefined): string {
-  if (!text) return "";
-  const lines = text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith("#") && line !== "---");
-  const note = (lines[0] ?? "").replace(/[`*]/g, "").trim();
-  return note.length > 140 ? `${note.slice(0, 137).trimEnd()}…` : note;
+function fieldLabel(field: string): string {
+  return field.charAt(0).toLocaleUpperCase("uk") + field.slice(1);
 }
 
-/** Рядок списку: назва, пояснення і кількість дітей. */
-function NodeRow({
-  node,
-  childCount,
+function byCount(values: readonly { value: string; count: number }[]) {
+  return [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+}
+
+/** Рядок запису: тільки назва і тип, без довгого тексту. */
+function RecordRow({
+  record,
   onOpen,
 }: {
-  node: KbNode;
-  childCount: number;
-  onOpen: (id: string) => void;
+  record: KnowledgeRecord;
+  onOpen: () => void;
 }): ReactElement {
-  const note = noteOf(node.note);
-
   return (
-    <button type="button" className="wb-menu-item" onClick={() => onOpen(node.id)}>
+    <button type="button" className="wb-menu-item" onClick={onOpen}>
       <span className="wb-menu-item-text">
-        <span className="wb-menu-item-label">{node.title}</span>
-        {note && <span className="wb-menu-item-meta">{note}</span>}
+        <span className="wb-menu-item-label">
+          {record.focus === 1 && <Icon name="star" size={12} />} {record.title}
+        </span>
       </span>
-      <span className="wb-menu-item-more">
-        {childCount > 0 ? countText(childCount) : <Icon name="chevron-right" size={18} />}
-      </span>
+      <span className="wb-menu-item-more">{KIND_TEXT[record.kind]}</span>
     </button>
   );
 }
 
-export function DocsPage() {
-  const {
-    tree,
-    total,
-    status,
-    error,
-    load,
-    query,
-    setQuery,
-    results,
-    searching,
-    searchError,
-    openId,
-    open,
-    close,
-    node,
-    nodeStatus,
-    nodeError,
-  } = useKbDocs();
+/** Групує записи за полем «місце» для дерева. */
+function groupByPlace(
+  records: readonly KnowledgeRecord[],
+): { name: string; items: KnowledgeRecord[] }[] {
+  const groups = new Map<string, KnowledgeRecord[]>();
+  for (const record of records) {
+    const places = record.labels["місце"];
+    const key = places && places.length > 0 ? places[0] : "—";
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(record);
+    else groups.set(key, [record]);
+  }
+  return [...groups.entries()].map(([name, items]) => ({ name, items }));
+}
 
-  const searchingNow = query.trim().length >= 2;
+export function DocsPage() {
+  const kb = useKbDocs();
+  const { kind, focus, filters, facets, setKind, setFocus, toggleFilter } = kb;
+  const { setPageTitle } = useOutletContext<ShellContext>();
+  const [editing, setEditing] = useState(false);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => {
+    setPageTitle(labels.title);
+    return () => setPageTitle(null);
+  }, [setPageTitle]);
+
+  const closeAll = (): void => {
+    setEditing(false);
+    setCreating(false);
+    kb.close();
+  };
+
+  const groups = useMemo(() => groupByPlace(kb.records), [kb.records]);
+
+  const pickers = useMemo<readonly ToolbarPicker[]>(() => {
+    const kindValue = kind ? (KIND_TEXT[kind] ?? kind) : labels.filterAll;
+    const focusValue =
+      focus === 1 ? labels.focusOn : focus === 0 ? labels.focusOff : labels.filterAll;
+
+    const base: ToolbarPicker[] = [
+      {
+        key: "kind",
+        label: labels.filterKind,
+        icon: "layers",
+        value: kindValue,
+        active: kind !== null,
+        items: [
+          {
+            key: "all",
+            label: labels.filterAll,
+            selected: kind === null,
+            onSelect: () => setKind(null),
+          },
+          ...(facets?.kinds ?? []).map((item) => {
+            const k = item.kind as KnowledgeKind;
+            return {
+              key: item.kind,
+              label: KIND_TEXT[k] ?? item.kind,
+              selected: kind === k,
+              onSelect: () => setKind(k),
+            };
+          }),
+        ],
+      },
+      {
+        key: "focus",
+        label: labels.filterFocus,
+        icon: "star",
+        value: focusValue,
+        active: focus !== null,
+        items: [
+          {
+            key: "all",
+            label: labels.filterAll,
+            selected: focus === null,
+            onSelect: () => setFocus(null),
+          },
+          {
+            key: "1",
+            label: labels.focusOn,
+            selected: focus === 1,
+            onSelect: () => setFocus(1),
+          },
+          {
+            key: "0",
+            label: labels.focusOff,
+            selected: focus === 0,
+            onSelect: () => setFocus(0),
+          },
+        ],
+      },
+    ];
+
+    (facets?.fields ?? []).forEach((group, index) => {
+      const current = filters.find((item) => item.field === group.field)?.value ?? "";
+      base.push({
+        key: `field:${group.field}`,
+        label: fieldLabel(group.field),
+        icon: FIELD_ICONS[group.field] ?? FALLBACK_ICONS[index % FALLBACK_ICONS.length],
+        value: current || labels.filterAll,
+        active: current !== "",
+        items: [
+          {
+            key: "all",
+            label: labels.filterAll,
+            selected: current === "",
+            onSelect: () => toggleFilter(group.field, ""),
+          },
+          ...byCount(group.values).map((item) => ({
+            key: item.value,
+            label: `${item.value} (${item.count})`,
+            selected: current === item.value,
+            onSelect: () => toggleFilter(group.field, item.value),
+          })),
+        ],
+      });
+    });
+
+    return base;
+  }, [kind, focus, filters, facets, setKind, setFocus, toggleFilter]);
+
+  const chips = useMemo<readonly ToolbarChip[]>(() => {
+    const list: ToolbarChip[] = [];
+    if (kind) {
+      list.push({
+        key: "kind",
+        label: `${labels.filterKind}: ${KIND_TEXT[kind]}`,
+        action: `${labels.removeFilter}: ${labels.filterKind}`,
+        onClear: () => setKind(null),
+      });
+    }
+    if (focus !== null) {
+      const v = focus === 1 ? labels.focusOn : labels.focusOff;
+      list.push({
+        key: "focus",
+        label: `${labels.filterFocus}: ${v}`,
+        action: `${labels.removeFilter}: ${labels.filterFocus}`,
+        onClear: () => setFocus(null),
+      });
+    }
+    for (const f of filters) {
+      list.push({
+        key: `field:${f.field}`,
+        label: `${fieldLabel(f.field)}: ${f.value}`,
+        action: `${labels.removeFilter}: ${fieldLabel(f.field)}`,
+        onClear: () => toggleFilter(f.field, f.value),
+      });
+    }
+    return list;
+  }, [kind, focus, filters, setKind, setFocus, toggleFilter]);
 
   return (
     <>
-      <PageTopbar>
-        <div className="wb-topbar-left">
-          <h1 className="wb-topbar-title">{labels.title}</h1>
-          {total > 0 && <span className="wb-count">{total}</span>}
-        </div>
-      </PageTopbar>
-
       <div className="wb-page-body wb-page-body--docs">
         <div className="wb-page">
           <div className="wb-page-sticky">
-            <div className="wb-tools">
-              <div className="wb-tools-bar">
-                <input
-                  type="text"
-                  className="wb-input"
-                  placeholder={labels.searchPlaceholder}
-                  aria-label={labels.searchPlaceholder}
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-              {query.trim() && (
-                <div className="wb-tools-chips">
-                  <button
-                    type="button"
-                    className="wb-chip wb-tools-chip"
-                    aria-label={`${labels.clearChip}: «${query.trim()}»`}
-                    onClick={() => setQuery("")}
-                  >
-                    «{query.trim()}»
-                    <Icon name="close" size={12} />
-                  </button>
-                </div>
-              )}
-            </div>
+            <CollectionToolbar
+              query={kb.query}
+              onQueryChange={kb.setQuery}
+              searchLabel={labels.searchPlaceholder}
+              pickersBelow
+              pickers={pickers}
+              view={{ layout: "rows", columns: 2 }}
+              onViewChange={() => {}}
+              showViewSwitch={false}
+              add={{ label: labels.newRecord, onClick: () => setCreating(true) }}
+              chips={chips}
+            />
           </div>
 
-          {status === "loading" ? (
+          {kb.status === "loading" ? (
             <div className="empty-state">
               <p className="empty-state-text">{labels.loading}</p>
             </div>
-          ) : status === "error" ? (
+          ) : kb.status === "error" ? (
             <div className="empty-state">
               <p className="empty-state-text">
-                {labels.loadFailed}: {error}
+                {labels.loadFailed}: {kb.error}
               </p>
-              <button className="wb-btn wb-btn-secondary" onClick={() => void load()}>
+              <button className="wb-btn wb-btn-secondary" onClick={() => void kb.reload()}>
                 {labels.retry}
               </button>
             </div>
-          ) : searchingNow ? (
-            searching ? (
-              <p className="wb-text-muted">{labels.searching}</p>
-            ) : results.length === 0 ? (
-              <p className="wb-text-muted">{searchError || labels.searchEmpty}</p>
-            ) : (
-              <div className="wb-menu-list">
-                {results.map((row: KbNodeHit) => (
-                  <button
-                    key={row.id}
-                    type="button"
-                    className="wb-menu-item"
-                    onClick={() => void open(row.id)}
-                  >
-                    <span className="wb-menu-item-text">
-                      <span className="wb-menu-item-label">{row.title}</span>
-                      {row.snippet && (
-                        <span className="wb-menu-item-meta">
-                          <span>{row.snippet}</span>
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )
-          ) : tree.length === 0 ? (
+          ) : kb.records.length === 0 ? (
             <div className="empty-state">
-              <p className="empty-state-text">{labels.empty}</p>
+              <p className="empty-state-text">
+                {kb.activeCount > 0 ? labels.noMatches : labels.empty}
+              </p>
             </div>
           ) : (
             <>
-              <p className="wb-text-xs wb-text-muted">{labels.hint}</p>
               <div className="wb-menu-list">
-                {tree.map((item) => (
-                  <NodeRow
-                    key={item.id}
-                    node={item}
-                    childCount={item.children.length}
-                    onOpen={(id) => void open(id)}
-                  />
+                {groups.map((group, index) => (
+                  <CollapsibleSection
+                    key={group.name}
+                    title={group.name}
+                    icon="folder"
+                    meta={group.items.length}
+                    surface
+                    defaultOpen
+                    tone={(index % 6) + 1}
+                  >
+                    <div className="wb-menu-list">
+                      {group.items.map((record) => (
+                        <RecordRow
+                          key={record.id}
+                          record={record}
+                          onOpen={() => {
+                            setEditing(false);
+                            void kb.open(record.id);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </CollapsibleSection>
                 ))}
               </div>
+              {kb.hasMore && (
+                <button className="wb-btn wb-btn-ghost" onClick={() => void kb.loadMore()}>
+                  {labels.more} · {countText(kb.total)}
+                </button>
+              )}
             </>
           )}
         </div>
       </div>
 
-      {openId !== null && (
+      {kb.openId !== null && (
         <MenuModal
-          title={node && node.id === openId ? node.title : openId}
-          header={
-            node && node.path.length > 1 ? (
-              <p className="wb-text-xs wb-text-muted">{node.path.join(" / ")}</p>
-            ) : undefined
-          }
-          onClose={close}
+          title={kb.record?.title ?? kb.openId}
+          onClose={closeAll}
           content={
-            nodeStatus === "loading" ? (
+            kb.recordStatus === "loading" ? (
               <p className="wb-text-muted">{labels.loading}</p>
-            ) : nodeStatus === "error" ? (
+            ) : kb.recordStatus === "error" ? (
               <p className="wb-text-red">
-                {labels.openFailed}: {nodeError}
+                {labels.openFailed}: {kb.recordError}
               </p>
-            ) : node ? (
-              <>
-                <KbBody text={node.body} />
-
-                {node.children.length > 0 && (
-                  <>
-                    <p className="wb-text-xs wb-text-muted kb-children-title">{labels.linked}</p>
-                    <div className="wb-menu-list">
-                      {node.children.map((child) => (
-                        <NodeRow
-                          key={child.id}
-                          node={child}
-                          childCount={0}
-                          onOpen={(id) => void open(id)}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
-              </>
+            ) : kb.record ? (
+              editing ? (
+                <KnowledgeEditor
+                  key={kb.record.id}
+                  record={kb.record}
+                  saving={kb.saving}
+                  error={kb.saveError}
+                  onSave={(input) => {
+                    void kb.save(input).then((ok) => {
+                      if (ok) setEditing(false);
+                    });
+                  }}
+                  onRemove={() => void kb.remove()}
+                  onCancel={() => setEditing(false)}
+                />
+              ) : (
+                <>
+                  <div className="wb-tools-chips">
+                    <span className="wb-chip wb-chip-sm">{KIND_TEXT[kb.record.kind]}</span>
+                    {kb.record.focus === 1 && (
+                      <span className="wb-chip wb-chip-sm">{labels.focusOn}</span>
+                    )}
+                    {Object.entries(kb.record.labels).flatMap(([field, values]) =>
+                      values.map((value) => (
+                        <span className="wb-chip wb-chip-sm" key={`${field}-${value}`}>
+                          {fieldLabel(field)}: {value}
+                        </span>
+                      )),
+                    )}
+                  </div>
+                  <KbBody text={kb.record.body} />
+                  <div className="wb-tools-chips">
+                    <button className="wb-btn wb-btn-primary" onClick={() => setEditing(true)}>
+                      {labels.edit}
+                    </button>
+                    <button className="wb-btn wb-btn-secondary" onClick={closeAll}>
+                      {labels.close}
+                    </button>
+                  </div>
+                </>
+              )
             ) : null
+          }
+        />
+      )}
+
+      {creating && (
+        <MenuModal
+          title={labels.newRecord}
+          onClose={() => setCreating(false)}
+          content={
+            <KnowledgeEditor
+              record={BLANK}
+              saving={kb.saving}
+              error={kb.saveError}
+              onSave={(input) => {
+                void kb.create(input).then((ok) => {
+                  if (ok) setCreating(false);
+                });
+              }}
+              onRemove={() => setCreating(false)}
+              onCancel={() => setCreating(false)}
+            />
           }
         />
       )}

@@ -15,7 +15,7 @@
  * @module web-admin-dev/src/worker
  */
 
-import { sessionSide } from "@wwwuabot/shared/security/session";
+import { hasValidSession } from "@wwwuabot/shared/security/session";
 import { secureResponse } from "@wwwuabot/shared/security/headers";
 
 export interface Env {
@@ -68,15 +68,11 @@ export default {
     // однаковий для всіх: власнику й невідомому віддається той самий
     // `index.html`, а невідому відсіює React (LoginScreen) і гейт `api-dev`
     // на `/api/*`. HMAC на переході по сторінці нічого не змінював.
-    // Два входи — одна межа: і адмінська сесія, і стільна бачать панель.
-    // Різниця між ними лише в тому, від чийого імені піде запис у стіл, і в
-    // тому, що незворотні дії лишаються за адмінською (`api-dev/src/router.ts`).
-    const side = await sessionSide(request, env.ADMIN_SECRET);
-    const authed = side !== null;
+    const authed = await hasValidSession(request, env.ADMIN_SECRET);
 
     // /auth/check сам звітує про стан сесії, решта auth-шляхів проходять як є.
     if (AUTH_PATHS.has(url.pathname)) {
-      if (url.pathname === "/auth/check" && side === null) {
+      if (url.pathname === "/auth/check" && !authed) {
         return json({ authenticated: false }, 200, url.toString());
       }
       return secureResponse(await env.API.fetch(request), { url: url.toString() });

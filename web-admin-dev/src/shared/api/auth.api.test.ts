@@ -1,9 +1,5 @@
 /**
- * Клієнт входу: чий це бік і що саме їде на сервер.
- *
- * `side` — не косметика: від нього залежить, чи побачить людина меню, чи лише
- * стіл. Тож перевіряємо і відповідь «стіл», і порожню, і те, що вхід/вихід
- * ідуть POST-ом.
+ * Клієнт входу: стан сесії і те, що саме їде на сервер.
  *
  * @module web-admin-dev/src/shared/api/auth.api.test
  */
@@ -22,32 +18,28 @@ vi.mock("./client", () => ({
       method: options.method,
       body: options.body ? JSON.parse(String(options.body)) : undefined,
     });
-    return calls.reply[endpoint] ?? { authenticated: false, side: null, expiresAt: null };
+    return calls.reply[endpoint] ?? { authenticated: false, expiresAt: null };
   },
 }));
 
 const { checkAuth, fetchAdminSession, login, logout } = await import("./auth.api");
 
 describe("auth.api", () => {
-  it("вхід Buffy видно як `buffy`", async () => {
-    calls.reply["/auth/check"] = { authenticated: true, side: "buffy", expiresAt: 123 };
+  it("з сесією — authenticated true і термін", async () => {
+    calls.reply["/auth/check"] = { authenticated: true, expiresAt: 123 };
     const session = await fetchAdminSession();
-    expect(session).toEqual({ authenticated: true, side: "buffy", expiresAt: 123 });
-    expect(await checkAuth()).toBe("buffy");
+    expect(session).toEqual({ authenticated: true, expiresAt: 123 });
+    expect(await checkAuth()).toBe(true);
   });
 
-  it("стара відповідь без `side` читається як адмін", async () => {
-    calls.reply["/auth/check"] = { authenticated: true, expiresAt: null };
-    expect(await checkAuth()).toBe("serhii");
-  });
-
-  it("без входу — `null`, а не вигаданий бік", async () => {
-    calls.reply["/auth/check"] = { authenticated: false, side: null, expiresAt: null };
-    expect(await checkAuth()).toBeNull();
+  it("без входу — false", async () => {
+    calls.reply["/auth/check"] = { authenticated: false, expiresAt: null };
+    expect(await checkAuth()).toBe(false);
   });
 
   it("вхід і вихід — POST із паролем", async () => {
     calls.seen = [];
+    calls.reply["/auth/check"] = { authenticated: false, expiresAt: null };
     await login("пароль");
     await logout();
 

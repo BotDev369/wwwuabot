@@ -72,6 +72,45 @@ CREATE TABLE IF NOT EXISTS kb_node (
 
 CREATE INDEX IF NOT EXISTS idx_kb_node_parent ON kb_node (parent_id, position);
 
+-- Knowledge: одна таблиця записів. Батька немає — місце запису визначають
+-- мітки `knowledge_label`, бо один запис стосується кількох тем одразу.
+-- `kind` — що це: факт виконаного, план чи фіксація процесу.
+-- `focus` — 1, якщо запис у фокусі; фільтр за ним є на сторінці «Знання».
+CREATE TABLE IF NOT EXISTS knowledge (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  body_bytes INTEGER NOT NULL DEFAULT 0,
+  kind TEXT NOT NULL DEFAULT 'fact',
+  focus INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_knowledge_kind ON knowledge (kind, updated_at);
+CREATE INDEX IF NOT EXISTS idx_knowledge_focus ON knowledge (focus, updated_at);
+
+-- Мітки: поле, значення, запис. `field` — вільний текст, тому новий фільтр
+-- (тема, тег, стан, проєкт) додається рядком, а не зміною схеми.
+CREATE TABLE IF NOT EXISTS knowledge_label (
+  record_id TEXT NOT NULL,
+  field TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (record_id, field, value)
+);
+
+CREATE INDEX IF NOT EXISTS idx_knowledge_label_field
+  ON knowledge_label (field, value, record_id);
+
+-- Пошук другорядний, але індекс один: назва, тіло й мітки разом.
+CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts USING fts5(
+  id UNINDEXED,
+  title,
+  body,
+  labels,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
 -- Same idea as `kb_fts`: a standalone index over records, owned by the writer.
 CREATE VIRTUAL TABLE IF NOT EXISTS kb_node_fts USING fts5(
   id UNINDEXED,

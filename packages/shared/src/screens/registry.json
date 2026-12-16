@@ -475,17 +475,6 @@
     "inMenu": false
   },
   {
-    "key": "admin.desk",
-    "surface": "admin",
-    "path": null,
-    "route": "/desk",
-    "parent": null,
-    "title": "Стіл",
-    "icon": "mail",
-    "sort": 50,
-    "inMenu": false
-  },
-  {
     "key": "admin.monitoring",
     "surface": "admin",
     "path": null,

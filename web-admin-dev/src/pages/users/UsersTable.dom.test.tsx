@@ -25,7 +25,6 @@ vi.mock("./UserEditModal", () => ({
 }));
 
 const { UsersTable } = await import("./UsersTable");
-const { rememberSessionSide } = await import("../../shared/api/session-side");
 
 const PERSON = {
   user_id: 7,
@@ -76,7 +75,6 @@ function state(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   store.state = state();
   dialog.confirm.mockResolvedValue(true);
-  rememberSessionSide(null);
 });
 
 /** Меню відкривається з рядка своєї людини: ряди сортовані, тож індекс не годиться. */
@@ -196,28 +194,11 @@ describe("UsersTable", () => {
     expect(screen.queryByText("Переглянути")).toBeNull();
   });
 
-  it("стільній сесії не показує вибір рядків — bulk їй закритий", () => {
-    rememberSessionSide("buffy");
-    render(<UsersTable onMessage={vi.fn()} />);
-
-    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
-  });
-
   it("адмінська сесія бачить вибір рядків", () => {
     render(<UsersTable onMessage={vi.fn()} />);
 
     // Шапка «Вибрати всі» і прапорець кожного з двох рядків.
     expect(screen.getAllByRole("checkbox")).toHaveLength(3);
-  });
-
-  it("стільній сесії меню не показує видалення", () => {
-    rememberSessionSide("buffy");
-    render(<UsersTable onMessage={vi.fn()} />);
-
-    openMenu("Сергій Дискант");
-
-    expect(screen.queryByText("Видалити")).toBeNull();
-    expect(screen.getByText("Заблокувати")).toBeTruthy();
   });
 
   it("видалення питає підтвердження й кличе дію", async () => {

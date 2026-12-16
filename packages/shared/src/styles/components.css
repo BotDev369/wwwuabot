@@ -1572,6 +1572,7 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
    32px, а не планка пальця 44px — у смузі контролів палець веде список унизу,
    а не клітинку. */
 .wb-tools-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -1584,6 +1585,86 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   .wb-tools-bar {
     --tools-row-h: 44px;
   }
+}
+
+/* Ряд, у якому пошук — теж клітинка (`searchIcon`), а виборів п'ять: сім
+   клітинок по 44 не влізають у 360px. Тут клітинка 40 і просвіт 4 — ряд
+   лишається одним і жодна клітинка не вилазить за берег сторінки. */
+.wb-tools-bar--icons {
+  --tools-gap: var(--sp-1);
+}
+
+@media (pointer: coarse) {
+  .wb-tools-bar--icons {
+    --tools-row-h: 40px;
+  }
+}
+
+/* Ряд фільтрів окремо під смугою (`pickersBelow`): знак і підпис під ним.
+   Підпис потрібен, бо фільтрів багато й сам знак не каже, яке поле він звужує.
+   Кожен фільтр забирає рівну частку ряду: п'ять дрібних клітинок у лівому
+   кутку читались як решта значків, а не як окремий ряд фільтрів. */
+.wb-tools-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  /* Ряд фільтрів починається там самим берегом, що й пошук і картки нижче:
+     без цього перший знак стояв усередині своєї частки й ряд виглядав
+     зсунутим праворуч. */
+  justify-content: flex-start;
+  gap: var(--sp-1);
+}
+
+.wb-tools-filter {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-2) 0;
+  text-align: left;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.wb-tools-filter svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) {
+  .wb-tools-filter:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+}
+
+.wb-tools-filter-label {
+  font-size: var(--text-sm);
+  line-height: 1.15;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Діючий фільтр — акцентом: видно з ряду, навіть якщо чип унизу
+   прокрутили з очей. */
+.wb-tools-filter--on,
+.wb-tools-filter--on .wb-tools-filter-label {
+  color: var(--accent);
+}
+
+.wb-tools-filter--on {
+  font-weight: var(--weight-semibold);
 }
 
 /* Поле пошуку — ОДИН контрол, і контрол тут **саме поле**, а не оболонка з
@@ -1610,6 +1691,34 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   flex: 1 1 auto;
 }
 
+/* Ряд 2 із самими пошуком і дією (`pickersBelow`): поле стоїть видимим полем
+   на всю вільну ширину. Без цього рядок із двох значків не читався як пошук.
+   Заливка й радіус — на оболонці: лупа тоді стоїть усередині поля, а не
+   окремою іконкою на тлі сторінки поруч із ним. */
+.wb-tools-bar--below .wb-tools-search {
+  height: var(--tools-row-h);
+  padding-left: var(--sp-3);
+  gap: var(--sp-2);
+  background: var(--field-bg);
+  /* Та сама форма, що в кола «+» поруч: пігулка, а не майже квадрат. */
+  border-radius: var(--radius-full);
+}
+
+.wb-tools-bar--below .wb-tools-search:focus-within {
+  box-shadow: var(--tools-search-glow);
+}
+
+/* Пошук-знак (`searchIcon`): у спокої в ряду лише клітинка-лупа. Дотик
+   розкриває поле **на весь ряд** поверх клітинок: місця між ними для поля немає,
+   а писати треба в широке поле, а не в обрізаний підпис. */
+.wb-tools-search--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding-inline: 0;
+  background: var(--bg-page, var(--bg-0));
+}
+
 /* Поле — той самий `.wb-input`, але низький: у смузі він стоїть поруч із
    клітинками 32px, тож мірки звичайного поля зробили б ряд учетверо вищим за
    них. Ні заливки, ні кільця в спокої: контрол у спокої не кричить. Шрифт
@@ -1634,6 +1743,19 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
 
 .wb-tools-search--open .wb-input {
   width: 100%;
+}
+
+/* Ряд 2 (`pickersBelow`): поле ділить смугу з дією, тож ширину йому дає
+   оболонка, а не власна мірка, а заливка й світло — на оболонці. */
+.wb-tools-bar--below .wb-tools-search .wb-input {
+  flex: 1 1 auto;
+  width: auto;
+  padding-left: 0;
+}
+
+.wb-tools-bar--below .wb-tools-search .wb-input:focus {
+  background: none;
+  box-shadow: none;
 }
 
 /* ✕ у полі — СВІЙ, а не нативний: нативний у WebView малюється окремою
@@ -1678,7 +1800,7 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--sp-1) var(--sp-2);
+  gap: var(--sp-1) var(--tools-gap, var(--sp-2));
   /* Мірка клітинки — та сама, що у всього ряду: контроли смуги однієї висоти.
      `--cell` — та сама мірка для спільних клітинок (перемикач відображення),
      які стоять у цьому ряду поруч. */

@@ -12,6 +12,8 @@ import { Icon, type IconName } from "@wwwuabot/shared";
 import { useCollapse } from "./useCollapse";
 
 export interface CollapsibleSectionProps {
+  /** Типово розгорнутий (для дерева, де список має бути видно одразу). */
+  defaultOpen?: boolean;
   /** Підпис блока — він же його згортає. */
   title: string;
   /** Знак перед назвою: у списку рядків він і є вибір очима. */
@@ -39,9 +41,10 @@ export function CollapsibleSection({
   meta,
   surface = false,
   tone,
+  defaultOpen = false,
   children,
 }: CollapsibleSectionProps) {
-  const { open, toggle } = useCollapse();
+  const { open, toggle } = useCollapse(defaultOpen);
   const bodyId = useId();
   const toggleClass = open
     ? "wb-block-section__toggle wb-block-section__toggle--open"

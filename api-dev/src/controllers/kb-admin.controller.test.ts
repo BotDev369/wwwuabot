@@ -116,3 +116,21 @@ describe("kb-admin controller", () => {
     expect((await handleKbDocs(new Request("https://api.test/x"), env)).status).toBe(502);
   });
 });
+
+describe("kb-admin knowledge guards", () => {
+  it("без біндингу повертає 503", async () => {
+    const mod = await import("./kb-admin.controller");
+    const env = {} as unknown as import("../shared/types").Env;
+    const req = new Request("https://api.test/x?q=ab");
+    expect((await mod.handleKbKnowledgeList(req, env)).status).toBe(503);
+    expect((await mod.handleKbKnowledgeFacets(req, env)).status).toBe(503);
+    expect((await mod.handleKbKnowledgeCreate(req, env)).status).toBe(503);
+    expect((await mod.handleKbKnowledgeRecord(req, env, "abc")).status).toBe(503);
+    expect((await mod.handleKbTree(req, env)).status).toBe(503);
+    expect((await mod.handleKbTreeSearch(req, env)).status).toBe(503);
+    expect((await mod.handleKbNode(req, env, "x")).status).toBe(503);
+    expect((await mod.handleKbDocs(req, env)).status).toBe(503);
+    expect((await mod.handleKbSearch(req, env)).status).toBe(503);
+    expect((await mod.handleKbSection(req, env, "GATE-01")).status).toBe(503);
+  });
+});

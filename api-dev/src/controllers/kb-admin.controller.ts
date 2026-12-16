@@ -37,6 +37,60 @@ async function readKb(env: Env, path: string): Promise<Response> {
   }
 }
 
+/**
+ * Записи знань: читання й запис. Тіло й метод ідуть у воркер як є —
+ * копія правил запису в `api-dev` розійшлася б із базою на першій зміні.
+ */
+async function callKb(request: Request, env: Env, path: string): Promise<Response> {
+  if (!env.KB || !env.KB_TOKEN) return json({ error: "kb_unavailable" }, 503);
+  const headers: Record<string, string> = { authorization: `Bearer ${env.KB_TOKEN}` };
+  const init: RequestInit = { method: request.method, headers };
+  if (request.method !== "GET" && request.method !== "DELETE") {
+    headers["content-type"] = "application/json; charset=utf-8";
+    init.body = await request.text();
+  }
+  try {
+    const response = await env.KB.fetch(`https://kb.internal${path}`, init);
+    const body = await response.text();
+    return new Response(body, {
+      status: response.status,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  } catch {
+    return json({ error: "kb_unreachable" }, 502);
+  }
+}
+
+/** `GET /api/admin/kb/knowledge` — список записів з мітками й фільтрами. */
+export async function handleKbKnowledgeList(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const query = url.searchParams.toString();
+  return callKb(request, env, `/knowledge${query ? `?${query}` : ""}`);
+}
+
+/** `GET /api/admin/kb/knowledge/facets` — значення фільтрів і їхні лічби. */
+export async function handleKbKnowledgeFacets(request: Request, env: Env): Promise<Response> {
+  return callKb(request, env, "/knowledge/facets");
+}
+
+/** `POST /api/admin/kb/knowledge` — новий запис. */
+export async function handleKbKnowledgeCreate(request: Request, env: Env): Promise<Response> {
+  return callKb(request, env, "/knowledge");
+}
+
+const KNOWLEDGE_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+
+/** `GET`, `PUT` і `DELETE` одного запису за id. */
+export async function handleKbKnowledgeRecord(
+  request: Request,
+  env: Env,
+  id: string,
+): Promise<Response> {
+  const normalized = id.trim();
+  if (!KNOWLEDGE_ID_RE.test(normalized)) return json({ error: "bad_id" }, 400);
+  return callKb(request, env, `/knowledge/${encodeURIComponent(normalized)}`);
+}
+
 /** `GET /api/admin/kb/docs` — документи з кодами розділів. */
 export async function handleKbDocs(_request: Request, env: Env): Promise<Response> {
   return readKb(env, "/docs");

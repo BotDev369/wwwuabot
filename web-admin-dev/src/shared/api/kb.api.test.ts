@@ -6,10 +6,16 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  createKnowledge,
+  deleteKnowledge,
+  listKnowledge,
   listKbDocs,
   listKbTree,
+  readKnowledge,
+  readKnowledgeFacets,
   readKbNode,
   readKbSection,
+  saveKnowledge,
   searchKb,
   searchKbTree,
 } from "./kb.api";
@@ -96,5 +102,40 @@ describe("kb.api", () => {
     stub({});
     expect(await listKbTree()).toEqual([]);
     expect(await searchKbTree("ab")).toEqual([]);
+  });
+
+  it("знання: список із фільтрами кодує параметри", async () => {
+    const seen = stub({ total: 1, records: [] });
+    await listKnowledge({
+      filters: [{ field: "місце", value: "бот" }],
+      kind: "fact",
+      focus: 1,
+      q: "деплой",
+      limit: 25,
+      offset: 10,
+    });
+    expect(seen[0].url).toBe(
+      "/api/admin/kb/knowledge?label=%D0%BC%D1%96%D1%81%D1%86%D0%B5%3A%D0%B1%D0%BE%D1%82&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
+    );
+  });
+
+  it("знання: facets, read, save, create, delete", async () => {
+    const seen = stub({ ok: true, id: "x" });
+    await readKnowledgeFacets();
+    await readKnowledge("x/1");
+    await saveKnowledge("x/1", { title: "t", body: "b", kind: "plan", focus: 0, labels: {} });
+    await createKnowledge({
+      title: "n",
+      body: "b",
+      kind: "process",
+      focus: 1,
+      labels: { місце: ["а"] },
+    });
+    await deleteKnowledge("x/1");
+    expect(seen[0].url).toBe("/api/admin/kb/knowledge/facets");
+    expect(seen[1].url).toBe("/api/admin/kb/knowledge/x%2F1");
+    expect(seen[2].url).toBe("/api/admin/kb/knowledge/x%2F1");
+    expect(seen[3].url).toBe("/api/admin/kb/knowledge");
+    expect(seen[4].url).toBe("/api/admin/kb/knowledge/x%2F1");
   });
 });

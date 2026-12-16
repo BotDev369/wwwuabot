@@ -17,7 +17,6 @@ const dialog = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
 vi.mock("@wwwuabot/ui/dialog", () => ({ useDialog: () => dialog }));
 
 const { UserBulkBar } = await import("./UserBulkBar");
-const { rememberSessionSide } = await import("../../shared/api/session-side");
 
 function state(overrides: Record<string, unknown> = {}) {
   return {
@@ -32,19 +31,11 @@ beforeEach(() => {
   store.state = state();
   dialog.confirm.mockClear();
   dialog.confirm.mockResolvedValue(true);
-  rememberSessionSide(null);
 });
 
 describe("UserBulkBar", () => {
   it("без вибору не малює нічого", () => {
     store.state = state({ selectedIds: new Set<number>() });
-    const { container } = render(<UserBulkBar />);
-
-    expect(container.innerHTML).toBe("");
-  });
-
-  it("стільній сесії смугу не показує — bulk для неї закритий", () => {
-    rememberSessionSide("buffy");
     const { container } = render(<UserBulkBar />);
 
     expect(container.innerHTML).toBe("");

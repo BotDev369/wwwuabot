@@ -109,11 +109,6 @@
 | `POST` | `/api/admin/bot-scenarios/create` | `handleBotScenarioCreate` |
 | `POST` | `/api/admin/bot-scenarios/read` | `handleBotScenarioRead` |
 | `POST` | `/api/admin/bot-scenarios/update` | `handleBotScenarioUpdate` |
-| `ANY` | `/api/admin/desk/entry` | `—` |
-| `ANY` | `/api/admin/desk/file` | `—` |
-| `ANY` | `/api/admin/desk/read` | `—` |
-| `ANY` | `/api/admin/desk/thread` | `—` |
-| `ANY` | `/api/admin/desk/threads` | `—` |
 | `GET` | `/api/admin/events` | `handleEventList` |
 | `POST` | `/api/admin/events/delete` | `handleEventCleanup` |
 | `GET` | `/api/admin/events/matrix` | `handleEventMatrix` |
@@ -168,4 +163,4 @@
 | `POST` | `/auth/login` | `handleLogin` |
 | `POST` | `/auth/logout` | `handleLogout` |
 
-Усього шляхів: **139**.
+Усього шляхів: **134**.

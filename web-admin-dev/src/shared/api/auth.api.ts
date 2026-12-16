@@ -1,11 +1,7 @@
 import { apiFetch } from "./client";
 
-export type SessionSide = "serhii" | "buffy";
-
 export interface AdminSession {
   authenticated: boolean;
-  /** Чий це вхід: `buffy` бачить лише стіл, `serhii` — усю панель. */
-  side: SessionSide | null;
   /** Коли спливає сесія (мс від епохи); `null` — невідомо або не авторизовано. */
   expiresAt: number | null;
 }
@@ -25,18 +21,16 @@ export async function logout(): Promise<void> {
 export async function fetchAdminSession(): Promise<AdminSession> {
   const res = await apiFetch<{
     authenticated: boolean;
-    side?: SessionSide | null;
     expiresAt?: number | null;
   }>("/auth/check");
   return {
     authenticated: res.authenticated,
-    side: res.side ?? null,
     expiresAt: res.expiresAt ?? null,
   };
 }
 
-/** Чий вхід — або `null`, якщо сесії немає. */
-export async function checkAuth(): Promise<SessionSide | null> {
+/** Чи є вхід у панель. */
+export async function checkAuth(): Promise<boolean> {
   const session = await fetchAdminSession();
-  return session.authenticated ? (session.side ?? "serhii") : null;
+  return session.authenticated;
 }

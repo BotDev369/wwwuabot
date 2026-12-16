@@ -11,7 +11,6 @@
 
 import { create } from "zustand";
 import type { IconName } from "@wwwuabot/shared";
-import deskLabels from "../../pages/desk/desk-labels.json";
 import featuresLabels from "../../pages/features/features-labels.json";
 import projectsLabels from "../../pages/projects/projects-labels.json";
 import docsLabels from "../../pages/docs/docs-labels.json";
@@ -63,9 +62,6 @@ const DEFAULT_SECTIONS: AdminNavSection[] = [
       // Аналітика — поруч із людьми: питання «що вона робила» починають із
       // журналу дій, а не зі зрізів коду.
       { to: "/analytics", label: "Аналітика", icon: "pulse" },
-      // Стіл — наш спільний простір; підпис лежить у даних макета, щоб гейт
-      // текстів не рахував ще одне слово в коді (див. docs/SCREEN_TEXTS.md).
-      { to: "/desk", label: deskLabels.title, icon: "mail" },
       // Моніторинг — до налаштувань: зріз показує, у якому стані проєкт
       // (код, репозиторій), і це найчастіший привід відкрити панель без
       // конкретної задачі.

@@ -11,7 +11,6 @@ import { filteredUsers } from "./users-view";
 import { icons } from "@wwwuabot/shared";
 import { DataTable, type DataTableColumn } from "@wwwuabot/ui/table";
 import { useDialog } from "@wwwuabot/ui/dialog";
-import { currentSessionSide } from "../../shared/api/session-side";
 
 const ico = (name: keyof typeof icons, extraStyle?: React.CSSProperties) => (
   <span
@@ -43,9 +42,6 @@ interface Props {
 
 export function UsersTable({ onMessage }: Props) {
   const dialog = useDialog();
-  // Незворотне лишається за адмінською сесією; сервер тримає 403, а панель
-  // не показує кнопки, яка гарантовано відмовить.
-  const side = currentSessionSide();
   const {
     items,
     sortField,
@@ -95,8 +91,6 @@ export function UsersTable({ onMessage }: Props) {
 
   const allIds = filtered.map((u) => u.user_id);
   const allSelected = allIds.length > 0 && allIds.every((id) => selectedIds.has(id));
-  // Без смуги bulk вибір рядків нічого не робить, тож столу й колонку не показуємо.
-  const canBulk = side !== "buffy";
 
   function sortHeader(field: SortField, label: string) {
     const arrow = sortField === field ? (sortDir === "asc" ? " ↑" : " ↓") : "";
@@ -135,40 +129,36 @@ export function UsersTable({ onMessage }: Props) {
         </button>
       ),
     },
-    ...(canBulk
-      ? [
-          {
-            key: "select",
-            header: (
-              <input
-                type="checkbox"
-                className="wb-check"
-                checked={allSelected}
-                onChange={() => selectAll(allIds)}
-                onClick={(event) => event.stopPropagation()}
-                title="Вибрати всі"
-              />
-            ),
-            className: "wb-col-tight wb-cell-center",
-            pin: 36,
-            width: 36,
-            render: (u: UserRow) => (
-              <input
-                type="checkbox"
-                className="wb-check"
-                checked={selectedIds.has(u.user_id)}
-                onChange={() => toggleSelect(u.user_id)}
-                onClick={(event) => event.stopPropagation()}
-              />
-            ),
-          },
-        ]
-      : []),
+    {
+      key: "select",
+      header: (
+        <input
+          type="checkbox"
+          className="wb-check"
+          checked={allSelected}
+          onChange={() => selectAll(allIds)}
+          onClick={(event) => event.stopPropagation()}
+          title="Вибрати всі"
+        />
+      ),
+      className: "wb-col-tight wb-cell-center",
+      pin: 36,
+      width: 36,
+      render: (u: UserRow) => (
+        <input
+          type="checkbox"
+          className="wb-check"
+          checked={selectedIds.has(u.user_id)}
+          onChange={() => toggleSelect(u.user_id)}
+          onClick={(event) => event.stopPropagation()}
+        />
+      ),
+    },
     {
       key: "first_name",
       header: sortHeader("first_name", "Ім'я"),
       className: "wb-cell-name",
-      pin: canBulk ? 72 : 36,
+      pin: 72,
       width: 150,
       render: (u) => formatName(u),
     },
@@ -316,26 +306,22 @@ export function UsersTable({ onMessage }: Props) {
                   <>{ico("lock")} Заблокувати</>
                 )}
               </button>
-              {side !== "buffy" && (
-                <>
-                  <div className="wb-modal-divider" />
-                  <button
-                    className="wb-modal-menu-item wb-modal-menu-item--danger"
-                    onClick={async () => {
-                      const ok = await dialog.confirm(`Видалити користувача ${menuUser.user_id}?`, {
-                        tone: "danger",
-                        confirmText: "Видалити",
-                      });
-                      if (!ok) return;
-                      const { deleteOne } = useUsersStore.getState();
-                      await deleteOne(menuUser.user_id);
-                      closeAll();
-                    }}
-                  >
-                    {ico("trash")} Видалити
-                  </button>
-                </>
-              )}
+              <div className="wb-modal-divider" />
+              <button
+                className="wb-modal-menu-item wb-modal-menu-item--danger"
+                onClick={async () => {
+                  const ok = await dialog.confirm(`Видалити користувача ${menuUser.user_id}?`, {
+                    tone: "danger",
+                    confirmText: "Видалити",
+                  });
+                  if (!ok) return;
+                  const { deleteOne } = useUsersStore.getState();
+                  await deleteOne(menuUser.user_id);
+                  closeAll();
+                }}
+              >
+                {ico("trash")} Видалити
+              </button>
             </div>
           </div>
         </div>

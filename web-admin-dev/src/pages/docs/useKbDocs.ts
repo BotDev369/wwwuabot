@@ -1,150 +1,237 @@
 /**
- * Стан сторінки «Знання»: дерево, пошук і відкритий запис. Компонент лише
- * рендерить (`docs/PROJECT_RULES.md` §3).
+ * Стан сторінки «Знання»: фільтри-мітки головні, пошук другорядний.
  *
+ * Фільтри живуть тут, а не в компоненті: список перечитується з бази на кожну
+ * зміну. Запис відкривається окремим читанням, щоб список лишався легким.
  * @module web-admin-dev/src/pages/docs/useKbDocs
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  listKbTree,
-  readKbNode,
-  searchKbTree,
-  type KbNode,
-  type KbNodeBody,
-  type KbNodeHit,
-  type KbTreeNode,
+  createKnowledge,
+  deleteKnowledge,
+  listKnowledge,
+  readKnowledge,
+  readKnowledgeFacets,
+  saveKnowledge,
+  type KnowledgeFacets,
+  type KnowledgeFilter,
+  type KnowledgeFull,
+  type KnowledgeInput,
+  type KnowledgeKind,
+  type KnowledgeRecord,
 } from "../../shared/api/kb.api";
 
 export type KbStatus = "loading" | "idle" | "error";
-
-const SEARCH_DELAY = 300;
-const MIN_QUERY = 2;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Плоский список → дерево. Запис без батька в списку стає коренем. */
-function buildTree(rows: readonly KbNode[]): KbTreeNode[] {
-  const byId = new Map<string, KbTreeNode>();
-  for (const row of rows) byId.set(row.id, { ...row, children: [] });
-
-  const roots: KbTreeNode[] = [];
-  for (const node of byId.values()) {
-    const parent = node.parent_id === null ? null : byId.get(node.parent_id);
-    if (parent) parent.children.push(node);
-    else roots.push(node);
-  }
-
-  const sort = (list: KbTreeNode[]): void => {
-    list.sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
-    for (const node of list) sort(node.children);
-  };
-  sort(roots);
-  return roots;
-}
-
 export function useKbDocs() {
-  const [rows, setRows] = useState<KbNode[]>([]);
+  const [facets, setFacets] = useState<KnowledgeFacets | null>(null);
+  const [filters, setFilters] = useState<readonly KnowledgeFilter[]>([]);
+  const [kind, setKind] = useState<KnowledgeKind | null>(null);
+  const [focus, setFocus] = useState<0 | 1 | null>(null);
+  const [query, setQuery] = useState("");
+
+  const [records, setRecords] = useState<readonly KnowledgeRecord[]>([]);
+  const [total, setTotal] = useState(0);
   const [status, setStatus] = useState<KbStatus>("loading");
   const [error, setError] = useState("");
 
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<KbNodeHit[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState("");
-
   const [openId, setOpenId] = useState<string | null>(null);
-  const [node, setNode] = useState<KbNodeBody | null>(null);
-  const [nodeStatus, setNodeStatus] = useState<KbStatus>("idle");
-  const [nodeError, setNodeError] = useState("");
+  const [record, setRecord] = useState<KnowledgeFull | null>(null);
+  const [recordStatus, setRecordStatus] = useState<KbStatus>("idle");
+  const [recordError, setRecordError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
-  const load = useCallback(async () => {
+  /** Лічильник перезавантажень: після запису й видалення список і чіпи свіжі. */
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const loadList = useCallback(async () => {
+    setStatus("loading");
     try {
-      setRows(await listKbTree());
+      const res = await listKnowledge({ filters, kind, focus, q: query.trim(), limit: 25 });
+      setRecords(res.records);
+      setTotal(res.total);
       setError("");
       setStatus("idle");
     } catch (e) {
       setError(messageOf(e));
       setStatus("error");
     }
+  }, [filters, kind, focus, query]);
+
+  const refresh = useCallback(() => {
+    setRefreshKey((key) => key + 1);
+    void loadList();
+  }, [loadList]);
+
+  // Чіпи без лічб — не привід ховати список: фільтри працюють і так.
+  useEffect(() => {
+    let alive = true;
+    readKnowledgeFacets()
+      .then((value) => {
+        if (alive) setFacets(value);
+      })
+      .catch(() => {
+        if (alive) setFacets(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [refreshKey]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => void loadList(), 200);
+    return () => clearTimeout(timer);
+  }, [loadList]);
+
+  /**
+   * Один фільтр на поле: вибір другого значення замінює перше.
+   *
+   * Порожнє значення — це «Усі» у виборі: воно знімає фільтр із поля. Так
+   * форма фільтрів уміє і поставити, і прибрати вибір одним контролом.
+   */
+  const toggleFilter = useCallback((field: string, value: string) => {
+    setFilters((current) => {
+      const same = current.find((item) => item.field === field);
+      if (!value || same?.value === value) return current.filter((item) => item.field !== field);
+      return [...current.filter((item) => item.field !== field), { field, value }];
+    });
   }, []);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- асинхронне завантаження: setState усередині load()
-    setStatus("loading");
-    void load();
-  }, [load]);
-
-  useEffect(() => {
-    const text = query.trim();
-    // Один символ — не пошук: він знайшов би пів дерева й виглядав би як випадковість.
-    if (text.length < MIN_QUERY) return;
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      void (async () => {
-        setSearching(true);
-        try {
-          const found = await searchKbTree(text);
-          if (cancelled) return;
-          setResults(found);
-          setSearchError("");
-        } catch (e) {
-          if (!cancelled) setSearchError(messageOf(e));
-        } finally {
-          if (!cancelled) setSearching(false);
-        }
-      })();
-    }, SEARCH_DELAY);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [query]);
-
-  const tree = useMemo(() => buildTree(rows), [rows]);
-
-  /** Закрити аркуш: дерево лишається, вибір знімається. */
-  const close = useCallback(() => {
-    setOpenId(null);
-    setNode(null);
-    setNodeStatus("idle");
-    setNodeError("");
+  const clearFilters = useCallback(() => {
+    setFilters([]);
+    setKind(null);
+    setFocus(null);
+    setQuery("");
   }, []);
 
   const open = useCallback(async (id: string) => {
     setOpenId(id);
-    setNodeStatus("loading");
-    setNodeError("");
+    setRecordStatus("loading");
+    setSaveError("");
     try {
-      setNode(await readKbNode(id));
-      setNodeStatus("idle");
+      setRecord(await readKnowledge(id));
+      setRecordError("");
+      setRecordStatus("idle");
     } catch (e) {
-      setNodeError(messageOf(e));
-      setNodeStatus("error");
+      setRecord(null);
+      setRecordError(messageOf(e));
+      setRecordStatus("error");
     }
   }, []);
 
-  const activeQuery = query.trim().length >= MIN_QUERY;
+  const close = useCallback(() => {
+    setOpenId(null);
+    setRecord(null);
+    setRecordStatus("idle");
+    setSaveError("");
+  }, []);
+
+  const save = useCallback(
+    async (input: KnowledgeInput): Promise<boolean> => {
+      if (!openId) return false;
+      setSaving(true);
+      setSaveError("");
+      try {
+        setRecord(await saveKnowledge(openId, input));
+        refresh();
+        return true;
+      } catch (e) {
+        setSaveError(messageOf(e));
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [openId, refresh],
+  );
+
+  const create = useCallback(
+    async (input: KnowledgeInput): Promise<boolean> => {
+      setSaving(true);
+      setSaveError("");
+      try {
+        const created = await createKnowledge(input);
+        refresh();
+        await open(created.id);
+        return true;
+      } catch (e) {
+        setSaveError(messageOf(e));
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [refresh, open],
+  );
+
+  const remove = useCallback(async (): Promise<boolean> => {
+    if (!openId) return false;
+    setSaving(true);
+    setSaveError("");
+    try {
+      await deleteKnowledge(openId);
+      close();
+      refresh();
+      return true;
+    } catch (e) {
+      setSaveError(messageOf(e));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }, [openId, close, refresh]);
+
+  const loadMore = useCallback(async () => {
+    const res = await listKnowledge({
+      filters,
+      kind,
+      focus,
+      q: query.trim(),
+      limit: 25,
+      offset: records.length,
+    });
+    setRecords((current) => [...current, ...res.records]);
+    setTotal(res.total);
+  }, [filters, kind, focus, query, records.length]);
+
+  const activeCount =
+    filters.length + (kind ? 1 : 0) + (focus !== null ? 1 : 0) + (query.trim() ? 1 : 0);
 
   return {
-    tree,
-    total: rows.length,
-    status,
-    error,
-    load,
+    facets,
+    filters,
+    kind,
+    focus,
     query,
     setQuery,
-    /** Результати пошуку — лише коли запит довший за один символ. */
-    results: activeQuery ? results : [],
-    searching: activeQuery && searching,
-    searchError,
+    setKind,
+    setFocus,
+    toggleFilter,
+    clearFilters,
+    activeCount,
+    records,
+    total,
+    status,
+    error,
+    reload: loadList,
     openId,
     open,
     close,
-    node,
-    nodeStatus,
-    nodeError,
+    record,
+    recordStatus,
+    recordError,
+    saving,
+    saveError,
+    save,
+    create,
+    remove,
+    hasMore: records.length < total,
+    loadMore,
   };
 }
