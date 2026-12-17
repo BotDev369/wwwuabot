@@ -108,10 +108,10 @@
 }
 
 .wb-app-title {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: var(--weight-semibold);
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
 }
 
 /* ═══ Глобальний хедер (.wb-appbar) ═══════════════════════════════════════

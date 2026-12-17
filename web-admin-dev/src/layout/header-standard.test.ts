@@ -18,14 +18,13 @@ describe("стандарт хедера й теми", () => {
   it("меню адмінки — останнім у хедері, у блоці дій справа", () => {
     const source = read("./AppShell.tsx");
     const actions = source.indexOf("wb-app-header-actions");
-    const logout = source.indexOf("wb-app-logout");
     const hamburger = source.indexOf("wb-app-hamburger");
 
     expect(source.indexOf("wb-app-title")).toBeGreaterThan(-1);
-    // Дії йдуть після назви, а гамбургер — після виходу: він завжди крайній.
+    // Вихід перенесено в бічне меню; у хедері лишається лише гамбургер — крайній у блоці дій.
     expect(actions).toBeGreaterThan(source.indexOf("wb-app-title"));
-    expect(logout).toBeGreaterThan(actions);
-    expect(hamburger).toBeGreaterThan(logout);
+    expect(hamburger).toBeGreaterThan(actions);
+    expect(source).not.toContain("wb-app-logout");
   });
 
   it("тема в сайдбарі — у рядку хрестика, а не трьома рядками над пунктами", () => {

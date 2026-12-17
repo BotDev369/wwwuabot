@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
-import { Icon } from "@wwwuabot/shared";
 import { MenuMark } from "@wwwuabot/ui/nav";
 import { Sidebar } from "./Sidebar/Sidebar";
 import { useIsMobile } from "./useIsMobile";
 import { useMobileNav } from "./useMobileNav";
-import { logout } from "../shared/api/auth.api";
 
 export type PageChrome = { title?: string };
 
@@ -13,11 +11,6 @@ export function AppShell() {
   const isMobile = useIsMobile();
   const { open, toggle, close } = useMobileNav();
   const [pageTitle, setPageTitle] = useState<string | null>(null);
-
-  async function handleLogout() {
-    await logout();
-    window.location.reload();
-  }
 
   return (
     <div className="wb-app">
@@ -32,10 +25,6 @@ export function AppShell() {
               Той самий клас і та сама розмітка, що в гамбургері PageRenderer:
               на мобільному обидві оболонки мають однакову кнопку меню. */}
           <div className="wb-app-header-actions">
-            <button type="button" className="wb-app-logout" onClick={handleLogout}>
-              <Icon name="logout" size={16} />
-              <span>Вийти</span>
-            </button>
             <button
               type="button"
               className="wb-menubtn hamburger wb-app-hamburger"

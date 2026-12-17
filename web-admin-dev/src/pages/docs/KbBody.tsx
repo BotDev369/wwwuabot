@@ -132,11 +132,7 @@ function inline(text: string, key: string): ReactNode[] {
     if (at > last) nodes.push(text.slice(last, at));
 
     if (token.startsWith("`")) {
-      nodes.push(
-        <code key={`${key}-c${order}`} className="kb-inline">
-          {token.slice(1, -1)}
-        </code>,
-      );
+      nodes.push(<code key={`${key}-c${order}`}>{token.slice(1, -1)}</code>);
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={`${key}-b${order}`}>{token.slice(2, -2)}</strong>);
     } else {
@@ -155,14 +151,14 @@ function inline(text: string, key: string): ReactNode[] {
 
 export function KbBody({ text }: { text: string }) {
   return (
-    <div className="kb-body">
+    <div>
       {parseKbBody(text).map((block, index) => {
         const key = `b${index}`;
 
         if (block.kind === "heading") {
           const Tag = block.level >= 3 ? "h4" : "h3";
           return (
-            <Tag key={key} className="kb-heading">
+            <Tag key={key} className="wb-text-md wb-font-semibold wb-text-primary">
               {inline(block.text, key)}
             </Tag>
           );
@@ -170,7 +166,7 @@ export function KbBody({ text }: { text: string }) {
 
         if (block.kind === "code") {
           return (
-            <pre key={key} className="kb-pre">
+            <pre key={key} className="wb-text-sm">
               {block.text}
             </pre>
           );
@@ -179,7 +175,7 @@ export function KbBody({ text }: { text: string }) {
         if (block.kind === "list") {
           const Tag = block.ordered ? "ol" : "ul";
           return (
-            <Tag key={key} className="kb-list">
+            <Tag key={key} className="wb-prose-list">
               {block.items.map((item, itemIndex) => (
                 <li key={`${key}-${itemIndex}`}>{inline(item, `${key}-${itemIndex}`)}</li>
               ))}
@@ -211,7 +207,7 @@ export function KbBody({ text }: { text: string }) {
         }
 
         return (
-          <p key={key} className="kb-para">
+          <p key={key} className="wb-prose">
             {inline(block.lines.join(" "), key)}
           </p>
         );

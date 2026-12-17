@@ -1,18 +1,18 @@
 /**
- * Стан сторінки «Знання»: фільтри-мітки головні, пошук другорядний.
+ * Стан сторінки «Знання»: кеш у пам'яті, фільтрація на клієнті.
  *
- * Фільтри живуть тут, а не в компоненті: список перечитується з бази на кожну
- * зміну. Запис відкривається окремим читанням, щоб список лишався легким.
+ * Усі записи завантажуються один раз; фільтри, пошук і facets рахуються в
+ * пам'яті, тому зміна фільтра миттєва і не читає базу. Перечитування — лише
+ * при створенні, збереженні чи видаленні.
  * @module web-admin-dev/src/pages/docs/useKbDocs
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   createKnowledge,
   deleteKnowledge,
   listKnowledge,
   readKnowledge,
-  readKnowledgeFacets,
   saveKnowledge,
   type KnowledgeFacets,
   type KnowledgeFilter,
@@ -28,17 +28,41 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function computeFacets(records: readonly KnowledgeRecord[]): KnowledgeFacets {
+  const kinds = new Map<string, number>();
+  const focus = new Map<number, number>();
+  const fieldValues = new Map<string, Map<string, number>>();
+  for (const r of records) {
+    kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1);
+    focus.set(r.focus, (focus.get(r.focus) ?? 0) + 1);
+    for (const [field, values] of Object.entries(r.labels ?? {})) {
+      if (!fieldValues.has(field)) fieldValues.set(field, new Map());
+      const m = fieldValues.get(field)!;
+      for (const v of values) m.set(v, (m.get(v) ?? 0) + 1);
+    }
+  }
+  return {
+    kinds: [...kinds.entries()].map(([kind, count]) => ({ kind, count })),
+    focus: [...focus.entries()].map(([focus, count]) => ({ focus, count })),
+    fields: [...fieldValues.entries()].map(([field, m]) => ({
+      field,
+      values: [...m.entries()].map(([value, count]) => ({ value, count })),
+    })),
+    total: records.length,
+  };
+}
+
 export function useKbDocs() {
-  const [facets, setFacets] = useState<KnowledgeFacets | null>(null);
+  const [allRecords, setAllRecords] = useState<readonly KnowledgeRecord[]>([]);
+  const [status, setStatus] = useState<KbStatus>("loading");
+  const [error, setError] = useState("");
+
   const [filters, setFilters] = useState<readonly KnowledgeFilter[]>([]);
   const [kind, setKind] = useState<KnowledgeKind | null>(null);
   const [focus, setFocus] = useState<0 | 1 | null>(null);
   const [query, setQuery] = useState("");
 
-  const [records, setRecords] = useState<readonly KnowledgeRecord[]>([]);
-  const [total, setTotal] = useState(0);
-  const [status, setStatus] = useState<KbStatus>("loading");
-  const [error, setError] = useState("");
+  const [grouping, setGrouping] = useState<"place" | "topic" | "none">("place");
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [record, setRecord] = useState<KnowledgeFull | null>(null);
@@ -47,54 +71,51 @@ export function useKbDocs() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  /** Лічильник перезавантажень: після запису й видалення список і чіпи свіжі. */
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  const loadList = useCallback(async () => {
+  const loadAll = useCallback(async () => {
     setStatus("loading");
     try {
-      const res = await listKnowledge({ filters, kind, focus, q: query.trim(), limit: 25 });
-      setRecords(res.records);
-      setTotal(res.total);
+      const res = await listKnowledge({ limit: 1000 });
+      setAllRecords(res.records);
       setError("");
       setStatus("idle");
     } catch (e) {
       setError(messageOf(e));
       setStatus("error");
     }
-  }, [filters, kind, focus, query]);
+  }, []);
 
-  const refresh = useCallback(() => {
-    setRefreshKey((key) => key + 1);
-    void loadList();
-  }, [loadList]);
-
-  // Чіпи без лічб — не привід ховати список: фільтри працюють і так.
   useEffect(() => {
     let alive = true;
-    readKnowledgeFacets()
-      .then((value) => {
-        if (alive) setFacets(value);
-      })
-      .catch(() => {
-        if (alive) setFacets(null);
-      });
+    (async () => {
+      if (!alive) return;
+      await loadAll();
+    })();
     return () => {
       alive = false;
     };
-  }, [refreshKey]);
+  }, [loadAll]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => void loadList(), 200);
-    return () => clearTimeout(timer);
-  }, [loadList]);
+  const facets = useMemo(() => computeFacets(allRecords), [allRecords]);
 
-  /**
-   * Один фільтр на поле: вибір другого значення замінює перше.
-   *
-   * Порожнє значення — це «Усі» у виборі: воно знімає фільтр із поля. Так
-   * форма фільтрів уміє і поставити, і прибрати вибір одним контролом.
-   */
+  const records = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return allRecords.filter((r) => {
+      if (kind && r.kind !== kind) return false;
+      if (focus !== null && r.focus !== focus) return false;
+      for (const f of filters) {
+        const vals = r.labels?.[f.field] ?? [];
+        if (!vals.includes(f.value)) return false;
+      }
+      if (q) {
+        const hay = `${r.title} ${r.note ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [allRecords, kind, focus, filters, query]);
+
+  const total = records.length;
+
   const toggleFilter = useCallback((field: string, value: string) => {
     setFilters((current) => {
       const same = current.find((item) => item.field === field);
@@ -131,6 +152,10 @@ export function useKbDocs() {
     setRecordStatus("idle");
     setSaveError("");
   }, []);
+
+  const refresh = useCallback(() => {
+    void loadAll();
+  }, [loadAll]);
 
   const save = useCallback(
     async (input: KnowledgeInput): Promise<boolean> => {
@@ -187,19 +212,6 @@ export function useKbDocs() {
     }
   }, [openId, close, refresh]);
 
-  const loadMore = useCallback(async () => {
-    const res = await listKnowledge({
-      filters,
-      kind,
-      focus,
-      q: query.trim(),
-      limit: 25,
-      offset: records.length,
-    });
-    setRecords((current) => [...current, ...res.records]);
-    setTotal(res.total);
-  }, [filters, kind, focus, query, records.length]);
-
   const activeCount =
     filters.length + (kind ? 1 : 0) + (focus !== null ? 1 : 0) + (query.trim() ? 1 : 0);
 
@@ -219,7 +231,7 @@ export function useKbDocs() {
     total,
     status,
     error,
-    reload: loadList,
+    reload: loadAll,
     openId,
     open,
     close,
@@ -231,7 +243,9 @@ export function useKbDocs() {
     save,
     create,
     remove,
-    hasMore: records.length < total,
-    loadMore,
+    hasMore: false,
+    loadMore: async () => {},
+    grouping,
+    setGrouping,
   };
 }

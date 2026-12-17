@@ -1,17 +1,16 @@
 // @vitest-environment jsdom
 /**
- * «Знання»: ряд іконок фільтрів (випадаючі списки) і дерево записів.
+ * «Знання»: список записів і аркуш деталі.
  *
  * @module web-admin-dev/src/pages/docs/DocsPage.dom.test
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = {
   list: vi.fn(),
-  facets: vi.fn(),
   read: vi.fn(),
   save: vi.fn(),
   create: vi.fn(),
@@ -20,11 +19,11 @@ const api = {
 
 vi.mock("../../shared/api/kb.api", () => ({
   listKnowledge: (...args: unknown[]) => api.list(...args),
-  readKnowledgeFacets: (...args: unknown[]) => api.facets(...args),
   readKnowledge: (...args: unknown[]) => api.read(...args),
   saveKnowledge: (...args: unknown[]) => api.save(...args),
   createKnowledge: (...args: unknown[]) => api.create(...args),
   deleteKnowledge: (...args: unknown[]) => api.remove(...args),
+  readKnowledgeFacets: vi.fn().mockResolvedValue({ fields: [], kinds: [], focus: [], total: 0 }),
 }));
 
 vi.mock("react-router-dom", async () => {
@@ -38,7 +37,7 @@ const labels = (await import("./docs-labels.json")).default;
 const RECORD = {
   id: "agents",
   title: "PROJECT_RULES.md",
-  kind: "fact",
+  kind: "fact" as const,
   focus: 1,
   body_bytes: 340,
   updated_at: "2026-12-14",
@@ -56,26 +55,10 @@ const FULL = {
   created_at: "",
 };
 
-const FACETS = {
-  fields: [
-    {
-      field: "місце",
-      values: [
-        { value: "база", count: 2 },
-        { value: "код", count: 1 },
-      ],
-    },
-  ],
-  kinds: [{ kind: "fact", count: 1 }],
-  focus: [{ focus: 1, count: 1 }],
-  total: 1,
-};
-
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   api.list.mockResolvedValue({ total: 1, records: [RECORD] });
-  api.facets.mockResolvedValue(FACETS);
   api.read.mockResolvedValue(FULL);
   api.save.mockImplementation(async (_id: string, input: typeof FULL) => ({ ...FULL, ...input }));
   api.create.mockResolvedValue(FULL);
@@ -87,49 +70,10 @@ afterEach(() => {
 });
 
 describe("DocsPage", () => {
-  it("показує іконки фільтрів, кнопку нового запису і дерево груп", async () => {
+  it("показує список із назвою запису та кнопку нового запису", async () => {
     render(<DocsPage />);
-
-    expect(await screen.findByLabelText(/^Тип:/)).toBeTruthy();
-    expect(screen.getByLabelText(/^Фокус:/)).toBeTruthy();
-    expect(screen.getByLabelText(/^Місце:/)).toBeTruthy();
+    expect(await screen.findByText(RECORD.title)).toBeTruthy();
     expect(screen.getByRole("button", { name: labels.newRecord })).toBeTruthy();
-    expect(await screen.findByRole("button", { name: /база/ })).toBeTruthy();
-  });
-
-  it("вибір у випадаючому списку звужує список", async () => {
-    render(<DocsPage />);
-    await screen.findByRole("button", { name: /база/ });
-    await userEvent.click(screen.getByLabelText(/^Місце:/));
-    const dialog = await screen.findByRole("dialog", { name: "Місце" });
-    await userEvent.click(within(dialog).getByRole("button", { name: /база/ }));
-
-    await waitFor(() =>
-      expect(api.list).toHaveBeenLastCalledWith(
-        expect.objectContaining({ filters: [{ field: "місце", value: "база" }] }),
-      ),
-    );
-  });
-
-  it("знятий вибір прибирає фільтр", async () => {
-    render(<DocsPage />);
-    await screen.findByRole("button", { name: /база/ });
-    await userEvent.click(screen.getByLabelText(/^Місце:/));
-    let dialog = await screen.findByRole("dialog", { name: "Місце" });
-    await userEvent.click(within(dialog).getByRole("button", { name: /база/ }));
-    await waitFor(() =>
-      expect(api.list).toHaveBeenLastCalledWith(
-        expect.objectContaining({ filters: [{ field: "місце", value: "база" }] }),
-      ),
-    );
-
-    await userEvent.click(screen.getByLabelText(/^Місце:/));
-    dialog = await screen.findByRole("dialog", { name: "Місце" });
-    await userEvent.click(within(dialog).getByRole("button", { name: labels.filterAll }));
-
-    await waitFor(() =>
-      expect(api.list).toHaveBeenLastCalledWith(expect.objectContaining({ filters: [] })),
-    );
   });
 
   it("відкриває запис і показує мітки й текст", async () => {
@@ -160,11 +104,11 @@ describe("DocsPage", () => {
     );
   });
 
-  it("⛔ збій списку дає повторити", async () => {
+  it("збій списку дає повторити", async () => {
     api.list.mockRejectedValueOnce(new Error("kb_unreachable"));
     render(<DocsPage />);
     expect(await screen.findByText(`${labels.loadFailed}: kb_unreachable`)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: labels.retry }));
-    expect(await screen.findByRole("button", { name: /база/ })).toBeTruthy();
+    expect(await screen.findByText(RECORD.title)).toBeTruthy();
   });
 });
