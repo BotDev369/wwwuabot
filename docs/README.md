@@ -43,6 +43,7 @@ node scripts/kb.mjs search "деплой доказ"  # пошук по базі
 | [`DESIGN_AGREED.md`](./DESIGN_AGREED.md) | UI-COLOR · UI-08, UI-09, UI-10, UI-11, UI-12 |
 | [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) | UI-COLOR · UI-36 |
 | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) | UI-COLOR · UI-21, UI-22 |
+| [`SCREENS_CANVAS.md`](./SCREENS_CANVAS.md) | OPS · OPS-38, OPS-39, OPS-40 |
 | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) | UI-COLOR · UI-41 |
 | [`STYLE_COLOR.md`](./STYLE_COLOR.md) | UI-COLOR · UI-23, UI-24 |
 | [`STYLE_CONTROLS.md`](./STYLE_CONTROLS.md) | UI-COLOR · UI-42 |

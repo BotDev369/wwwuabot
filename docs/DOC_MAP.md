@@ -19,6 +19,7 @@
 | Повідомлення: доступ, модель, чернетки й фото | [`MESSAGES.md`](./MESSAGES.md) · `DATA-25` | [`API.md`](./API.md) · `API-01`, [`DATA_MODEL.md`](./DATA_MODEL.md) · `DATA-01` |
 | Новий блок сторінки | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §10, [`GLOSSARY.md`](./GLOSSARY.md) · `RULE-11` | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41` — правило 14 |
 | Новий клас `.wb-*` | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §4 | [`PLATFORM_BRICKS.md`](./PLATFORM_BRICKS.md) · `UI-35` — кирпичик чи стиль оболонки |
+| Швидко показати текстування чи прототип екрана | [`SCREENS_CANVAS.md`](./SCREENS_CANVAS.md) · `OPS-38` — полотно й жести | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) — коли екран іде в платформу |
 | Екран платформи (TWA) | [`SCREEN_TEMPLATE.md`](./SCREEN_TEMPLATE.md) · `UI-21` — архетип і секції, [`RECIPES.md`](./RECIPES.md) · `OPS-01` §5, [`PLATFORM.md`](./PLATFORM.md) · `UI-45` — карта | [`PLATFORM_CHROME.md`](./PLATFORM_CHROME.md) · `UI-25` — екран і хром, [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41` — розмітка |
 | Екран або кнопка бота | [`RECIPES.md`](./RECIPES.md) · `OPS-01` §6, [`../bot-dev/README.md`](../bot-dev/README.md) | [`GLOSSARY.md`](./GLOSSARY.md) · `RULE-11` — терміни екрана |
 | Розмітка, класи, токени | [`STYLE_BASELINE.md`](./STYLE_BASELINE.md) · `UI-41`, [`TOKENS.md`](./TOKENS.md) · `UI-13` | [`SURFACES.md`](./SURFACES.md) · `UI-31` або [`MESSAGES.md`](./MESSAGES.md) · `DATA-25` — якщо це поверхня |
