@@ -150,6 +150,10 @@ if (!existsSync(SUMMARY)) {
       // Vitest їх не виконує й не може виміряти: вимагати тут покриття означало б
       // вимагати vitest-тест на playwright-тест.
       if (/(^|\/)e2e\//.test(file)) continue;
+      // `web-screens-dev/` — полотно прототипування (Vite на 3014), не продукт:
+      // у нього немає бекенду й тестів, а в `coverage.include` його немає свідомо.
+      // Вимагати тут покриття означало б тестувати аркуш для малювання.
+      if (/(^|\/)web-screens-dev\//.test(file)) continue;
       if (!existsSync(join(ROOT, file))) continue;
       // Коментар — не новий код: вимагати тут тестів без причини.
       if (addedCodeLines(NEW_CODE_SINCE, file).length === 0) continue;

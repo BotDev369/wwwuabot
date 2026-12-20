@@ -1,0 +1,68 @@
+{
+  "records": [
+    {
+      "id": "1",
+      "title": "Пачка кодів одним викликом",
+      "kind": "fact",
+      "focus": 0,
+      "updated_at": "2026-12-13T16:58:07Z",
+      "labels": { "source": ["document"], "topic": ["запит", "пачка кодів"] }
+    },
+    {
+      "id": "2",
+      "title": "Гейт verify",
+      "kind": "fact",
+      "focus": 0,
+      "updated_at": "2026-12-12T12:39:28Z",
+      "labels": { "source": ["tree"], "topic": ["гейт verify", "перевірки"] }
+    },
+    {
+      "id": "3",
+      "title": "Пуш і деплой",
+      "kind": "fact",
+      "focus": 0,
+      "updated_at": "2026-12-12T12:39:26Z",
+      "labels": { "source": ["tree"], "topic": ["verify", "деплой", "пуш"] }
+    },
+    {
+      "id": "4",
+      "title": "Оголошення: дошка",
+      "kind": "fact",
+      "focus": 1,
+      "updated_at": "2026-12-12T11:41:15Z",
+      "labels": { "source": ["document"], "topic": ["дошка", "оголошення", "форма"] }
+    },
+    {
+      "id": "5",
+      "title": "Цикл одного запиту",
+      "kind": "procedure",
+      "focus": 0,
+      "updated_at": "2026-12-12T11:41:15Z",
+      "labels": { "source": ["tree"], "topic": ["цикл", "запит"] }
+    },
+    {
+      "id": "6",
+      "title": "Дизайн-система: кольори",
+      "kind": "note",
+      "focus": 1,
+      "updated_at": "2026-12-14T09:00:00Z",
+      "labels": { "source": ["document"], "topic": ["дизайн", "кольори"] }
+    },
+    {
+      "id": "7",
+      "title": "Як додати новий екран",
+      "kind": "procedure",
+      "focus": 0,
+      "updated_at": "2026-12-15T10:30:00Z",
+      "labels": { "source": ["document"], "topic": ["екран", "шаблон"] }
+    },
+    {
+      "id": "8",
+      "title": "Правила комітів",
+      "kind": "fact",
+      "focus": 0,
+      "updated_at": "2026-12-11T08:00:00Z",
+      "labels": { "source": ["tree"], "topic": ["git", "коміт"] }
+    }
+  ]
+}

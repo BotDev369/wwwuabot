@@ -1,5 +1,5 @@
 {
-  "version": "b366659",
+  "version": "4641d63",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -30,11 +30,6 @@
       "file": "admin/index.css",
       "tokens": 0,
       "classes": 0
-    },
-    {
-      "file": "admin/kb-docs.css",
-      "tokens": 0,
-      "classes": 7
     },
     {
       "file": "admin/monitoring-report.css",
@@ -103,7 +98,7 @@
     },
     {
       "file": "app-chrome.css",
-      "tokens": 3,
+      "tokens": 6,
       "classes": 158
     },
     {
@@ -3507,6 +3502,27 @@
     },
     {
       "name": "--wb-table-surface",
+      "file": "app-chrome.css",
+      "selector": ".wb-page-body",
+      "value": "var(--bg-2)",
+      "section": "Глобальний нижній футер (tab bar)"
+    },
+    {
+      "name": "--wb-table-surface",
+      "file": "app-chrome.css",
+      "selector": ".wb-page-body",
+      "value": "var(--bg-2)",
+      "section": "Глобальний нижній футер (tab bar)"
+    },
+    {
+      "name": "--wb-table-surface",
+      "file": "app-chrome.css",
+      "selector": ".wb-page-body",
+      "value": "var(--bg-2)",
+      "section": "Глобальний нижній футер (tab bar)"
+    },
+    {
+      "name": "--wb-table-surface",
       "file": "components.css",
       "selector": ".wb-modal-body",
       "value": "var(--surface-modal, var(--surface))",
@@ -3717,20 +3733,6 @@
       }
     ],
     "admin/index.css": [],
-    "admin/kb-docs.css": [
-      {
-        "section": "",
-        "names": [
-          "kb-body",
-          "kb-children-title",
-          "kb-heading",
-          "kb-inline",
-          "kb-list",
-          "kb-para",
-          "kb-pre"
-        ]
-      }
-    ],
     "admin/monitoring-report.css": [
       {
         "section": "",
@@ -4563,12 +4565,17 @@
       {
         "section": "Глобальний нижній футер (tab bar)",
         "names": [
+          "wb-app-header",
+          "wb-app-header-actions",
+          "wb-app-title",
           "wb-group--sub",
           "wb-group-body",
           "wb-group-head",
           "wb-group-title",
           "wb-menu-item",
           "wb-menu-list",
+          "wb-nav-header",
+          "wb-nav-toggle",
           "wb-page-body",
           "wb-page-body--docs",
           "wb-page-scroll",
@@ -4580,7 +4587,8 @@
           "wb-tabbar-item--active",
           "wb-tabbar-item--primary",
           "wb-tabbar-label",
-          "wb-tabbar-layout"
+          "wb-tabbar-layout",
+          "wb-theme"
         ]
       },
       {

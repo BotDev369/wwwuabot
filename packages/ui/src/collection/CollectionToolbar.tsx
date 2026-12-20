@@ -90,6 +90,16 @@ interface CollectionToolbarProps {
   add?: { label: string; onClick: () => void; showLabel?: boolean };
   /** Чипи вибраного — те, що змінили клітинки. */
   chips?: readonly ToolbarChip[];
+  /**
+   * Групування списку — горизонтальна смуга вкладок (wb-tabs) у ряду фільтрів.
+   * Екран передає варіанти, поточне значення й обробник.
+   */
+  grouping?: {
+    value: string;
+    options: readonly { key: string; label: string }[];
+    onChange: (key: string) => void;
+    label?: string;
+  };
   /** Скільки видно зараз і скільки всього: підпис з'являється, коли їх різнить. */
   filtered?: { shown: number; total: number };
 }
@@ -108,6 +118,7 @@ export function CollectionToolbar({
   add,
   chips,
   filtered,
+  grouping,
 }: CollectionToolbarProps): ReactElement {
   const [openPicker, setOpenPicker] = useState<string | null>(null);
   // Розкрите поле тримає або фокус, або сам текст: згорнути запит, який уже
@@ -291,6 +302,22 @@ export function CollectionToolbar({
             >
               <Icon name={item.icon} size={22} />
               <span className="wb-tools-filter-label">{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Групування — смуга вкладок wb-tabs у ряду фільтрів (перед чіпами). */}
+      {grouping && (
+        <div className="wb-tabs" role="group" aria-label={grouping.label ?? "Групування"}>
+          {grouping.options.map((opt) => (
+            <button
+              key={opt.key}
+              type="button"
+              className={`wb-btn wb-tabs-btn${grouping.value === opt.key ? " wb-tabs-btn--active" : ""}`}
+              onClick={() => grouping.onChange(opt.key)}
+            >
+              {opt.label}
             </button>
           ))}
         </div>

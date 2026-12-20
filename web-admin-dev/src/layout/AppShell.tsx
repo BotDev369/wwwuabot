@@ -21,9 +21,6 @@ export function AppShell() {
       <div className="wb-app-main">
         <header className="wb-app-header">
           <span className="wb-app-title">{pageTitle ?? "WWWUABOT Admin"}</span>
-          {/* Стандарт хедера: меню — **завжди справа**, останнім у рядку.
-              Той самий клас і та сама розмітка, що в гамбургері PageRenderer:
-              на мобільному обидві оболонки мають однакову кнопку меню. */}
           <div className="wb-app-header-actions">
             <button
               type="button"
@@ -46,3 +43,7 @@ export function AppShell() {
     </div>
   );
 }
+
+export type ShellContext = {
+  setPageTitle: (title: string | null) => void;
+};

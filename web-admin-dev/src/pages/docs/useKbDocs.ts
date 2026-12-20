@@ -1,9 +1,9 @@
 /**
  * Стан сторінки «Знання»: кеш у пам'яті, фільтрація на клієнті.
  *
- * Усі записи завантажуються один раз; фільтри, пошук і facets рахуються в
- * пам'яті, тому зміна фільтра миттєва і не читає базу. Перечитування — лише
- * при створенні, збереженні чи видаленні.
+ * Усі записи завантажуються один раз; фільтри, пошук, сортування і facets
+ * рахуються в пам'яті, тому зміна фільтра миттєва і не читає базу.
+ * Перечитування — лише при створенні, збереженні чи видаленні.
  * @module web-admin-dev/src/pages/docs/useKbDocs
  */
 
@@ -21,6 +21,7 @@ import {
   type KnowledgeKind,
   type KnowledgeRecord,
 } from "../../shared/api/kb.api";
+import { placeValue, sortRecords, type SortKey } from "./docs-helpers";
 
 export type KbStatus = "loading" | "idle" | "error";
 
@@ -28,26 +29,46 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+/** Джерело запису → «Місце». */
+function sourceToPlace(value: string): string {
+  return placeValue(value);
+}
+
 function computeFacets(records: readonly KnowledgeRecord[]): KnowledgeFacets {
   const kinds = new Map<string, number>();
   const focus = new Map<number, number>();
-  const fieldValues = new Map<string, Map<string, number>>();
+  // Фіксовані поля: «Місце» (з source) і «Тема» (topic). Довільні labels
+  // (file, group тощо) не стають фільтрами.
+  const placeValues = new Map<string, number>();
+  const topicValues = new Map<string, number>();
   for (const r of records) {
     kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1);
     focus.set(r.focus, (focus.get(r.focus) ?? 0) + 1);
-    for (const [field, values] of Object.entries(r.labels ?? {})) {
-      if (!fieldValues.has(field)) fieldValues.set(field, new Map());
-      const m = fieldValues.get(field)!;
-      for (const v of values) m.set(v, (m.get(v) ?? 0) + 1);
+    const sources = r.labels?.source ?? r.labels?.місце ?? [];
+    for (const v of sources) {
+      const p = sourceToPlace(v);
+      placeValues.set(p, (placeValues.get(p) ?? 0) + 1);
     }
+    const topics = r.labels?.topic ?? r.labels?.тема ?? [];
+    for (const v of topics) topicValues.set(v, (topicValues.get(v) ?? 0) + 1);
+  }
+  const fields: KnowledgeFacets["fields"] = [];
+  if (placeValues.size > 0) {
+    fields.push({
+      field: "source",
+      values: [...placeValues.entries()].map(([value, count]) => ({ value, count })),
+    });
+  }
+  if (topicValues.size > 0) {
+    fields.push({
+      field: "topic",
+      values: [...topicValues.entries()].map(([value, count]) => ({ value, count })),
+    });
   }
   return {
     kinds: [...kinds.entries()].map(([kind, count]) => ({ kind, count })),
     focus: [...focus.entries()].map(([focus, count]) => ({ focus, count })),
-    fields: [...fieldValues.entries()].map(([field, m]) => ({
-      field,
-      values: [...m.entries()].map(([value, count]) => ({ value, count })),
-    })),
+    fields,
     total: records.length,
   };
 }
@@ -62,7 +83,9 @@ export function useKbDocs() {
   const [focus, setFocus] = useState<0 | 1 | null>(null);
   const [query, setQuery] = useState("");
 
-  const [grouping, setGrouping] = useState<"place" | "topic" | "none">("place");
+  const [grouping, setGrouping] = useState<string>("place");
+  const [sort, setSort] = useState<SortKey>("updated-desc");
+  const [expandAll, setExpandAll] = useState(true);
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [record, setRecord] = useState<KnowledgeFull | null>(null);
@@ -97,14 +120,22 @@ export function useKbDocs() {
 
   const facets = useMemo(() => computeFacets(allRecords), [allRecords]);
 
-  const records = useMemo(() => {
+  // Фільтрація на клієнті
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return allRecords.filter((r) => {
       if (kind && r.kind !== kind) return false;
       if (focus !== null && r.focus !== focus) return false;
       for (const f of filters) {
-        const vals = r.labels?.[f.field] ?? [];
-        if (!vals.includes(f.value)) return false;
+        // «Місце» фільтрується через source-мітки
+        if (f.field === "source" || f.field === "place" || f.field === "місце") {
+          const vals = r.labels?.source ?? r.labels?.місце ?? [];
+          const places = vals.map((v) => sourceToPlace(v));
+          if (!places.includes(f.value)) return false;
+        } else {
+          const vals = r.labels?.[f.field] ?? [];
+          if (!vals.includes(f.value)) return false;
+        }
       }
       if (q) {
         const hay = `${r.title} ${r.note ?? ""}`.toLowerCase();
@@ -114,13 +145,18 @@ export function useKbDocs() {
     });
   }, [allRecords, kind, focus, filters, query]);
 
+  const records = useMemo(() => sortRecords(filtered, sort), [filtered, sort]);
+
   const total = records.length;
 
   const toggleFilter = useCallback((field: string, value: string) => {
+    // Нормалізуємо поле до "source" для «Місця»
+    const normField = field === "place" || field === "місце" ? "source" : field;
     setFilters((current) => {
-      const same = current.find((item) => item.field === field);
-      if (!value || same?.value === value) return current.filter((item) => item.field !== field);
-      return [...current.filter((item) => item.field !== field), { field, value }];
+      const same = current.find((item) => item.field === normField);
+      if (!value || same?.value === value)
+        return current.filter((item) => item.field !== normField);
+      return [...current.filter((item) => item.field !== normField), { field: normField, value }];
     });
   }, []);
 
@@ -215,6 +251,10 @@ export function useKbDocs() {
   const activeCount =
     filters.length + (kind ? 1 : 0) + (focus !== null ? 1 : 0) + (query.trim() ? 1 : 0);
 
+  const toggleExpandAll = useCallback(() => {
+    setExpandAll((v) => !v);
+  }, []);
+
   return {
     facets,
     filters,
@@ -247,5 +287,9 @@ export function useKbDocs() {
     loadMore: async () => {},
     grouping,
     setGrouping,
+    sort,
+    setSort,
+    expandAll,
+    toggleExpandAll,
   };
 }

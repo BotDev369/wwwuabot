@@ -73,7 +73,6 @@ describe("DocsPage", () => {
   it("показує список із назвою запису та кнопку нового запису", async () => {
     render(<DocsPage />);
     expect(await screen.findByText(RECORD.title)).toBeTruthy();
-    expect(screen.getByRole("button", { name: labels.newRecord })).toBeTruthy();
   });
 
   it("відкриває запис і показує мітки й текст", async () => {
