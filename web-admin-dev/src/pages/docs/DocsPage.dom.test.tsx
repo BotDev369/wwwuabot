@@ -10,7 +10,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = {
-  list: vi.fn(),
+  all: vi.fn(),
   read: vi.fn(),
   save: vi.fn(),
   create: vi.fn(),
@@ -18,7 +18,7 @@ const api = {
 };
 
 vi.mock("../../shared/api/kb.api", () => ({
-  listKnowledge: (...args: unknown[]) => api.list(...args),
+  listAllKnowledge: (...args: unknown[]) => api.all(...args),
   readKnowledge: (...args: unknown[]) => api.read(...args),
   saveKnowledge: (...args: unknown[]) => api.save(...args),
   createKnowledge: (...args: unknown[]) => api.create(...args),
@@ -58,7 +58,7 @@ const FULL = {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
-  api.list.mockResolvedValue({ total: 1, records: [RECORD] });
+  api.all.mockResolvedValue({ total: 1, records: [FULL] });
   api.read.mockResolvedValue(FULL);
   api.save.mockImplementation(async (_id: string, input: typeof FULL) => ({ ...FULL, ...input }));
   api.create.mockResolvedValue(FULL);
@@ -79,7 +79,7 @@ describe("DocsPage", () => {
     render(<DocsPage />);
     await userEvent.click(await screen.findByText(RECORD.title));
 
-    expect(api.read).toHaveBeenCalledWith("agents");
+    expect(api.read).not.toHaveBeenCalled();
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByText(/Правила проєкту для агентів/)).toBeTruthy();
     expect(within(dialog).getByText("Місце: База")).toBeTruthy();
@@ -114,18 +114,17 @@ describe("DocsPage", () => {
     expect(screen.getByText(RECORD.title)).toBeTruthy();
   });
 
-  it("читає всі сторінки списку", async () => {
-    const second = { ...RECORD, id: "second", title: "Другий запис" };
-    api.list.mockImplementation(async (query: { offset?: number }) =>
-      query.offset ? { total: 2, records: [second] } : { total: 2, records: [RECORD] },
-    );
+  it("читає весь список одним запитом з рядка кеша", async () => {
+    const second = { ...FULL, id: "second", title: "Другий запис" };
+    api.all.mockResolvedValue({ total: 2, records: [FULL, second] });
     render(<DocsPage />);
     expect(await screen.findByText(RECORD.title)).toBeTruthy();
     expect(await screen.findByText(second.title)).toBeTruthy();
+    expect(api.all).toHaveBeenCalledTimes(1);
   });
 
   it("збій списку дає повторити", async () => {
-    api.list.mockRejectedValueOnce(new Error("kb_unreachable"));
+    api.all.mockRejectedValueOnce(new Error("kb_unreachable"));
     render(<DocsPage />);
     expect(await screen.findByText(`${labels.loadFailed}: kb_unreachable`)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: labels.retry }));

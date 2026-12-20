@@ -10,6 +10,8 @@ describe("matchKbRoute", () => {
     expect(await matchKbRoute(req, env, "/api/admin/kb/knowledge")).not.toBeNull();
     const facets = new Request("https://x/api/admin/kb/knowledge/facets", { method: "GET" });
     expect(await matchKbRoute(facets, env, "/api/admin/kb/knowledge/facets")).not.toBeNull();
+    const all = new Request("https://x/api/admin/kb/knowledge/all", { method: "GET" });
+    expect(await matchKbRoute(all, env, "/api/admin/kb/knowledge/all")).not.toBeNull();
   });
 
   it("пізнає запис за id", async () => {

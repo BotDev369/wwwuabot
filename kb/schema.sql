@@ -90,6 +90,16 @@ CREATE TABLE IF NOT EXISTS knowledge (
 CREATE INDEX IF NOT EXISTS idx_knowledge_kind ON knowledge (kind, updated_at);
 CREATE INDEX IF NOT EXISTS idx_knowledge_focus ON knowledge (focus, updated_at);
 
+-- Знімок усіх записів знань одним рядком (`id = 'all'`). Воркер `kb`
+-- перебудовує його при кожній зміні запису, а сторінка «Знання» читає лише
+-- цей рядок — без сканування `knowledge` і `knowledge_label`.
+CREATE TABLE IF NOT EXISTS knowledge_cache (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  records INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
+
 -- Мітки: поле, значення, запис. `field` — вільний текст, тому новий фільтр
 -- (тема, тег, стан, проєкт) додається рядком, а не зміною схеми.
 CREATE TABLE IF NOT EXISTS knowledge_label (

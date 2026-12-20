@@ -1,9 +1,7 @@
 /**
- * Стан сторінки «Знання»: кеш у пам'яті, фільтрація на клієнті.
- *
- * Усі записи завантажуються один раз; фільтри, пошук, сортування і facets
- * рахуються в пам'яті, тому зміна фільтра миттєва і не читає базу.
- * Перечитування — лише при створенні, збереженні чи видаленні.
+ * Стан сторінки «Знання»: один рядок кеша бази, фільтрація на клієнті.
+ * Читання `knowledge_cache` — один раз при відкритті; фільтри й відкриття
+ * запису працюють із пам'яті. Перечитування — після зміни запису.
  * @module web-admin-dev/src/pages/docs/useKbDocs
  */
 
@@ -11,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   createKnowledge,
   deleteKnowledge,
-  listKnowledge,
+  listAllKnowledge,
   readKnowledge,
   saveKnowledge,
   type KnowledgeFacets,
@@ -90,7 +88,7 @@ function computeFacets(records: readonly KnowledgeRecord[]): KnowledgeFacets {
 }
 
 export function useKbDocs() {
-  const [allRecords, setAllRecords] = useState<readonly KnowledgeRecord[]>([]);
+  const [allRecords, setAllRecords] = useState<readonly KnowledgeFull[]>([]);
   const [status, setStatus] = useState<KbStatus>("loading");
   const [error, setError] = useState("");
 
@@ -113,20 +111,10 @@ export function useKbDocs() {
   const loadAll = useCallback(async () => {
     setStatus("loading");
     try {
-      // Воркер віддає не більше 25 записів за виклик (`MAX_LIMIT`), а в базі
-      // їх 156. Тому читаємо сторінками, поки не зберемо всі: інакше список,
-      // лічби фільтрів і пошук бачать лише першу сторінку.
-      const all: KnowledgeRecord[] = [];
-      let total = Number.POSITIVE_INFINITY;
-      let offset = 0;
-      while (all.length < total) {
-        const res = await listKnowledge({ limit: 25, offset });
-        total = res.total;
-        if (res.records.length === 0) break;
-        all.push(...res.records);
-        offset += res.records.length;
-      }
-      setAllRecords(all);
+      // Один рядок кеша в базі тримає всі записи. Сторінка читає лише його —
+      // жодного сканування `knowledge` і жодної пагінації.
+      const res = await listAllKnowledge();
+      setAllRecords(res.records ?? []);
       setError("");
       setStatus("idle");
     } catch (e) {
@@ -193,20 +181,31 @@ export function useKbDocs() {
     setQuery("");
   }, []);
 
-  const open = useCallback(async (id: string) => {
-    setOpenId(id);
-    setRecordStatus("loading");
-    setSaveError("");
-    try {
-      setRecord(await readKnowledge(id));
-      setRecordError("");
-      setRecordStatus("idle");
-    } catch (e) {
-      setRecord(null);
-      setRecordError(messageOf(e));
-      setRecordStatus("error");
-    }
-  }, []);
+  const open = useCallback(
+    async (id: string) => {
+      setOpenId(id);
+      setSaveError("");
+      // Тіло вже прийшло в рядку кеша: відкриття запису не читає базу.
+      const cached = allRecords.find((item) => item.id === id);
+      if (cached) {
+        setRecord(cached);
+        setRecordError("");
+        setRecordStatus("idle");
+        return;
+      }
+      setRecordStatus("loading");
+      try {
+        setRecord(await readKnowledge(id));
+        setRecordError("");
+        setRecordStatus("idle");
+      } catch (e) {
+        setRecord(null);
+        setRecordError(messageOf(e));
+        setRecordStatus("error");
+      }
+    },
+    [allRecords],
+  );
 
   const close = useCallback(() => {
     setOpenId(null);

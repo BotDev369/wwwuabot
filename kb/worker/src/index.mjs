@@ -5,7 +5,7 @@
  * There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`,
  * because the base holds internal knowledge and a `workers.dev` host is world-readable.
  *
- * Routes: `GET /knowledge`, `GET /knowledge/facets`, `GET /knowledge/<id>`,
+ * Routes: `GET /knowledge`, `GET /knowledge/all`, `GET /knowledge/facets`, `GET /knowledge/<id>`,
  * `POST /knowledge`, `PUT /knowledge/<id>`, `DELETE /knowledge/<id>`,
  * `GET /tree`, `GET /node/<id>`, `GET /tree/search?q=…&limit=…`,
  * `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`,
@@ -434,6 +434,63 @@ async function knowledgeList(url, env) {
   });
 }
 
+/**
+ * Знімок усіх записів знань в одному рядку `knowledge_cache` (`id = 'all'`).
+ * Сторінка «Знання» читає лише його; перебудова йде після кожної зміни
+ * запису — створення, збереження, видалення.
+ */
+async function rebuildKnowledgeCache(env) {
+  const rows = await env.DB.prepare(
+    `SELECT id, title, body, body_bytes, kind, focus, created_at, updated_at,
+            substr(body, 1, 240) AS note
+       FROM knowledge ORDER BY updated_at DESC, id`,
+  ).all();
+  const list = rows.results ?? [];
+  // Усі мітки одним запитом: `labelsFor` в'яже id по одному, а в D1 ліміт
+  // параметрів 100 — на 156 записах він би впав.
+  const labelRows = await env.DB.prepare(
+    "SELECT record_id, field, value FROM knowledge_label ORDER BY record_id, field, value",
+  ).all();
+  const byId = new Map();
+  for (const row of labelRows.results ?? []) {
+    if (!byId.has(row.record_id)) byId.set(row.record_id, {});
+    const fields = byId.get(row.record_id);
+    if (!fields[row.field]) fields[row.field] = [];
+    fields[row.field].push(row.value);
+  }
+  const records = list.map((row) => ({ ...row, labels: byId.get(row.id) ?? {} }));
+  const now = isoNow();
+  await env.DB.prepare(
+    `INSERT INTO knowledge_cache (id, data, records, updated_at) VALUES ('all', ?1, ?2, ?3)
+       ON CONFLICT(id) DO UPDATE SET data = excluded.data, records = excluded.records,
+       updated_at = excluded.updated_at`,
+  )
+    .bind(JSON.stringify({ total: records.length, records }), records.length, now)
+    .run();
+  return { total: records.length, updated_at: now };
+}
+
+/** `GET /knowledge/all`: увесь знімок з одного рядка таблиці. */
+async function knowledgeAll(env) {
+  let row = await env.DB.prepare(
+    "SELECT data, updated_at FROM knowledge_cache WHERE id = 'all'",
+  ).first();
+  if (!row) {
+    await rebuildKnowledgeCache(env);
+    row = await env.DB.prepare(
+      "SELECT data, updated_at FROM knowledge_cache WHERE id = 'all'",
+    ).first();
+  }
+  let parsed = {};
+  try {
+    parsed = JSON.parse(row?.data ?? "{}");
+  } catch {
+    parsed = {};
+  }
+  const records = Array.isArray(parsed.records) ? parsed.records : [];
+  return json({ total: records.length, records, updated_at: row?.updated_at ?? null });
+}
+
 /** Значення для фільтрів: скільки записів має кожну мітку. */
 async function knowledgeFacets(env) {
   const rows = await env.DB.prepare(
@@ -553,6 +610,7 @@ async function knowledgeSave(request, env, id) {
       .run();
   }
   await syncSearch(env, id, parsed.title, parsed.body, parsed.labels);
+  await rebuildKnowledgeCache(env);
   return knowledgeGet(id, env);
 }
 
@@ -576,6 +634,7 @@ async function knowledgeCreate(request, env) {
       .run();
   }
   await syncSearch(env, id, parsed.title, parsed.body, parsed.labels);
+  await rebuildKnowledgeCache(env);
   return knowledgeGet(id, env);
 }
 
@@ -586,6 +645,7 @@ async function knowledgeDelete(id, env) {
   await env.DB.prepare("DELETE FROM knowledge_label WHERE record_id = ?1").bind(id).run();
   await env.DB.prepare("DELETE FROM knowledge WHERE id = ?1").bind(id).run();
   await env.DB.prepare("DELETE FROM knowledge_fts WHERE id = ?1").bind(id).run();
+  await rebuildKnowledgeCache(env);
   return json({ ok: true, id });
 }
 
@@ -614,6 +674,10 @@ async function route(request, env) {
     if (request.method === "POST") return knowledgeCreate(request, env);
     return json({ error: "method not allowed", method: request.method }, 405);
   }
+  if (url.pathname === "/knowledge/all") {
+    if (request.method === "GET") return knowledgeAll(env);
+    return json({ error: "method not allowed", method: request.method }, 405);
+  }
   if (url.pathname === "/knowledge/facets") return knowledgeFacets(env);
   const record = url.pathname.match(/^\/knowledge\/([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/);
   if (record) {
@@ -640,6 +704,7 @@ async function route(request, env) {
       error: "not found",
       routes: [
         "/knowledge",
+        "/knowledge/all",
         "/knowledge/facets",
         "/knowledge/<id>",
         "/tree",

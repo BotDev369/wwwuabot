@@ -203,6 +203,17 @@ export async function listKnowledge(
   );
 }
 
+/**
+ * Усі записи разом одним рядком кеша бази: список, мітки й тіла.
+ * Сторінка «Знання» робить лише цей один запит.
+ */
+export async function listAllKnowledge(): Promise<{
+  total: number;
+  records: KnowledgeFull[];
+}> {
+  return apiFetch<{ total: number; records: KnowledgeFull[] }>("/api/admin/kb/knowledge/all");
+}
+
 /** Значення фільтрів із лічбами: чіпи сторінки. */
 export async function readKnowledgeFacets(): Promise<KnowledgeFacets> {
   return apiFetch<KnowledgeFacets>("/api/admin/kb/knowledge/facets");

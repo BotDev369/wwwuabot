@@ -68,6 +68,11 @@ export async function handleKbKnowledgeList(request: Request, env: Env): Promise
   return callKb(request, env, `/knowledge${query ? `?${query}` : ""}`);
 }
 
+/** `GET /api/admin/kb/knowledge/all` — усі записи одним рядком кеша. */
+export async function handleKbKnowledgeAll(request: Request, env: Env): Promise<Response> {
+  return callKb(request, env, "/knowledge/all");
+}
+
 /** `GET /api/admin/kb/knowledge/facets` — значення фільтрів і їхні лічби. */
 export async function handleKbKnowledgeFacets(request: Request, env: Env): Promise<Response> {
   return callKb(request, env, "/knowledge/facets");

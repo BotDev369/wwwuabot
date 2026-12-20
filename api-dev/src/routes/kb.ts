@@ -10,6 +10,7 @@
 
 import {
   handleKbDocs,
+  handleKbKnowledgeAll,
   handleKbKnowledgeCreate,
   handleKbKnowledgeFacets,
   handleKbKnowledgeList,
@@ -36,6 +37,10 @@ export function matchKbRoute(
   if (pathname === KNOWLEDGE) {
     if (request.method === "GET") return handleKbKnowledgeList(request, env);
     if (request.method === "POST") return handleKbKnowledgeCreate(request, env);
+    return null;
+  }
+  if (pathname === `${KNOWLEDGE}/all`) {
+    if (request.method === "GET") return handleKbKnowledgeAll(request, env);
     return null;
   }
   if (pathname === `${KNOWLEDGE}/facets`) {

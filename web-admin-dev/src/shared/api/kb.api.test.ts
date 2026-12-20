@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createKnowledge,
   deleteKnowledge,
+  listAllKnowledge,
   listKnowledge,
   listKbDocs,
   listKbTree,
@@ -117,6 +118,12 @@ describe("kb.api", () => {
     expect(seen[0].url).toBe(
       "/api/admin/kb/knowledge?label=%D0%BC%D1%96%D1%81%D1%86%D0%B5%3A%D0%B1%D0%BE%D1%82&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
     );
+  });
+
+  it("знання: увесь список читається з одного рядка кеша", async () => {
+    const seen = stub({ total: 0, records: [] });
+    await listAllKnowledge();
+    expect(seen[0].url).toBe("/api/admin/kb/knowledge/all");
   });
 
   it("знання: facets, read, save, create, delete", async () => {
