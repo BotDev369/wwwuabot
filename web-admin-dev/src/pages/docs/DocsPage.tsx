@@ -22,6 +22,7 @@ import {
   groupRecords,
   formatDate,
   GROUP_OPTIONS,
+  placeValue,
 } from "./docs-helpers";
 import { buildPickers, buildChips } from "./docs-pickers";
 type ShellContext = {
@@ -93,199 +94,200 @@ export function DocsPage() {
   );
 
   return (
-    <div className="wb-page">
-      <div className="wb-page-sticky">
-        <CollectionToolbar
-          query={kb.query}
-          onQueryChange={kb.setQuery}
-          searchLabel={labels.searchPlaceholder}
-          pickersBelow
-          pickers={pickers}
-          view={{ layout: "rows", columns: 2 }}
-          onViewChange={() => {}}
-          showViewSwitch={false}
-          toggleAll={{ open: expandAll, onToggle: toggleExpandAll, what: "групи" }}
-          add={{ label: labels.newRecord, onClick: () => setCreating(true) }}
-          chips={chips}
-          filtered={{ shown: kb.records.length, total: kb.facets?.total ?? kb.records.length }}
-          grouping={{
-            value: grouping,
-            options: GROUP_OPTIONS,
-            onChange: setGrouping,
-            label: "Групування",
-          }}
-        />
-      </div>
+    <div className="wb-page-scroll">
+      <div className="wb-page">
+        <div className="wb-page-sticky">
+          <CollectionToolbar
+            query={kb.query}
+            onQueryChange={kb.setQuery}
+            searchLabel={labels.searchPlaceholder}
+            pickersBelow
+            pickers={pickers}
+            view={{ layout: "rows", columns: 2 }}
+            onViewChange={() => {}}
+            showViewSwitch={false}
+            toggleAll={{ open: expandAll, onToggle: toggleExpandAll, what: "групи" }}
+            add={{ label: labels.newRecord, onClick: () => setCreating(true) }}
+            chips={chips}
+            filtered={{ shown: kb.records.length, total: kb.facets?.total ?? kb.records.length }}
+            grouping={{
+              value: grouping,
+              options: GROUP_OPTIONS,
+              onChange: setGrouping,
+              label: "Групування",
+            }}
+          />
+        </div>
 
-      {kb.status === "loading" ? (
-        <div className="empty-state">
-          <p className="empty-state-text">{labels.loading}</p>
-        </div>
-      ) : kb.status === "error" ? (
-        <div className="empty-state">
-          <p className="empty-state-text">
-            {labels.loadFailed}: {kb.error}
-          </p>
-          <button className="wb-btn wb-btn-secondary" onClick={() => void kb.reload()}>
-            {labels.retry}
-          </button>
-        </div>
-      ) : kb.records.length === 0 ? (
-        <div className="empty-state">
-          <p className="empty-state-text">{kb.activeCount > 0 ? labels.noMatches : labels.empty}</p>
-          {kb.activeCount > 0 ? (
-            <button className="wb-btn wb-btn-secondary" onClick={kb.clearFilters}>
-              {labels.filterReset}
+        {kb.status === "loading" ? (
+          <div className="empty-state">
+            <p className="empty-state-text">{labels.loading}</p>
+          </div>
+        ) : kb.status === "error" ? (
+          <div className="empty-state">
+            <p className="empty-state-text">
+              {labels.loadFailed}: {kb.error}
+            </p>
+            <button className="wb-btn wb-btn-secondary" onClick={() => void kb.reload()}>
+              {labels.retry}
             </button>
-          ) : (
-            <button className="wb-btn wb-btn-primary" onClick={() => setCreating(true)}>
-              {labels.newRecord}
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          {grouping === "none" ? (
-            <div className="wb-menu-list">
-              {kb.records.map((record) => (
-                <button
-                  key={record.id}
-                  type="button"
-                  className="wb-menu-item"
-                  onClick={() => {
-                    setEditing(false);
-                    void kb.open(record.id);
-                  }}
-                >
-                  <span className="wb-menu-item-text">
-                    <span className="wb-menu-item-label">{record.title}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="wb-menu-list">
-              {groups.map((group, index) => (
-                <CollapsibleSection
-                  key={`${group.name || index}-${expandAll}`}
-                  title={group.name || "—"}
-                  icon="folder"
-                  meta={group.items.length}
-                  defaultOpen={expandAll}
-                >
-                  <div className="wb-menu-list">
-                    {group.items.map((record) => (
-                      <button
-                        key={record.id}
-                        type="button"
-                        className="wb-menu-item"
-                        onClick={() => {
-                          setEditing(false);
-                          void kb.open(record.id);
-                        }}
-                      >
-                        <span className="wb-menu-item-text">
-                          <span className="wb-menu-item-label">{record.title}</span>
-                        </span>
+          </div>
+        ) : kb.records.length === 0 ? (
+          <div className="empty-state">
+            <p className="empty-state-text">
+              {kb.activeCount > 0 ? labels.noMatches : labels.empty}
+            </p>
+            {kb.activeCount > 0 ? (
+              <button className="wb-btn wb-btn-secondary" onClick={kb.clearFilters}>
+                {labels.filterReset}
+              </button>
+            ) : (
+              <button className="wb-btn wb-btn-primary" onClick={() => setCreating(true)}>
+                {labels.newRecord}
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            {grouping === "none" ? (
+              <div className="wb-menu-list">
+                {kb.records.map((record) => (
+                  <button
+                    key={record.id}
+                    type="button"
+                    className="wb-menu-item"
+                    onClick={() => {
+                      setEditing(false);
+                      void kb.open(record.id);
+                    }}
+                  >
+                    <span className="wb-menu-item-text">
+                      <span className="wb-menu-item-label">{record.title}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="wb-menu-list">
+                {groups.map((group, index) => (
+                  <CollapsibleSection
+                    key={`${group.name || index}-${expandAll}`}
+                    title={group.name || "—"}
+                    icon="folder"
+                    meta={group.items.length}
+                    defaultOpen={expandAll}
+                  >
+                    <div className="wb-menu-list">
+                      {group.items.map((record) => (
+                        <button
+                          key={record.id}
+                          type="button"
+                          className="wb-menu-item"
+                          onClick={() => {
+                            setEditing(false);
+                            void kb.open(record.id);
+                          }}
+                        >
+                          <span className="wb-menu-item-text">
+                            <span className="wb-menu-item-label">{record.title}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </CollapsibleSection>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {kb.openId !== null && (
+          <MenuModal
+            title={kb.record?.title ?? kb.openId}
+            onClose={closeAll}
+            content={
+              kb.recordStatus === "loading" ? (
+                <p className="wb-text-muted">{labels.loading}</p>
+              ) : kb.recordStatus === "error" ? (
+                <p className="wb-text-red">
+                  {labels.openFailed}: {kb.recordError}
+                </p>
+              ) : kb.record ? (
+                editing ? (
+                  <KnowledgeEditor
+                    key={kb.record.id}
+                    record={kb.record}
+                    saving={kb.saving}
+                    error={kb.saveError}
+                    onSave={(input) => {
+                      void kb.save(input).then((ok) => {
+                        if (ok) setEditing(false);
+                      });
+                    }}
+                    onRemove={() => void kb.remove()}
+                    onCancel={() => setEditing(false)}
+                  />
+                ) : (
+                  <>
+                    <div className="wb-tools-chips">
+                      <span className="wb-chip wb-chip-sm">{KIND_TEXT[kb.record.kind]}</span>
+                      {kb.record.focus === 1 && (
+                        <span className="wb-chip wb-chip-sm">{labels.focusOn}</span>
+                      )}
+                      {Object.entries(kb.record.labels).flatMap(([field, values]) =>
+                        values.map((value) => {
+                          const isPlace = field === "source" || field === "місце";
+                          return (
+                            <span className="wb-chip wb-chip-sm" key={`${field}-${value}`}>
+                              {isPlace ? "Місце" : fieldLabel(field)}:{" "}
+                              {isPlace ? placeValue(value) : value}
+                            </span>
+                          );
+                        }),
+                      )}
+                    </div>
+                    {kb.record.updated_at && (
+                      <p className="wb-text-muted wb-text-sm">
+                        Оновлено: {formatDate(kb.record.updated_at)}
+                      </p>
+                    )}
+                    <KbBody text={kb.record.body} />
+                    <div className="wb-tools-chips">
+                      <button className="wb-btn wb-btn-primary" onClick={() => setEditing(true)}>
+                        {labels.edit}
                       </button>
-                    ))}
-                  </div>
-                </CollapsibleSection>
-              ))}
-            </div>
-          )}
-        </>
-      )}
+                      <button className="wb-btn wb-btn-secondary" onClick={closeAll}>
+                        {labels.close}
+                      </button>
+                    </div>
+                  </>
+                )
+              ) : null
+            }
+          />
+        )}
 
-      {kb.openId !== null && (
-        <MenuModal
-          title={kb.record?.title ?? kb.openId}
-          onClose={closeAll}
-          content={
-            kb.recordStatus === "loading" ? (
-              <p className="wb-text-muted">{labels.loading}</p>
-            ) : kb.recordStatus === "error" ? (
-              <p className="wb-text-red">
-                {labels.openFailed}: {kb.recordError}
-              </p>
-            ) : kb.record ? (
-              editing ? (
-                <KnowledgeEditor
-                  key={kb.record.id}
-                  record={kb.record}
-                  saving={kb.saving}
-                  error={kb.saveError}
-                  onSave={(input) => {
-                    void kb.save(input).then((ok) => {
-                      if (ok) setEditing(false);
-                    });
-                  }}
-                  onRemove={() => void kb.remove()}
-                  onCancel={() => setEditing(false)}
-                />
-              ) : (
-                <>
-                  <div className="wb-tools-chips">
-                    <span className="wb-chip wb-chip-sm">{KIND_TEXT[kb.record.kind]}</span>
-                    {kb.record.focus === 1 && (
-                      <span className="wb-chip wb-chip-sm">{labels.focusOn}</span>
-                    )}
-                    {Object.entries(kb.record.labels).flatMap(([field, values]) =>
-                      values.map((value) => (
-                        <span className="wb-chip wb-chip-sm" key={`${field}-${value}`}>
-                          {field === "source" ? "Місце" : fieldLabel(field)}:{" "}
-                          {field === "source"
-                            ? value === "document"
-                              ? "GitHub"
-                              : value === "tree"
-                                ? "База"
-                                : value
-                            : value}
-                        </span>
-                      )),
-                    )}
-                  </div>
-                  {kb.record.updated_at && (
-                    <p className="wb-text-muted wb-text-sm">
-                      Оновлено: {formatDate(kb.record.updated_at)}
-                    </p>
-                  )}
-                  <KbBody text={kb.record.body} />
-                  <div className="wb-tools-chips">
-                    <button className="wb-btn wb-btn-primary" onClick={() => setEditing(true)}>
-                      {labels.edit}
-                    </button>
-                    <button className="wb-btn wb-btn-secondary" onClick={closeAll}>
-                      {labels.close}
-                    </button>
-                  </div>
-                </>
-              )
-            ) : null
-          }
-        />
-      )}
-
-      {creating && (
-        <MenuModal
-          title={labels.newRecord}
-          onClose={() => setCreating(false)}
-          content={
-            <KnowledgeEditor
-              record={BLANK}
-              saving={kb.saving}
-              error={kb.saveError}
-              onSave={(input) => {
-                void kb.create(input).then((ok) => {
-                  if (ok) setCreating(false);
-                });
-              }}
-              onRemove={() => setCreating(false)}
-              onCancel={() => setCreating(false)}
-            />
-          }
-        />
-      )}
+        {creating && (
+          <MenuModal
+            title={labels.newRecord}
+            onClose={() => setCreating(false)}
+            content={
+              <KnowledgeEditor
+                record={BLANK}
+                saving={kb.saving}
+                error={kb.saveError}
+                onSave={(input) => {
+                  void kb.create(input).then((ok) => {
+                    if (ok) setCreating(false);
+                  });
+                }}
+                onRemove={() => setCreating(false)}
+                onCancel={() => setCreating(false)}
+              />
+            }
+          />
+        )}
+      </div>
     </div>
   );
 }

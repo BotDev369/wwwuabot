@@ -34,23 +34,39 @@ function sourceToPlace(value: string): string {
   return placeValue(value);
 }
 
+/**
+ * Значення міток запису за полем фільтра.
+ *
+ * У базі мітки українські (`місце`, `тема`), а старі записи можуть мати
+ * англійські ключі (`source`, `topic`). Фільтр не має знати, який ключ у
+ * запису, — інакше «Тема» шукала б `topic` і не знаходила жодного запису.
+ */
+function labelValues(record: KnowledgeRecord, field: string): string[] {
+  const labels = record.labels ?? {};
+  if (field === "source" || field === "place" || field === "місце") {
+    return labels.source ?? labels.місце ?? [];
+  }
+  if (field === "topic" || field === "тема") return labels.topic ?? labels.тема ?? [];
+  return labels[field] ?? [];
+}
+
 function computeFacets(records: readonly KnowledgeRecord[]): KnowledgeFacets {
   const kinds = new Map<string, number>();
   const focus = new Map<number, number>();
-  // Фіксовані поля: «Місце» (з source) і «Тема» (topic). Довільні labels
-  // (file, group тощо) не стають фільтрами.
+  // Фіксовані поля: «Місце» (з source/місце) і «Тема» (topic/тема). Довільні
+  // labels (file, group тощо) не стають фільтрами.
   const placeValues = new Map<string, number>();
   const topicValues = new Map<string, number>();
   for (const r of records) {
     kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1);
     focus.set(r.focus, (focus.get(r.focus) ?? 0) + 1);
-    const sources = r.labels?.source ?? r.labels?.місце ?? [];
-    for (const v of sources) {
+    for (const v of labelValues(r, "source")) {
       const p = sourceToPlace(v);
       placeValues.set(p, (placeValues.get(p) ?? 0) + 1);
     }
-    const topics = r.labels?.topic ?? r.labels?.тема ?? [];
-    for (const v of topics) topicValues.set(v, (topicValues.get(v) ?? 0) + 1);
+    for (const v of labelValues(r, "topic")) {
+      topicValues.set(v, (topicValues.get(v) ?? 0) + 1);
+    }
   }
   const fields: KnowledgeFacets["fields"] = [];
   if (placeValues.size > 0) {
@@ -97,8 +113,20 @@ export function useKbDocs() {
   const loadAll = useCallback(async () => {
     setStatus("loading");
     try {
-      const res = await listKnowledge({ limit: 1000 });
-      setAllRecords(res.records);
+      // Воркер віддає не більше 25 записів за виклик (`MAX_LIMIT`), а в базі
+      // їх 156. Тому читаємо сторінками, поки не зберемо всі: інакше список,
+      // лічби фільтрів і пошук бачать лише першу сторінку.
+      const all: KnowledgeRecord[] = [];
+      let total = Number.POSITIVE_INFINITY;
+      let offset = 0;
+      while (all.length < total) {
+        const res = await listKnowledge({ limit: 25, offset });
+        total = res.total;
+        if (res.records.length === 0) break;
+        all.push(...res.records);
+        offset += res.records.length;
+      }
+      setAllRecords(all);
       setError("");
       setStatus("idle");
     } catch (e) {
@@ -129,12 +157,10 @@ export function useKbDocs() {
       for (const f of filters) {
         // «Місце» фільтрується через source-мітки
         if (f.field === "source" || f.field === "place" || f.field === "місце") {
-          const vals = r.labels?.source ?? r.labels?.місце ?? [];
-          const places = vals.map((v) => sourceToPlace(v));
+          const places = labelValues(r, "source").map((v) => sourceToPlace(v));
           if (!places.includes(f.value)) return false;
         } else {
-          const vals = r.labels?.[f.field] ?? [];
-          if (!vals.includes(f.value)) return false;
+          if (!labelValues(r, f.field).includes(f.value)) return false;
         }
       }
       if (q) {

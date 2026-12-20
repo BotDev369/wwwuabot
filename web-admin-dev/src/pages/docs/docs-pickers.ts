@@ -1,7 +1,7 @@
 import type { ToolbarPicker, ToolbarChip } from "@wwwuabot/ui/collection";
 import type { KnowledgeKind } from "../../shared/api/kb.api";
 import type { SortKey } from "./docs-helpers";
-import { KIND_TEXT, fieldLabel, byCount } from "./docs-helpers";
+import { KIND_TEXT, fieldLabel, byCount, placeValue } from "./docs-helpers";
 import labels from "./docs-labels.json";
 
 export interface PickerArgs {
@@ -29,63 +29,17 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
   const placeFacet = facets?.fields?.find((f) => f.field === "source");
   const topicFacet = facets?.fields?.find((f) => f.field === "topic");
 
-  const base: ToolbarPicker[] = [
-    {
-      key: "kind",
-      label: labels.filterKind,
-      icon: "layers",
-      value: kindValue,
-      active: kind !== null,
-      items: [
-        {
-          key: "all",
-          label: labels.filterAll,
-          selected: kind === null,
-          onSelect: () => setKind(null),
-        },
-        ...(facets?.kinds ?? []).map((item) => {
-          const k = item.kind as KnowledgeKind;
-          return {
-            key: item.kind,
-            label: KIND_TEXT[k] ?? item.kind,
-            selected: kind === k,
-            onSelect: () => setKind(k),
-          };
-        }),
-      ],
-    },
-    {
-      key: "focus",
-      label: labels.filterFocus,
-      icon: "star",
-      value: focusValue,
-      active: focus !== null,
-      items: [
-        {
-          key: "all",
-          label: labels.filterAll,
-          selected: focus === null,
-          onSelect: () => setFocus(null),
-        },
-        { key: "1", label: labels.focusOn, selected: focus === 1, onSelect: () => setFocus(1) },
-        { key: "0", label: labels.focusOff, selected: focus === 0, onSelect: () => setFocus(0) },
-      ],
-    },
-  ];
+  const base: ToolbarPicker[] = [];
 
+  // Порядок фільтрів — як у погодженому екрані: Місце, Тип, Фокус, Тема,
+  // а сортування останнім.
   if (placeFacet) {
     const current = placeFilter?.value ?? "";
     base.push({
       key: "place",
       label: "Місце",
       icon: "folder",
-      value: current
-        ? current === "document"
-          ? "GitHub"
-          : current === "tree"
-            ? "База"
-            : current
-        : labels.filterAll,
+      value: current ? placeValue(current) : labels.filterAll,
       active: current !== "",
       items: [
         {
@@ -96,13 +50,56 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
         },
         ...byCount(placeFacet.values).map((item) => ({
           key: item.value,
-          label: `${item.value === "document" ? "GitHub" : item.value === "tree" ? "База" : item.value} (${item.count})`,
+          label: `${placeValue(item.value)} (${item.count})`,
           selected: current === item.value,
           onSelect: () => toggleFilter("source", item.value),
         })),
       ],
     });
   }
+
+  base.push({
+    key: "kind",
+    label: labels.filterKind,
+    icon: "layers",
+    value: kindValue,
+    active: kind !== null,
+    items: [
+      {
+        key: "all",
+        label: labels.filterAll,
+        selected: kind === null,
+        onSelect: () => setKind(null),
+      },
+      ...(facets?.kinds ?? []).map((item) => {
+        const k = item.kind as KnowledgeKind;
+        return {
+          key: item.kind,
+          label: KIND_TEXT[k] ?? item.kind,
+          selected: kind === k,
+          onSelect: () => setKind(k),
+        };
+      }),
+    ],
+  });
+
+  base.push({
+    key: "focus",
+    label: labels.filterFocus,
+    icon: "star",
+    value: focusValue,
+    active: focus !== null,
+    items: [
+      {
+        key: "all",
+        label: labels.filterAll,
+        selected: focus === null,
+        onSelect: () => setFocus(null),
+      },
+      { key: "1", label: labels.focusOn, selected: focus === 1, onSelect: () => setFocus(1) },
+      { key: "0", label: labels.focusOff, selected: focus === 0, onSelect: () => setFocus(0) },
+    ],
+  });
 
   if (topicFacet) {
     const current = topicFilter?.value ?? "";
@@ -202,14 +199,7 @@ export function buildChips(args: {
   }
   for (const f of filters) {
     const displayField = f.field === "source" ? "Місце" : fieldLabel(f.field);
-    const displayValue =
-      f.field === "source"
-        ? f.value === "document"
-          ? "GitHub"
-          : f.value === "tree"
-            ? "База"
-            : f.value
-        : f.value;
+    const displayValue = f.field === "source" ? placeValue(f.value) : f.value;
     list.push({
       key: `field:${f.field}`,
       label: `${displayField}: ${displayValue}`,

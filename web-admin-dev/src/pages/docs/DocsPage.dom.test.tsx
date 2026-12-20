@@ -82,7 +82,7 @@ describe("DocsPage", () => {
     expect(api.read).toHaveBeenCalledWith("agents");
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByText(/Правила проєкту для агентів/)).toBeTruthy();
-    expect(within(dialog).getByText("Місце: база")).toBeTruthy();
+    expect(within(dialog).getByText("Місце: База")).toBeTruthy();
   });
 
   it("редагує запис і зберігає назву", async () => {
@@ -101,6 +101,27 @@ describe("DocsPage", () => {
       "agents",
       expect.objectContaining({ title: "Нова назва", kind: "fact", focus: 1 }),
     );
+  });
+
+  it("фільтрує за темою (мітка «тема»)", async () => {
+    render(<DocsPage />);
+    await screen.findByText(RECORD.title);
+
+    await userEvent.click(screen.getByRole("button", { name: "Тема: Усі" }));
+    await userEvent.click(await screen.findByRole("button", { name: "правила проєкту (1)" }));
+
+    expect(await screen.findByRole("button", { name: "Прибрати фільтр: Тема" })).toBeTruthy();
+    expect(screen.getByText(RECORD.title)).toBeTruthy();
+  });
+
+  it("читає всі сторінки списку", async () => {
+    const second = { ...RECORD, id: "second", title: "Другий запис" };
+    api.list.mockImplementation(async (query: { offset?: number }) =>
+      query.offset ? { total: 2, records: [second] } : { total: 2, records: [RECORD] },
+    );
+    render(<DocsPage />);
+    expect(await screen.findByText(RECORD.title)).toBeTruthy();
+    expect(await screen.findByText(second.title)).toBeTruthy();
   });
 
   it("збій списку дає повторити", async () => {

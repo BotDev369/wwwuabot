@@ -141,7 +141,7 @@ describe("docs-pickers", () => {
   it("будує фільтри типу, фокусу, місця, теми й сортування", () => {
     const args = baseArgs();
     const pickers = buildPickers(args);
-    expect(pickers.map((p) => p.key)).toEqual(["kind", "focus", "place", "topic", "sort"]);
+    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "topic", "sort"]);
 
     const kind = pickers.find((p) => p.key === "kind")!;
     kind.items[1].onSelect();
