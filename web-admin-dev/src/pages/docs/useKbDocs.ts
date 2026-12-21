@@ -136,6 +136,14 @@ export function useKbDocs() {
 
   const facets = useMemo(() => computeFacets(allRecords), [allRecords]);
 
+  // Текст для пошуку рахуємо один раз на знімок, а не на кожне натискання:
+  // тіла всіх записів разом — понад мегабайт.
+  const haystacks = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const r of allRecords) map.set(r.id, `${r.title} ${r.body ?? r.note ?? ""}`.toLowerCase());
+    return map;
+  }, [allRecords]);
+
   // Фільтрація на клієнті
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -151,13 +159,10 @@ export function useKbDocs() {
           if (!labelValues(r, f.field).includes(f.value)) return false;
         }
       }
-      if (q) {
-        const hay = `${r.title} ${r.note ?? ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !(haystacks.get(r.id) ?? "").includes(q)) return false;
       return true;
     });
-  }, [allRecords, kind, focus, filters, query]);
+  }, [allRecords, haystacks, kind, focus, filters, query]);
 
   const records = useMemo(() => sortRecords(filtered, sort), [filtered, sort]);
 
@@ -243,8 +248,11 @@ export function useKbDocs() {
       setSaveError("");
       try {
         const created = await createKnowledge(input);
+        setOpenId(created.id);
+        setRecord(created);
+        setRecordError("");
+        setRecordStatus("idle");
         refresh();
-        await open(created.id);
         return true;
       } catch (e) {
         setSaveError(messageOf(e));
@@ -253,7 +261,7 @@ export function useKbDocs() {
         setSaving(false);
       }
     },
-    [refresh, open],
+    [refresh],
   );
 
   const remove = useCallback(async (): Promise<boolean> => {

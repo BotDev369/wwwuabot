@@ -439,10 +439,13 @@ async function knowledgeList(url, env) {
  * Сторінка «Знання» читає лише його; перебудова йде після кожної зміни
  * запису — створення, збереження, видалення.
  */
+const CACHE_HEAD = '{"v":2,';
+
 async function rebuildKnowledgeCache(env) {
+  // `note` не тримаємо: це ті самі 240 символів із початку `body`, а знімок
+  // має летіти сторінці одним рядком без дубля тексту.
   const rows = await env.DB.prepare(
-    `SELECT id, title, body, body_bytes, kind, focus, created_at, updated_at,
-            substr(body, 1, 240) AS note
+    `SELECT id, title, body, body_bytes, kind, focus, created_at, updated_at
        FROM knowledge ORDER BY updated_at DESC, id`,
   ).all();
   const list = rows.results ?? [];
@@ -465,30 +468,33 @@ async function rebuildKnowledgeCache(env) {
        ON CONFLICT(id) DO UPDATE SET data = excluded.data, records = excluded.records,
        updated_at = excluded.updated_at`,
   )
-    .bind(JSON.stringify({ total: records.length, records }), records.length, now)
+    .bind(
+      JSON.stringify({ v: 2, total: records.length, updated_at: now, records }),
+      records.length,
+      now,
+    )
     .run();
   return { total: records.length, updated_at: now };
 }
 
 /** `GET /knowledge/all`: увесь знімок з одного рядка таблиці. */
 async function knowledgeAll(env) {
-  let row = await env.DB.prepare(
-    "SELECT data, updated_at FROM knowledge_cache WHERE id = 'all'",
-  ).first();
-  if (!row) {
+  const read = () => env.DB.prepare("SELECT data FROM knowledge_cache WHERE id = 'all'").first();
+  let row = await read();
+  // Старий рядок без версії (з дублем `note`) перебудовуємо один раз.
+  if (!row || !String(row.data ?? "").startsWith(CACHE_HEAD)) {
     await rebuildKnowledgeCache(env);
-    row = await env.DB.prepare(
-      "SELECT data, updated_at FROM knowledge_cache WHERE id = 'all'",
-    ).first();
+    row = await read();
   }
-  let parsed = {};
-  try {
-    parsed = JSON.parse(row?.data ?? "{}");
-  } catch {
-    parsed = {};
-  }
-  const records = Array.isArray(parsed.records) ? parsed.records : [];
-  return json({ total: records.length, records, updated_at: row?.updated_at ?? null });
+  // Віддаємо рядок як є: без розбору й повторної серіалізації мегабайта JSON.
+  const data =
+    typeof row?.data === "string" && row.data.startsWith(CACHE_HEAD)
+      ? row.data
+      : '{"v":2,"total":0,"records":[]}';
+  return new Response(data, {
+    status: 200,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
 }
 
 /** Значення для фільтрів: скільки записів має кожну мітку. */

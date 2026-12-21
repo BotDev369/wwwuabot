@@ -30,10 +30,19 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
   const topicFacet = facets?.fields?.find((f) => f.field === "topic");
 
   const base: ToolbarPicker[] = [];
+  const placeValues = placeFacet ? byCount(placeFacet.values) : [];
+  const topicValues = topicFacet ? byCount(topicFacet.values) : [];
+  const kindValues: KnowledgeKind[] = ["fact", "plan", "process"];
+  for (const item of facets?.kinds ?? []) {
+    if (!kindValues.includes(item.kind as KnowledgeKind))
+      kindValues.push(item.kind as KnowledgeKind);
+  }
 
   // Порядок фільтрів — як у погодженому екрані: Місце, Тип, Фокус, Тема,
-  // а сортування останнім.
-  if (placeFacet) {
+  // а сортування останнім. Усі п'ять стоять у ряду від першого кадру: до
+  // відповіді бази значення просто порожні, але смуга не стрибає й не
+  // добудовується частинами.
+  {
     const current = placeFilter?.value ?? "";
     base.push({
       key: "place",
@@ -48,7 +57,7 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
           selected: current === "",
           onSelect: () => toggleFilter("source", ""),
         },
-        ...byCount(placeFacet.values).map((item) => ({
+        ...placeValues.map((item) => ({
           key: item.value,
           label: `${placeValue(item.value)} (${item.count})`,
           selected: current === item.value,
@@ -71,11 +80,10 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
         selected: kind === null,
         onSelect: () => setKind(null),
       },
-      ...(facets?.kinds ?? []).map((item) => {
-        const k = item.kind as KnowledgeKind;
+      ...kindValues.map((k) => {
         return {
-          key: item.kind,
-          label: KIND_TEXT[k] ?? item.kind,
+          key: k,
+          label: KIND_TEXT[k] ?? k,
           selected: kind === k,
           onSelect: () => setKind(k),
         };
@@ -101,7 +109,7 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
     ],
   });
 
-  if (topicFacet) {
+  {
     const current = topicFilter?.value ?? "";
     base.push({
       key: "topic",
@@ -116,7 +124,7 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
           selected: current === "",
           onSelect: () => toggleFilter("topic", ""),
         },
-        ...byCount(topicFacet.values).map((item) => ({
+        ...topicValues.map((item) => ({
           key: item.value,
           label: `${item.value} (${item.count})`,
           selected: current === item.value,

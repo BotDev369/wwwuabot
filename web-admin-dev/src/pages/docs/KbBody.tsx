@@ -1,13 +1,12 @@
 /**
  * Тіло розділу бази знань: простий markdown стає звичайною розміткою без
- * `dangerouslySetInnerHTML`. Перший `# …` пропускаємо; `|---|` задає шапку
- * таблиці.
+ * `dangerouslySetInnerHTML`. Перший `# …` пропускаємо, а якщо назва запису вже
+ * стоїть у заголовку — знімаємо повтор; `|---|` задає шапку таблиці.
  *
  * @module web-admin-dev/src/pages/docs/KbBody
  */
 
 import { Fragment, type ReactNode } from "react";
-import { DataTable, type DataTableColumn } from "@wwwuabot/ui/table";
 
 type Block =
   | { kind: "heading"; level: number; text: string }
@@ -22,7 +21,7 @@ const BULLET = /^[-*]\s+(.+)$/;
 const NUMBERED = /^\d+[.)]\s+(.+)$/;
 const TABLE_ROW = /^\|.*\|$/;
 const TABLE_SEPARATOR = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?$/;
-const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[([^\]]+)\]\([^()]*\))/g;
+const INLINE = /(\x60[^\x60]+\x60|\*\*[^*]+\*\*|\[([^\]]+)\]\([^()]*\))/g;
 
 function cells(line: string): string[] {
   return line
@@ -33,14 +32,34 @@ function cells(line: string): string[] {
     .map((cell) => cell.trim());
 }
 
-function parseKbBody(source: string): Block[] {
+function parseKbBody(source: string, title = ""): Block[] {
   const lines = source.split("\n");
   const blocks: Block[] = [];
   for (let i = 0; i < lines.length; i += 1) lines[i] = lines[i].trimEnd();
 
   let index = 0;
   while (index < lines.length && lines[index].trim() === "") index += 1;
-  if (index < lines.length && /^#\s+/.test(lines[index])) index += 1;
+  if (index < lines.length) {
+    const first = lines[index].trim().match(/^#{1,6}\s+(.+)$/);
+    const cleanTitle = title.trim();
+    if (first && cleanTitle) {
+      const headingText = first[1].trim();
+      const lower = headingText.toLowerCase();
+      const titleLower = cleanTitle.toLowerCase();
+      if (lower === titleLower) {
+        index += 1;
+      } else if (lower.startsWith(titleLower)) {
+        const rest = headingText
+          .slice(cleanTitle.length)
+          .replace(/^\s*(?:→|—|–|-|·|:)\s*/, "")
+          .trim();
+        if (rest) lines[index] = `## ${rest}`;
+        else index += 1;
+      }
+    } else if (index < lines.length && /^#\s+/.test(lines[index])) {
+      index += 1;
+    }
+  }
 
   while (index < lines.length) {
     const line = lines[index];
@@ -89,9 +108,18 @@ function parseKbBody(source: string): Block[] {
       const items: string[] = [];
       while (index < lines.length) {
         const item = lines[index].match(ordered ? NUMBERED : BULLET);
-        if (!item) break;
-        items.push(item[1].trim());
-        index += 1;
+        if (item) {
+          items.push(item[1].trim());
+          index += 1;
+          continue;
+        }
+        // Продовження пункту з відступом — той самий пункт, а не абзац збоку.
+        if (items.length > 0 && /^\s+\S/.test(lines[index])) {
+          items[items.length - 1] = `${items[items.length - 1]} ${lines[index].trim()}`;
+          index += 1;
+          continue;
+        }
+        break;
       }
       blocks.push({ kind: "list", ordered, items });
       continue;
@@ -131,8 +159,12 @@ function inline(text: string, key: string): ReactNode[] {
     const at = match.index ?? 0;
     if (at > last) nodes.push(text.slice(last, at));
 
-    if (token.startsWith("`")) {
-      nodes.push(<code key={`${key}-c${order}`}>{token.slice(1, -1)}</code>);
+    if (token.startsWith("\x60")) {
+      nodes.push(
+        <code key={`${key}-c${order}`} className="wb-prose-inline-code">
+          {token.slice(1, -1)}
+        </code>,
+      );
     } else if (token.startsWith("**")) {
       nodes.push(<strong key={`${key}-b${order}`}>{token.slice(2, -2)}</strong>);
     } else {
@@ -149,16 +181,19 @@ function inline(text: string, key: string): ReactNode[] {
   return nodes;
 }
 
-export function KbBody({ text }: { text: string }) {
+export function KbBody({ text, title = "" }: { text: string; title?: string }) {
   return (
-    <div>
-      {parseKbBody(text).map((block, index) => {
+    <div className="wb-prose">
+      {parseKbBody(text, title).map((block, index) => {
         const key = `b${index}`;
 
         if (block.kind === "heading") {
           const Tag = block.level >= 3 ? "h4" : "h3";
           return (
-            <Tag key={key} className="wb-text-md wb-font-semibold wb-text-primary">
+            <Tag
+              key={key}
+              className={block.level >= 3 ? "wb-prose-subheading" : "wb-prose-heading"}
+            >
               {inline(block.text, key)}
             </Tag>
           );
@@ -166,9 +201,9 @@ export function KbBody({ text }: { text: string }) {
 
         if (block.kind === "code") {
           return (
-            <pre key={key} className="wb-text-sm">
-              {block.text}
-            </pre>
+            <div key={key} className="wb-block-code wb-prose-code">
+              <pre className="wb-block-code__pre">{block.text}</pre>
+            </div>
           );
         }
 
@@ -184,25 +219,31 @@ export function KbBody({ text }: { text: string }) {
         }
 
         if (block.kind === "table") {
-          // Таблиця markdown — та сама єдина таблиця проєкту (`DataTable`),
-          // а не друга розмітка поруч із нею.
-          const rows = block.rows.map((cells, id) => ({ id, cells }));
-          const columns: readonly DataTableColumn<(typeof rows)[number]>[] = block.header.map(
-            (cell, cellIndex) => ({
-              key: String(cellIndex),
-              header: inline(cell, `${key}-h${cellIndex}`),
-              render: (row) => inline(row.cells[cellIndex] ?? "", `${key}-r${row.id}c${cellIndex}`),
-            }),
-          );
-
+          // Таблиця просто в тексті — тонкі лінії й прозоре тло, а не адмінка
+          // з темною закріпленою колонкою, яка переважує сам текст.
           return (
-            <DataTable
-              key={key}
-              columns={columns}
-              rows={rows}
-              rowKey={(row) => String(row.id)}
-              empty=""
-            />
+            <div key={key} className="wb-prose-table-wrap">
+              <table className="wb-prose-table">
+                <thead>
+                  <tr>
+                    {block.header.map((cell, cellIndex) => (
+                      <th key={`${key}-h${cellIndex}`}>{inline(cell, `${key}-h${cellIndex}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={`${key}-r${rowIndex}`}>
+                      {block.header.map((_, cellIndex) => (
+                        <td key={`${key}-r${rowIndex}c${cellIndex}`}>
+                          {inline(row[cellIndex] ?? "", `${key}-r${rowIndex}c${cellIndex}`)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
 

@@ -1,5 +1,5 @@
 {
-  "version": "4641d63",
+  "version": "def7fb3",
   "files": [
     {
       "file": "admin/analytics-people.css",
@@ -104,7 +104,7 @@
     {
       "file": "assessments.css",
       "tokens": 0,
-      "classes": 88
+      "classes": 94
     },
     {
       "file": "blocks.css",
@@ -4859,9 +4859,15 @@
           "wb-level",
           "wb-notice--required",
           "wb-prose",
+          "wb-prose-code",
           "wb-prose-group",
+          "wb-prose-heading",
+          "wb-prose-inline-code",
           "wb-prose-label",
           "wb-prose-list",
+          "wb-prose-subheading",
+          "wb-prose-table",
+          "wb-prose-table-wrap",
           "wb-section-title"
         ]
       },
@@ -5509,7 +5515,8 @@
           "wb-tabs",
           "wb-tabs-btn",
           "wb-tabs-btn--active",
-          "wb-textarea"
+          "wb-textarea",
+          "wb-tools"
         ]
       },
       {

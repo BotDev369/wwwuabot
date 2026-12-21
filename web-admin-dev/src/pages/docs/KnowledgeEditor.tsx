@@ -59,7 +59,8 @@ export function KnowledgeEditor({
   saving: boolean;
   error: string;
   onSave: (input: KnowledgeInput) => void;
-  onRemove: () => void;
+  /** Немає в нового запису: видаляти ще нічого. */
+  onRemove?: () => void;
   onCancel: () => void;
 }): ReactElement {
   const [title, setTitle] = useState(record.title);
@@ -110,7 +111,7 @@ export function KnowledgeEditor({
         </select>
       </div>
 
-      <div className="wb-switch-row">
+      <div className="wb-switch-row wb-mb-3">
         <span className="wb-switch-text">
           <span className="wb-switch-label">{labels.focusField}</span>
         </span>
@@ -132,7 +133,7 @@ export function KnowledgeEditor({
         <textarea
           id="kb-body"
           className="wb-textarea"
-          rows={12}
+          rows={8}
           value={body}
           onChange={(e) => setBody(e.target.value)}
         />
@@ -184,7 +185,7 @@ export function KnowledgeEditor({
         </div>
       ))}
 
-      <div className="wb-tools-chips">
+      <div className="wb-page-actions wb-mb-3">
         <button
           type="button"
           className="wb-btn wb-btn-secondary"
@@ -196,40 +197,49 @@ export function KnowledgeEditor({
       </div>
 
       {(problem || error) && (
-        <p className="wb-text-red">{problem || `${labels.saveFailed}: ${error}`}</p>
+        <p className="wb-text-red wb-mb-3">{problem || `${labels.saveFailed}: ${error}`}</p>
       )}
 
-      <div className="wb-tools-chips">
+      <div className="wb-page-actions wb-mb-3">
         <button type="button" className="wb-btn wb-btn-primary" disabled={saving} onClick={submit}>
           {saving ? labels.saving : labels.save}
         </button>
         <button type="button" className="wb-btn wb-btn-secondary" onClick={onCancel}>
           {labels.cancel}
         </button>
-        {askRemove ? (
-          <>
+      </div>
+
+      {onRemove && (
+        <div className="wb-page-actions">
+          {askRemove ? (
+            <>
+              <button
+                type="button"
+                className="wb-btn wb-btn-danger"
+                disabled={saving}
+                onClick={onRemove}
+              >
+                {labels.removeAsk}
+              </button>
+              <button
+                type="button"
+                className="wb-btn wb-btn-secondary"
+                onClick={() => setAskRemove(false)}
+              >
+                {labels.removeNo}
+              </button>
+            </>
+          ) : (
             <button
               type="button"
               className="wb-btn wb-btn-danger"
-              disabled={saving}
-              onClick={onRemove}
+              onClick={() => setAskRemove(true)}
             >
-              {labels.removeAsk}
+              {labels.remove}
             </button>
-            <button
-              type="button"
-              className="wb-btn wb-btn-secondary"
-              onClick={() => setAskRemove(false)}
-            >
-              {labels.removeNo}
-            </button>
-          </>
-        ) : (
-          <button type="button" className="wb-btn wb-btn-danger" onClick={() => setAskRemove(true)}>
-            {labels.remove}
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

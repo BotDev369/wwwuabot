@@ -51,8 +51,9 @@ async function callKb(request: Request, env: Env, path: string): Promise<Respons
   }
   try {
     const response = await env.KB.fetch(`https://kb.internal${path}`, init);
-    const body = await response.text();
-    return new Response(body, {
+    // Тіло йде далі як потік: знімок усіх знань — понад мегабайт, і читати
+    // його в рядок лише на те, щоб одразу віддати далі, — зайва затримка.
+    return new Response(response.body, {
       status: response.status,
       headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
     });

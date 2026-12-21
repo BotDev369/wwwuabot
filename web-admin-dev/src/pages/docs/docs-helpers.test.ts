@@ -194,9 +194,11 @@ describe("docs-pickers", () => {
     expect(pickers.every((p) => p.active)).toBe(true);
   });
 
-  it("без фасетів лишає тільки тип, фокус і сортування", () => {
+  it("без фасетів лишає всі п'ять фільтрів у сталому порядку", () => {
     const pickers = buildPickers({ ...baseArgs(), facets: null });
-    expect(pickers.map((p) => p.key)).toEqual(["kind", "focus", "sort"]);
+    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "topic", "sort"]);
+    expect(pickers.find((p) => p.key === "kind")!.items.length).toBe(4);
+    expect(pickers.find((p) => p.key === "place")!.items.length).toBe(1);
   });
 
   it("будує чипси фільтрів і знімає їх", () => {

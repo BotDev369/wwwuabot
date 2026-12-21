@@ -5,8 +5,9 @@
  * групування (wb-tabs), список (лише назва + місце), аркуш із усіма полями.
  * @module web-admin-dev/src/pages/docs/DocsPage
  */
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { useOutletContext } from "react-router-dom";
+import { Icon } from "@wwwuabot/shared";
 import { MenuModal } from "@wwwuabot/ui/menu";
 import { CollectionToolbar } from "@wwwuabot/ui/collection";
 import { CollapsibleSection } from "@wwwuabot/ui/blocks/collapsible-section";
@@ -50,7 +51,8 @@ export function DocsPage() {
   const [editing, setEditing] = useState(false);
   const [creating, setCreating] = useState(false);
 
-  useEffect(() => {
+  // Заголовок ставимо до першого кадру, щоб у хедері не блимала назва застосунку.
+  useLayoutEffect(() => {
     setPageTitle(labels.title);
     return () => setPageTitle(null);
   }, [setPageTitle]);
@@ -120,12 +122,15 @@ export function DocsPage() {
         </div>
 
         {kb.status === "loading" ? (
-          <div className="empty-state">
-            <p className="empty-state-text">{labels.loading}</p>
+          <div className="wb-empty">
+            <p className="wb-empty-text">{labels.loading}</p>
           </div>
         ) : kb.status === "error" ? (
-          <div className="empty-state">
-            <p className="empty-state-text">
+          <div className="wb-empty">
+            <span className="wb-empty-icon">
+              <Icon name="warning" size={32} />
+            </span>
+            <p className="wb-text-red">
               {labels.loadFailed}: {kb.error}
             </p>
             <button className="wb-btn wb-btn-secondary" onClick={() => void kb.reload()}>
@@ -133,10 +138,11 @@ export function DocsPage() {
             </button>
           </div>
         ) : kb.records.length === 0 ? (
-          <div className="empty-state">
-            <p className="empty-state-text">
-              {kb.activeCount > 0 ? labels.noMatches : labels.empty}
-            </p>
+          <div className="wb-empty">
+            <span className="wb-empty-icon">
+              <Icon name={kb.activeCount > 0 ? "search" : "book"} size={32} />
+            </span>
+            <p className="wb-empty-text">{kb.activeCount > 0 ? labels.noMatches : labels.empty}</p>
             {kb.activeCount > 0 ? (
               <button className="wb-btn wb-btn-secondary" onClick={kb.clearFilters}>
                 {labels.filterReset}
@@ -170,31 +176,34 @@ export function DocsPage() {
             ) : (
               <div className="wb-menu-list">
                 {groups.map((group, index) => (
-                  <CollapsibleSection
-                    key={`${group.name || index}-${expandAll}`}
-                    title={group.name || "—"}
-                    icon="folder"
-                    meta={group.items.length}
-                    defaultOpen={expandAll}
-                  >
-                    <div className="wb-menu-list">
-                      {group.items.map((record) => (
-                        <button
-                          key={record.id}
-                          type="button"
-                          className="wb-menu-item"
-                          onClick={() => {
-                            setEditing(false);
-                            void kb.open(record.id);
-                          }}
-                        >
-                          <span className="wb-menu-item-text">
-                            <span className="wb-menu-item-label">{record.title}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </CollapsibleSection>
+                  <div key={`${group.name || index}-${expandAll}`} className="wb-mb-3">
+                    <CollapsibleSection
+                      title={group.name || "—"}
+                      icon="folder"
+                      meta={group.items.length}
+                      surface
+                      tone={(index % 6) + 1}
+                      defaultOpen={expandAll}
+                    >
+                      <div className="wb-menu-list">
+                        {group.items.map((record) => (
+                          <button
+                            key={record.id}
+                            type="button"
+                            className="wb-menu-item"
+                            onClick={() => {
+                              setEditing(false);
+                              void kb.open(record.id);
+                            }}
+                          >
+                            <span className="wb-menu-item-text">
+                              <span className="wb-menu-item-label">{record.title}</span>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </CollapsibleSection>
+                  </div>
                 ))}
               </div>
             )}
@@ -203,7 +212,8 @@ export function DocsPage() {
 
         {kb.openId !== null && (
           <MenuModal
-            title={kb.record?.title ?? kb.openId}
+            key={editing ? "edit" : "view"}
+            title={editing ? labels.editTitle : (kb.record?.title ?? kb.openId)}
             onClose={closeAll}
             content={
               kb.recordStatus === "loading" ? (
@@ -251,8 +261,8 @@ export function DocsPage() {
                         Оновлено: {formatDate(kb.record.updated_at)}
                       </p>
                     )}
-                    <KbBody text={kb.record.body} />
-                    <div className="wb-tools-chips">
+                    <KbBody text={kb.record.body} title={kb.record.title} />
+                    <div className="wb-page-actions">
                       <button className="wb-btn wb-btn-primary" onClick={() => setEditing(true)}>
                         {labels.edit}
                       </button>
@@ -281,7 +291,6 @@ export function DocsPage() {
                     if (ok) setCreating(false);
                   });
                 }}
-                onRemove={() => setCreating(false)}
                 onCancel={() => setCreating(false)}
               />
             }

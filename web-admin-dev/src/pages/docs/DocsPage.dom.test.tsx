@@ -103,6 +103,39 @@ describe("DocsPage", () => {
     );
   });
 
+  it("усі п'ять фільтрів стоять у ряду ще до відповіді бази", async () => {
+    let release!: (value: { total: number; records: (typeof FULL)[] }) => void;
+    api.all.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    render(<DocsPage />);
+
+    for (const name of [
+      "Місце: Усі",
+      "Тип: Усі",
+      "Фокус: Усі",
+      "Тема: Усі",
+      "Сортування: Оновлено ↓",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+    }
+
+    release({ total: 1, records: [FULL] });
+    expect(await screen.findByText(RECORD.title)).toBeTruthy();
+  });
+
+  it("новий запис не має кнопки видалення", async () => {
+    render(<DocsPage />);
+    await screen.findByText(RECORD.title);
+
+    await userEvent.click(screen.getByRole("button", { name: labels.newRecord }));
+
+    expect(screen.queryByRole("button", { name: labels.remove })).toBeNull();
+  });
+
   it("фільтрує за темою (мітка «тема»)", async () => {
     render(<DocsPage />);
     await screen.findByText(RECORD.title);

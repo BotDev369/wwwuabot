@@ -570,6 +570,7 @@
   font-size: var(--text-md);
   line-height: 1.6;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .wb-prose + .wb-prose,
@@ -594,11 +595,96 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
+  /* Tailwind preflight в адмінці знімає маркери зі списків: без цього пункт
+     читався як абзац із відступом. */
+  list-style: disc;
+}
+
+ol.wb-prose-list {
+  list-style: decimal;
 }
 
 .wb-prose-list li {
   font-size: var(--text-md);
   line-height: 1.5;
+  color: var(--text-primary);
+}
+
+/* Заголовок і підзаголовок усередині тексту: один крок відступу, щоб розділ не
+   злипався з попереднім абзацом і не висів над наступним. */
+.wb-prose-heading {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+.wb-prose-subheading {
+  margin: var(--sp-3) 0 var(--sp-1);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+/* Таблиця просто в тексті: тонкі лінії й прозоре тло, а не адмін-таблиця з
+   темною закріпленою колонкою — у читанні вона переважувала б сам текст. */
+.wb-prose-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--sp-3) 0;
+  overflow-x: auto;
+}
+
+.wb-prose-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-primary);
+}
+
+.wb-prose-table th,
+.wb-prose-table td {
+  padding: var(--sp-2) 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+.wb-prose-table th {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+  border-bottom-color: var(--border);
+}
+
+.wb-prose-table th + th,
+.wb-prose-table td + td {
+  padding-left: var(--sp-4);
+}
+
+/* Перша колонка — підпис рядка: вона не має звужуватися до поривання слова
+   навпіл, навіть коли в сусідній колонці довгий шлях чи код. */
+.wb-prose-table th:first-child,
+.wb-prose-table td:first-child {
+  min-width: 6rem;
+}
+
+/* Код блоком: відступ тримає текст, а вигляд дає спільний `.wb-block-code`. */
+.wb-prose-code {
+  margin: var(--sp-3) 0;
+}
+
+/* Код у рядку — та сама поверхня, що в блока коду, лише в міру слова. */
+.wb-prose-inline-code {
+  padding: 0 var(--sp-1);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
   color: var(--text-primary);
 }
 

@@ -48,7 +48,7 @@ export const BLANK: KnowledgeFull = {
   body_bytes: 0,
   created_at: "",
   updated_at: "",
-  labels: { source: [], topic: [] },
+  labels: { місце: [], тема: [] },
 };
 
 export function fieldLabel(field: string): string {

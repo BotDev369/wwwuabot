@@ -18,6 +18,12 @@ describe("KbBody", () => {
     expect(screen.getByText("Текст запису.")).toBeDefined();
   });
 
+  it("прибирає з першого заголовка повтор назви, лишаючи продовження", () => {
+    const { container } = render(<KbBody title="Цикл" text={"## Цикл → Друге\n\nТекст"} />);
+    expect(container.querySelector("h3")?.textContent).toBe("Друге");
+    expect(container.textContent).not.toContain("Цикл");
+  });
+
   it("заголовки стають h3 і h4 за рівнем", () => {
     const { container } = render(<KbBody text={"## Друге\n\n### Третє\n\n#### Четверте"} />);
     expect(container.querySelectorAll("h3")).toHaveLength(1);
@@ -35,6 +41,21 @@ describe("KbBody", () => {
     expect(container.querySelectorAll("ol li")).toHaveLength(2);
   });
 
+  it("продовження пункту з відступом лишається тим самим пунктом", () => {
+    const { container } = render(
+      <KbBody text={"- питання лише там,\n  де без відповіді шкода."} />,
+    );
+    const items = container.querySelectorAll("ul li");
+    expect(items).toHaveLength(1);
+    expect(items[0].textContent).toBe("питання лише там, де без відповіді шкода.");
+  });
+
+  it("заголовки тексту мають власні класи читання", () => {
+    const { container } = render(<KbBody text={"## Розділ\n\n### Підрозділ"} />);
+    expect(container.querySelector("h3.wb-prose-heading")).toBeTruthy();
+    expect(container.querySelector("h4.wb-prose-subheading")).toBeTruthy();
+  });
+
   it("таблиця бере шапку з другого рядка й показує комірки", () => {
     const { container } = render(
       <KbBody text={"| Код | Назва |\n|---|---|\n| GATE-01 | Гейт |"} />,
@@ -42,6 +63,8 @@ describe("KbBody", () => {
     expect(container.textContent).toContain("Код");
     expect(container.textContent).toContain("GATE-01");
     expect(container.querySelectorAll("tbody tr")).toHaveLength(1);
+    expect(container.querySelector("table.wb-prose-table")).toBeTruthy();
+    expect(container.querySelector(".wb-table")).toBeNull();
   });
 
   it("вбудований код, жирний текст і посилання малюються без HTML", () => {
