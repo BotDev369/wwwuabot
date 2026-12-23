@@ -1616,8 +1616,8 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
 
 /* Ряд фільтрів окремо під смугою (`pickersBelow`): знак і підпис під ним.
    Підпис потрібен, бо фільтрів багато й сам знак не каже, яке поле він звужує.
-   Кожен фільтр забирає рівну частку ряду: п'ять дрібних клітинок у лівому
-   кутку читались як решта значків, а не як окремий ряд фільтрів. */
+   Ширина фільтра — за його підписом: «Стосується» й «Сортування» довші за
+   рівну частку ряду на телефоні й інакше налізали б на сусіда. */
 .wb-tools-filters {
   display: flex;
   flex-wrap: wrap;
@@ -1631,8 +1631,8 @@ html:has(.wb-tabbar) .wb-modal-overlay--screen {
 
 .wb-tools-filter {
   display: flex;
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 1 auto;
+  min-width: max-content;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;

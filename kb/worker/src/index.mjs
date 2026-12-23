@@ -1,20 +1,19 @@
 /**
  * `kb` — read-only HTTP API over the knowledge base.
  *
- * Bindings: `DB` (D1 `wwwuabot-kb-db`), `KB` (R2 `wwwuabot-kb`), `KB_TOKEN` (secret).
+ * Bindings: `DB` (D1 `wwwuabot-kb-db`), `KB_TOKEN` (secret).
  * There are no public routes: every request needs `Authorization: Bearer <KB_TOKEN>`,
  * because the base holds internal knowledge and a `workers.dev` host is world-readable.
  *
  * Routes: `GET /knowledge`, `GET /knowledge/all`, `GET /knowledge/facets`, `GET /knowledge/<id>`,
  * `POST /knowledge`, `PUT /knowledge/<id>`, `DELETE /knowledge/<id>`,
- * `GET /tree`, `GET /node/<id>`, `GET /tree/search?q=…&limit=…`,
- * `GET /docs`, `GET /search?q=…&limit=…`, `GET /section/<code>`,
- * `GET /codes?codes=RULE-01,OPS-03`, `GET /health`.
+ * `GET /search?q=…&limit=…`, `GET /section/<code>`, `GET /codes?codes=RULE-01,OPS-03`,
+ * `GET /health`.
  *
- * `/knowledge*` читає й пише таблицю `knowledge` з мітками `knowledge_label`:
- * один запис має скільки завгодно міток, а фільтр — це пара «поле: значення».
- * `/tree*` і `/node/*` лишились для старого дерева (`kb_node`); `/docs`,
- * `/search` і `/section` — для старих плоских таблиць.
+ * Уся база — одна таблиця `knowledge` (`place` = github / database, дерево через
+ * `parent_id`/`position`) з мітками `knowledge_label` (`about` = стосується:
+ * whole-project / bot / platform / admin / api). Пошук — `knowledge_fts`,
+ * кеш сторінки «Знання» — `knowledge_cache` (`id = 'all'`).
  *
  * Deploy: `node scripts/kb-deploy.mjs` (REST upload, no wrangler needed).
  */
@@ -23,8 +22,12 @@ const CODE_RE = /^[A-Z]{2,6}-\d{2}$/;
 const MAX_LIMIT = 25;
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 const KIND_RE = /^(fact|plan|process)$/;
+const PLACE_RE = /^(github|database)$/;
+const ABOUT_VALUES = ["whole-project", "bot", "platform", "admin", "api"];
 const MAX_TITLE = 200;
 const MAX_BODY = 120000;
+
+const KNOWLEDGE_COLUMNS = `id, parent_id, title, body, body_bytes, kind, focus, place, position, created_at, updated_at`;
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -57,7 +60,7 @@ async function authorized(request, expected) {
 function toMatch(query) {
   const tokens = query
     .toLowerCase()
-    .replace(/["'*()]/g, " ")
+    .replace(/[\"'*()]/g, " ")
     .split(/\s+/)
     .filter((token) => token.length > 1)
     .slice(0, 6);
@@ -70,7 +73,10 @@ function toMatch(query) {
     .join(" AND ");
 }
 
-const SECTION_COLUMNS = `s.code, s.title, s.doc_id, d.domain, s.updated_at`;
+/** Колонки старого пошуку/пачки кодів — тепер із `knowledge`, без `kb_section`. */
+const SEARCH_COLUMNS = `k.id AS code, k.title,
+  COALESCE((SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'doc' LIMIT 1), '') AS doc_id,
+  '' AS domain, k.updated_at`;
 
 async function search(url, env) {
   const q = (url.searchParams.get("q") ?? "").trim();
@@ -83,9 +89,8 @@ async function search(url, env) {
   // A code is an address, not a search term: ask for it directly first.
   if (CODE_RE.test(code)) {
     const exact = await env.DB.prepare(
-      `SELECT ${SECTION_COLUMNS}, '' AS snippet, 0 AS score
-         FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
-        WHERE s.code = ?1`,
+      `SELECT ${SEARCH_COLUMNS}, '' AS snippet, 0 AS score
+         FROM knowledge k WHERE k.id = ?1`,
     )
       .bind(code)
       .first();
@@ -95,13 +100,12 @@ async function search(url, env) {
   const match = toMatch(q);
   if (match) {
     const found = await env.DB.prepare(
-      `SELECT ${SECTION_COLUMNS},
-              snippet(kb_fts, 2, '[', ']', '…', 14) AS snippet,
-              bm25(kb_fts, 0.0, 4.0, 1.0, 2.0) AS score
-         FROM kb_fts f
-         JOIN kb_section s ON s.code = f.code
-         JOIN kb_doc d ON d.id = s.doc_id
-        WHERE kb_fts MATCH ?1
+      `SELECT ${SEARCH_COLUMNS},
+              snippet(knowledge_fts, 2, '[', ']', '…', 14) AS snippet,
+              bm25(knowledge_fts, 0.0, 4.0, 1.0, 2.0) AS score
+         FROM knowledge_fts f
+         JOIN knowledge k ON k.id = f.id
+        WHERE knowledge_fts MATCH ?1
         ORDER BY score
         LIMIT ?2`,
     )
@@ -117,7 +121,7 @@ async function search(url, env) {
 
 /**
  * Кілька кодів одним запитом: агент читає кілька розділів за один виклик.
- * Тіла йшли б окремими запитами, тому це і є та «пачка кодів», яку обіцяє база.
+ * Тіла йшли б окремими запитами, тому це і та «пачка кодів», яку обіцяє база.
  */
 const MAX_BATCH = 12;
 
@@ -136,7 +140,7 @@ async function codesBatch(url, env) {
 
   // Старий код лишається адресою: alias веде на поточний, як і в `get`.
   const aliasRows = await env.DB.prepare(
-    `SELECT alias, code FROM kb_alias WHERE alias IN (${asked.map((_, i) => `?${i + 1}`).join(", ")})`,
+    `SELECT alias, code FROM knowledge_alias WHERE alias IN (${asked.map((_, i) => `?${i + 1}`).join(", ")})`,
   )
     .bind(...asked)
     .all();
@@ -145,15 +149,17 @@ async function codesBatch(url, env) {
 
   const marks = codes.map((_, index) => `?${index + 1}`).join(", ");
   const rows = await env.DB.prepare(
-    `SELECT s.code, s.title, s.body, s.r2_key, s.tags, s.updated_at,
-            s.doc_id, d.title AS doc_title, d.domain, d.owner_file
-       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
-      WHERE s.code IN (${marks})`,
+    `SELECT k.id AS code, k.title, k.body, k.place, k.updated_at,
+            COALESCE((SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'doc' LIMIT 1), '') AS doc_id,
+            '' AS doc_title, '' AS domain,
+            COALESCE((SELECT GROUP_CONCAT(value, ' ') FROM knowledge_label WHERE record_id = k.id AND field IN ('about', 'file')), '') AS tags
+       FROM knowledge k
+      WHERE k.id IN (${marks})`,
   )
     .bind(...codes)
     .all();
   const linkRows = await env.DB.prepare(
-    `SELECT from_code, to_code FROM kb_link
+    `SELECT from_code, to_code FROM knowledge_link
       WHERE from_code IN (${marks}) ORDER BY to_code`,
   )
     .bind(...codes)
@@ -173,18 +179,15 @@ async function codesBatch(url, env) {
       missing.push(code);
       continue;
     }
-    let body = row.body;
-    if (!body && row.r2_key) {
-      const object = await env.KB.get(row.r2_key);
-      body = object ? await object.text() : "";
-    }
+    const body = row.body ?? "";
     sections.push({
       code: row.code,
       title: row.title,
       doc_id: row.doc_id,
-      doc_title: row.doc_title,
+      doc_title: row.doc_title || row.title,
       domain: row.domain,
       tags: row.tags,
+      place: row.place,
       updated_at: row.updated_at,
       body,
       links: linksByCode.get(row.code) ?? [],
@@ -195,121 +198,20 @@ async function codesBatch(url, env) {
   return json({ count: sections.length, codes, missing, sections });
 }
 
-/**
- * The registry view: every document with its codes in reading order.
- * One query per table, grouped in memory — the admin list needs names and codes,
- * not bodies, and N+1 queries would make opening the page cost a hundred round trips.
- */
-async function docs(env) {
-  const documents = await env.DB.prepare(
-    "SELECT id, title, domain, status, owner_file, updated_at FROM kb_doc ORDER BY domain, title, id",
-  ).all();
-  const sections = await env.DB.prepare(
-    "SELECT code, doc_id, title, section_no FROM kb_section ORDER BY doc_id, section_no, code",
-  ).all();
-
-  const byId = new Map((documents.results ?? []).map((row) => [row.id, { ...row, sections: [] }]));
-  for (const row of sections.results ?? []) {
-    byId.get(row.doc_id)?.sections.push({
-      code: row.code,
-      title: row.title,
-      section_no: row.section_no,
-    });
-  }
-
-  const list = [...byId.values()];
-  return json({ count: list.length, docs: list });
-}
-
-/**
- * Дерево цілком: без тіл, щоб один запит давав усі назви й гілки.
- * `note` — початок тіла: список без пояснень не читається, а тягти сім тіл
- * окремими запитами задля одного рядка — сім зайвих кругів.
- */
-async function tree(env, withBodies) {
-  // `bodies=1` — усе дерево з тілами одним запитом: далі натискання в панелі
-  // не ходять у базу взагалі. 48 записів важать близько 27 КБ.
-  const columns = withBodies
-    ? "id, parent_id, title, body, body_bytes, position, updated_at, substr(body, 1, 240) AS note"
-    : "id, parent_id, title, body_bytes, position, updated_at, substr(body, 1, 240) AS note";
-  const rows = await env.DB.prepare(`SELECT ${columns} FROM kb_node ORDER BY position, id`).all();
-  const list = rows.results ?? [];
-  return json({ count: list.length, nodes: list });
-}
-
-/** Один запис: тіло, шлях від кореня і діти для переходу далі. */
-async function nodeGet(id, env) {
-  const row = await env.DB.prepare(
-    "SELECT id, parent_id, title, body, body_bytes, updated_at FROM kb_node WHERE id = ?1",
-  )
-    .bind(id)
-    .first();
-  if (!row) return json({ error: "not found", id }, 404);
-
-  // Шлях — ланцюг батьків, тож глибина будь-яка, без номера рівня в таблиці.
-  const path = await env.DB.prepare(
-    `WITH RECURSIVE up(id, parent_id, title, level) AS (
-       SELECT id, parent_id, title, 0 FROM kb_node WHERE id = ?1
-       UNION ALL
-       SELECT n.id, n.parent_id, n.title, up.level + 1
-         FROM kb_node n JOIN up ON n.id = up.parent_id
-     )
-     SELECT title FROM up ORDER BY level DESC`,
-  )
-    .bind(id)
-    .all();
-  const children = await env.DB.prepare(
-    "SELECT id, title, body_bytes, position FROM kb_node WHERE parent_id = ?1 ORDER BY position, id",
-  )
-    .bind(id)
-    .all();
-
-  return json({
-    ...row,
-    path: (path.results ?? []).map((item) => item.title),
-    children: children.results ?? [],
-  });
-}
-
-/** Пошук по дереву: той самий префіксний підхід, інший індекс. */
-async function treeSearch(url, env) {
-  const q = (url.searchParams.get("q") ?? "").trim();
-  const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 8, 1), MAX_LIMIT);
-  if (q.length < 2) return json({ error: "query too short", q }, 400);
-
-  const match = toMatch(q);
-  if (!match) return json({ q, count: 0, results: [] });
-
-  const found = await env.DB.prepare(
-    `SELECT n.id, n.title, n.parent_id, n.body_bytes,
-            snippet(kb_node_fts, 2, '[', ']', '…', 14) AS snippet,
-            bm25(kb_node_fts, 0.0, 4.0, 1.0) AS score
-       FROM kb_node_fts f
-       JOIN kb_node n ON n.id = f.id
-      WHERE kb_node_fts MATCH ?1
-      ORDER BY score
-      LIMIT ?2`,
-  )
-    .bind(match, limit)
-    .all();
-
-  const results = found.results ?? [];
-  return json({ q, count: results.length, results });
-}
-
 async function get(code, env, depth = 0) {
   const row = await env.DB.prepare(
-    `SELECT s.code, s.title, s.body, s.r2_key, s.tags, s.updated_at,
-            s.doc_id, d.title AS doc_title, d.domain, d.owner_file
-       FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
-      WHERE s.code = ?1`,
+    `SELECT k.id AS code, k.title, k.body, k.place, k.updated_at,
+            COALESCE((SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'doc' LIMIT 1), '') AS doc_id,
+            '' AS doc_title, '' AS domain,
+            COALESCE((SELECT GROUP_CONCAT(value, ' ') FROM knowledge_label WHERE record_id = k.id AND field IN ('about', 'file')), '') AS tags
+       FROM knowledge k WHERE k.id = ?1`,
   )
     .bind(code)
     .first();
 
   if (!row) {
     if (depth === 0) {
-      const alias = await env.DB.prepare("SELECT code FROM kb_alias WHERE alias = ?1")
+      const alias = await env.DB.prepare("SELECT code FROM knowledge_alias WHERE alias = ?1")
         .bind(code)
         .first();
       if (alias) return get(alias.code, env, depth + 1);
@@ -317,14 +219,9 @@ async function get(code, env, depth = 0) {
     return json({ error: "not found", code }, 404);
   }
 
-  let body = row.body;
-  if (!body && row.r2_key) {
-    const object = await env.KB.get(row.r2_key);
-    body = object ? await object.text() : "";
-  }
-
+  const body = row.body ?? "";
   const links = await env.DB.prepare(
-    "SELECT to_code FROM kb_link WHERE from_code = ?1 ORDER BY to_code",
+    "SELECT to_code FROM knowledge_link WHERE from_code = ?1 ORDER BY to_code",
   )
     .bind(row.code)
     .all();
@@ -372,7 +269,8 @@ function readLabelFilters(url) {
 
 /**
  * Список записів: мітки в кожному рядку, тіло — лише початок.
- * Фільтри — мітки, `kind` і `focus`; пошук другорядний, але теж працює.
+ * Фільтри — `place` (github / database), `about` (кілька значень, хоч одне),
+ * мітки, `kind` і `focus`; пошук другорядний, але теж працює.
  */
 async function knowledgeList(url, env) {
   const limit = Math.min(
@@ -388,6 +286,28 @@ async function knowledgeList(url, env) {
     params.push(field, value);
     where.push(
       `id IN (SELECT record_id FROM knowledge_label WHERE field = ?${params.length - 1} AND value = ?${params.length})`,
+    );
+  }
+  const place = (url.searchParams.get("place") ?? "").trim();
+  if (PLACE_RE.test(place)) {
+    params.push(place);
+    where.push(`place = ?${params.length}`);
+  }
+  const about = [
+    ...new Set(
+      url.searchParams
+        .getAll("about")
+        .map((value) => value.trim())
+        .filter((value) => ABOUT_VALUES.includes(value)),
+    ),
+  ];
+  if (about.length) {
+    const marks = about.map((value) => {
+      params.push(value);
+      return `?${params.length}`;
+    });
+    where.push(
+      `id IN (SELECT record_id FROM knowledge_label WHERE field = 'about' AND value IN (${marks.join(", ")}))`,
     );
   }
   const kind = (url.searchParams.get("kind") ?? "").trim();
@@ -411,7 +331,7 @@ async function knowledgeList(url, env) {
     .bind(...params)
     .first();
   const rows = await env.DB.prepare(
-    `SELECT id, title, kind, focus, body_bytes, updated_at,
+    `SELECT id, parent_id, title, kind, focus, place, position, body_bytes, updated_at,
             substr(body, 1, 240) AS note
        FROM knowledge ${whereSql}
       ORDER BY updated_at DESC, id
@@ -439,18 +359,15 @@ async function knowledgeList(url, env) {
  * Сторінка «Знання» читає лише його; перебудова йде після кожної зміни
  * запису — створення, збереження, видалення.
  */
-const CACHE_HEAD = '{"v":2,';
+const CACHE_HEAD = '{"total"';
 
 async function rebuildKnowledgeCache(env) {
-  // `note` не тримаємо: це ті самі 240 символів із початку `body`, а знімок
-  // має летіти сторінці одним рядком без дубля тексту.
   const rows = await env.DB.prepare(
-    `SELECT id, title, body, body_bytes, kind, focus, created_at, updated_at
-       FROM knowledge ORDER BY updated_at DESC, id`,
+    `SELECT ${KNOWLEDGE_COLUMNS} FROM knowledge ORDER BY updated_at DESC, id`,
   ).all();
   const list = rows.results ?? [];
   // Усі мітки одним запитом: `labelsFor` в'яже id по одному, а в D1 ліміт
-  // параметрів 100 — на 156 записах він би впав.
+  // параметрів 100 — на 372 записах він би впав.
   const labelRows = await env.DB.prepare(
     "SELECT record_id, field, value FROM knowledge_label ORDER BY record_id, field, value",
   ).all();
@@ -468,11 +385,7 @@ async function rebuildKnowledgeCache(env) {
        ON CONFLICT(id) DO UPDATE SET data = excluded.data, records = excluded.records,
        updated_at = excluded.updated_at`,
   )
-    .bind(
-      JSON.stringify({ v: 2, total: records.length, updated_at: now, records }),
-      records.length,
-      now,
-    )
+    .bind(JSON.stringify({ total: records.length, updated_at: now, records }), records.length, now)
     .run();
   return { total: records.length, updated_at: now };
 }
@@ -481,7 +394,7 @@ async function rebuildKnowledgeCache(env) {
 async function knowledgeAll(env) {
   const read = () => env.DB.prepare("SELECT data FROM knowledge_cache WHERE id = 'all'").first();
   let row = await read();
-  // Старий рядок без версії (з дублем `note`) перебудовуємо один раз.
+  // Старий рядок (v2 або без нових полів) перебудовуємо один раз.
   if (!row || !String(row.data ?? "").startsWith(CACHE_HEAD)) {
     await rebuildKnowledgeCache(env);
     row = await read();
@@ -490,14 +403,14 @@ async function knowledgeAll(env) {
   const data =
     typeof row?.data === "string" && row.data.startsWith(CACHE_HEAD)
       ? row.data
-      : '{"v":2,"total":0,"records":[]}';
+      : '{"total":0,"records":[]}';
   return new Response(data, {
     status: 200,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
-/** Значення для фільтрів: скільки записів має кожну мітку. */
+/** Значення для фільтрів: скільки записів має кожну мітку, місце й «стосується». */
 async function knowledgeFacets(env) {
   const rows = await env.DB.prepare(
     `SELECT field, value, COUNT(*) AS count FROM knowledge_label
@@ -518,19 +431,25 @@ async function knowledgeFacets(env) {
   const focus = await env.DB.prepare(
     "SELECT focus, COUNT(*) AS count FROM knowledge GROUP BY focus ORDER BY focus",
   ).all();
+  const places = await env.DB.prepare(
+    "SELECT place, COUNT(*) AS count FROM knowledge GROUP BY place ORDER BY count DESC, place",
+  ).all();
+  const about = await env.DB.prepare(
+    `SELECT value, COUNT(*) AS count FROM knowledge_label
+      WHERE field = 'about' GROUP BY value ORDER BY count DESC, value`,
+  ).all();
   return json({
     fields,
     kinds: kinds.results ?? [],
     focus: focus.results ?? [],
+    places: places.results ?? [],
+    about: about.results ?? [],
     total: (kinds.results ?? []).reduce((sum, row) => sum + row.count, 0),
   });
 }
 
 async function knowledgeGet(id, env) {
-  const row = await env.DB.prepare(
-    `SELECT id, title, body, body_bytes, kind, focus, created_at, updated_at
-       FROM knowledge WHERE id = ?1`,
-  )
+  const row = await env.DB.prepare(`SELECT ${KNOWLEDGE_COLUMNS} FROM knowledge WHERE id = ?1`)
     .bind(id)
     .first();
   if (!row) return json({ error: "not found", id }, 404);
@@ -553,27 +472,40 @@ async function readKnowledgeBody(request) {
   if (body.length > MAX_BODY) return { error: "body too long", max: MAX_BODY };
   const kind = KIND_RE.test(String(data?.kind ?? "")) ? data.kind : "fact";
   const focus = data?.focus === 1 || data?.focus === true ? 1 : 0;
+  const place = PLACE_RE.test(String(data?.place ?? "")) ? data.place : "database";
 
   const labels = [];
   const seen = new Set();
   const source = data?.labels && typeof data.labels === "object" ? data.labels : {};
+  // Старі поля «тема» / «місце» більше не приймаємо: тема прибрана,
+  // місце живе у стовпці `place`.
+  const legacy = new Set(["topic", "тема", "місце", "source", "place"]);
   for (const [rawField, rawValues] of Object.entries(source)) {
     const field = String(rawField).trim().slice(0, 40);
-    if (!field) continue;
+    if (!field || legacy.has(field)) continue;
     const values = Array.isArray(rawValues) ? rawValues : [rawValues];
     for (const rawValue of values) {
-      const value = String(rawValue ?? "")
+      let value = String(rawValue ?? "")
         .trim()
         .slice(0, 80);
       if (!value) continue;
+      if (field === "about" && !ABOUT_VALUES.includes(value)) continue;
       const key = `${field}\u0000${value}`;
       if (seen.has(key)) continue;
       seen.add(key);
       labels.push([field, value]);
     }
   }
+  // «Весь проєкт» не змішується з іншими значеннями «стосується».
+  const about = labels.filter(([field]) => field === "about");
+  if (about.some(([, value]) => value === "whole-project") && about.length > 1) {
+    for (let i = labels.length - 1; i >= 0; i -= 1) {
+      const [field, value] = labels[i];
+      if (field === "about" && value !== "whole-project") labels.splice(i, 1);
+    }
+  }
 
-  return { title, body, kind, focus, labels };
+  return { title, body, kind, focus, place, labels };
 }
 
 /** Пошуковий рядок — дзеркало запису: тіло, назва й усі мітки. */
@@ -590,7 +522,7 @@ async function syncSearch(env, id, title, body, labels) {
 const bytesOf = (text) => new TextEncoder().encode(text).length;
 const isoNow = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
 
-/** `PUT /knowledge/<id>`: запис цілком — назва, тіло, тип, фокус, мітки. */
+/** `PUT /knowledge/<id>`: запис цілком — назва, тіло, тип, фокус, місце, мітки. */
 async function knowledgeSave(request, env, id) {
   if (!ID_RE.test(id)) return json({ error: "bad id", id }, 400);
   const parsed = await readKnowledgeBody(request);
@@ -602,10 +534,20 @@ async function knowledgeSave(request, env, id) {
 
   const now = isoNow();
   await env.DB.prepare(
-    `UPDATE knowledge SET title = ?2, body = ?3, body_bytes = ?4, kind = ?5, focus = ?6, updated_at = ?7
+    `UPDATE knowledge SET title = ?2, body = ?3, body_bytes = ?4, kind = ?5, focus = ?6,
+            place = ?7, updated_at = ?8
       WHERE id = ?1`,
   )
-    .bind(id, parsed.title, parsed.body, bytesOf(parsed.body), parsed.kind, parsed.focus, now)
+    .bind(
+      id,
+      parsed.title,
+      parsed.body,
+      bytesOf(parsed.body),
+      parsed.kind,
+      parsed.focus,
+      parsed.place,
+      now,
+    )
     .run();
   await env.DB.prepare("DELETE FROM knowledge_label WHERE record_id = ?1").bind(id).run();
   for (const [field, value] of parsed.labels) {
@@ -627,10 +569,20 @@ async function knowledgeCreate(request, env) {
   const id = `n-${crypto.randomUUID().replace(/-/g, "").slice(0, 10)}`;
   const now = isoNow();
   await env.DB.prepare(
-    `INSERT INTO knowledge (id, title, body, body_bytes, kind, focus, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+    `INSERT INTO knowledge (id, parent_id, title, body, body_bytes, kind, focus, place, position, created_at, updated_at)
+     VALUES (?1, NULL, ?2, ?3, ?4, ?5, ?6, ?7, 0, ?8, ?9)`,
   )
-    .bind(id, parsed.title, parsed.body, bytesOf(parsed.body), parsed.kind, parsed.focus, now, now)
+    .bind(
+      id,
+      parsed.title,
+      parsed.body,
+      bytesOf(parsed.body),
+      parsed.kind,
+      parsed.focus,
+      parsed.place,
+      now,
+      now,
+    )
     .run();
   for (const [field, value] of parsed.labels) {
     await env.DB.prepare(
@@ -671,10 +623,9 @@ export default {
 async function route(request, env) {
   const url = new URL(request.url);
   if (url.pathname === "/health") {
-    const row = await env.DB.prepare("SELECT COUNT(*) AS sections FROM kb_section").first();
-    return json({ ok: true, sections: row?.sections ?? 0 });
+    const row = await env.DB.prepare("SELECT COUNT(*) AS records FROM knowledge").first();
+    return json({ ok: true, records: row?.records ?? 0 });
   }
-  // `/knowledge` — нова модель: записи з мітками, читання й запис.
   if (url.pathname === "/knowledge") {
     if (request.method === "GET") return knowledgeList(url, env);
     if (request.method === "POST") return knowledgeCreate(request, env);
@@ -693,14 +644,8 @@ async function route(request, env) {
     return json({ error: "method not allowed", method: request.method }, 405);
   }
 
-  if (url.pathname === "/docs") return docs(env);
   if (url.pathname === "/codes") return codesBatch(url, env);
   if (url.pathname === "/search") return search(url, env);
-  if (url.pathname === "/tree") return tree(env, url.searchParams.get("bodies") === "1");
-  if (url.pathname === "/tree/search") return treeSearch(url, env);
-
-  const node = url.pathname.match(/^\/node\/([A-Za-z0-9][A-Za-z0-9-]{0,63})$/);
-  if (node) return nodeGet(node[1], env);
 
   const section = url.pathname.match(/^\/section\/([A-Za-z]{2,6}-\d{2})$/);
   if (section) return get(section[1].toUpperCase(), env);
@@ -713,10 +658,6 @@ async function route(request, env) {
         "/knowledge/all",
         "/knowledge/facets",
         "/knowledge/<id>",
-        "/tree",
-        "/node/<id>",
-        "/tree/search?q=",
-        "/docs",
         "/codes?codes=A,B",
         "/search?q=",
         "/section/<code>",

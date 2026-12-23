@@ -1,15 +1,20 @@
 /**
- * Редагування одного запису знань: назва, текст, тип, фокус і мітки.
- *
- * Мітки — парами «поле — значення»; новий фільтр не потребує нової форми
- * (`kb/schema.sql`, таблиця `knowledge_label`). Розмітка — готові кирпичики.
+ * Редагування одного запису знань: назва, текст, тип, місце, фокус і мітки.
+ * «Місце» — `place` (GitHub / База), «Стосується» — `about` (5 значень,
+ * множинний вибір), решта міток — пари «поле — значення».
  *
  * @module web-admin-dev/src/pages/docs/KnowledgeEditor
  */
 
 import { useState, type ReactElement } from "react";
 import { Icon } from "@wwwuabot/shared";
-import type { KnowledgeFull, KnowledgeInput, KnowledgeKind } from "../../shared/api/kb.api";
+import type {
+  KnowledgeFull,
+  KnowledgeInput,
+  KnowledgeKind,
+  KnowledgePlace,
+} from "../../shared/api/kb.api";
+import { ABOUT_KEYS, ABOUT_TEXT, isAbout } from "./docs-helpers";
 import labels from "./docs-labels.json";
 
 /** Рядок форми: поле мітки й значення через кому. */
@@ -18,11 +23,20 @@ interface LabelRow {
   values: string;
 }
 
+/** Поля, які редагуються окремими контролами (місце й «стосується»). */
+const SPECIAL_FIELDS = new Set(["about", "place", "source", "topic"]);
+
 function rowsOf(record: KnowledgeFull): LabelRow[] {
-  return Object.entries(record.labels).map(([field, values]) => ({
-    field,
-    values: values.join(", "),
-  }));
+  return Object.entries(record.labels)
+    .filter(([field]) => !SPECIAL_FIELDS.has(field))
+    .map(([field, values]) => ({
+      field,
+      values: values.join(", "),
+    }));
+}
+
+function aboutOf(record: KnowledgeFull): string[] {
+  return (record.labels.about ?? []).filter(isAbout);
 }
 
 function toInput(
@@ -30,12 +44,14 @@ function toInput(
   body: string,
   kind: KnowledgeKind,
   focus: boolean,
+  place: KnowledgePlace,
+  about: readonly string[],
   rows: readonly LabelRow[],
 ): KnowledgeInput {
   const map: Record<string, string[]> = {};
   for (const row of rows) {
     const field = row.field.trim();
-    if (!field) continue;
+    if (!field || SPECIAL_FIELDS.has(field)) continue;
     const values = row.values
       .split(",")
       .map((value) => value.trim())
@@ -44,7 +60,9 @@ function toInput(
     const bucket = (map[field] ??= []);
     for (const value of values) if (!bucket.includes(value)) bucket.push(value);
   }
-  return { title: title.trim(), body, kind, focus: focus ? 1 : 0, labels: map };
+  const aboutValues = ABOUT_KEYS.filter((key) => about.includes(key));
+  if (aboutValues.length) map.about = [...aboutValues];
+  return { title: title.trim(), body, kind, focus: focus ? 1 : 0, place, labels: map };
 }
 
 export function KnowledgeEditor({
@@ -66,10 +84,21 @@ export function KnowledgeEditor({
   const [title, setTitle] = useState(record.title);
   const [body, setBody] = useState(record.body);
   const [kind, setKind] = useState<KnowledgeKind>(record.kind);
+  const [place, setPlace] = useState<KnowledgePlace>(record.place ?? "database");
   const [focus, setFocus] = useState(record.focus === 1);
+  const [about, setAbout] = useState<string[]>(() => aboutOf(record));
   const [rows, setRows] = useState<LabelRow[]>(() => rowsOf(record));
   const [problem, setProblem] = useState("");
   const [askRemove, setAskRemove] = useState(false);
+
+  const toggleAbout = (key: string): void => {
+    setAbout((current) => {
+      if (current.includes(key)) return current.filter((value) => value !== key);
+      // «Весь проєкт» не змішується з іншими значеннями.
+      if (key === "whole-project") return [key];
+      return [...current.filter((value) => value !== "whole-project"), key];
+    });
+  };
 
   const submit = (): void => {
     if (!title.trim()) {
@@ -77,7 +106,7 @@ export function KnowledgeEditor({
       return;
     }
     setProblem("");
-    onSave(toInput(title, body, kind, focus, rows));
+    onSave(toInput(title, body, kind, focus, place, about, rows));
   };
 
   return (
@@ -111,6 +140,21 @@ export function KnowledgeEditor({
         </select>
       </div>
 
+      <div className="wb-field">
+        <label className="wb-label" htmlFor="kb-place-field">
+          {labels.placeField}
+        </label>
+        <select
+          id="kb-place-field"
+          className="wb-select"
+          value={place}
+          onChange={(e) => setPlace(e.target.value as KnowledgePlace)}
+        >
+          <option value="github">{labels.placeGithub}</option>
+          <option value="database">{labels.placeDatabase}</option>
+        </select>
+      </div>
+
       <div className="wb-switch-row wb-mb-3">
         <span className="wb-switch-text">
           <span className="wb-switch-label">{labels.focusField}</span>
@@ -125,6 +169,28 @@ export function KnowledgeEditor({
           <span className="wb-switch-knob" />
         </button>
       </div>
+
+      <div className="wb-field">
+        <span className="wb-label">{labels.aboutField}</span>
+        <p className="wb-field-hint">{labels.aboutHint}</p>
+      </div>
+
+      {ABOUT_KEYS.map((key) => (
+        <div className="wb-switch-row wb-mb-3" key={key}>
+          <span className="wb-switch-text">
+            <span className="wb-switch-label">{ABOUT_TEXT[key]}</span>
+          </span>
+          <button
+            type="button"
+            className={about.includes(key) ? "wb-switch wb-switch--on" : "wb-switch"}
+            aria-pressed={about.includes(key)}
+            aria-label={ABOUT_TEXT[key]}
+            onClick={() => toggleAbout(key)}
+          >
+            <span className="wb-switch-knob" />
+          </button>
+        </div>
+      ))}
 
       <div className="wb-field">
         <label className="wb-label" htmlFor="kb-body">

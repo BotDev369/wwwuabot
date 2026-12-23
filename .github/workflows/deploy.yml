@@ -179,7 +179,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Docs drift against the knowledge base
+      - name: Knowledge base state
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -189,10 +189,10 @@ jobs:
           # видно всім. Без цього червоний `checks-kb` каже «exit code 1» і
           # більше нічого — саме так причина ховалася два прогони поспіль.
           set -o pipefail
-          echo "### Дрейф docs/ проти бази знань" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Стан бази знань" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "Немає секретів Cloudflare (форк-PR) — дрейф не перевіряю." |
+            echo "Немає секретів Cloudflare (форк-PR) — стан бази не перевіряю." |
               tee -a "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -215,7 +215,7 @@ jobs:
             reason=$(printf '%s' "$output" | tail -8 | tr '\n' '|' | sed 's/%/%25/g')
             echo "::error title=checks-kb::код $status: $reason"
             echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "**Дрейф: крок упав (код $status).** Переімпортуй файли зі списку вище." >> "$GITHUB_STEP_SUMMARY"
+            echo "**Стан бази: крок упав (код $status).** Подивись розбіжності вище." >> "$GITHUB_STEP_SUMMARY"
           fi
           exit "$status"
 

@@ -134,13 +134,20 @@ export async function readKbSection(code: string): Promise<KbSection> {
 /** Що це за запис: факт виконаного, план чи фіксація процесу. */
 export type KnowledgeKind = "fact" | "plan" | "process";
 
+/** Місце запису: GitHub (4 файли) або База (усе інше). */
+export type KnowledgePlace = "github" | "database";
+
 /** Один запис у списку: тіло обрізане до початку, мітки — усі. */
 export interface KnowledgeRecord {
   id: string;
+  parent_id?: string | null;
   title: string;
   kind: KnowledgeKind;
   /** 1 — запис у фокусі. */
   focus: number;
+  /** GitHub або База. */
+  place: KnowledgePlace;
+  position?: number;
   body_bytes: number;
   updated_at: string;
   note?: string;
@@ -158,6 +165,8 @@ export interface KnowledgeFacets {
   fields: { field: string; values: { value: string; count: number }[] }[];
   kinds: { kind: string; count: number }[];
   focus: { focus: number; count: number }[];
+  places?: { place: string; count: number }[];
+  about?: { value: string; count: number }[];
   total: number;
 }
 
@@ -173,11 +182,15 @@ export interface KnowledgeInput {
   body: string;
   kind: KnowledgeKind;
   focus: 0 | 1;
+  place: KnowledgePlace;
   labels: Record<string, string[]>;
 }
 
 export interface KnowledgeQuery {
   filters?: readonly KnowledgeFilter[];
+  place?: KnowledgePlace | null;
+  /** Кілька значень «Стосується»: хоч одне має збігтися. */
+  about?: readonly string[];
   kind?: KnowledgeKind | null;
   focus?: 0 | 1 | null;
   q?: string;
@@ -192,6 +205,8 @@ export async function listKnowledge(
   const params = new URLSearchParams();
   for (const filter of query.filters ?? [])
     params.append("label", `${filter.field}:${filter.value}`);
+  if (query.place) params.set("place", query.place);
+  for (const value of query.about ?? []) params.append("about", value);
   if (query.kind) params.set("kind", query.kind);
   if (query.focus !== null && query.focus !== undefined) params.set("focus", String(query.focus));
   if (query.q) params.set("q", query.q);

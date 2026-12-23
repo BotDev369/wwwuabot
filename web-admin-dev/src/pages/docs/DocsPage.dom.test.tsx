@@ -33,19 +33,20 @@ vi.mock("react-router-dom", async () => {
 
 const { DocsPage } = await import("./DocsPage");
 const labels = (await import("./docs-labels.json")).default;
+const { ABOUT_TEXT } = await import("./docs-helpers");
 
 const RECORD = {
   id: "agents",
   title: "PROJECT_RULES.md",
   kind: "fact" as const,
   focus: 1,
+  place: "database" as const,
   body_bytes: 340,
   updated_at: "2026-12-14",
   note: "# PROJECT_RULES.md\n\nПравила проєкту для агентів.",
   labels: {
-    місце: ["база", "код"],
-    тема: ["правила проєкту"],
-    файл: ["docs/PROJECT_RULES.md"],
+    about: ["bot"],
+    file: ["docs/PROJECT_RULES.md"],
   },
 };
 
@@ -83,6 +84,7 @@ describe("DocsPage", () => {
     const dialog = screen.getByRole("dialog");
     expect(await within(dialog).findByText(/Правила проєкту для агентів/)).toBeTruthy();
     expect(within(dialog).getByText("Місце: База")).toBeTruthy();
+    expect(within(dialog).getByText("Стосується: Бот")).toBeTruthy();
   });
 
   it("редагує запис і зберігає назву", async () => {
@@ -117,7 +119,7 @@ describe("DocsPage", () => {
       "Місце: Усі",
       "Тип: Усі",
       "Фокус: Усі",
-      "Тема: Усі",
+      "Стосується: Усі",
       "Сортування: Оновлено ↓",
     ]) {
       expect(screen.getByRole("button", { name })).toBeTruthy();
@@ -136,14 +138,14 @@ describe("DocsPage", () => {
     expect(screen.queryByRole("button", { name: labels.remove })).toBeNull();
   });
 
-  it("фільтрує за темою (мітка «тема»)", async () => {
+  it("фільтрує за «стосується» (мітка about)", async () => {
     render(<DocsPage />);
     await screen.findByText(RECORD.title);
 
-    await userEvent.click(screen.getByRole("button", { name: "Тема: Усі" }));
-    await userEvent.click(await screen.findByRole("button", { name: "правила проєкту (1)" }));
+    await userEvent.click(screen.getByRole("button", { name: "Стосується: Усі" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Бот (1)" }));
 
-    expect(await screen.findByRole("button", { name: "Прибрати фільтр: Тема" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Прибрати фільтр: Стосується" })).toBeTruthy();
     expect(screen.getByText(RECORD.title)).toBeTruthy();
   });
 
@@ -162,5 +164,72 @@ describe("DocsPage", () => {
     expect(await screen.findByText(`${labels.loadFailed}: kb_unreachable`)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: labels.retry }));
     expect(await screen.findByText(RECORD.title)).toBeTruthy();
+  });
+
+  it("edit: place, about without mixing whole-project, new label row", async () => {
+    render(<DocsPage />);
+    await userEvent.click(await screen.findByText(RECORD.title));
+    await screen.findByRole("dialog");
+    await userEvent.click(screen.getByRole("button", { name: labels.edit }));
+    const dialog = screen.getByRole("dialog");
+
+    await userEvent.selectOptions(within(dialog).getByLabelText(labels.placeField), "github");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: ABOUT_TEXT["whole-project"] }),
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: ABOUT_TEXT.platform }));
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.focusField }));
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.addField }));
+
+    const fields = within(dialog).getAllByLabelText(labels.labelField);
+    const values = within(dialog).getAllByLabelText(labels.labelValues);
+    await userEvent.clear(fields[fields.length - 1]);
+    await userEvent.type(fields[fields.length - 1], "group");
+    await userEvent.type(values[values.length - 1], "core, ui");
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.save }));
+
+    expect(api.save).toHaveBeenCalledWith("agents", {
+      title: RECORD.title,
+      body: FULL.body,
+      kind: "fact",
+      focus: 0,
+      place: "github",
+      labels: {
+        file: ["docs/PROJECT_RULES.md"],
+        about: ["platform"],
+        group: ["core", "ui"],
+      },
+    });
+  });
+
+  it("empty title is not saved", async () => {
+    render(<DocsPage />);
+    await userEvent.click(await screen.findByText(RECORD.title));
+    await screen.findByRole("dialog");
+    await userEvent.click(screen.getByRole("button", { name: labels.edit }));
+    const dialog = screen.getByRole("dialog");
+
+    await userEvent.clear(within(dialog).getByLabelText(labels.titleField));
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.save }));
+
+    expect(within(dialog).getByText(labels.titleRequired)).toBeTruthy();
+    expect(api.save).not.toHaveBeenCalled();
+  });
+
+  it("remove asks for confirmation: keep, then delete", async () => {
+    render(<DocsPage />);
+    await userEvent.click(await screen.findByText(RECORD.title));
+    await screen.findByRole("dialog");
+    await userEvent.click(screen.getByRole("button", { name: labels.edit }));
+    const dialog = screen.getByRole("dialog");
+
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.remove }));
+    expect(within(dialog).getByRole("button", { name: labels.removeAsk })).toBeTruthy();
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.removeNo }));
+    expect(api.remove).not.toHaveBeenCalled();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.remove }));
+    await userEvent.click(within(dialog).getByRole("button", { name: labels.removeAsk }));
+    expect(api.remove).toHaveBeenCalledWith("agents");
   });
 });

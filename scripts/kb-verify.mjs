@@ -4,8 +4,8 @@
  *
  * An untested backup is a hope, not a backup. `kb restore` can write into another database
  * (`KB_D1_NAME`), so this check creates a throwaway one, restores the snapshot into it, and asks
- * both databases the same questions: codes, domains, document count, FTS hits for fixed queries,
- * links and the byte size of the bodies kept in R2. Any difference is a failure and exits 1.
+ * both databases the same questions: records and places, labels, FTS hits for fixed queries,
+ * revisions, links, aliases and the page cache. Any difference is a failure and exits 1.
  *
  * The temporary database is deleted in `finally`, so a wrong result never leaves a database behind.
  *
@@ -18,7 +18,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { cf, d1, r2Get, ROOT } from "./lib/kb.mjs";
+import { cf, d1, ROOT } from "./lib/kb.mjs";
 
 const LIVE = process.env.KB_D1_NAME || "wwwuabot-kb-db";
 const TEMP = `kb-verify-${new Date()
@@ -28,8 +28,8 @@ const TEMP = `kb-verify-${new Date()
 
 /** Запити, на яких перевіряється, що FTS після відновлення жива, а не просто заповнена. */
 const QUERIES = ["здешевити", "трекер ціль", "емодзі", "шаблон сторінки", "тариф запрошення"];
-/** Тіла, які лежать не в D1, а в R2: відновлення має зберегти покажчик, а не копію. */
-const BODIES = ["DATA-12", "UI-10", "DATA-04"];
+/** Тіла, які раніше лежали в R2: відновлення має зберегти їх у knowledge.body. */
+const RECORDS = ["DATA-12", "UI-10", "DATA-04"];
 
 /** Той самий вираз, що будує воркер: префікси, корінь із шести літер, групи через явний `AND`. */
 function toMatch(query) {
@@ -44,61 +44,78 @@ function toMatch(query) {
     .join(" AND ");
 }
 
+const digestOf = (text) => createHash("sha256").update(text).digest("hex").slice(0, 16);
+
 /** Однакові питання до будь-якої бази — на цьому й тримається порівняння. */
 async function probe(name) {
-  const codes = await d1("SELECT code FROM kb_section ORDER BY code", [], name);
-  const domains = await d1(
-    `SELECT d.domain, COUNT(*) AS n FROM kb_section s JOIN kb_doc d ON d.id = s.doc_id
-      GROUP BY d.domain ORDER BY d.domain`,
+  const records = await d1("SELECT id, place, body_bytes FROM knowledge ORDER BY id", [], name);
+  const labels = await d1(
+    "SELECT field, value, COUNT(*) AS c FROM knowledge_label GROUP BY field, value ORDER BY field, value",
     [],
     name,
   );
-  const docs = await d1("SELECT COUNT(*) AS n FROM kb_doc", [], name);
-  const fts = await d1("SELECT COUNT(*) AS n FROM kb_fts", [], name);
-  const links = await d1("SELECT COUNT(*) AS n FROM kb_link", [], name);
+  const fts = await d1("SELECT COUNT(*) AS n FROM knowledge_fts", [], name);
+  const cache = await d1("SELECT data, records FROM knowledge_cache WHERE id = 'all'", [], name);
+  const links = await d1("SELECT COUNT(*) AS n FROM knowledge_link", [], name);
+  const aliases = await d1("SELECT COUNT(*) AS n FROM knowledge_alias", [], name);
 
   const hits = {};
   for (const query of QUERIES) {
     const rows = await d1(
-      `SELECT s.code FROM kb_fts f JOIN kb_section s ON s.code = f.code
-        WHERE kb_fts MATCH ?1 ORDER BY bm25(kb_fts, 0.0, 4.0, 1.0, 2.0) LIMIT 3`,
+      `SELECT f.id FROM knowledge_fts f WHERE knowledge_fts MATCH ?1
+        ORDER BY bm25(knowledge_fts, 0.0, 4.0, 1.0, 2.0) LIMIT 3`,
       [toMatch(query)],
       name,
     );
-    hits[query] = rows.map((row) => row.code).join(",");
+    hits[query] = rows.map((row) => row.id).join(",");
   }
 
   const bodies = {};
-  for (const code of BODIES) {
-    const row = (
-      await d1("SELECT r2_key, body, body_bytes FROM kb_section WHERE code = ?1", [code], name)
-    )[0];
+  for (const id of RECORDS) {
+    const row = (await d1("SELECT body, body_bytes FROM knowledge WHERE id = ?1", [id], name))[0];
     if (!row) {
-      bodies[code] = "немає";
+      bodies[id] = "немає";
       continue;
     }
-    let text = row.body ?? "";
-    if (!text && row.r2_key) text = await r2Get(row.r2_key);
-    bodies[code] = `${row.body_bytes}/${Buffer.byteLength(text, "utf8")}`;
+    bodies[id] = `${row.body_bytes}/${Buffer.byteLength(row.body ?? "", "utf8")}`;
+  }
+
+  let cacheIds = "";
+  try {
+    const parsed = JSON.parse(cache[0]?.data ?? "");
+    cacheIds = digestOf(
+      (parsed.records ?? [])
+        .map((row) => row.id)
+        .sort()
+        .join(","),
+    );
+  } catch {
+    cacheIds = "немає";
   }
 
   return {
-    sections: codes.length,
-    digest: createHash("sha256")
-      .update(codes.map((row) => row.code).join(","))
-      .digest("hex")
-      .slice(0, 16),
-    domains: domains.map((row) => `${row.domain}:${row.n}`).join(" "),
-    docs: docs[0].n,
-    fts: fts[0].n,
-    links: links[0].n,
+    records: records.length,
+    digest: digestOf(`${records.map((row) => `${row.id}:${row.place}`).join(",")}`),
+    places: records.reduce((acc, row) => {
+      acc[row.place] = (acc[row.place] ?? 0) + 1;
+      return acc;
+    }, {}),
+    labels: labels.map((row) => `${row.field}:${row.value}:${row.c}`).join(" "),
+    fts: fts[0]?.n ?? 0,
+    cache: `${cache[0]?.records ?? 0}/${cacheIds}`,
+    links: links[0]?.n ?? 0,
+    aliases: aliases[0]?.n ?? 0,
     hits,
     bodies,
   };
 }
 
 async function main() {
-  const latest = await d1("SELECT id FROM kb_snapshot ORDER BY created_at DESC LIMIT 1", [], LIVE);
+  const latest = await d1(
+    "SELECT id FROM knowledge_snapshot ORDER BY created_at DESC LIMIT 1",
+    [],
+    LIVE,
+  );
   const snapshot = process.argv[2] ?? latest[0]?.id;
   if (!snapshot) throw new Error("Немає знімка — спершу `node scripts/kb.mjs snapshot`");
 
@@ -109,7 +126,7 @@ async function main() {
     body: JSON.stringify({ name: TEMP }),
   });
 
-  let mismatch = [];
+  const mismatch = [];
   try {
     execFileSync("node", [join(ROOT, "scripts", "kb.mjs"), "restore", snapshot], {
       cwd: ROOT,
@@ -125,7 +142,7 @@ async function main() {
     for (const key of Object.keys(live)) {
       const same = JSON.stringify(live[key]) === JSON.stringify(restored[key]);
       console.log(
-        `${same ? "✓" : "✗"} ${key.padEnd(8)} ${show(live[key]).slice(0, 70)}` +
+        `${same ? "✓" : "✗"} ${key.padEnd(10)} ${show(live[key]).slice(0, 70)}` +
           (same ? "" : `  ≠  ${show(restored[key]).slice(0, 70)}`),
       );
       if (!same) mismatch.push(key);

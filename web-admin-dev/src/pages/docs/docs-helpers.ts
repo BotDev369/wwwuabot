@@ -1,5 +1,10 @@
 import type { IconName } from "@wwwuabot/shared";
-import type { KnowledgeFull, KnowledgeKind, KnowledgeRecord } from "../../shared/api/kb.api";
+import type {
+  KnowledgeFull,
+  KnowledgeKind,
+  KnowledgePlace,
+  KnowledgeRecord,
+} from "../../shared/api/kb.api";
 import labels from "./docs-labels.json";
 
 export const KIND_TEXT: Record<KnowledgeKind, string> = {
@@ -8,32 +13,43 @@ export const KIND_TEXT: Record<KnowledgeKind, string> = {
   process: labels.kindProcess,
 };
 
-/** Відображення назв полів міток. */
+/** Відображення назв полів міток. Поля «тема» більше немає. */
 export const FIELD_LABELS: Record<string, string> = {
-  source: "Місце",
-  topic: "Тема",
+  about: "Стосується",
+  place: "Місце",
   file: "Файл",
   group: "Група",
-  місце: "Місце",
-  тема: "Тема",
+  doc: "Документ",
+  source: "Місце",
   файл: "Файл",
 };
 
-/** Відображення значень для поля «Місце» (source). */
+/** Відображення значень поля «Місце» (`place`). */
 export const PLACE_VALUES: Record<string, string> = {
+  github: "GitHub",
+  database: "База",
   document: "GitHub",
   tree: "База",
-  github: "GitHub",
-  база: "База",
+};
+
+/** Значення «Стосується» (`about`): множинний вибір, сталий порядок. */
+export const ABOUT_KEYS = ["whole-project", "bot", "platform", "admin", "api"] as const;
+export type KnowledgeAbout = (typeof ABOUT_KEYS)[number];
+
+export const ABOUT_TEXT: Record<string, string> = {
+  "whole-project": "Весь проєкт",
+  bot: "Бот",
+  platform: "Платформа",
+  admin: "Адмінка",
+  api: "API",
 };
 
 export const FIELD_ICONS: Record<string, IconName> = {
-  source: "folder",
-  topic: "tag",
+  about: "tag",
+  place: "folder",
   file: "page",
   group: "layers",
-  місце: "folder",
-  тема: "tag",
+  source: "folder",
   файл: "page",
 };
 
@@ -41,14 +57,17 @@ export const FALLBACK_ICONS: readonly IconName[] = ["filter", "sliders", "book",
 
 export const BLANK: KnowledgeFull = {
   id: "",
+  parent_id: null,
   title: "",
   body: "",
   kind: "fact",
   focus: 0,
+  place: "database",
+  position: 0,
   body_bytes: 0,
   created_at: "",
   updated_at: "",
-  labels: { місце: [], тема: [] },
+  labels: { about: [] },
 };
 
 export function fieldLabel(field: string): string {
@@ -59,12 +78,34 @@ export function placeValue(value: string): string {
   return PLACE_VALUES[value.toLowerCase()] ?? value;
 }
 
+export function aboutValue(value: string): string {
+  return ABOUT_TEXT[value] ?? value;
+}
+
+export function isAbout(value: string): value is KnowledgeAbout {
+  return (ABOUT_KEYS as readonly string[]).includes(value);
+}
+
 export function byCount(values: readonly { value: string; count: number }[]) {
   return [...values].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
-/** Вивести «Місце» з міток запису. */
+/** Ключ місця запису: `github` / `database`; порожньо — невідомо. */
+export function recordPlaceKey(record: KnowledgeRecord): KnowledgePlace | "" {
+  if (record.place === "github" || record.place === "database") return record.place;
+  const vals = record.labels?.source ?? record.labels?.місце ?? [];
+  const raw = vals[0];
+  if (!raw) return "";
+  const value = raw.toLowerCase();
+  if (value === "document" || value === "github") return "github";
+  if (value === "tree" || value === "database" || value === "база") return "database";
+  return "";
+}
+
+/** Вивести «Місце» з поля запису (а для старих даних — з міток). */
 export function recordPlace(record: KnowledgeRecord): string {
+  const key = recordPlaceKey(record);
+  if (key) return placeValue(key);
   const vals = record.labels?.source ?? record.labels?.місце ?? [];
   if (vals.length === 0) return "—";
   return placeValue(vals[0]);
@@ -73,13 +114,12 @@ export function recordPlace(record: KnowledgeRecord): string {
 /** Поле для групування → ключ групи. */
 export function groupKey(record: KnowledgeRecord, grouping: string): string {
   switch (grouping) {
-    case "place": {
-      const vals = record.labels?.source ?? record.labels?.місце ?? [];
-      return vals.length > 0 ? placeValue(vals[0]) : "—";
-    }
-    case "topic": {
-      const vals = record.labels?.topic ?? record.labels?.тема ?? [];
-      return vals.length > 0 ? vals[0] : "—";
+    case "place":
+      return recordPlace(record);
+    case "about": {
+      const vals = record.labels?.about ?? [];
+      const known = ABOUT_KEYS.filter((key) => vals.includes(key));
+      return known.length > 0 ? known.map(aboutValue).join(", ") : "—";
     }
     case "kind":
       return KIND_TEXT[record.kind] ?? record.kind;
@@ -115,7 +155,7 @@ export type SortKey = "updated-desc" | "updated-asc" | "name-asc" | "name-desc";
 
 export const GROUP_OPTIONS: { key: string; label: string }[] = [
   { key: "place", label: "Місце" },
-  { key: "topic", label: "Тема" },
+  { key: "about", label: "Стосується" },
   { key: "kind", label: "Тип" },
   { key: "focus", label: "Фокус" },
   { key: "date", label: "Дата" },

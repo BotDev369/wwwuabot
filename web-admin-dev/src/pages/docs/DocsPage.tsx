@@ -17,13 +17,15 @@ import { KbBody } from "./KbBody";
 
 import labels from "./docs-labels.json";
 import {
+  ABOUT_KEYS,
   KIND_TEXT,
   BLANK,
+  aboutValue,
   fieldLabel,
   groupRecords,
   formatDate,
   GROUP_OPTIONS,
-  placeValue,
+  recordPlace,
 } from "./docs-helpers";
 import { buildPickers, buildChips } from "./docs-pickers";
 type ShellContext = {
@@ -65,7 +67,7 @@ export function DocsPage() {
 
   const groups = useMemo(() => groupRecords(kb.records, grouping), [kb.records, grouping]);
 
-  // Фіксовані фільтри: Місце (source), Тип (kind), Фокус, Тема (topic)
+  // Фіксовані фільтри: Місце (place), Тип (kind), Фокус, Стосується (about)
   const pickers = useMemo(
     () =>
       buildPickers({
@@ -244,17 +246,33 @@ export function DocsPage() {
                       {kb.record.focus === 1 && (
                         <span className="wb-chip wb-chip-sm">{labels.focusOn}</span>
                       )}
-                      {Object.entries(kb.record.labels).flatMap(([field, values]) =>
-                        values.map((value) => {
-                          const isPlace = field === "source" || field === "місце";
-                          return (
-                            <span className="wb-chip wb-chip-sm" key={`${field}-${value}`}>
-                              {isPlace ? "Місце" : fieldLabel(field)}:{" "}
-                              {isPlace ? placeValue(value) : value}
-                            </span>
-                          );
-                        }),
-                      )}
+                      <span className="wb-chip wb-chip-sm">
+                        {labels.placeField}: {recordPlace(kb.record)}
+                      </span>
+                      {ABOUT_KEYS.filter((key) =>
+                        (kb.record?.labels.about ?? []).includes(key),
+                      ).map((key) => (
+                        <span className="wb-chip wb-chip-sm" key={`about-${key}`}>
+                          {labels.aboutField}: {aboutValue(key)}
+                        </span>
+                      ))}
+                      {Object.entries(kb.record.labels).flatMap(([field, values]) => {
+                        if (
+                          field === "about" ||
+                          field === "place" ||
+                          field === "source" ||
+                          field === "місце" ||
+                          field === "topic" ||
+                          field === "тема"
+                        ) {
+                          return [];
+                        }
+                        return values.map((value) => (
+                          <span className="wb-chip wb-chip-sm" key={`${field}-${value}`}>
+                            {fieldLabel(field)}: {value}
+                          </span>
+                        ));
+                      })}
                     </div>
                     {kb.record.updated_at && (
                       <p className="wb-text-muted wb-text-sm">

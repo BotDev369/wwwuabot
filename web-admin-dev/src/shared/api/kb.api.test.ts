@@ -108,7 +108,9 @@ describe("kb.api", () => {
   it("знання: список із фільтрами кодує параметри", async () => {
     const seen = stub({ total: 1, records: [] });
     await listKnowledge({
-      filters: [{ field: "місце", value: "бот" }],
+      filters: [{ field: "file", value: "docs/KB.md" }],
+      place: "database",
+      about: ["bot", "api"],
       kind: "fact",
       focus: 1,
       q: "деплой",
@@ -116,7 +118,7 @@ describe("kb.api", () => {
       offset: 10,
     });
     expect(seen[0].url).toBe(
-      "/api/admin/kb/knowledge?label=%D0%BC%D1%96%D1%81%D1%86%D0%B5%3A%D0%B1%D0%BE%D1%82&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
+      "/api/admin/kb/knowledge?label=file%3Adocs%2FKB.md&place=database&about=bot&about=api&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
     );
   });
 
@@ -130,13 +132,21 @@ describe("kb.api", () => {
     const seen = stub({ ok: true, id: "x" });
     await readKnowledgeFacets();
     await readKnowledge("x/1");
-    await saveKnowledge("x/1", { title: "t", body: "b", kind: "plan", focus: 0, labels: {} });
+    await saveKnowledge("x/1", {
+      title: "t",
+      body: "b",
+      kind: "plan",
+      focus: 0,
+      place: "github",
+      labels: {},
+    });
     await createKnowledge({
       title: "n",
       body: "b",
       kind: "process",
       focus: 1,
-      labels: { місце: ["а"] },
+      place: "database",
+      labels: { about: ["bot"] },
     });
     await deleteKnowledge("x/1");
     expect(seen[0].url).toBe("/api/admin/kb/knowledge/facets");

@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeRecord } from "../../shared/api/kb.api";
 import {
+  aboutValue,
   byCount,
   fieldLabel,
   formatDate,
@@ -14,6 +15,7 @@ import {
   groupRecords,
   placeValue,
   recordPlace,
+  recordPlaceKey,
   sortRecords,
   type SortKey,
 } from "./docs-helpers";
@@ -24,22 +26,29 @@ const rec = (over: Partial<KnowledgeRecord> = {}): KnowledgeRecord => ({
   title: "Запис",
   kind: "fact",
   focus: 0,
+  place: "github",
   body_bytes: 10,
   updated_at: "2026-12-14",
-  labels: { source: ["document"], topic: ["правила"] },
+  labels: { about: ["bot"], file: ["docs/TEST.md"] },
   ...over,
 });
 
 describe("docs-helpers", () => {
   it("підписує відомі поля й вигадує підпис для невідомих", () => {
-    expect(fieldLabel("source")).toBe("Місце");
+    expect(fieldLabel("about")).toBe("Стосується");
+    expect(fieldLabel("place")).toBe("Місце");
+    expect(fieldLabel("тема")).toBe("Тема");
     expect(fieldLabel("невідоме")).toBe("Невідоме");
   });
 
-  it("перекладає «Місце» й лишає невідоме значення як є", () => {
-    expect(placeValue("document")).toBe("GitHub");
+  it("перекладає «Місце» й «Стосується», лишає невідоме як є", () => {
+    expect(placeValue("github")).toBe("GitHub");
+    expect(placeValue("database")).toBe("База");
     expect(placeValue("TREE")).toBe("База");
     expect(placeValue("інше")).toBe("інше");
+    expect(aboutValue("whole-project")).toBe("Весь проєкт");
+    expect(aboutValue("api")).toBe("API");
+    expect(aboutValue("інше")).toBe("інше");
   });
 
   it("сортує значення за кількістю, а при рівності — за алфавітом", () => {
@@ -56,17 +65,18 @@ describe("docs-helpers", () => {
     ]);
   });
 
-  it("виводить «Місце» з міток або риску", () => {
+  it("виводить «Місце» з поля запису або риску", () => {
     expect(recordPlace(rec())).toBe("GitHub");
-    expect(recordPlace(rec({ labels: { місце: ["tree"] } }))).toBe("База");
-    expect(recordPlace(rec({ labels: {} }))).toBe("—");
+    expect(recordPlace(rec({ place: "database" }))).toBe("База");
+    expect(recordPlaceKey(rec({ place: "database" }))).toBe("database");
+    expect(recordPlace(rec({ place: undefined as unknown as "github", labels: {} }))).toBe("—");
   });
 
   it("рахує ключ групи для кожного поля", () => {
     expect(groupKey(rec(), "place")).toBe("GitHub");
-    expect(groupKey(rec({ labels: {} }), "place")).toBe("—");
-    expect(groupKey(rec(), "topic")).toBe("правила");
-    expect(groupKey(rec({ labels: {} }), "topic")).toBe("—");
+    expect(groupKey(rec({ labels: {} }), "place")).toBe("GitHub");
+    expect(groupKey(rec({ labels: { about: ["bot", "api"] } }), "about")).toBe("Бот, API");
+    expect(groupKey(rec({ labels: {} }), "about")).toBe("—");
     expect(groupKey(rec({ kind: "plan" }), "kind")).toBe("План");
     expect(groupKey(rec({ focus: 1 }), "focus")).toBe("У фокусі");
     expect(groupKey(rec(), "focus")).toBe("Без фокуса");
@@ -77,10 +87,10 @@ describe("docs-helpers", () => {
   });
 
   it("групує записи й повертає один список для «Без груп»", () => {
-    const a = rec({ id: "a", labels: { source: ["document"] } });
-    const b = rec({ id: "b", labels: { source: ["tree"] } });
+    const a = rec({ id: "a", place: "github" });
+    const b = rec({ id: "b", place: "database" });
     expect(groupRecords([a, b], "none")).toEqual([{ name: "", items: [a, b] }]);
-    const groups = groupRecords([a, b, rec({ id: "c", labels: { source: ["tree"] } })], "place");
+    const groups = groupRecords([a, b, rec({ id: "c", place: "database" })], "place");
     expect(groups.map((g) => [g.name, g.items.length])).toEqual([
       ["GitHub", 1],
       ["База", 2],
@@ -111,19 +121,12 @@ describe("docs-pickers", () => {
       { kind: "fact", count: 2 },
       { kind: "plan", count: 1 },
     ],
-    fields: [
-      {
-        field: "source",
-        values: [
-          { value: "document", count: 2 },
-          { value: "tree", count: 1 },
-        ],
-      },
-      {
-        field: "topic",
-        values: [{ value: "правила", count: 2 }],
-      },
+    fields: [],
+    places: [
+      { place: "github", count: 2 },
+      { place: "database", count: 1 },
     ],
+    about: [{ value: "bot", count: 2 }],
   };
 
   const baseArgs = () => ({
@@ -138,10 +141,10 @@ describe("docs-pickers", () => {
     setSort: vi.fn(),
   });
 
-  it("будує фільтри типу, фокусу, місця, теми й сортування", () => {
+  it("будує фільтри місця, типу, фокусу, «стосується» й сортування", () => {
     const args = baseArgs();
     const pickers = buildPickers(args);
-    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "topic", "sort"]);
+    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "about", "sort"]);
 
     const kind = pickers.find((p) => p.key === "kind")!;
     kind.items[1].onSelect();
@@ -161,14 +164,21 @@ describe("docs-pickers", () => {
     expect(place.items[1].label).toBe("GitHub (2)");
     expect(place.items[2].label).toBe("База (1)");
     place.items[1].onSelect();
-    expect(args.toggleFilter).toHaveBeenCalledWith("source", "document");
+    expect(args.toggleFilter).toHaveBeenCalledWith("place", "github");
     place.items[0].onSelect();
-    expect(args.toggleFilter).toHaveBeenCalledWith("source", "");
+    expect(args.toggleFilter).toHaveBeenCalledWith("place", "");
 
-    const topic = pickers.find((p) => p.key === "topic")!;
-    expect(topic.items[1].label).toBe("правила (2)");
-    topic.items[1].onSelect();
-    expect(args.toggleFilter).toHaveBeenCalledWith("topic", "правила");
+    const about = pickers.find((p) => p.key === "about")!;
+    expect(about.items.map((item) => item.label)).toEqual([
+      "Усі",
+      "Весь проєкт (0)",
+      "Бот (2)",
+      "Платформа (0)",
+      "Адмінка (0)",
+      "API (0)",
+    ]);
+    about.items[2].onSelect();
+    expect(args.toggleFilter).toHaveBeenCalledWith("about", "bot");
 
     const sort = pickers.find((p) => p.key === "sort")!;
     sort.items[3].onSelect();
@@ -181,24 +191,26 @@ describe("docs-pickers", () => {
       kind: "plan",
       focus: 1,
       filters: [
-        { field: "source", value: "tree" },
-        { field: "topic", value: "правила" },
+        { field: "place", value: "database" },
+        { field: "about", value: "bot" },
+        { field: "about", value: "api" },
       ],
       sort: "name-asc",
     });
     expect(pickers.find((p) => p.key === "kind")!.value).toBe("План");
     expect(pickers.find((p) => p.key === "focus")!.value).toBe("У фокусі");
     expect(pickers.find((p) => p.key === "place")!.value).toBe("База");
-    expect(pickers.find((p) => p.key === "topic")!.value).toBe("правила");
+    expect(pickers.find((p) => p.key === "about")!.value).toBe("Бот, API");
     expect(pickers.find((p) => p.key === "sort")!.value).toBe("Назва А-Я");
     expect(pickers.every((p) => p.active)).toBe(true);
   });
 
   it("без фасетів лишає всі п'ять фільтрів у сталому порядку", () => {
     const pickers = buildPickers({ ...baseArgs(), facets: null });
-    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "topic", "sort"]);
+    expect(pickers.map((p) => p.key)).toEqual(["place", "kind", "focus", "about", "sort"]);
     expect(pickers.find((p) => p.key === "kind")!.items.length).toBe(4);
-    expect(pickers.find((p) => p.key === "place")!.items.length).toBe(1);
+    expect(pickers.find((p) => p.key === "place")!.items.length).toBe(3);
+    expect(pickers.find((p) => p.key === "about")!.items.length).toBe(6);
   });
 
   it("будує чипси фільтрів і знімає їх", () => {
@@ -209,9 +221,9 @@ describe("docs-pickers", () => {
       kind: "plan",
       focus: 0,
       filters: [
-        { field: "source", value: "document" },
-        { field: "source", value: "tree" },
-        { field: "source", value: "інше" },
+        { field: "place", value: "github" },
+        { field: "about", value: "bot" },
+        { field: "about", value: "api" },
         { field: "невідоме", value: "x" },
       ],
       setKind,
@@ -222,8 +234,8 @@ describe("docs-pickers", () => {
       "Тип: План",
       "Фокус: Без фокуса",
       "Місце: GitHub",
-      "Місце: База",
-      "Місце: інше",
+      "Стосується: Бот",
+      "Стосується: API",
       "Невідоме: x",
     ]);
     chips[0].onClear();
@@ -231,6 +243,8 @@ describe("docs-pickers", () => {
     chips[1].onClear();
     expect(setFocus).toHaveBeenCalledWith(null);
     chips[2].onClear();
-    expect(toggleFilter).toHaveBeenCalledWith("source", "document");
+    expect(toggleFilter).toHaveBeenCalledWith("place", "github");
+    chips[3].onClear();
+    expect(toggleFilter).toHaveBeenCalledWith("about", "bot");
   });
 });

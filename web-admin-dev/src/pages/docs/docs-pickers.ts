@@ -1,7 +1,7 @@
 import type { ToolbarPicker, ToolbarChip } from "@wwwuabot/ui/collection";
 import type { KnowledgeKind } from "../../shared/api/kb.api";
 import type { SortKey } from "./docs-helpers";
-import { KIND_TEXT, fieldLabel, byCount, placeValue } from "./docs-helpers";
+import { ABOUT_KEYS, KIND_TEXT, aboutValue, byCount, fieldLabel, placeValue } from "./docs-helpers";
 import labels from "./docs-labels.json";
 
 export interface PickerArgs {
@@ -11,6 +11,8 @@ export interface PickerArgs {
   facets: {
     kinds: { kind: string; count: number }[];
     fields: { field: string; values: { value: string; count: number }[] }[];
+    places?: { place: string; count: number }[];
+    about?: { value: string; count: number }[];
   } | null;
   sort: SortKey;
   setKind: (k: KnowledgeKind | null) => void;
@@ -24,46 +26,48 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
   const kindValue = kind ? (KIND_TEXT[kind] ?? kind) : labels.filterAll;
   const focusValue =
     focus === 1 ? labels.focusOn : focus === 0 ? labels.focusOff : labels.filterAll;
-  const placeFilter = filters.find((f) => f.field === "source");
-  const topicFilter = filters.find((f) => f.field === "topic");
-  const placeFacet = facets?.fields?.find((f) => f.field === "source");
-  const topicFacet = facets?.fields?.find((f) => f.field === "topic");
+  const placeFilter = filters.find((f) => f.field === "place");
+  const aboutFilters = filters.filter((f) => f.field === "about").map((f) => f.value);
+  const placeCounts = facets?.places ?? [];
+  const aboutCounts = facets?.about ?? [];
 
   const base: ToolbarPicker[] = [];
-  const placeValues = placeFacet ? byCount(placeFacet.values) : [];
-  const topicValues = topicFacet ? byCount(topicFacet.values) : [];
   const kindValues: KnowledgeKind[] = ["fact", "plan", "process"];
   for (const item of facets?.kinds ?? []) {
     if (!kindValues.includes(item.kind as KnowledgeKind))
       kindValues.push(item.kind as KnowledgeKind);
   }
 
-  // Порядок фільтрів — як у погодженому екрані: Місце, Тип, Фокус, Тема,
+  // Порядок фільтрів — як у погодженому екрані: Місце, Тип, Фокус, Стосується,
   // а сортування останнім. Усі п'ять стоять у ряду від першого кадру: до
   // відповіді бази значення просто порожні, але смуга не стрибає й не
   // добудовується частинами.
   {
     const current = placeFilter?.value ?? "";
+    const placeItems = [
+      {
+        key: "all",
+        label: labels.filterAll,
+        selected: current === "",
+        onSelect: () => toggleFilter("place", ""),
+      },
+      ...(["github", "database"] as const).map((place) => {
+        const count = placeCounts.find((item) => item.place === place)?.count ?? 0;
+        return {
+          key: place,
+          label: `${placeValue(place)} (${count})`,
+          selected: current === place,
+          onSelect: () => toggleFilter("place", place),
+        };
+      }),
+    ];
     base.push({
       key: "place",
       label: "Місце",
       icon: "folder",
       value: current ? placeValue(current) : labels.filterAll,
       active: current !== "",
-      items: [
-        {
-          key: "all",
-          label: labels.filterAll,
-          selected: current === "",
-          onSelect: () => toggleFilter("source", ""),
-        },
-        ...placeValues.map((item) => ({
-          key: item.value,
-          label: `${placeValue(item.value)} (${item.count})`,
-          selected: current === item.value,
-          onSelect: () => toggleFilter("source", item.value),
-        })),
-      ],
+      items: placeItems,
     });
   }
 
@@ -110,25 +114,31 @@ export function buildPickers(args: PickerArgs): readonly ToolbarPicker[] {
   });
 
   {
-    const current = topicFilter?.value ?? "";
+    const sorted = byCount(aboutCounts);
+    const countOf = (value: string) => sorted.find((item) => item.value === value)?.count ?? 0;
     base.push({
-      key: "topic",
-      label: "Тема",
+      key: "about",
+      label: "Стосується",
       icon: "tag",
-      value: current || labels.filterAll,
-      active: current !== "",
+      value:
+        aboutFilters.length > 0
+          ? ABOUT_KEYS.filter((key) => aboutFilters.includes(key))
+              .map(aboutValue)
+              .join(", ")
+          : labels.filterAll,
+      active: aboutFilters.length > 0,
       items: [
         {
           key: "all",
           label: labels.filterAll,
-          selected: current === "",
-          onSelect: () => toggleFilter("topic", ""),
+          selected: aboutFilters.length === 0,
+          onSelect: () => toggleFilter("about", ""),
         },
-        ...topicValues.map((item) => ({
-          key: item.value,
-          label: `${item.value} (${item.count})`,
-          selected: current === item.value,
-          onSelect: () => toggleFilter("topic", item.value),
+        ...ABOUT_KEYS.map((key) => ({
+          key,
+          label: `${aboutValue(key)} (${countOf(key)})`,
+          selected: aboutFilters.includes(key),
+          onSelect: () => toggleFilter("about", key),
         })),
       ],
     });
@@ -206,10 +216,15 @@ export function buildChips(args: {
     });
   }
   for (const f of filters) {
-    const displayField = f.field === "source" ? "Місце" : fieldLabel(f.field);
-    const displayValue = f.field === "source" ? placeValue(f.value) : f.value;
+    const displayField = fieldLabel(f.field);
+    const displayValue =
+      f.field === "place"
+        ? placeValue(f.value)
+        : f.field === "about"
+          ? aboutValue(f.value)
+          : f.value;
     list.push({
-      key: `field:${f.field}`,
+      key: `field:${f.field}:${f.value}`,
       label: `${displayField}: ${displayValue}`,
       action: `${labels.removeFilter}: ${displayField}`,
       onClear: () => toggleFilter(f.field, f.value),

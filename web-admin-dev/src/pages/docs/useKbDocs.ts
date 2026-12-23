@@ -19,7 +19,7 @@ import {
   type KnowledgeKind,
   type KnowledgeRecord,
 } from "../../shared/api/kb.api";
-import { placeValue, sortRecords, type SortKey } from "./docs-helpers";
+import { isAbout, recordPlaceKey, sortRecords, type SortKey } from "./docs-helpers";
 
 export type KbStatus = "loading" | "idle" | "error";
 
@@ -27,62 +27,41 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Джерело запису → «Місце». */
-function sourceToPlace(value: string): string {
-  return placeValue(value);
+function labelValues(record: KnowledgeRecord, field: string): string[] {
+  return record.labels?.[field] ?? [];
 }
 
-/**
- * Значення міток запису за полем фільтра.
- *
- * У базі мітки українські (`місце`, `тема`), а старі записи можуть мати
- * англійські ключі (`source`, `topic`). Фільтр не має знати, який ключ у
- * запису, — інакше «Тема» шукала б `topic` і не знаходила жодного запису.
- */
-function labelValues(record: KnowledgeRecord, field: string): string[] {
-  const labels = record.labels ?? {};
-  if (field === "source" || field === "place" || field === "місце") {
-    return labels.source ?? labels.місце ?? [];
-  }
-  if (field === "topic" || field === "тема") return labels.topic ?? labels.тема ?? [];
-  return labels[field] ?? [];
+function aboutValues(record: KnowledgeRecord): string[] {
+  return labelValues(record, "about").filter(isAbout);
 }
 
 function computeFacets(records: readonly KnowledgeRecord[]): KnowledgeFacets {
   const kinds = new Map<string, number>();
   const focus = new Map<number, number>();
-  // Фіксовані поля: «Місце» (з source/місце) і «Тема» (topic/тема). Довільні
-  // labels (file, group тощо) не стають фільтрами.
-  const placeValues = new Map<string, number>();
-  const topicValues = new Map<string, number>();
+  const places = new Map<string, number>();
+  const about = new Map<string, number>();
   for (const r of records) {
     kinds.set(r.kind, (kinds.get(r.kind) ?? 0) + 1);
     focus.set(r.focus, (focus.get(r.focus) ?? 0) + 1);
-    for (const v of labelValues(r, "source")) {
-      const p = sourceToPlace(v);
-      placeValues.set(p, (placeValues.get(p) ?? 0) + 1);
-    }
-    for (const v of labelValues(r, "topic")) {
-      topicValues.set(v, (topicValues.get(v) ?? 0) + 1);
-    }
-  }
-  const fields: KnowledgeFacets["fields"] = [];
-  if (placeValues.size > 0) {
-    fields.push({
-      field: "source",
-      values: [...placeValues.entries()].map(([value, count]) => ({ value, count })),
-    });
-  }
-  if (topicValues.size > 0) {
-    fields.push({
-      field: "topic",
-      values: [...topicValues.entries()].map(([value, count]) => ({ value, count })),
-    });
+    const place = recordPlaceKey(r);
+    if (place) places.set(place, (places.get(place) ?? 0) + 1);
+    for (const v of aboutValues(r)) about.set(v, (about.get(v) ?? 0) + 1);
   }
   return {
     kinds: [...kinds.entries()].map(([kind, count]) => ({ kind, count })),
     focus: [...focus.entries()].map(([focus, count]) => ({ focus, count })),
-    fields,
+    fields: [
+      {
+        field: "place",
+        values: [...places.entries()].map(([value, count]) => ({ value, count })),
+      },
+      {
+        field: "about",
+        values: [...about.entries()].map(([value, count]) => ({ value, count })),
+      },
+    ],
+    places: [...places.entries()].map(([place, count]) => ({ place, count })),
+    about: [...about.entries()].map(([value, count]) => ({ value, count })),
     total: records.length,
   };
 }
@@ -144,20 +123,23 @@ export function useKbDocs() {
     return map;
   }, [allRecords]);
 
-  // Фільтрація на клієнті
+  // Фільтрація на клієнті: «Місце» — одне значення, «Стосується» — хоч одне
+  // з вибраних, решта міток — точний збіг.
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const placeFilters = filters.filter((f) => f.field === "place").map((f) => f.value);
+    const aboutFilters = filters.filter((f) => f.field === "about").map((f) => f.value);
+    const otherFilters = filters.filter((f) => f.field !== "place" && f.field !== "about");
     return allRecords.filter((r) => {
       if (kind && r.kind !== kind) return false;
       if (focus !== null && r.focus !== focus) return false;
-      for (const f of filters) {
-        // «Місце» фільтрується через source-мітки
-        if (f.field === "source" || f.field === "place" || f.field === "місце") {
-          const places = labelValues(r, "source").map((v) => sourceToPlace(v));
-          if (!places.includes(f.value)) return false;
-        } else {
-          if (!labelValues(r, f.field).includes(f.value)) return false;
-        }
+      if (placeFilters.length && !placeFilters.includes(recordPlaceKey(r))) return false;
+      if (aboutFilters.length) {
+        const vals = aboutValues(r);
+        if (!aboutFilters.some((value) => vals.includes(value))) return false;
+      }
+      for (const f of otherFilters) {
+        if (!labelValues(r, f.field).includes(f.value)) return false;
       }
       if (q && !(haystacks.get(r.id) ?? "").includes(q)) return false;
       return true;
@@ -169,13 +151,24 @@ export function useKbDocs() {
   const total = records.length;
 
   const toggleFilter = useCallback((field: string, value: string) => {
-    // Нормалізуємо поле до "source" для «Місця»
-    const normField = field === "place" || field === "місце" ? "source" : field;
     setFilters((current) => {
-      const same = current.find((item) => item.field === normField);
-      if (!value || same?.value === value)
-        return current.filter((item) => item.field !== normField);
-      return [...current.filter((item) => item.field !== normField), { field: normField, value }];
+      if (field === "about") {
+        if (!value) return current.filter((item) => item.field !== "about");
+        const exists = current.some((item) => item.field === "about" && item.value === value);
+        if (exists)
+          return current.filter((item) => !(item.field === "about" && item.value === value));
+        // «Весь проєкт» не змішується з іншими значеннями.
+        return [...current.filter((item) => item.field !== "about"), { field: "about", value }];
+      }
+      if (field === "place") {
+        const same = current.find((item) => item.field === "place");
+        if (!value || same?.value === value)
+          return current.filter((item) => item.field !== "place");
+        return [...current.filter((item) => item.field !== "place"), { field: "place", value }];
+      }
+      const same = current.find((item) => item.field === field);
+      if (!value || same?.value === value) return current.filter((item) => item.field !== field);
+      return [...current.filter((item) => item.field !== field), { field, value }];
     });
   }, []);
 
