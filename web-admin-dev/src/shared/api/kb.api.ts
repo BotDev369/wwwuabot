@@ -1,28 +1,10 @@
 /**
- * База знань для адмінки: записи з мітками (читання й запис), дерево записів,
- * реєстр документів, пошук і один розділ.
+ * База знань для адмінки: записи з мітками (читання й запис) і пошук.
  *
  * @module web-admin-dev/src/shared/api/kb.api
  */
 
 import { apiFetch } from "./client";
-
-export interface KbCodeRef {
-  code: string;
-  title: string;
-  section_no: number;
-}
-
-export interface KbDoc {
-  id: string;
-  title: string;
-  domain: string;
-  status: string;
-  /** Шлях файла в репо; `null` — документ живе лише в основі (`status: local`). */
-  owner_file?: string | null;
-  updated_at: string;
-  sections: KbCodeRef[];
-}
 
 export interface KbSearchResult {
   code: string;
@@ -35,98 +17,12 @@ export interface KbSearchResult {
   exact?: boolean;
 }
 
-export interface KbSection {
-  code: string;
-  title: string;
-  doc_id: string;
-  doc_title: string;
-  domain: string;
-  tags: string;
-  updated_at: string;
-  body: string;
-  bytes: number;
-  links: string[];
-}
-
-/** Запис дерева: назва, текст і батько. Глибина не обмежена. */
-export interface KbNode {
-  id: string;
-  parent_id: string | null;
-  title: string;
-  body_bytes: number;
-  position: number;
-  updated_at: string;
-  /** Початок тіла — опис рядка в списку; у старій базі може бути відсутнім. */
-  note?: string;
-  /** Повне тіло: приходить лише з `listKbTree(true)`. */
-  body?: string;
-}
-
-export interface KbTreeNode extends KbNode {
-  children: KbTreeNode[];
-}
-
-export interface KbNodeHit {
-  id: string;
-  title: string;
-  parent_id: string | null;
-  body_bytes: number;
-  snippet: string;
-  score: number;
-}
-
-export interface KbNodeBody {
-  id: string;
-  parent_id: string | null;
-  title: string;
-  body: string;
-  body_bytes: number;
-  updated_at: string;
-  /** Ланцюг назв від кореня до цього запису. */
-  path: string[];
-  children: KbNode[];
-}
-
-/**
- * Дерево записів. З `bodies` — разом із тілами: одне завантаження замість
- * запиту на кожне натискання.
- */
-export async function listKbTree(bodies = false): Promise<KbNode[]> {
-  const query = bodies ? "?bodies=1" : "";
-  const res = await apiFetch<{ nodes: KbNode[] }>(`/api/admin/kb/tree${query}`);
-  return res.nodes ?? [];
-}
-
-/** Пошук по записах дерева. */
-export async function searchKbTree(query: string, limit = 10): Promise<KbNodeHit[]> {
-  const res = await apiFetch<{ results: KbNodeHit[] }>(
-    `/api/admin/kb/tree/search?q=${encodeURIComponent(query)}&limit=${limit}`,
-  );
-  return res.results ?? [];
-}
-
-/** Один запис із тілом, шляхом і дітьми. */
-export async function readKbNode(id: string): Promise<KbNodeBody> {
-  return apiFetch<KbNodeBody>(`/api/admin/kb/node/${encodeURIComponent(id)}`);
-}
-
-/** Усі документи з їхніми кодами в порядку читання. */
-export async function listKbDocs(): Promise<KbDoc[]> {
-  const res = await apiFetch<{ docs: KbDoc[] }>("/api/admin/kb/docs");
-  return res.docs ?? [];
-}
-
 /** Пошук по тілах і заголовках. */
 export async function searchKb(query: string, limit = 10): Promise<KbSearchResult[]> {
   const res = await apiFetch<{ results: KbSearchResult[] }>(
     `/api/admin/kb/search?q=${encodeURIComponent(query)}&limit=${limit}`,
   );
   return res.results ?? [];
-}
-
-/** Один розділ із тілом і пов'язаними кодами. */
-export async function readKbSection(code: string): Promise<KbSection> {
-  return apiFetch<KbSection>(`/api/admin/kb/section/${encodeURIComponent(code)}`);
 }
 
 /* ─── Записи знань: одна таблиця, мітки замість батька ──────────────────────── */
