@@ -10,7 +10,7 @@
  * приїхав із сервера. Перше — це вже обман, друге — і є мета.
  *
  * Довідкові дані не рахуються: якорі й визначення якостей — це дані з тестами,
- * а не слова екрана (межа — `docs/SCREEN_TEXTS.md`).
+ * а не слова екрана (межа — `UI-27`).
  *
  * Запуск: `npm run check:texts`; оновити базу (лише коли борг справді менший):
  * `node scripts/check-texts.mjs --write`.
@@ -99,7 +99,7 @@ if (process.argv.includes("--write")) {
  * Відомий борг текстів у коді, який \`scripts/check-texts.mjs\` поки що терпить.
  *
  * Правило те саме, що в \`scripts/comment-baseline.mjs\`: число тут — тільки те,
- * що вже описано як відкрита робота (\`docs/SCREEN_TEXTS.md\`). Кожен екран, чиї
+ * що вже описано як відкрита робота (\`UI-27\`). Кожен екран, чиї
  * слова переїхали в рядок \`scenarios\`, зменшує його; більше за базу — нова
  * помилка, і гейт її зупинить.
  */
@@ -122,7 +122,7 @@ if (total > BASELINE.texts) {
   console.error(`  Найбільше в:\n${list}\n`);
   console.error(
     "  Слово, яке бачить людина, має ключ у рядку `scenarios` і читається\n" +
-      "  `readScreenTexts`; див. docs/SCREEN_TEXTS.md.\n",
+      "  `readScreenTexts`; див. UI-27.\n",
   );
   process.exitCode = 1;
 } else if (total < BASELINE.texts) {

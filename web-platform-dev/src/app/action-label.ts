@@ -18,7 +18,7 @@ export interface Gesture {
 /**
  * Вихід — не подія: «Закрити», «Скасувати», «Назад» кажуть, що людина пішла,
  * і нічого — про те, що вона робила. Такі контроли в журнал не потрапляють
- * (`docs/EVENTS.md`).
+ * (`DATA-51`).
  */
 const EXIT_LABEL = /^(закр|зачин|скасув|назад|поверн|cancel|close|back|dismiss|←|‹|✕|✖)/i;
 
@@ -102,7 +102,7 @@ function fieldNameOf(field: Element): string {
  * Контрол — це те, що справді натискають (кнопка, посилання, пункт, поле).
  * Дотик по тексту сторінки — повідомленню, значку, підпису — дією не є: саме
  * він наповнював журнал рядками з самого вмісту, які нічого не описують
- * (`docs/EVENTS.md`).
+ * (`DATA-51`).
  */
 export function gestureOf(target: Element | null): Gesture | null {
   if (!target || typeof target.closest !== "function") return null;

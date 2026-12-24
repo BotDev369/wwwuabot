@@ -157,7 +157,7 @@ if (problems.length > 0) {
   console.error("✗ Гейт першого кадру під строгим CSP:\n");
   for (const problem of problems) console.error(`  • ${problem}`);
   console.error(
-    "\nПричина правила — docs/SECURITY.md (CSP): інлайновий гейт не лікується 'unsafe-inline', лише окремим файлом.",
+    "\nПричина правила — API-06 (CSP): інлайновий гейт не лікується 'unsafe-inline', лише окремим файлом.",
   );
   process.exit(1);
 }

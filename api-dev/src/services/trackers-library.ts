@@ -2,7 +2,7 @@
  * Дві поверхні на читання й «додати в мої»: каталог («Шаблони»), чужі відкриті
  * визначення («Публічні») і копія визначення в рядок «Моїх». Окремо від
  * `trackers.service`, бо тут **нічого не пишеться у «Мої» без явного кроку
- * людини** — саме ця межа й відрізняє поверхні (див. `docs/TRACKERS.md`).
+ * людини** — саме ця межа й відрізняє поверхні (див. `DATA-02`).
  *
  * @module api-dev/src/services/trackers-library
  */
@@ -78,7 +78,7 @@ export async function listTemplates(env: Env, userId: number): Promise<TrackerTe
  * внеску). Вимірів тут немає жодного: публічне — це форма мірки.
  *
  * Ім'я автора — `platform_username` і **лише** з відкритого профілю; порожнє
- * означає «закритий», і тоді підпису немає (див. `docs/VISIBILITY.md`).
+ * означає «закритий», і тоді підпису немає (див. `DATA-31`).
  */
 export async function listPublicTrackers(env: Env, userId: number): Promise<PublicTracker[]> {
   await ensureTables(env.DB, ["trackers"]);

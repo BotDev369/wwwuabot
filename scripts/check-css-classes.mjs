@@ -439,7 +439,7 @@ if (!errors.length) {
   if (tolerated.length) {
     console.log(
       `\n  У відомому боргу (scripts/css-baseline.mjs): ${tolerated.length} класів — ` +
-        `відкрита робота, див. \`docs/DESIGN_SYSTEM.md\` правило 14.`,
+        `відкрита робота, див. \`UI-36\` правило 14.`,
     );
   }
 }

@@ -1,5 +1,5 @@
 /**
- * Головна спільноти й фічі власника (`docs/COMMUNITIES.md`, P2–P3). Гостю
+ * Головна спільноти й фічі власника (`RULE-03`, P2–P3). Гостю
  * оголошення не віддається — резолвер проєкту відмовляє йому `403` до контролера.
  * Фічі перемикає власник і лише з реєстру (`isOwnerToggleable`), тим самим
  * `setFeatureEnabled`, що й адмінка.
@@ -58,7 +58,7 @@ async function isOwner(env: Env, tenantId: number, userId: number): Promise<bool
  * `GET /api/user/community` — головна спільноти для її члена.
  *
  * Гість не дістає ні тексту, ні кількості людей: вступ — окремий крок
- * (`docs/ENTRY_MODES.md`), і до нього спільнота не показує свого нутра.
+ * (`RULE-07`), і до нього спільнота не показує свого нутра.
  */
 export async function handleCommunityHome(request: Request, env: Env): Promise<Response> {
   const payload = await readVerifiedPayload(request, env);

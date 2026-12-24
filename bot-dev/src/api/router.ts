@@ -29,7 +29,7 @@ export async function handleRequest(
   }
 
   // Службовий канал CI: закритий ключем, тому окремий шлях, а не черга
-  // апдейтів. Див. `docs/AGENT_REPORTS.md`.
+  // апдейтів. Див. `OPS-32`.
   if (url.pathname === "/reports") {
     return handleReportsRequest(request, env);
   }

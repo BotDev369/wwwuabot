@@ -117,7 +117,7 @@ export default defineConfig(({ mode }) => {
       outDir: "dist",
       // Мапи не потрібні: браузерного Sentry немає, а шар асетів віддає все, що
       // лежить у `dist`, тож `.map` став би публічним файлом на 4 МБ (C1 в
-      // `docs/CLOUDFLARE_AUDIT.md`). Джерела й так у репозиторії.
+      // `OPS-05`). Джерела й так у репозиторії.
       sourcemap: false,
     },
   };

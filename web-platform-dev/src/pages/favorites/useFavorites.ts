@@ -34,7 +34,7 @@ export function useFavorites(): FavoritesState {
       if (request === generation.current) {
         setItems(result.items);
         // Відкритий список — це «побачено»: позначка у футері обнуляється, а не
-        // показує все обране (вона саме про нове, див. `docs/FAVORITES.md`).
+        // показує все обране (вона саме про нове, див. `DATA-47`).
         setFavoritesNewCount(0);
         setError(null);
       }

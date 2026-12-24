@@ -28,7 +28,7 @@
 --
 -- Ідемпотентна: повторний запуск додає 0 рядків і видаляє 0 рядків.
 --
--- Запуск (з кореня репозиторію, див. `docs/D1_OPS.md`):
+-- Запуск (з кореня репозиторію, див. `DATA-15`):
 --   npx wrangler d1 execute wwwuabot-db-dev --remote \
 --     --config api-dev/wrangler.toml \
 --     --file scripts/migrations/2026-11-02-scenarios-01-retire-test-rows.sql

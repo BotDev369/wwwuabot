@@ -9,7 +9,7 @@
  * виводиться з того, що екран справді робить (рендерер сторінки, запит до
  * API або ані того, ані того).
  *
- * Правила класів — `docs/PAGE_AUDIT.md`. Запуск: `npm run audit:pages`.
+ * Правила класів — `OPS-24`. Запуск: `npm run audit:pages`.
  *
  * @module scripts/page-inventory
  */

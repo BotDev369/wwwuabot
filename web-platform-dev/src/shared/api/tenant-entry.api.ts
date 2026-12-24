@@ -1,6 +1,6 @@
 /**
  * Вхід у проєкт: `entry` каже, що це за проєкт і чи я в ньому; `join` робить
- * дію за режимом (`docs/ENTRY_MODES.md`).
+ * дію за режимом (`RULE-07`).
  *
  * @module web-platform-dev/src/shared/api/tenant-entry.api
  */

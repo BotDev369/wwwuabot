@@ -1,5 +1,5 @@
 /**
- * Каталог спільнот — один домен шляхів (`docs/COMMUNITIES.md`, P4).
+ * Каталог спільнот — один домен шляхів (`RULE-03`, P4).
  *
  * @module api-dev/src/routes/communities
  */

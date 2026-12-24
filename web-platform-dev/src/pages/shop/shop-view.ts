@@ -9,7 +9,7 @@
  *
  * **Адреса товару — хвіст адреси магазину** (`/<магазин>/p/<товар>`): окремої
  * адреси в товару немає, і саме тому тут вона складається з двох частин
- * (`docs/SHOPS.md` §2).
+ * (`SHOP-06` §2).
  *
  * Картка товару (`mediaById`, `productCover`, `productPriceLabel`, `productCards`)
  * лежить **у спільному домені** (`@wwwuabot/shared/shop/cards.ts`): нею
@@ -57,7 +57,7 @@ export function shopProductsHint(loading: boolean, count: number): string {
  * Чи стоїть файл у якомусь товарі.
  *
  * Потрібне перед видаленням: файл, який стоїть у товарі, зникне з його
- * галереї, і сказати про це треба **до** дії, а не після (`docs/SHOPS.md` §5).
+ * галереї, і сказати про це треба **до** дії, а не після (`SHOP-06` §5).
  */
 export function mediaInUse(mediaId: number, products: ShopProduct[]): boolean {
   return products.some((product) => product.images.includes(mediaId));

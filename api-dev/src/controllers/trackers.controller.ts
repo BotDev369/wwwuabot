@@ -281,7 +281,7 @@ export async function handleTrackerTemplates(request: Request, env: Env): Promis
 
 /**
  * «Публічні» — лише визначення людей, які їх відкрили. Вимірів тут немає й
- * бути не може: публікується форма мірки, а не історія (`docs/TRACKERS.md`).
+ * бути не може: публікується форма мірки, а не історія (`DATA-02`).
  */
 export async function handleTrackerPublic(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET") return json({ ok: false, error: "Method not allowed" }, 405);

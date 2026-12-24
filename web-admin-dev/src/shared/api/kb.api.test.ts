@@ -57,7 +57,7 @@ describe("kb.api", () => {
   it("знання: список із фільтрами кодує параметри", async () => {
     const seen = stub({ total: 1, records: [] });
     await listKnowledge({
-      filters: [{ field: "file", value: "docs/KB.md" }],
+      filters: [{ field: "doc", value: "kb" }],
       place: "database",
       about: ["bot", "api"],
       kind: "fact",
@@ -67,7 +67,7 @@ describe("kb.api", () => {
       offset: 10,
     });
     expect(seen[0].url).toBe(
-      "/api/admin/kb/knowledge?label=file%3Adocs%2FKB.md&place=database&about=bot&about=api&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
+      "/api/admin/kb/knowledge?label=doc%3Akb&place=database&about=bot&about=api&kind=fact&focus=1&q=%D0%B4%D0%B5%D0%BF%D0%BB%D0%BE%D0%B9&limit=25&offset=10",
     );
   });
 

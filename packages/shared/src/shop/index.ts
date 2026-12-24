@@ -32,7 +32,7 @@
  * багато на магазин і вони не просять ані `page_data`, ані подання в боті.
  *
  * Сховище — `@wwwuabot/shared/database/tables`, господар `api-dev`; правила
- * адреси, видимості й замовлень — `docs/SHOPS.md`.
+ * адреси, видимості й замовлень — `SHOP-06`.
  *
  * @module @wwwuabot/shared/shop
  */

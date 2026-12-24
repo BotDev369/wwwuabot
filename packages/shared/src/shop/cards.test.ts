@@ -4,7 +4,7 @@
  * Головне тут — чернетка. `productCards` віддає рівно показане, тож товар,
  * вимкнений продавцем, не потрапляє в сітку навіть тоді, коли його передали
  * функції: відсів стоїть у перекладі, а не в тому, хто кличе
- * (`packages/ui/src/blocks/ShopGridBlock.tsx`, `docs/SHOPS.md` §3).
+ * (`packages/ui/src/blocks/ShopGridBlock.tsx`, `SHOP-06` §3).
  *
  * @module @wwwuabot/shared/shop
  */

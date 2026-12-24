@@ -190,7 +190,7 @@ export function registerAllBlocks(): void {
   registerBlock("feature-card", FeatureCardBlock);
   registerBlock("faq", FaqBlock);
   // Сітка товарів магазину: вміст приходить із `context.shopCards`, а не з
-  // props — товари живуть у своїй таблиці (docs/SHOPS.md §3).
+  // props — товари живуть у своїй таблиці (SHOP-06 §3).
   registerBlock("shop-grid", ShopGridBlock);
 
   // Forms

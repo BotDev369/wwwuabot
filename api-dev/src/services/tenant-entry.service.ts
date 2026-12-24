@@ -1,5 +1,5 @@
 /**
- * Вступ у проєкт: два режими — одне місце рішення (`docs/ENTRY_MODES.md`).
+ * Вступ у проєкт: два режими — одне місце рішення (`RULE-07`).
  *
  * @module api-dev/src/services/tenant-entry.service
  */

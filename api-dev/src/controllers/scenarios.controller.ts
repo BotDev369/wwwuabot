@@ -32,7 +32,7 @@ function json(body: unknown, status = 200): Response {
  * шаблону»: без назви, без `page_data` і без `template_key`, яку ніхто не
  * створював і ніхто не бачив. Корінь продукту — екран акаунта, а не рядок
  * контенту; невідома адреса й так показує фолбек. Правило: **сторінка без
- * шаблону не існує** (`docs/PAGES.md` §7).
+ * шаблону не існує** (`DATA-09` §7).
  */
 async function ensureBase(db: D1Database): Promise<void> {
   await ensureTables(db, ["platform_pages"]);
@@ -111,7 +111,7 @@ async function visiblePages(
   return (
     ((rows.results ?? []) as GatedScenarioRow[])
       // Службовий рядок не має адреси в продукті: оголошення спільноти читають із
-      // `platform_pages` напряму, а не вітриною сторінки (`docs/COMMUNITIES.md`).
+      // `platform_pages` напряму, а не вітриною сторінки (`RULE-03`).
       .filter((row) => !isServicePageSlug(row.slug))
       .filter((row) =>
         pageVisibleTo(
@@ -172,7 +172,7 @@ async function resolveScenario(
   let page = resolveContentRoute(pages, slug)?.page ?? null;
 
   if (page === null && slug !== HOME_SLUG) {
-    // Стара адреса веде на сторінку, яка переїхала (`docs/URL.md` §4): інакше
+    // Стара адреса веде на сторінку, яка переїхала (`DATA-29` §4): інакше
     // кнопка, надіслана в чат до переїзду, показувала б фолбек замість статті.
     // А далі — фолбек на головну, і теж окремим запитом: глибока сторінка не
     // мусить тягнути `page_data` головної лише тому, що та існує.
@@ -189,7 +189,7 @@ async function resolveScenario(
       title: page?.title ?? null,
       photo_url: page?.photoUrl ?? null,
       // Шаблон сторінки: за ним клієнт знає, що під вітриною стоїть каталог
-      // магазину й його треба спитати окремо (`docs/SHOPS.md` §2).
+      // магазину й його треба спитати окремо (`SHOP-06` §2).
       template_key: page?.templateKey ?? null,
     },
     pageData: page?.content ?? null,

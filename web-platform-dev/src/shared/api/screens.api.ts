@@ -2,7 +2,7 @@
  * Екрани платформи з `api-dev`: дерево й слова одного екрана.
  *
  * `403 tenant_forbidden` — стан («проєкт закритий»), а не збій мережі: саме з
- * нього будується екран входу (`docs/ENTRY_MODES.md`).
+ * нього будується екран входу (`RULE-07`).
  *
  * @module web-platform-dev/src/shared/api/screens.api
  */

@@ -3,7 +3,7 @@
  *
  * Фіча — розділ платформи, а не екран: підсторінки успадковують корінь, а
  * `api` і `bot` називають поверхні, де вона зникає разом із меню. Дані —
- * `features.json` (його читає `check:features`), правила — `docs/FEATURES.md`.
+ * `features.json` (його читає `check:features`), правила — `RULE-27`.
  * @module @wwwuabot/shared/features
  */
 

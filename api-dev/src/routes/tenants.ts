@@ -35,7 +35,7 @@ export function matchTenantsRoute(
     return handleCurrentTenant(request, env);
   }
   // Стан входу й сам вступ: без членства — стан, за режимом — дія
-  // (`docs/ENTRY_MODES.md`).
+  // (`RULE-07`).
   if (pathname === "/api/user/tenant/entry" && request.method === "GET") {
     return handleTenantEntry(request, env);
   }
@@ -47,7 +47,7 @@ export function matchTenantsRoute(
     return handleTenantMembersList(request, env);
   }
   // Членство: вийти самому або прибрати учасника (власник). Обидві дії
-  // пишуть журнал і не чіпають власника проєкту (`docs/ENTRY_MODES.md`).
+  // пишуть журнал і не чіпають власника проєкту (`RULE-07`).
   if (pathname === "/api/user/tenant/leave" && request.method === "DELETE") {
     return handleTenantLeave(request, env);
   }

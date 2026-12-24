@@ -62,7 +62,7 @@ async function resolvePages(
       if (row.owner_id !== null && Number(row.is_public) !== 1 && !managed) continue;
       // Відкрита сторінка відкривається **як її бачать інші** — за адресою, а не
       // екраном налаштувань. Власнику він теж не потрібен: право власника не
-      // робить із перегляду редагування (docs/VISIBILITY.md).
+      // робить із перегляду редагування (DATA-31).
       const open = row.owner_id === null || Number(row.is_public) === 1;
       found.set(Number(row.id), {
         kind: "page",

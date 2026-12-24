@@ -1,6 +1,6 @@
 /**
  * Сервіси — входи платформи плитками й групами; кожне слово приходить із рядка
- * `scenarios`, у коді лишаються ключі (`docs/SCREEN_TEXTS.md`).
+ * `scenarios`, у коді лишаються ключі (`UI-27`).
  *
  * @module web-platform-dev/src/pages/ServicesPage
  */

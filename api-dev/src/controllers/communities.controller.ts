@@ -1,5 +1,5 @@
 /**
- * Каталог спільнот і вступ одним дотиком (`docs/COMMUNITIES.md`, P4). Каталог
+ * Каталог спільнот і вступ одним дотиком (`RULE-03`, P4). Каталог
  * віддає лише назву, кількість людей, режим і назви фіч — без оголошення, яке
  * бачить учасник (P2). Ліміт перевіряється **до** запису: `429` каже, чия стеля
  * вичерпана, а не `500` і не тихий пропуск.
@@ -51,7 +51,7 @@ export async function handleCommunitiesCatalog(request: Request, env: Env): Prom
  * `POST /api/user/communities/join` — вступ одним дотиком.
  *
  * `open` впускає одразу, `request` пише прохання власнику — те саме правило, що
- * й у вході за посиланням (`docs/ENTRY_MODES.md`), бо це той самий `joinTenant`.
+ * й у вході за посиланням (`RULE-07`), бо це той самий `joinTenant`.
  */
 export async function handleCommunityJoin(request: Request, env: Env): Promise<Response> {
   const payload = await readVerifiedPayload(request, env);

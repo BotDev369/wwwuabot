@@ -154,7 +154,7 @@ export function telegramPreviewSession(env: NodeJS.ProcessEnv = process.env): Pl
       if (!session) {
         server.config.logger.warn(
           `[telegram-preview] не задано ${missing.join(" і ")} — прев'ю буде порожнім ` +
-            `(див. web-platform-dev/README.md).`,
+            `(див. WS-04).`,
         );
         return;
       }

@@ -51,7 +51,7 @@ export const RESEARCH_TITLE = "Дослідження: вірування і н�
  * Префікс адрес блоків: лендінг — `viruvannia`, блок — `viruvannia/sto-vidsotkiv`.
  *
  * Слеш, а не дефіс: блок — це **підсторінка** дослідження, і адреса це
- * показує (`docs/URL.md`, два сегменти).
+ * показує (`DATA-29`, два сегменти).
  */
 export const RESEARCH_BLOCK_PREFIX = `${RESEARCH_LANDING_SLUG}/`;
 

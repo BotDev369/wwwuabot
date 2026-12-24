@@ -3,7 +3,7 @@
  *
  * Окремо від компонентів: це чисті функції (docs/PROJECT_RULES.md §3), і саме вони
  * вирішують, що прочитає людина. Головне з них — `totalsText`: нуль означає
- * **«не оприлюднено»**, а не «не платили» (`docs/SPENDING.md` §3).
+ * **«не оприлюднено»**, а не «не платили» (`SPEND-01` §3).
  * @module web-admin-dev/src/pages/spending/format
  */
 
@@ -155,7 +155,7 @@ export function periodsOf(rows: readonly SpendingSyncRow[]): string[] {
 /**
  * Дві сторони платежу — два різні числа, і сумувати їх не можна: коли
  * платник і отримувач обидва з громади, один платіж потрапив би в обидві
- * колонки (`docs/SPENDING.md` §3).
+ * колонки (`SPEND-01` §3).
  */
 export function totalsText(totals: SpendingTotals): string {
   if (totals.count === 0) return "не оприлюднено";
@@ -220,7 +220,7 @@ export interface LastLoadSource {
 /**
  * Розбір `lastload` у рядки «джерело → дата».
  *
- * Форму відповіді джерело не документує (`docs/SPENDING.md` §2), тож читаємо
+ * Форму відповіді джерело не документує (`SPEND-01` §2), тож читаємо
  * лише те, що впізнаємо: масив об'єктів із `sourceName` і `lastLoad`. Решта
  * не вигадується й не показується сирим JSON.
  */

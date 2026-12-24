@@ -18,7 +18,7 @@ binding = "CONTENT_KV"
 id = "bda7a5fca58b4fbda87d75105d558ebf"
 
 # Фото й файли магазину: байти лежать у R2, облік — у рядках `shop_media`, а
-# ключ має вигляд `shop/<shop_id>/<випадкове>-ім'я` (docs/SHOPS.md §5).
+# ключ має вигляд `shop/<shop_id>/<випадкове>-ім'я` (SHOP-06 §5).
 #
 # Бакет — середовища, як і база: дев-воркер дивиться лише в `-dev`. Прод
 # отримає свій бакет разом із прод-воркером — прода поки немає (docs/PROJECT_RULES.md §1),
@@ -38,7 +38,7 @@ bucket_name = "wwwuabot-shop-dev"
 
 # Сирі відповіді Є-data (`spending/contracts/…`, `spending/transactions/…`),
 # стиснуті gzip. Окремий бакет, а не префікс у магазинному: це архів джерела,
-# і його квота не має рахуватись як файли продукту (docs/SPENDING.md §4).
+# і його квота не має рахуватись як файли продукту (SPEND-01 §4).
 [[r2_buckets]]
 binding = "SPENDING_SNAPSHOTS"
 bucket_name = "wwwuabot-spending-dev"
@@ -80,7 +80,7 @@ ENVIRONMENT = "dev"
 # invocation_logs = false — вимикає лише службовий лог кожного запиту
 # (найбільший обсяг і найменша користь), а власні console.* та винятки
 # лишаються. Саме тому безкоштовного ліміту (200 000 подій/добу, 3 дні)
-# вистачає з запасом. Див. docs/MONITORING.md.
+# вистачає з запасом. Див. OPS-17.
 [observability]
 enabled = true
 

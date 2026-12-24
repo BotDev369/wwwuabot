@@ -2,7 +2,7 @@
  * Сесія прев'ю: питає `/api/dev/preview-session` і ставить `initData` до першого
  * рендеру. Лише за ключем у адресі (`/?preview=<ключ>`), інакше запиту немає:
  * ендпоїнт підписує власника. Ключ живе в `sessionStorage`, з адреси його
- * прибираємо — див. `web-platform-dev/README.md`.
+ * прибираємо — див. `WS-04`.
  *
  * @module web-platform-dev/src/preview-session
  */

@@ -1,0 +1,1601 @@
+{
+  "generated_at": "2026-12-24T07:45:36Z",
+  "records": [
+    {
+      "id": "AGENT-01",
+      "title": "AGENTS.md — правила агента: дозвіл, доступи, прев'ю",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "AGENT-02",
+      "title": "AGENTS.md — правила агента: новий екран і полотно",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "API-01",
+      "title": "Ендпоїнти API: публічне й користувач",
+      "place": "database",
+      "doc": "api",
+      "file": null
+    },
+    {
+      "id": "API-02",
+      "title": "Повторна доставка й повторний запит: один наслідок → 2. Де повтор боляче — по коду, а не на око",
+      "place": "database",
+      "doc": "idempotency",
+      "file": null
+    },
+    {
+      "id": "API-03",
+      "title": "3. Правила → 6. Стережить",
+      "place": "database",
+      "doc": "idempotency",
+      "file": null
+    },
+    {
+      "id": "API-04",
+      "title": "Пошук у боті: слова, індекс, відповідь → 3. Індекс",
+      "place": "database",
+      "doc": "search",
+      "file": null
+    },
+    {
+      "id": "API-05",
+      "title": "4. Відповідь → 6. Що перевірено живим Telegram",
+      "place": "database",
+      "doc": "search",
+      "file": null
+    },
+    {
+      "id": "API-06",
+      "title": "Безпека: заголовки, CORS, ідентичність, сесія → Ідентичність і доступ",
+      "place": "database",
+      "doc": "security",
+      "file": null
+    },
+    {
+      "id": "API-07",
+      "title": "Вхід лише з Mini App → Стережить",
+      "place": "database",
+      "doc": "security",
+      "file": null
+    },
+    {
+      "id": "API-08",
+      "title": "Межа із зовнішнім світом: контракт і недовіра → 4. Стережить",
+      "place": "database",
+      "doc": "external",
+      "file": null
+    },
+    {
+      "id": "API-09",
+      "title": "Ендпоїнти API: адмін і сесія адміна",
+      "place": "database",
+      "doc": "api",
+      "file": null
+    },
+    {
+      "id": "DATA-01",
+      "title": "Модель даних D1: одна таблиця — один власник → Таблиці за доменами",
+      "place": "database",
+      "doc": "data-model",
+      "file": null
+    },
+    {
+      "id": "DATA-02",
+      "title": "Трекери → Тип запису: число чи так-ні",
+      "place": "database",
+      "doc": "trackers",
+      "file": null
+    },
+    {
+      "id": "DATA-03",
+      "title": "Три поверхні: «Мої», «Шаблони», «Публічні» → Дані",
+      "place": "database",
+      "doc": "trackers",
+      "file": null
+    },
+    {
+      "id": "DATA-04",
+      "title": "Екрани",
+      "place": "database",
+      "doc": "trackers",
+      "file": null
+    },
+    {
+      "id": "DATA-05",
+      "title": "Екрани (частина 2)",
+      "place": "database",
+      "doc": "trackers",
+      "file": null
+    },
+    {
+      "id": "DATA-06",
+      "title": "Самооцінка («Розвиток»): тести, шкали, підрахунок, безпека → 3. Головний зміст результату — не сума",
+      "place": "database",
+      "doc": "assessments",
+      "file": null
+    },
+    {
+      "id": "DATA-07",
+      "title": "4. Протокол безпеки не залежить від бала → 7. Список — це акордеони, а не результат",
+      "place": "database",
+      "doc": "assessments",
+      "file": null
+    },
+    {
+      "id": "DATA-08",
+      "title": "8. Спільний висновок — шість комбінацій, а не одна формула → Чого тут ще немає",
+      "place": "database",
+      "doc": "assessments",
+      "file": null
+    },
+    {
+      "id": "DATA-09",
+      "title": "Сторінки: один екран сценарію, жодного редактора → Службові сторінки — не контент",
+      "place": "database",
+      "doc": "pages",
+      "file": null
+    },
+    {
+      "id": "DATA-10",
+      "title": "2. Чотири колонки `platform_pages`, і жодної нової таблиці → 4. Публічність відбирає запит, а не розмітка",
+      "place": "database",
+      "doc": "pages",
+      "file": null
+    },
+    {
+      "id": "DATA-11",
+      "title": "5. Один екран — і для платформи, і для адмінки → Файли цієї теми",
+      "place": "database",
+      "doc": "pages",
+      "file": null
+    },
+    {
+      "id": "DATA-12",
+      "title": "Колекції: нотатки, контакти",
+      "place": "database",
+      "doc": "collections",
+      "file": null
+    },
+    {
+      "id": "DATA-13",
+      "title": "Колекції: нотатки, контакти (частина 2)",
+      "place": "database",
+      "doc": "collections",
+      "file": null
+    },
+    {
+      "id": "DATA-14",
+      "title": "Колекції: нотатки, контакти (частина 3)",
+      "place": "database",
+      "doc": "collections",
+      "file": null
+    },
+    {
+      "id": "DATA-15",
+      "title": "Схема D1: як її міняти → Як виконати SQL на дев-базі",
+      "place": "database",
+      "doc": "d1-ops",
+      "file": null
+    },
+    {
+      "id": "DATA-16",
+      "title": "Перебудова таблиці: те, чого `ensureTables` не вміє → Кеш Chromium у джобі checks",
+      "place": "database",
+      "doc": "d1-ops",
+      "file": null
+    },
+    {
+      "id": "DATA-17",
+      "title": "Журнал дій: що лягає і як пишеться",
+      "place": "database",
+      "doc": "events-write",
+      "file": null
+    },
+    {
+      "id": "DATA-18",
+      "title": "Що саме лягає в журнал",
+      "place": "database",
+      "doc": "events-write",
+      "file": null
+    },
+    {
+      "id": "DATA-19",
+      "title": "Що саме лягає в журнал (частина 2)",
+      "place": "database",
+      "doc": "events-write",
+      "file": null
+    },
+    {
+      "id": "DATA-20",
+      "title": "Аналіз людей та подій → 3. Реєстр систем",
+      "place": "database",
+      "doc": "analysis",
+      "file": null
+    },
+    {
+      "id": "DATA-21",
+      "title": "4. Портрет на ядрі якостей → Підбір ролі",
+      "place": "database",
+      "doc": "analysis",
+      "file": null
+    },
+    {
+      "id": "DATA-22",
+      "title": "5. Чого тут ще немає",
+      "place": "database",
+      "doc": "analysis",
+      "file": null
+    },
+    {
+      "id": "DATA-23",
+      "title": "Контент сторінок: сторінка й екран бота — дві таблиці → 2. Адреса — одна сутність, два подання",
+      "place": "database",
+      "doc": "content-model",
+      "file": null
+    },
+    {
+      "id": "DATA-24",
+      "title": "3. Бот як шар сторінки → 6. Відомі обмеження",
+      "place": "database",
+      "doc": "content-model",
+      "file": null
+    },
+    {
+      "id": "DATA-25",
+      "title": "Повідомлення: модель, доступ і поверхня → Чернетки та надсилання",
+      "place": "database",
+      "doc": "messages",
+      "file": null
+    },
+    {
+      "id": "DATA-26",
+      "title": "Фото → Поверхня та імена",
+      "place": "database",
+      "doc": "messages",
+      "file": null
+    },
+    {
+      "id": "DATA-27",
+      "title": "«Ти не один»: анонімний розподіл результатів → У базі немає нічого ідентифікуючого",
+      "place": "database",
+      "doc": "assessment-peers",
+      "file": null
+    },
+    {
+      "id": "DATA-28",
+      "title": "Вибірка показується завжди, але її розмір названо → Чого тут ще немає",
+      "place": "database",
+      "doc": "assessment-peers",
+      "file": null
+    },
+    {
+      "id": "DATA-29",
+      "title": "Адреса сторінки: контракт, а не наслідок → 4. Незмінність: переїзд лишає редирект",
+      "place": "database",
+      "doc": "url",
+      "file": null
+    },
+    {
+      "id": "DATA-30",
+      "title": "5. Нова сторінка: порядок питань → Файли цієї теми",
+      "place": "database",
+      "doc": "url",
+      "file": null
+    },
+    {
+      "id": "DATA-31",
+      "title": "Видимість: відкрите й приватне → Що бачать інші",
+      "place": "database",
+      "doc": "visibility",
+      "file": null
+    },
+    {
+      "id": "DATA-32",
+      "title": "Перемикачі → Чого тут ще немає",
+      "place": "database",
+      "doc": "visibility",
+      "file": null
+    },
+    {
+      "id": "DATA-33",
+      "title": "Журнал дій: екран «Аналітика», прибирання й межі → Екран «Аналітика» в адмінці",
+      "place": "database",
+      "doc": "events-admin",
+      "file": null
+    },
+    {
+      "id": "DATA-34",
+      "title": "Чого тут навмисно немає",
+      "place": "database",
+      "doc": "events-admin",
+      "file": null
+    },
+    {
+      "id": "DATA-35",
+      "title": "Журнал, моніторинг, Є-data і «Стіл» → Таблиці",
+      "place": "database",
+      "doc": "data-model-ops",
+      "file": null
+    },
+    {
+      "id": "DATA-37",
+      "title": "Колекції людини",
+      "place": "database",
+      "doc": "data-model-people",
+      "file": null
+    },
+    {
+      "id": "DATA-38",
+      "title": "Таблиці",
+      "place": "database",
+      "doc": "data-model-people",
+      "file": null
+    },
+    {
+      "id": "DATA-39",
+      "title": "Журнал дій: чек-поінти й групування",
+      "place": "database",
+      "doc": "events-checkpoints",
+      "file": null
+    },
+    {
+      "id": "DATA-40",
+      "title": "Чек-поінти: місця, а не потік подій",
+      "place": "database",
+      "doc": "events-checkpoints",
+      "file": null
+    },
+    {
+      "id": "DATA-41",
+      "title": "Ядро: люди, проєкти й доступ → Таблиці",
+      "place": "database",
+      "doc": "data-model-core",
+      "file": null
+    },
+    {
+      "id": "DATA-42",
+      "title": "Магазин → Таблиці",
+      "place": "database",
+      "doc": "data-model-shop",
+      "file": null
+    },
+    {
+      "id": "DATA-43",
+      "title": "Ігри: екран, який не наповнюють → 5. Чого тут ще немає",
+      "place": "database",
+      "doc": "games",
+      "file": null
+    },
+    {
+      "id": "DATA-44",
+      "title": "Журнал дій: читання й межі вибірки → Читання",
+      "place": "database",
+      "doc": "events-read",
+      "file": null
+    },
+    {
+      "id": "DATA-45",
+      "title": "Контент, адреси й дошка → Таблиці",
+      "place": "database",
+      "doc": "data-model-content",
+      "file": null
+    },
+    {
+      "id": "DATA-46",
+      "title": "Індекси й унікальність: одне ім'я на базу",
+      "place": "database",
+      "doc": "data-model-indexes",
+      "file": null
+    },
+    {
+      "id": "DATA-47",
+      "title": "Обране: особисті лайки → Де стоїть лайк",
+      "place": "database",
+      "doc": "favorites",
+      "file": null
+    },
+    {
+      "id": "DATA-48",
+      "title": "Стан бота: переписка, віджети, звіти → Таблиці",
+      "place": "database",
+      "doc": "data-model-bot",
+      "file": null
+    },
+    {
+      "id": "DATA-49",
+      "title": "Легасі-хвіст дев-бази",
+      "place": "database",
+      "doc": "db-legacy",
+      "file": null
+    },
+    {
+      "id": "DATA-50",
+      "title": "Переписка людей → Таблиці",
+      "place": "database",
+      "doc": "data-model-messages",
+      "file": null
+    },
+    {
+      "id": "DATA-51",
+      "title": "Журнал дій: хто, де, що зробив → Карта журналу",
+      "place": "database",
+      "doc": "events",
+      "file": null
+    },
+    {
+      "id": "DATA-52",
+      "title": "Колекції: нотатки, контакти (частина 4)",
+      "place": "database",
+      "doc": "collections",
+      "file": null
+    },
+    {
+      "id": "DATA-53",
+      "title": "Файли цієї теми",
+      "place": "database",
+      "doc": "collections",
+      "file": null
+    },
+    {
+      "id": "DATA-54",
+      "title": "Аналітика → Чого тут ще немає",
+      "place": "database",
+      "doc": "trackers",
+      "file": null
+    },
+    {
+      "id": "GATE-01",
+      "title": "Планка якості в CI → Бюджет розміру: у коду й документації свої межі",
+      "place": "database",
+      "doc": "quality-gate",
+      "file": null
+    },
+    {
+      "id": "GATE-02",
+      "title": "Шари перевірок: node, dom і справжній браузер → Кирпичики перевіряються на екрані",
+      "place": "database",
+      "doc": "test-layers",
+      "file": null
+    },
+    {
+      "id": "GATE-03",
+      "title": "Реєстр гейтів → Леджер боргу",
+      "place": "database",
+      "doc": "quality-gate",
+      "file": null
+    },
+    {
+      "id": "GATE-04",
+      "title": "Підлога для нового коду → Як запускати",
+      "place": "database",
+      "doc": "quality-gate",
+      "file": null
+    },
+    {
+      "id": "GH-02",
+      "title": "README.md — огляд проєкту",
+      "place": "github",
+      "doc": null,
+      "file": "README.md"
+    },
+    {
+      "id": "GH-03",
+      "title": "CONTRIBUTING.md — внесок і коміти",
+      "place": "github",
+      "doc": null,
+      "file": "CONTRIBUTING.md"
+    },
+    {
+      "id": "GH-04",
+      "title": "docs/PROJECT_RULES.md — правила проєкту",
+      "place": "github",
+      "doc": null,
+      "file": "docs/PROJECT_RULES.md"
+    },
+    {
+      "id": "KB-01",
+      "title": "База знань: як читати й публікувати",
+      "place": "database",
+      "doc": "kb",
+      "file": null
+    },
+    {
+      "id": "OPS-01",
+      "title": "Рецепти: як робити те, що робиться часто → 3. Перебудова таблиці (PK, `UNIQUE`, тип)",
+      "place": "database",
+      "doc": "recipes",
+      "file": null
+    },
+    {
+      "id": "OPS-02",
+      "title": "Коментарі в коді: що лишається, а що ні → Як це стежить",
+      "place": "database",
+      "doc": "comments",
+      "file": null
+    },
+    {
+      "id": "OPS-03",
+      "title": "Доказ деплою й замок пушу → Пуш без зеленого `verify` неможливий",
+      "place": "database",
+      "doc": "deploy-proof",
+      "file": null
+    },
+    {
+      "id": "OPS-04",
+      "title": "Падіння деплою: виявити, назвати причину, не повторити → Новий клас",
+      "place": "database",
+      "doc": "ci-triage",
+      "file": null
+    },
+    {
+      "id": "OPS-05",
+      "title": "Cloudflare: що ми витрачаємо і де переплачуємо → 3. Що коштує один відкритий екран",
+      "place": "database",
+      "doc": "cloudflare-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-06",
+      "title": "4. Знахідки",
+      "place": "database",
+      "doc": "cloudflare-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-07",
+      "title": "4. Знахідки (частина 2)",
+      "place": "database",
+      "doc": "cloudflare-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-08",
+      "title": "4. Знахідки (частина 3)",
+      "place": "database",
+      "doc": "cloudflare-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-09",
+      "title": "5. Що вже зроблено добре → 6. Порядок роботи",
+      "place": "database",
+      "doc": "cloudflare-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-10",
+      "title": "Борги й плани: що чекає рішення → Спільноти як основа (погоджено 5 грудня)",
+      "place": "database",
+      "doc": "backlog",
+      "file": null
+    },
+    {
+      "id": "OPS-11",
+      "title": "Наступні кроки платформи",
+      "place": "database",
+      "doc": "backlog",
+      "file": null
+    },
+    {
+      "id": "OPS-12",
+      "title": "Вхід у проєкт: черга після першого зрізу",
+      "place": "database",
+      "doc": "backlog",
+      "file": null
+    },
+    {
+      "id": "OPS-13",
+      "title": "Перші пропозиції → Питання до обговорення",
+      "place": "database",
+      "doc": "backlog",
+      "file": null
+    },
+    {
+      "id": "OPS-14",
+      "title": "Реєстр витрат і що здешевлювати далі → 3. Що вже здешевлено",
+      "place": "database",
+      "doc": "resource-plan",
+      "file": null
+    },
+    {
+      "id": "OPS-15",
+      "title": "4. Наступні кроки, в порядку вигоди",
+      "place": "database",
+      "doc": "resource-plan",
+      "file": null
+    },
+    {
+      "id": "OPS-16",
+      "title": "5. Метод → 6. Стан після P7 (виміряно 10.11)",
+      "place": "database",
+      "doc": "resource-plan",
+      "file": null
+    },
+    {
+      "id": "OPS-17",
+      "title": "Моніторинг → Що вже працює",
+      "place": "database",
+      "doc": "monitoring",
+      "file": null
+    },
+    {
+      "id": "OPS-18",
+      "title": "Зрізи показників проєкту (сторінка `/monitoring`) → UptimeRobot (безкоштовно, картка не потрібна)",
+      "place": "database",
+      "doc": "monitoring",
+      "file": null
+    },
+    {
+      "id": "OPS-19",
+      "title": "Диск машини: `npm run clean:tmp` → Sentry (безкоштовно, картка не потрібна)",
+      "place": "database",
+      "doc": "monitoring",
+      "file": null
+    },
+    {
+      "id": "OPS-20",
+      "title": "Прогін гейтів у CI: групи, кеш і шардинг",
+      "place": "database",
+      "doc": "ci-pipeline",
+      "file": null
+    },
+    {
+      "id": "OPS-21",
+      "title": "Уся джоба однією командою",
+      "place": "database",
+      "doc": "ci-pipeline",
+      "file": null
+    },
+    {
+      "id": "OPS-22",
+      "title": "Дослідження «Вірування і невірування»: контент, каталог, підсторінки → 2. Публічність: одна сторінка й підсторінки",
+      "place": "database",
+      "doc": "research",
+      "file": null
+    },
+    {
+      "id": "OPS-23",
+      "title": "3. Каталог у KV → 5. Чого тут ще немає",
+      "place": "database",
+      "doc": "research",
+      "file": null
+    },
+    {
+      "id": "OPS-24",
+      "title": "Сторінки платформи: три класи й межа хардкоду → 3. Фолбек — єдиний дозволений хардкод сторінки",
+      "place": "database",
+      "doc": "page-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-25",
+      "title": "4. Де хардкод справді зайвий → 6. Перевірка",
+      "place": "database",
+      "doc": "page-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-26",
+      "title": "Стан проєкту: що розійшлося з документацією і як це закривається → Порядок роботи",
+      "place": "database",
+      "doc": "state",
+      "file": null
+    },
+    {
+      "id": "OPS-27",
+      "title": "Що чекає рішення власника → Чим цей список неповний",
+      "place": "database",
+      "doc": "state",
+      "file": null
+    },
+    {
+      "id": "OPS-28",
+      "title": "Де живуть дані: шари сховищ → 3. Правило вибору",
+      "place": "database",
+      "doc": "storage",
+      "file": null
+    },
+    {
+      "id": "OPS-29",
+      "title": "4. Чого не робимо",
+      "place": "database",
+      "doc": "storage",
+      "file": null
+    },
+    {
+      "id": "OPS-30",
+      "title": "D1: що читається за тиждень → 5. Що лікує — і що зроблено",
+      "place": "database",
+      "doc": "d1-query-cost",
+      "file": null
+    },
+    {
+      "id": "OPS-31",
+      "title": "Аудит: де ще живуть слова → Порядок роботи",
+      "place": "database",
+      "doc": "text-audit",
+      "file": null
+    },
+    {
+      "id": "OPS-32",
+      "title": "Звіти агента: канал «деплой → чат власника» → Файли",
+      "place": "database",
+      "doc": "agent-reports",
+      "file": null
+    },
+    {
+      "id": "OPS-33",
+      "title": "Тестові акаунти агента → Правила",
+      "place": "database",
+      "doc": "test-accounts",
+      "file": null
+    },
+    {
+      "id": "OPS-34",
+      "title": "Превенція: що робить механізм, а що ні",
+      "place": "database",
+      "doc": "ci-triage",
+      "file": null
+    },
+    {
+      "id": "OPS-35",
+      "title": "4. Новий кирпичик UI (клас) → 11. Куди писати нове",
+      "place": "database",
+      "doc": "recipes",
+      "file": null
+    },
+    {
+      "id": "OPS-36",
+      "title": "Уся джоба однією командою (частина 2)",
+      "place": "database",
+      "doc": "ci-pipeline",
+      "file": null
+    },
+    {
+      "id": "OPS-37",
+      "title": "База знань: черга ідей → Черга ідей для бази",
+      "place": "database",
+      "doc": "roadmap",
+      "file": null
+    },
+    {
+      "id": "OPS-38",
+      "title": "Полотно екранів: швидке прототипування → 4. Жести: пальці, миша, тачпад",
+      "place": "database",
+      "doc": "screens-canvas",
+      "file": null
+    },
+    {
+      "id": "OPS-39",
+      "title": "5. Як зроблені жести (щоб не зламати) → 8. Перевірка змін",
+      "place": "database",
+      "doc": "screens-canvas",
+      "file": null
+    },
+    {
+      "id": "OPS-40",
+      "title": "9. Перенесення в новий чат",
+      "place": "database",
+      "doc": "screens-canvas",
+      "file": null
+    },
+    {
+      "id": "PLAN-01",
+      "title": "Документація",
+      "place": "database",
+      "doc": "admin",
+      "file": null
+    },
+    {
+      "id": "RULE-01",
+      "title": "PROJECT_RULES.md → 1. Монорепозиторій",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-02",
+      "title": "Куди йти з задачею",
+      "place": "database",
+      "doc": "doc-map",
+      "file": null
+    },
+    {
+      "id": "RULE-03",
+      "title": "Спільноти: шари продукту за зразком Skool → Як виглядає меню після переходу",
+      "place": "database",
+      "doc": "communities",
+      "file": null
+    },
+    {
+      "id": "RULE-04",
+      "title": "Порядок → Що зробив P5 (вихід і запрошення)",
+      "place": "database",
+      "doc": "communities",
+      "file": null
+    },
+    {
+      "id": "RULE-05",
+      "title": "Що зробив P4 (каталог і антиспам) → Що зробили P2–P3",
+      "place": "database",
+      "doc": "communities",
+      "file": null
+    },
+    {
+      "id": "RULE-06",
+      "title": "Що зробив P1 (перемикач спільнот) → Головна спільноти (P7)",
+      "place": "database",
+      "doc": "communities",
+      "file": null
+    },
+    {
+      "id": "RULE-07",
+      "title": "Вхід: продукт і проєкт → Вихід і відкликання членства",
+      "place": "database",
+      "doc": "entry-modes",
+      "file": null
+    },
+    {
+      "id": "RULE-08",
+      "title": "Передавання власності → Власник підтверджує прохання",
+      "place": "database",
+      "doc": "entry-modes",
+      "file": null
+    },
+    {
+      "id": "RULE-09",
+      "title": "Два режими входу: безкоштовно і тариф → Відмова",
+      "place": "database",
+      "doc": "entry-modes",
+      "file": null
+    },
+    {
+      "id": "RULE-10",
+      "title": "Історія рішень",
+      "place": "database",
+      "doc": "entry-modes",
+      "file": null
+    },
+    {
+      "id": "RULE-11",
+      "title": "Доменні терміни",
+      "place": "database",
+      "doc": "glossary",
+      "file": null
+    },
+    {
+      "id": "RULE-12",
+      "title": "Доменні терміни (частина 2)",
+      "place": "database",
+      "doc": "glossary",
+      "file": null
+    },
+    {
+      "id": "RULE-13",
+      "title": "Доменні терміни (частина 3)",
+      "place": "database",
+      "doc": "glossary",
+      "file": null
+    },
+    {
+      "id": "RULE-14",
+      "title": "Документація проєкту: покажчик",
+      "place": "database",
+      "doc": "docs-index",
+      "file": null
+    },
+    {
+      "id": "RULE-15",
+      "title": "Де що лежить",
+      "place": "database",
+      "doc": "docs-index",
+      "file": null
+    },
+    {
+      "id": "RULE-16",
+      "title": "Бюджет розміру",
+      "place": "database",
+      "doc": "docs-index",
+      "file": null
+    },
+    {
+      "id": "RULE-17",
+      "title": "Модель спільноти: простір, видимість, доступ → Дві осі, а не один список режимів",
+      "place": "database",
+      "doc": "community-model",
+      "file": null
+    },
+    {
+      "id": "RULE-18",
+      "title": "Життєвий цикл → Рішення власника (5 грудня 2026)",
+      "place": "database",
+      "doc": "community-model",
+      "file": null
+    },
+    {
+      "id": "RULE-19",
+      "title": "Скіли: знання проєкту, а не колекція чужих текстів → Що перевірено 06.12.2026 (дизайн і фронтенд)",
+      "place": "database",
+      "doc": "skills",
+      "file": null
+    },
+    {
+      "id": "RULE-20",
+      "title": "Поріг допуску знання → Відкликано",
+      "place": "database",
+      "doc": "skills",
+      "file": null
+    },
+    {
+      "id": "RULE-21",
+      "title": "Рішення: Адмінка, фічі й вступ",
+      "place": "database",
+      "doc": "decisions-admin",
+      "file": null
+    },
+    {
+      "id": "RULE-22",
+      "title": "Реєстр",
+      "place": "database",
+      "doc": "decisions-admin",
+      "file": null
+    },
+    {
+      "id": "RULE-23",
+      "title": "Як ростити документацію: алгоритм винесення → Правила про сам текст",
+      "place": "database",
+      "doc": "doc-growth",
+      "file": null
+    },
+    {
+      "id": "RULE-24",
+      "title": "Чого не робити → Як це стежить",
+      "place": "database",
+      "doc": "doc-growth",
+      "file": null
+    },
+    {
+      "id": "RULE-25",
+      "title": "Рішення: Проєкти, бот і журнал подій",
+      "place": "database",
+      "doc": "decisions-tenancy",
+      "file": null
+    },
+    {
+      "id": "RULE-26",
+      "title": "Реєстр",
+      "place": "database",
+      "doc": "decisions-tenancy",
+      "file": null
+    },
+    {
+      "id": "RULE-27",
+      "title": "Фічі проєкту: реєстр і перемикачі → Чого тут ще немає",
+      "place": "database",
+      "doc": "features",
+      "file": null
+    },
+    {
+      "id": "RULE-28",
+      "title": "Що гейт коштує в D1",
+      "place": "database",
+      "doc": "features",
+      "file": null
+    },
+    {
+      "id": "RULE-29",
+      "title": "«Аналіз людей та подій»: рішення → Що поки відкрито",
+      "place": "database",
+      "doc": "analysis-decisions",
+      "file": null
+    },
+    {
+      "id": "RULE-30",
+      "title": "Рішення: Контент, адреса й екрани → Реєстр",
+      "place": "database",
+      "doc": "decisions-content",
+      "file": null
+    },
+    {
+      "id": "RULE-31",
+      "title": "Рішення: Вигляд, кирпичики й мова інтерфейсу → Реєстр",
+      "place": "database",
+      "doc": "decisions-ui",
+      "file": null
+    },
+    {
+      "id": "RULE-32",
+      "title": "Рішення: Безпека запиту, якість і докази → Реєстр",
+      "place": "database",
+      "doc": "decisions-quality",
+      "file": null
+    },
+    {
+      "id": "RULE-33",
+      "title": "Цикл одного запиту → Чого цикл не робить",
+      "place": "database",
+      "doc": "agent-loop",
+      "file": null
+    },
+    {
+      "id": "RULE-34",
+      "title": "Журнал рішень → Як цим користуватися",
+      "place": "database",
+      "doc": "decisions",
+      "file": null
+    },
+    {
+      "id": "RULE-35",
+      "title": "Рішення: Дані, D1 і зовнішні джерела → Реєстр",
+      "place": "database",
+      "doc": "decisions-data",
+      "file": null
+    },
+    {
+      "id": "RULE-36",
+      "title": "2. Доменні терміни → 3. Архітектурні правила",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-37",
+      "title": "4. Іконки та дизайн → 5. Де що шукати",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-38",
+      "title": "6. Конвенції коду",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-39",
+      "title": "7. Чого НЕ робити",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-40",
+      "title": "8. Статус проєкту → 9. Як оновлювати цей файл",
+      "place": "database",
+      "doc": "agents",
+      "file": null
+    },
+    {
+      "id": "RULE-42",
+      "title": "Який документ відкрити під задачу",
+      "place": "database",
+      "doc": "doc-map",
+      "file": null
+    },
+    {
+      "id": "RULE-43",
+      "title": "Куди писати нове",
+      "place": "database",
+      "doc": "doc-map",
+      "file": null
+    },
+    {
+      "id": "RULE-44",
+      "title": "Я-ти · домовленість двох партнерів → Як я працюю",
+      "place": "database",
+      "doc": "agents-owner",
+      "file": null
+    },
+    {
+      "id": "RULE-45",
+      "title": "Що мені потрібно від тебе → Разом",
+      "place": "database",
+      "doc": "agents-owner",
+      "file": null
+    },
+    {
+      "id": "SHOP-01",
+      "title": "Товар магазину: рядок, види, ціна, опис",
+      "place": "database",
+      "doc": "products",
+      "file": null
+    },
+    {
+      "id": "SHOP-02",
+      "title": "1. Товар — рядок, не сторінка",
+      "place": "database",
+      "doc": "products",
+      "file": null
+    },
+    {
+      "id": "SHOP-03",
+      "title": "2. Види товару — код, а не рядки магазину → 3. Картка товару: порядок і стан",
+      "place": "database",
+      "doc": "products",
+      "file": null
+    },
+    {
+      "id": "SHOP-04",
+      "title": "Замовлення, статуси й оповіщення продавця → 6. Замовлення: `shop_orders` і знімок позицій",
+      "place": "database",
+      "doc": "shop-orders",
+      "file": null
+    },
+    {
+      "id": "SHOP-05",
+      "title": "7. Статуси: ключ — контракт, підпис — слово магазину → 8. Оповіщення продавця — розмова, а не друга система",
+      "place": "database",
+      "doc": "shop-orders",
+      "file": null
+    },
+    {
+      "id": "SHOP-06",
+      "title": "Магазин: вітрина, товари, замовлення → 4. Види товару — код, а не рядки магазину",
+      "place": "database",
+      "doc": "shops",
+      "file": null
+    },
+    {
+      "id": "SHOP-07",
+      "title": "5. Фото й файли: R2 — сховище, `shop_media` — облік → 10. Чого тут ще немає",
+      "place": "database",
+      "doc": "shops",
+      "file": null
+    },
+    {
+      "id": "SHOP-08",
+      "title": "Екрани магазину: черга, вітрина, кошик → 4. Шлях продавця",
+      "place": "database",
+      "doc": "shop-ui",
+      "file": null
+    },
+    {
+      "id": "SHOP-09",
+      "title": "5. Чого тут ще немає",
+      "place": "database",
+      "doc": "shop-ui",
+      "file": null
+    },
+    {
+      "id": "SHOP-10",
+      "title": "Оголошення: дошка → 5. Форма — той самий композер",
+      "place": "database",
+      "doc": "ads",
+      "file": null
+    },
+    {
+      "id": "SHOP-11",
+      "title": "6. Дошка читається стрічкою, а не формою",
+      "place": "database",
+      "doc": "ads",
+      "file": null
+    },
+    {
+      "id": "SPEND-01",
+      "title": "Є-data: публічні кошти (`spending.gov.ua`) → 1. Що віддає джерело",
+      "place": "database",
+      "doc": "spending",
+      "file": null
+    },
+    {
+      "id": "SPEND-02",
+      "title": "2. Межі й пастки джерела",
+      "place": "database",
+      "doc": "spending",
+      "file": null
+    },
+    {
+      "id": "SPEND-03",
+      "title": "3. Формулювання, які не можна спрощувати → 4. Чого ще немає",
+      "place": "database",
+      "doc": "spending",
+      "file": null
+    },
+    {
+      "id": "SPEND-04",
+      "title": "Колектор Є-data: етапи, сховище, аудит збору → 1. Етапи",
+      "place": "database",
+      "doc": "spending-collector",
+      "file": null
+    },
+    {
+      "id": "SPEND-05",
+      "title": "2. Етап 1: що і куди лягає",
+      "place": "database",
+      "doc": "spending-collector",
+      "file": null
+    },
+    {
+      "id": "SPEND-06",
+      "title": "3. Аудит збору (листопад 2026): що знайдено й закрито",
+      "place": "database",
+      "doc": "spending-collector",
+      "file": null
+    },
+    {
+      "id": "SPEND-07",
+      "title": "Набір Є-data: Буча, перший прогін і повнота → 2. Стартовий набір: Буча",
+      "place": "database",
+      "doc": "spending-set",
+      "file": null
+    },
+    {
+      "id": "SPEND-08",
+      "title": "3. Аналізи й повнота (листопад 2026)",
+      "place": "database",
+      "doc": "spending-set",
+      "file": null
+    },
+    {
+      "id": "SPEND-09",
+      "title": "Екрани Є-data в адмінці → 1. Хаб і підсторінки",
+      "place": "database",
+      "doc": "spending-ui",
+      "file": null
+    },
+    {
+      "id": "UI-01",
+      "title": "Що заборонено в UI → Знаки",
+      "place": "database",
+      "doc": "ui-rules",
+      "file": null
+    },
+    {
+      "id": "UI-02",
+      "title": "Головна-сторіз і сторінка «Спільноти» → Кадри сьогодні (концепт `4.html`, 4 грудня 2026)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-03",
+      "title": "Прийнято власником (3 грудня 2026) → Шосте коло правок (3 грудня 2026)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-04",
+      "title": "Третє коло правок (3 грудня 2026, на погодженні) → Друге коло правок (3 грудня 2026, на погодженні)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-05",
+      "title": "Як подивитись локально, без Telegram → Шосте коло правок (4 грудня 2026, на погодженні)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-06",
+      "title": "П'яте коло правок (4 грудня 2026, на погодженні) → Журнал цієї розмови (щоб не загубити далі)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-07",
+      "title": "Новий концепт: кадри-віньєтки (4 грудня 2026)",
+      "place": "database",
+      "doc": "home-stories",
+      "file": null
+    },
+    {
+      "id": "UI-08",
+      "title": "Погоджений вигляд · платформа → 3. Типографіка",
+      "place": "database",
+      "doc": "design-agreed",
+      "file": null
+    },
+    {
+      "id": "UI-09",
+      "title": "4. Деталі, які роблять «Світанок»",
+      "place": "database",
+      "doc": "design-agreed",
+      "file": null
+    },
+    {
+      "id": "UI-10",
+      "title": "4а. Вхід (08) — точні значення",
+      "place": "database",
+      "doc": "design-agreed",
+      "file": null
+    },
+    {
+      "id": "UI-11",
+      "title": "4а. Вхід (08) — точні значення (частина 2)",
+      "place": "database",
+      "doc": "design-agreed",
+      "file": null
+    },
+    {
+      "id": "UI-12",
+      "title": "4б. Пропорції та колір даних (головна 08) → 6. Дві теми й каталог ролей (узгоджено 18.11.2026)",
+      "place": "database",
+      "doc": "design-agreed",
+      "file": null
+    },
+    {
+      "id": "UI-13",
+      "title": "Токени вигляду → Поверхні й текст",
+      "place": "database",
+      "doc": "tokens",
+      "file": null
+    },
+    {
+      "id": "UI-14",
+      "title": "Авторські теми — єдина палітра продукту",
+      "place": "database",
+      "doc": "tokens",
+      "file": null
+    },
+    {
+      "id": "UI-15",
+      "title": "Поля, хром Telegram, смуги → Рядок, картка, заголовок",
+      "place": "database",
+      "doc": "tokens",
+      "file": null
+    },
+    {
+      "id": "UI-16",
+      "title": "Типографіка, мірки, рух",
+      "place": "database",
+      "doc": "tokens",
+      "file": null
+    },
+    {
+      "id": "UI-17",
+      "title": "Бот на віджетах: два типи повідомлень → Стиль: той самий продукт, інший контекст",
+      "place": "database",
+      "doc": "widgets",
+      "file": null
+    },
+    {
+      "id": "UI-18",
+      "title": "Один документ, три види → Чому екран не редагується, а надсилається новий",
+      "place": "database",
+      "doc": "widgets",
+      "file": null
+    },
+    {
+      "id": "UI-19",
+      "title": "Rich: що реально приймає Telegram (спайк 22.11.2026) → Коли зникає повідомлення людини",
+      "place": "database",
+      "doc": "widgets",
+      "file": null
+    },
+    {
+      "id": "UI-20",
+      "title": "Таблиця й кирпичики: один стандарт на продукт",
+      "place": "database",
+      "doc": "style-table",
+      "file": null
+    },
+    {
+      "id": "UI-21",
+      "title": "Екран = шаблон + секції → 2. Стартові шаблони — словник, а не стеля",
+      "place": "database",
+      "doc": "screen-template",
+      "file": null
+    },
+    {
+      "id": "UI-22",
+      "title": "3. Анатомія: тільки токени → 7. Гейти",
+      "place": "database",
+      "doc": "screen-template",
+      "file": null
+    },
+    {
+      "id": "UI-23",
+      "title": "Колір, теми й вибір",
+      "place": "database",
+      "doc": "style-color",
+      "file": null
+    },
+    {
+      "id": "UI-24",
+      "title": "Колір, теми й вибір (частина 2)",
+      "place": "database",
+      "doc": "style-color",
+      "file": null
+    },
+    {
+      "id": "UI-25",
+      "title": "Платформа: екран і хром",
+      "place": "database",
+      "doc": "platform-chrome",
+      "file": null
+    },
+    {
+      "id": "UI-26",
+      "title": "Екран і хром",
+      "place": "database",
+      "doc": "platform-chrome",
+      "file": null
+    },
+    {
+      "id": "UI-27",
+      "title": "Екран платформи: рядок у базі, а не список у коді → Групи меню",
+      "place": "database",
+      "doc": "screen-texts",
+      "file": null
+    },
+    {
+      "id": "UI-28",
+      "title": "Гейти → Що ще в коді",
+      "place": "database",
+      "doc": "screen-texts",
+      "file": null
+    },
+    {
+      "id": "UI-29",
+      "title": "Навігація: ряди меню, адреси, обране → Адреси",
+      "place": "database",
+      "doc": "navigation",
+      "file": null
+    },
+    {
+      "id": "UI-30",
+      "title": "Що прибрано → Відкрите (потребує слова власника)",
+      "place": "database",
+      "doc": "navigation",
+      "file": null
+    },
+    {
+      "id": "UI-31",
+      "title": "Поверхні: аркуш, композер, меню",
+      "place": "database",
+      "doc": "surfaces",
+      "file": null
+    },
+    {
+      "id": "UI-32",
+      "title": "Тема: три — «Паляниця», «День», «Ніч» → Вибір",
+      "place": "database",
+      "doc": "themes",
+      "file": null
+    },
+    {
+      "id": "UI-33",
+      "title": "Контраст → Файли",
+      "place": "database",
+      "doc": "themes",
+      "file": null
+    },
+    {
+      "id": "UI-34",
+      "title": "Мова інтерфейсу: підписи, акаунт, обличчя контенту",
+      "place": "database",
+      "doc": "style-content",
+      "file": null
+    },
+    {
+      "id": "UI-35",
+      "title": "Платформа: каркас із кирпичиків (правило 12) → Каркас складають із кирпичиків (правило 12)",
+      "place": "database",
+      "doc": "platform-bricks",
+      "file": null
+    },
+    {
+      "id": "UI-36",
+      "title": "Design System → Де що лежать файли",
+      "place": "database",
+      "doc": "design-system",
+      "file": null
+    },
+    {
+      "id": "UI-37",
+      "title": "Стиль: контент — тексти, вигляд — каталог ролей → Мобільна версія — перша",
+      "place": "database",
+      "doc": "style-catalog",
+      "file": null
+    },
+    {
+      "id": "UI-38",
+      "title": "Стиль: один, сучасний, дружній → Хто стежить",
+      "place": "database",
+      "doc": "style",
+      "file": null
+    },
+    {
+      "id": "UI-39",
+      "title": "Платформа: однаковість і мобільний пріоритет → Мобільний — пріоритет №1",
+      "place": "database",
+      "doc": "platform-mobile",
+      "file": null
+    },
+    {
+      "id": "UI-40",
+      "title": "Платформа: дві оболонки й межа спільного → Дві оболонки: одна архітектура",
+      "place": "database",
+      "doc": "platform-shells",
+      "file": null
+    },
+    {
+      "id": "UI-41",
+      "title": "Основа вигляду: класи, токени, спільний CSS",
+      "place": "database",
+      "doc": "style-baseline",
+      "file": null
+    },
+    {
+      "id": "UI-42",
+      "title": "Керування: діалоги, поверхні, кнопка, сайдбар",
+      "place": "database",
+      "doc": "style-controls",
+      "file": null
+    },
+    {
+      "id": "UI-43",
+      "title": "Платформа: сервіси, акаунт і замовлення → Сервіси, акаунт і замовлення",
+      "place": "database",
+      "doc": "platform-screens",
+      "file": null
+    },
+    {
+      "id": "UI-44",
+      "title": "Знаки: один знак = одне значення",
+      "place": "database",
+      "doc": "icons",
+      "file": null
+    },
+    {
+      "id": "UI-45",
+      "title": "Платформа: мобільний пріоритет і дві оболонки → Карта",
+      "place": "database",
+      "doc": "platform",
+      "file": null
+    },
+    {
+      "id": "WS-01",
+      "title": "bot-dev — Telegram-бот",
+      "place": "database",
+      "doc": "bot-readme",
+      "file": null
+    },
+    {
+      "id": "WS-02",
+      "title": "bot-dev — Telegram-бот → Доступ: бот закритий за запрошеннями (`modules/access/`)",
+      "place": "database",
+      "doc": "bot-readme",
+      "file": null
+    },
+    {
+      "id": "WS-03",
+      "title": "api-dev",
+      "place": "database",
+      "doc": "api-readme",
+      "file": null
+    },
+    {
+      "id": "WS-04",
+      "title": "web-platform-dev",
+      "place": "database",
+      "doc": "platform-readme",
+      "file": null
+    },
+    {
+      "id": "WS-05",
+      "title": "web-platform-dev → Прев'ю в браузері: сесія Telegram і e2e",
+      "place": "database",
+      "doc": "platform-readme",
+      "file": null
+    },
+    {
+      "id": "WS-06",
+      "title": "web-admin-dev",
+      "place": "database",
+      "doc": "admin-readme",
+      "file": null
+    }
+  ]
+}

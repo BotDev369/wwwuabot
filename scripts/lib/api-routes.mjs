@@ -2,9 +2,9 @@
  * Інвентар ендпоїнтів `api-dev` — **з коду**, а не з голови.
  *
  * Реєстр, написаний руками, бреше першим: ендпоїнт додали, список не оновили, і
- * документ читається як «цього шляху немає». Тому список збирається з
- * `api-dev/src/router.ts`, а `check:docs` падає, якщо згенерований файл
- * розійшовся з кодом.
+ * запис у базі читається як «цього шляху немає». Тому список збирається з
+ * `api-dev/src/router.ts`, а `npm run doc:api` оновлює записи `API-01`/`API-09`
+ * у базі; `kb:stale` падає, якщо вони розійшлися з кодом.
  *
  * Групи доступу — тут, і це **єдина** таблиця: `docs/PROJECT_RULES.md` §5 описує три групи
  * словами, а шлях без групи (новий префікс) зупиняє гейт і змушує її додати.
@@ -32,8 +32,14 @@ function routeFiles() {
   return [ROUTER, ...allSourceFiles().filter((file) => file.startsWith(`${ROUTES_DIR}/`))];
 }
 
-/** Файл, у який виливається інвентар. */
-export const API_DOC = "docs/API.md";
+/** Записи бази, у які виливається інвентар. */
+export const API_SECTIONS = [
+  { id: "API-01", title: "Ендпоїнти API: публічне й користувач" },
+  { id: "API-09", title: "Ендпоїнти API: адмін і сесія адміна" },
+];
+
+/** Рядок-межа між двома записами API: з нього починається `API-09`. */
+const API_SPLIT = "## Адмін —";
 
 /** Групи доступу: порядок — від публічного до найдорожчого. */
 const GROUPS = [
@@ -51,7 +57,7 @@ const GROUPS = [
     prefixes: [
       "/health",
       "/api/scenario/",
-      // `/api/screens` — реєстр екранів і їхні слова (docs/SCREEN_TEXTS.md): це
+      // `/api/screens` — реєстр екранів і їхні слова (UI-27): це
       // підписи інтерфейсу, а не приватні дані людини. Без слеша в кінці —
       // префікс матчить і дерево (`/api/screens`), і один екран (`/:key`).
       "/api/screens",
@@ -168,7 +174,7 @@ function groupOf(path) {
   return found?.group ?? null;
 }
 
-/** Markdown-інвентар: те, що лежить у `docs/API.md`. */
+/** Повний markdown-інвентар: джерело для двох записів бази. */
 export function renderApiDoc() {
   const routes = apiRoutes();
   const byGroup = GROUPS.map((group) => ({
@@ -180,13 +186,17 @@ export function renderApiDoc() {
     "# Ендпоїнти API",
     "",
     "> **Згенеровано** — не правити руками: `npm run doc:api` (`scripts/doc-api.mjs`) читає",
-    "> роутер `" + ROUTER + "` і модулі шляхів `" + ROUTES_DIR + "/`. Гейт `check:docs` падає,",
-    "> якщо цей файл розійшовся з кодом, тож список застаріти не може.",
+    "> роутер `" +
+      ROUTER +
+      "` і модулі шляхів `" +
+      ROUTES_DIR +
+      "/` та оновлює записи `API-01`/`API-09`.",
+    "> Гейт `kb:stale` падає, якщо записи розійшлися з кодом, тож список застаріти не може.",
     "",
     "Кожен шлях належить рівно одній групі доступу, і це визначають **префікси**, а не",
     "сам ендпоїнт: адмінські шляхи мусять бути під `/api/admin/`, `/api/portal/` або",
     "`/api/bot/`, інакше вони проходять повз єдиний адмін-гейт (`docs/PROJECT_RULES.md` §5, §7).",
-    "Рецепт нового ендпоїнта — `docs/RECIPES.md`.",
+    "Рецепт нового ендпоїнта — `OPS-01`.",
     "",
   ];
 
@@ -202,4 +212,26 @@ export function renderApiDoc() {
 
   out.push(`Усього шляхів: **${routes.length}**.`, "");
   return out.join("\n");
+}
+
+/**
+ * Два записи бази з того самого інвентаря: `API-01` — публічне й користувач,
+ * `API-09` — адмін і сесія адміна. Заголовок `# Ендпоїнти API` лишається
+ * заголовком записів, а не тіла.
+ */
+export function renderApiSections() {
+  const lines = renderApiDoc().split("\n");
+  const splitAt = lines.findIndex((line) => line.startsWith(API_SPLIT));
+  if (splitAt < 1) throw new Error(`API: немає межі «${API_SPLIT}» у згенерованому документі`);
+  let start = 0;
+  if (lines[0].startsWith("# ")) {
+    start = 1;
+    while (lines[start] === "") start += 1;
+  }
+  const head = `${lines.slice(start, splitAt).join("\n").trimEnd()}\n`;
+  const tail = `${lines.slice(splitAt).join("\n").trimEnd()}\n`;
+  return [
+    { ...API_SECTIONS[0], body: head },
+    { ...API_SECTIONS[1], body: tail },
+  ];
 }

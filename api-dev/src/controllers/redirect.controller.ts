@@ -2,7 +2,7 @@
  * `GET /api/public/redirect?path=/стара-адреса` — куди веде стара адреса.
  * Питає веб-воркер (своєї бази він не має) і віддає `301` до застосунку. Без
  * авторизації: у відповіді лише шлях, а видимість сторінки вирішує вже
- * `handleScenario` (`docs/URL.md` §4).
+ * `handleScenario` (`DATA-29` §4).
  *
  * @module api-dev/src/controllers/redirect.controller
  */

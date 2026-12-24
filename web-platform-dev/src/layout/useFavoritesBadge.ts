@@ -2,7 +2,7 @@
  * Позначка «нове в обраному» для футера: обнуляє її відкритий `/favorites`.
  * Живе в `localStorage` (ключ — Telegram-id із `initData`: лише ключ, не доказ
  * ідентичності), бо перезапуск не має повертати побачене. Правила й причина —
- * `docs/FAVORITES.md`.
+ * `DATA-47`.
  * @module web-platform-dev/src/layout/useFavoritesBadge
  */
 

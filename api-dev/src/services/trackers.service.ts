@@ -21,7 +21,7 @@ import { TRACKER_COLUMNS, seedGroups, toTracker, type TrackerRow } from "./track
 /**
  * «Мої» — лише те, що людина додала (або мала доти). Каталог більше не
  * сіється: він живе вкладкой «Шаблони», і копія в «Мої» — завжди явний крок
- * людини (`docs/TRACKERS.md`, «Три поверхні»).
+ * людини (`DATA-02`, «Три поверхні»).
  */
 export async function listTrackers(env: Env, userId: number): Promise<Tracker[]> {
   await ensureTables(env.DB, ["trackers", "tracker_groups"]);

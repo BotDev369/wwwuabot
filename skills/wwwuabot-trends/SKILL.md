@@ -13,8 +13,8 @@ description: >-
 Це не палітра й не набір класів. Це **словник напрямків** і правило: людина
 обирає напрямок, агент не приносить готовий продукт «як вийшло».
 
-**Межа.** Наші значення — `docs/DESIGN_AGREED.md`, `docs/TOKENS.md`,
-`docs/SCREEN_TEMPLATE.md`, `skills/wwwuabot-visual/`, `skills/wwwuabot-colour/`.
+**Межа.** Наші значення — `UI-08`, `UI-13`,
+`UI-21`, `skills/wwwuabot-visual/`, `skills/wwwuabot-colour/`.
 Тут — лише зовнішні напрямки, переказані своїми словами, з датою й джерелом.
 Конфлікт вирішує документ проєкту.
 

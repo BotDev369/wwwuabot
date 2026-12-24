@@ -149,7 +149,7 @@ export default {
     }
 
     // Адреса — контракт: переїзд сторінки лишає за собою 301, а не 404
-    // (`docs/URL.md`). Перевірка коштує один виклик у `api-dev` і лише на
+    // (`DATA-29`). Перевірка коштує один виклик у `api-dev` і лише на
     // переходах по документу.
     const legacy = legacyRedirect(url);
     if (legacy) return legacy;

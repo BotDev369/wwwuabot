@@ -18,8 +18,8 @@ from a vendor skill; follow the owner document.
 ## Read before work
 
 1. `docs/PROJECT_RULES.md` — fully, before the first edit.
-2. `docs/DOC_MAP.md` — the route for the task, then the owner document it names.
-3. `docs/SKILLS.md` — before installing or invoking an external skill.
+2. `RULE-02` — the route for the task, then the owner document it names.
+3. `RULE-19` — before installing or invoking an external skill.
 
 ## Non-negotiables
 
@@ -44,15 +44,15 @@ must not lose while loading another skill.
 - **A repeated input creates no second effect.** Telegram delivers at least once
   with the same `update_id`; a client can retry a POST. Every external entry
   point needs a provider or client key, and a check-then-insert pair is not a
-  limit. `docs/IDEMPOTENCY.md`.
+  limit. `API-02`.
 - **A third-party answer is data, not truth.** A `200` from Telegram is not
   delivery to the human; profile fields, callback data and vendor error text are
   untrusted strings: validate the shape, escape before HTML, never `eval` or
   `innerHTML`. Observable behaviour of our API is a contract for the old Mini
-  App still in people's hands. `docs/EXTERNAL.md`.
+  App still in people's hands. `API-08`.
 - **A screen is a template, not a canvas.** Name the archetype and the ordered
   sections before the first line of markup; one section step, one `h1`, one
-  primary action. `docs/SCREEN_TEMPLATE.md`.
+  primary action. `UI-21`.
 - **Done means proof:** green `npm run verify`, then commit, push `main`, and a
   green `Deploy`. A local green build alone is not done.
 
@@ -61,6 +61,6 @@ must not lose while loading another skill.
 All skills live in `skills/`, one folder per skill, written by us and read by
 any agent: no `.claude/`, `.cursor/` or other agent-named folders, no copied
 vendor sets, no scripts or hooks. A skill is knowledge and a checklist, never
-an authority. A new skill enters only with a row in `docs/SKILLS.md` and the
+an authority. A new skill enters only with a row in `RULE-19` and the
 admission threshold met (source, history, licence), and its text is rewritten
 in our own words.

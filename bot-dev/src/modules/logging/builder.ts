@@ -2,7 +2,7 @@
  * Подія з оновлення Telegram — у тих словах, у яких її видно в журналі.
  *
  * Описуємо дію, а не переказ оновлення: сирий `update` лишається в логах
- * Cloudflare. Файли — видом, а не `file_id`. Деталі — `docs/EVENTS.md`.
+ * Cloudflare. Файли — видом, а не `file_id`. Деталі — `DATA-51`.
  *
  * @module bot-dev/src/modules/logging/builder
  */

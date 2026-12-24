@@ -3,7 +3,7 @@
  * Доказ `/api/screens` на проді: справжній 200 із `communities` у дереві.
  * Потрібен один секрет — `BOT_TOKEN` бота прода; `--user` не секрет, але й
  * не типове значення: telegram-id у репозиторії не тримаємо, його дає
- * `--user=` або `ADMIN_TELEGRAM_ID` (`docs/ENTRY_MODES.md`, `docs/TEST_ACCOUNTS.md`).
+ * `--user=` або `ADMIN_TELEGRAM_ID` (`RULE-07`, `OPS-33`).
  * @module scripts/check-prod-screens
  */
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Модалка звернення: «Додати до проєкту» є лише там, де звернення прив'язане до
- * проєкту — інакше підтверджувати нічого (`docs/ENTRY_MODES.md`).
+ * проєкту — інакше підтверджувати нічого (`RULE-07`).
  *
  * @module web-admin-dev/src/pages/messages/RequestModal.dom.test
  */

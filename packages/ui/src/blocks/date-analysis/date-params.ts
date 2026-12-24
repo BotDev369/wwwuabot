@@ -1,7 +1,7 @@
 /**
  * Параметри адреси екрана аналізу: дати, системи й параметри.
  * Стан їде параметрами, а не сегментом шляху: `ScenarioPage` бере весь splat
- * як slug (`docs/CONTENT_MODEL.md`).
+ * як slug (`DATA-23`).
  *
  * @module packages/ui/src/blocks/date-analysis/date-params
  */

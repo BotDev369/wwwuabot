@@ -168,7 +168,7 @@ describe("три стани екрана не плутаються", () => {
 
     const row = conversationRow();
     // `data-log` читає журнал дій: текст чужого повідомлення з його датою
-    // зробив би рядок схожим на «надіслав зараз» (docs/EVENTS.md).
+    // зробив би рядок схожим на «надіслав зараз» (DATA-51).
     expect(row.getAttribute("data-log")).toBe("#karas");
     // А `aria-label` лишається повним — його читає скрінрідер на екрані.
     expect(row.getAttribute("aria-label")).toContain("привіт");

@@ -2,7 +2,7 @@
  * Старі адреси сторінок: `slug_aliases` — `alias` → `slug`. Переїзд лишає
  * рядок, а не 404; читають його веб-воркер (`301`) і `handleScenario`.
  * Ланцюжків немає: `moveAliases` переписує цілі, тож alias веде на поточну
- * адресу (`docs/URL.md` §4).
+ * адресу (`DATA-29` §4).
  *
  * @module api-dev/src/services/aliases.service
  */

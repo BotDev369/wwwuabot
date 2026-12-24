@@ -1,6 +1,6 @@
 /**
  * Сесія прев'ю: справжній підпис Telegram, щоб подивитися сторінку без чату.
- * Підписує лише `dev` і лише власника (`docs/ANALYSIS.md`); WebCrypto, а не
+ * Підписує лише `dev` і лише власника (`DATA-20`); WebCrypto, а не
  * `node:crypto`: той самий код іде і у воркер, і в браузер.
  *
  * @module @wwwuabot/shared/security/preview-session

@@ -7,7 +7,7 @@
  * лишає за собою рівно одне — який React-компонент рендерить ключ
  * (`web-platform-dev/src/app/screen-routes.tsx`).
  *
- * Правила й порядок — `docs/SCREEN_TEXTS.md`.
+ * Правила й порядок — `UI-27`.
  *
  * @module @wwwuabot/shared/screens
  */

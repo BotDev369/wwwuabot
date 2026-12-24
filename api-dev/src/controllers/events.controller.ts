@@ -2,7 +2,7 @@
  * Адмінські читання журналу дій (`/api/admin/events…`): зведення, динаміка,
  * проєкти, місця й список.
  * Два шляхи, а не один: у спільній відповіді незрозуміло, що обмежене — `LIMIT`
- * людей чи подій; діапазон добирає `resolveEventRange` (`docs/EVENTS.md`).
+ * людей чи подій; діапазон добирає `resolveEventRange` (`DATA-51`).
  *
  * @module api-dev/src/controllers/events.controller
  */

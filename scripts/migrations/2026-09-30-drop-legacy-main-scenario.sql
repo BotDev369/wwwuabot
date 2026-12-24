@@ -25,7 +25,7 @@
 -- кількість. Вибір за власником «правильний» рядок — це тихо втратити чужий
 -- контент (docs/PROJECT_RULES.md §7), тому список «до» лишається в звіті.
 --
--- Запуск (з кореня репозиторію, див. `docs/D1_OPS.md`):
+-- Запуск (з кореня репозиторію, див. `DATA-15`):
 --   npx wrangler d1 execute wwwuabot-db-dev --remote \
 --     --config api-dev/wrangler.toml \
 --     --file scripts/migrations/2026-09-30-drop-legacy-main-scenario.sql

@@ -30,7 +30,7 @@ export async function searchKb(query: string, limit = 10): Promise<KbSearchResul
 /** Що це за запис: факт виконаного, план чи фіксація процесу. */
 export type KnowledgeKind = "fact" | "plan" | "process";
 
-/** Місце запису: GitHub (4 файли) або База (усе інше). */
+/** Місце запису: GitHub (3 файли) або База (усе інше). */
 export type KnowledgePlace = "github" | "database";
 
 /** Один запис у списку: тіло обрізане до початку, мітки — усі. */

@@ -2,7 +2,7 @@
  * Події людей — те, що вони роблять у боті й на платформі: хто, де, що, коли.
  * Стан людини каже, якою вона стала; подія — що вона для цього зробила.
  * Опис — тут, запис — `@wwwuabot/shared/database/user-events`, показ — адмінка;
- * правило одне на всі три місця. Деталі — `docs/EVENTS.md`.
+ * правило одне на всі три місця. Деталі — `DATA-51`.
  *
  * @module @wwwuabot/shared/events
  */
@@ -186,7 +186,7 @@ export const EVENT_KIND_LABELS: Record<EventKind, string> = {
  * Події, які застосунок надсилає сам: екран і жести в ньому.
  *
  * Сервер не може вивести дотик із HTTP — запит робить код — тож це єдиний
- * шлях, яким «натиснув кнопку» стає рядком журналу (`docs/EVENTS.md`).
+ * шлях, яким «натиснув кнопку» стає рядком журналу (`DATA-51`).
  */
 export const PLATFORM_GESTURE_KINDS = ["click", "input"] as const;
 export type PlatformGestureKind = (typeof PLATFORM_GESTURE_KINDS)[number];
@@ -278,7 +278,7 @@ export function platformActionLabel(action: string): string {
  *
  * Відкриття екрана репортує сам застосунок, і сервер приймає лише ключі, які
  * оголошені в `registry.json`; мертвий ключ (який ніколи не приходить) більше
- * не живе окремим рядком. Правило — `docs/EVENTS.md`.
+ * не живе окремим рядком. Правило — `DATA-51`.
  */
 export {
   BOT_SCREENS,

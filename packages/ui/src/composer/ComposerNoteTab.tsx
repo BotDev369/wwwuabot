@@ -17,7 +17,7 @@
  * Поля — власні кирпичики композера (`.wb-composer-input`, `.wb-composer-tags`),
  * а не `.wb-textarea`/`.wb-input`: ті класи **примусово** отримують рамку й
  * відступи (`!important`), а в композері рамок немає за
- * рішенням — див. `docs/DESIGN_SYSTEM.md`, правило 13.
+ * рішенням — див. `UI-36`, правило 13.
  *
  * @module @wwwuabot/ui/composer
  */

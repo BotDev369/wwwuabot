@@ -9,7 +9,7 @@ export const commerceBlocks: BlockDefinition[] = [
   block({
     // Сітка товарів магазину. Полів у неї майже немає, і це правильно: товари
     // беруться зі своєї таблиці (`context.shopCards`), а не з props — у
-    // редакторі тут правлять лише підпис секції (docs/SHOPS.md §3).
+    // редакторі тут правлять лише підпис секції (SHOP-06 §3).
     type: "shop-grid",
     label: "Товари магазину",
     icon: "shop",

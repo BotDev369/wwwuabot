@@ -25,7 +25,7 @@
  *
  * Сховище — той самий рядок `scenarios` (`@wwwuabot/shared/database/tables`),
  * господар `api-dev`. Чому не друга таблиця й що таке публічність —
- * `docs/CONTENT_MODEL.md` і `docs/VISIBILITY.md`.
+ * `DATA-23` і `DATA-31`.
  *
  * @module @wwwuabot/shared/pages
  */

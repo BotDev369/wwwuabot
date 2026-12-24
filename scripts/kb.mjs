@@ -28,11 +28,24 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { d1, d1DatabaseId, isoNow, readKbEnv, r2Get, r2Put, ROOT } from "./lib/kb.mjs";
+import {
+  d1,
+  d1DatabaseId,
+  isoNow,
+  KNOWLEDGE_COLUMNS,
+  readKbEnv,
+  readRegistry,
+  rebuildKnowledgeCache,
+  rebuildKnowledgeFts,
+  registryRecords,
+  r2Get,
+  r2Put,
+  ROOT,
+  writeRegistry,
+} from "./lib/kb.mjs";
+import { renderApiSections } from "./lib/api-routes.mjs";
 
 const CACHE = join(ROOT, ".local", "kb", "sections");
-const KNOWLEDGE_COLUMNS =
-  "id, parent_id, title, body, body_bytes, kind, focus, place, position, created_at, updated_at";
 const PLACES = ["github", "database"];
 const KIND_VALUES = ["fact", "plan", "process"];
 const ABOUT_VALUES = ["whole-project", "bot", "platform", "admin", "api"];
@@ -107,53 +120,6 @@ async function codes() {
   console.log(`${rows.length} записів`);
 }
 
-/** Усі мітки одним запитом: у D1 ліміт параметрів 100, тож фільтруємо в пам'яті. */
-async function loadAll(dbName) {
-  const records = await d1(
-    `SELECT ${KNOWLEDGE_COLUMNS} FROM knowledge ORDER BY updated_at DESC, id`,
-    [],
-    dbName,
-  );
-  const labels = await d1(
-    "SELECT record_id, field, value FROM knowledge_label ORDER BY record_id, field, value",
-    [],
-    dbName,
-  );
-  const byId = new Map();
-  for (const row of labels) {
-    if (!byId.has(row.record_id)) byId.set(row.record_id, {});
-    const fields = byId.get(row.record_id);
-    if (!fields[row.field]) fields[row.field] = [];
-    fields[row.field].push(row.value);
-  }
-  return records.map((row) => ({ ...row, labels: byId.get(row.id) ?? {} }));
-}
-
-async function rebuildFts(dbName) {
-  await d1("DELETE FROM knowledge_fts", [], dbName);
-  await d1(
-    `INSERT INTO knowledge_fts (id, title, body, labels)
-     SELECT k.id, k.title, k.body,
-       COALESCE((SELECT GROUP_CONCAT(value, ' ') FROM knowledge_label WHERE record_id = k.id), '')
-     FROM knowledge k`,
-    [],
-    dbName,
-  );
-}
-
-async function rebuildCache(dbName) {
-  const records = await loadAll(dbName);
-  const now = isoNow();
-  const data = JSON.stringify({ total: records.length, updated_at: now, records });
-  await d1(
-    `INSERT INTO knowledge_cache (id, data, records, updated_at) VALUES ('all', ?1, ?2, ?3)
-       ON CONFLICT(id) DO UPDATE SET data = excluded.data, records = excluded.records,
-       updated_at = excluded.updated_at`,
-    [data, records.length, now],
-    dbName,
-  );
-}
-
 /**
  * Стан бази: чи збігаються записи, FTS і кеш, чи мітки в межах словника,
  * чи «весь проєкт» не змішаний з іншими значеннями «стосується».
@@ -226,6 +192,64 @@ async function stale() {
     }
   }
 
+  // Реєстр кодів для гейтів без токена мусить збігатися з базою.
+  const expectedRegistry = await registryRecords();
+  const registryFile = readRegistry();
+  if (!registryFile || !Array.isArray(registryFile.records)) {
+    problems.push("реєстр: немає kb/registry.json — виконай `node scripts/kb.mjs registry`");
+  } else if (JSON.stringify(registryFile.records) !== JSON.stringify(expectedRegistry)) {
+    problems.push(
+      "реєстр: kb/registry.json розійшовся з базою — виконай `node scripts/kb.mjs registry`",
+    );
+  }
+
+  // Генеровані записи API мусять збігатися з роутером.
+  for (const section of renderApiSections()) {
+    const row = (await d1("SELECT title, body FROM knowledge WHERE id = ?1", [section.id]))[0];
+    if (!row) {
+      problems.push(`API: немає запису ${section.id}`);
+    } else if (row.title !== section.title || row.body !== section.body) {
+      problems.push(`API: ${section.id} розійшовся з роутером — виконай \`npm run doc:api\``);
+    }
+  }
+
+  // Тіла: кожен код і кожен шлях docs/*.md ведуть у те, що існує.
+  const bodies = await d1("SELECT id, body FROM knowledge ORDER BY id");
+  const codeRe = /\b[A-Z]{2,6}-\d{2}\b/g;
+  const docRe = /docs\/[A-Za-z0-9_./-]+\.md/g;
+  for (const row of bodies) {
+    const body = row.body ?? "";
+    for (const match of body.matchAll(codeRe)) {
+      if (!knownIds.has(match[0])) {
+        problems.push(`${row.id}: згадує код ${match[0]}, якого немає в базі`);
+      }
+    }
+    for (const match of body.matchAll(docRe)) {
+      if (!existsSync(join(ROOT, match[0]))) {
+        problems.push(`${row.id}: згадує ${match[0]}, а такого файлу немає`);
+      }
+    }
+  }
+
+  // Три файли GitHub мусять мати мета-записи place=github.
+  const githubFiles = ["README.md", "CONTRIBUTING.md", "docs/PROJECT_RULES.md"];
+  const github = await d1(
+    `SELECT k.id AS id,
+       (SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'file' ORDER BY value LIMIT 1) AS file
+     FROM knowledge k WHERE k.place = 'github' ORDER BY k.id`,
+  );
+  const githubByFile = new Set(github.map((row) => row.file));
+  for (const file of githubFiles) {
+    if (!githubByFile.has(file)) problems.push(`GitHub: немає мета-запису з file=${file}`);
+    else if (!existsSync(join(ROOT, file))) problems.push(`GitHub: ${file} немає в чекауті`);
+  }
+  for (const row of github) {
+    if (!row.file) problems.push(`GitHub: запис ${row.id} без мітки file`);
+    else if (!githubFiles.includes(row.file)) {
+      problems.push(`GitHub: запис ${row.id} веде на зайвий файл ${row.file}`);
+    }
+  }
+
   if (problems.length) {
     console.log(`✗ База знань: ${problems.length} розбіжностей`);
     for (const line of problems) console.log(`  ${line}`);
@@ -233,7 +257,8 @@ async function stale() {
     return;
   }
   console.log(
-    `✓ База знань у нормі: ${total} записів, FTS ${fts[0].c}, кеш ${cacheRow[0].records}, міток ${labels.length}.`,
+    `✓ База знань у нормі: ${total} записів, FTS ${fts[0].c}, кеш ${cacheRow[0].records}, міток ${labels.length}; ` +
+      `реєстр, API, коди й GitHub-файли збігаються.`,
   );
 }
 
@@ -390,8 +415,8 @@ async function restore(target, { force = false } = {}) {
     "code",
   ]);
 
-  await rebuildFts();
-  await rebuildCache();
+  await rebuildKnowledgeFts();
+  await rebuildKnowledgeCache();
   await d1(
     `INSERT OR REPLACE INTO knowledge_snapshot (id, sections, bytes, r2_key, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5)`,
@@ -423,14 +448,17 @@ try {
     if (positional.length > 1) await getBatch(positional);
     else await get(positional[0] ?? "");
   } else if (command === "codes") await codes();
-  else if (command === "stale") await stale();
+  else if (command === "registry") {
+    const rows = await writeRegistry();
+    console.log(`✓ kb/registry.json: ${rows.length} записів`);
+  } else if (command === "stale") await stale();
   else if (command === "export") await exportCache();
   else if (command === "snapshot") await takeSnapshot("manual");
   else if (command === "restore") await restore(positional[0], { force: args.includes("--force") });
   else {
     console.log(
       "Вжиток: node scripts/kb.mjs " +
-        "<schema|snapshot|restore|search|get|codes|stale|export> [аргументи]",
+        "<schema|snapshot|restore|search|get|codes|registry|stale|export> [аргументи]",
     );
     process.exitCode = command ? 1 : 0;
   }

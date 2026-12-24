@@ -2,7 +2,7 @@
  * Заголовки безпеки — одна реалізація на всі три воркери: `helmet` тут не
  * працює (це Workers), а CORS не «*», а лише джерело запиту (зірочка стояла
  * на HTML адмінки). Три винятки CSP внизу «полагодити» не можна — причини в
- * `docs/SECURITY.md`, як і вся розгорнута аргументація.
+ * `API-06`, як і вся розгорнута аргументація.
  *
  * @module packages/shared/src/security/headers
  */
@@ -16,7 +16,7 @@ const BASE_HEADERS: Readonly<Record<string, string>> = {
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 
-/** CSP для оболонок; три винятки нижче — через Telegram SDK, інлайн-стилі блоків і фото в R2 (docs/SECURITY.md). */
+/** CSP для оболонок; три винятки нижче — через Telegram SDK, інлайн-стилі блоків і фото в R2 (API-06). */
 const CSP = [
   "default-src 'self'",
   "base-uri 'self'",

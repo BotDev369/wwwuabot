@@ -3,7 +3,7 @@
  *
  * Джерело віддає `503` уже на кількох одночасних запитах і не має ні
  * `Retry-After`, ні `X-RateLimit-*`, тож пауза й бекоф живуть тут, а не в
- * тому, хто кличе. Межі — docs/SPENDING.md §2.
+ * тому, хто кличе. Межі — SPEND-01 §2.
  * @module api-dev/src/services/spending/source
  */
 

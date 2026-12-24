@@ -60,7 +60,7 @@ export function templateOf(row: PageRow): PageTemplate {
  * Власник рядка числом; `null` — контенту платформи не існує.
  *
  * Колонка — `TEXT` (id людини й акаунт сесії мають різну природу,
- * `docs/DATA_MODEL.md`), тож число тут з'являється перекладом, а не зберіганням.
+ * `DATA-01`), тож число тут з'являється перекладом, а не зберіганням.
  */
 export function ownerOf(row: PageRow): number | null {
   const id = Number(row.owner_id);

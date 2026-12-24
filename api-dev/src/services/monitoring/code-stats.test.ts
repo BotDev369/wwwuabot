@@ -19,7 +19,7 @@ describe("що входить у показники", () => {
     "api-dev/src/router.ts",
     "packages/shared/src/monitoring/metrics.ts",
     "web-admin-dev/src/index.css",
-    "docs/MONITORING.md",
+    "docs/PROJECT_RULES.md",
     "README.md",
     ".github/workflows/deploy.yml",
     "scripts/check-db.mjs",

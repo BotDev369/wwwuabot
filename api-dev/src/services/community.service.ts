@@ -2,7 +2,7 @@
  * Оголошення спільноти — рядок `platform_pages` зі службовим `slug`
  * `community-home`: текст пише власник через `buildPageConfig`, а читає той
  * самий шаблон, тож форма й екран показують одне. `UNIQUE (tenant_id, slug)`
- * тримає по одному оголошенню на спільноту (`docs/COMMUNITIES.md`, P2).
+ * тримає по одному оголошенню на спільноту (`RULE-03`, P2).
  *
  * @module api-dev/src/services/community.service
  */

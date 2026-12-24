@@ -16,7 +16,7 @@ const BLOCKS = join(ROOT, "blocks");
 const LANDING_SLUG = "viruvannia";
 const MODULE = "viruvannia";
 // Генератор пише **новий** файл, а не править застосований раніше: історія
-// адрес — це міграції, а не перезапис історії (`docs/URL.md`).
+// адрес — це міграції, а не перезапис історії (`DATA-29`).
 const MIGRATION = "scripts/migrations/2026-11-02-scenarios-05-research-addresses.sql";
 const CATALOG = join(ROOT, "catalog.json");
 
@@ -586,7 +586,7 @@ ON CONFLICT(slug) DO UPDATE SET
 
 /**
  * Адреса блоку — `viruvannia/<address>`, два сегменти, як вимагає контракт
- * (`docs/URL.md`). `address` пише автор у frontmatter: адреса — рішення
+ * (`DATA-29`). `address` пише автор у frontmatter: адреса — рішення
  * редактора, а не наслідок літери групи, тож `viruvannia-a1` більше немає.
  */
 function blockSlug(block) {

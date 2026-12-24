@@ -71,7 +71,7 @@ export function RequestModal({ item, onClose }: RequestModalProps) {
   }
 
   // Підтвердження прохання про вступ — окрема дія: воно змінює членство, а не
-  // текст, тож не може жити в «Зберегти» (`docs/ENTRY_MODES.md`).
+  // текст, тож не може жити в «Зберегти» (`RULE-07`).
   async function handleApprove(): Promise<void> {
     setBusy(true);
     setError(null);

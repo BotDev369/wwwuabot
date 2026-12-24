@@ -5,7 +5,7 @@
 > Контент розділений за призначенням, а не зібраний в одну таблицю: сторінка
 > платформи — `platform_pages` (`slug` + `page_data`), екран платформи —
 > `platform_screens` (ключ, місце в меню, слова), екран бота — `bot_scenarios`
-> (`lookup`, `widget_html` / `rich_html`). Модель — [`docs/CONTENT_MODEL.md`](docs/CONTENT_MODEL.md).
+> (`lookup`, `widget_html` / `rich_html`). Модель — `DATA-23`.
 
 [![CI/CD](https://github.com/BotDev369/wwwuabot/actions/workflows/deploy.yml/badge.svg)](https://github.com/BotDev369/wwwuabot/actions/workflows/deploy.yml)
 [![TypeScript](https://img.shields.io/badge/typescript-0%20any-blue.svg)](packages/shared/)
@@ -56,11 +56,14 @@ npm run dev --workspace=web-admin-dev    # Адмін-панель
 
 ## Документація
 
-**Покажчик усієї документації — [`docs/README.md`](docs/README.md)**: один документ = одна тема
-= один власник факту, бюджет розміру й таблиця «куди писати нове». Найпотрібніше:
+**Покажчик усіх знань — `RULE-14`**: один запис = одна тема = один власник факту. Короткі
+правила — у [`docs/PROJECT_RULES.md`](docs/PROJECT_RULES.md), решта знань — у приватній базі D1
+записами з кодами (`node scripts/kb.mjs get CODE`; інструкція — `KB-01`, реєстр кодів —
+`kb/registry.json`). Найпотрібніше:
 
 - [PROJECT_RULES.md](docs/PROJECT_RULES.md) — архітектура, доменні терміни, правила й заборони (для AI-агентів)
-- [docs/RECIPES.md](docs/RECIPES.md) — покрокові рецепти типових задач
+- `OPS-01` — покрокові рецепти типових задач
+- `GATE-01` — пороги гейтів, леджер боргу
 - [CONTRIBUTING.md](CONTRIBUTING.md) — гейти перед пушем і конвенція комітів
 
 Виміряних чисел (файли, рядки, тести, класи) в документах немає — їх друкують самі гейти
@@ -78,7 +81,7 @@ npm run dev --workspace=web-admin-dev    # Адмін-панель
 
 Перед деплоєм обов'язкові гейти — будь-який збій блокує **весь** деплой.
 
-**Що саме ловить кожен гейт і як його запускати — [`docs/QUALITY_GATE.md`](docs/QUALITY_GATE.md).**
+**Що саме ловить кожен гейт і як його запускати — `GATE-01`.**
 
 Ті самі гейти виконуються на кожен pull request. Деплої воркерів не перекриваються: `concurrency`
 ставить їх у чергу, щоб старіший коміт не ліг поверх новішого.

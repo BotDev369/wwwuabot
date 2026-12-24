@@ -11,7 +11,7 @@
  *   дошка (`/api/public/ads`).
  *
  * Сховище — таблиця `ads` (`@wwwuabot/shared/database/tables`), господар
- * `api-dev`. Правила видимості — `docs/VISIBILITY.md`.
+ * `api-dev`. Правила видимості — `DATA-31`.
  *
  * @module @wwwuabot/shared/ads
  */

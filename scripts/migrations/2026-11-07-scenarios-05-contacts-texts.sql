@@ -1,6 +1,6 @@
 -- Тексти екрана «Контакти» переїхали з компонента в його рядок `scenarios`:
 -- ключ тексту — `id` блока `text`, значення — `props.content`.
--- Читає `@wwwuabot/shared/screens`, правило — `docs/SCREEN_TEXTS.md`.
+-- Читає `@wwwuabot/shared/screens`, правило — `UI-27`.
 -- Ідемпотентно: повторний прогін перезаписує той самий рядок.
 
 INSERT INTO scenarios (slug, title, photo_url, page_data, template_key, is_active, is_public, updated_at)

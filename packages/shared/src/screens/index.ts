@@ -1,7 +1,7 @@
 /**
  * Екрани платформи як контент: адреса, назва й батько — у `registry.json`
  * (той самий рядок, що їде в `platform_screens`), слова — у `page_data`.
- * Правило й порядок — `docs/SCREEN_TEXTS.md`.
+ * Правило й порядок — `UI-27`.
  *
  * @module @wwwuabot/shared/screens
  */

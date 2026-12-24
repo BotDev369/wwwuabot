@@ -8,7 +8,7 @@
  * @module scripts/lib/kb
  */
 
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -16,6 +16,9 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const D1_NAME = "wwwuabot-kb-db";
 export const BUCKET = "wwwuabot-kb";
 export const WORKER = "kb";
+export const REGISTRY_FILE = join(ROOT, "kb", "registry.json");
+export const KNOWLEDGE_COLUMNS =
+  "id, parent_id, title, body, body_bytes, kind, focus, place, position, created_at, updated_at";
 
 const API = "https://api.cloudflare.com/client/v4";
 
@@ -118,3 +121,104 @@ export function readKbEnv() {
 }
 
 export const isoNow = () => new Date().toISOString().replace(/\.\d+Z$/, "Z");
+
+/** Усі записи з мітками: джерело для кеша сторінки й порівнянь. */
+export async function loadAllKnowledge(dbName) {
+  const records = await d1(
+    `SELECT ${KNOWLEDGE_COLUMNS} FROM knowledge ORDER BY updated_at DESC, id`,
+    [],
+    dbName,
+  );
+  const labels = await d1(
+    "SELECT record_id, field, value FROM knowledge_label ORDER BY record_id, field, value",
+    [],
+    dbName,
+  );
+  const byId = new Map();
+  for (const row of labels) {
+    if (!byId.has(row.record_id)) byId.set(row.record_id, {});
+    const fields = byId.get(row.record_id);
+    if (!fields[row.field]) fields[row.field] = [];
+    fields[row.field].push(row.value);
+  }
+  return records.map((row) => ({ ...row, labels: byId.get(row.id) ?? {} }));
+}
+
+/** FTS-дзеркало бази: один рядок на запис, мітки через пробіл. */
+export async function rebuildKnowledgeFts(dbName) {
+  await d1("DELETE FROM knowledge_fts", [], dbName);
+  await d1(
+    `INSERT INTO knowledge_fts (id, title, body, labels)
+     SELECT k.id, k.title, k.body,
+       COALESCE((SELECT GROUP_CONCAT(value, ' ') FROM knowledge_label WHERE record_id = k.id), '')
+     FROM knowledge k`,
+    [],
+    dbName,
+  );
+}
+
+/** Оновлює один рядок FTS після правки запису. */
+export async function syncKnowledgeFts(dbName, id, title, body, labelValues = []) {
+  await d1("DELETE FROM knowledge_fts WHERE id = ?1", [id], dbName);
+  const mark = [...new Set(labelValues)].join(" ");
+  await d1(
+    "INSERT INTO knowledge_fts (id, title, body, labels) VALUES (?1, ?2, ?3, ?4)",
+    [id, title, body, mark],
+    dbName,
+  );
+}
+
+/** Кеш сторінки «Знання»: один рядок `id='all'` з усіма записами. */
+export async function rebuildKnowledgeCache(dbName) {
+  const records = await loadAllKnowledge(dbName);
+  const now = isoNow();
+  const data = JSON.stringify({ total: records.length, updated_at: now, records });
+  await d1(
+    `INSERT INTO knowledge_cache (id, data, records, updated_at) VALUES ('all', ?1, ?2, ?3)
+       ON CONFLICT(id) DO UPDATE SET data = excluded.data, records = excluded.records,
+       updated_at = excluded.updated_at`,
+    [data, records.length, now],
+    dbName,
+  );
+}
+
+/**
+ * Реєстр кодів для гейтів без токена: `id`, `title`, `place`, `doc`, `file`.
+ * Свіжість реєстру перевіряє `kb:stale`; `check:docs` лише читає файл.
+ */
+export async function registryRecords(dbName) {
+  const rows = await d1(
+    `SELECT k.id, k.title, k.place,
+       (SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'doc' ORDER BY value LIMIT 1) AS doc,
+       (SELECT value FROM knowledge_label WHERE record_id = k.id AND field = 'file' ORDER BY value LIMIT 1) AS file
+     FROM knowledge k ORDER BY k.id`,
+    [],
+    dbName,
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    title: row.title,
+    place: row.place,
+    doc: row.doc ?? null,
+    file: row.file ?? null,
+  }));
+}
+
+export async function writeRegistry(dbName) {
+  const records = await registryRecords(dbName);
+  mkdirSync(dirname(REGISTRY_FILE), { recursive: true });
+  writeFileSync(
+    REGISTRY_FILE,
+    `${JSON.stringify({ generated_at: isoNow(), records }, null, 2)}\n`,
+    "utf8",
+  );
+  return records;
+}
+
+export function readRegistry() {
+  try {
+    return JSON.parse(readFileSync(REGISTRY_FILE, "utf8"));
+  } catch {
+    return null;
+  }
+}
